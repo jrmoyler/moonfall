@@ -1,3 +1,4 @@
+import { castRibbons } from "./ribbons.js";
 import { corona } from "./corona.js";
 // Moonfall VFX. Everything here is render-only: it reads the match the
 // simulation produces (fx ids, shots, hazards, fields, mages) and never
@@ -27,7 +28,15 @@ const SCHOOL = ["#65eaff", "#ff923e", "#be97ff"];
 const HOT = ["#e9fdff", "#fff0c2", "#f3e8ff"];
 
 // ---------------------------------------------------------------- particles
-function particles(count, additive) {
+// Ease secondary effects away from the local mage's projected torso and
+// face. Ground indicators, bolt geometry and target silhouettes stay intact.
+const mageMask = `
+  uniform vec4 mageEllipse;
+  float mageCoverage(){
+    vec2 d = (gl_FragCoord.xy - mageEllipse.xy) * mageEllipse.zw;
+    return 1. - smoothstep(.12, 1., dot(d,d));
+  }`;
+function particles(count, additive, mageEllipse) {
   const g = new T.BufferGeometry();
   const attr = (name, size) => {
     const a = new T.BufferAttribute(new Float32Array(count * size), size);
@@ -49,7 +58,7 @@ function particles(count, additive) {
     transparent: true,
     depthWrite: false,
     blending: additive ? T.AdditiveBlending : T.NormalBlending,
-    uniforms: { now: { value: 0 }, scale: { value: 30 } },
+    uniforms: { mageEllipse, now: { value: 0 }, scale: { value: 30 } },
     vertexShader: `
       attribute vec3 v0, color; attribute vec4 meta; attribute vec3 extra;
       uniform float now, scale;
@@ -69,28 +78,30 @@ function particles(count, additive) {
         vA = extra.z > 1.5 ? smoothstep(0., .15, k) * (1. - k) : (1. - k) * smoothstep(0., .04, k + .02);
       }`,
     fragmentShader: `
+      ${mageMask}
       varying vec3 vC; varying float vA, vK, vS;
       void main(){
         vec2 q = gl_PointCoord - .5;
+        float opacity = vA * (1. - mageCoverage() * ${additive ? "0.56" : "0.78"});
         if (vK > .5 && vK < 1.5) {
           float c = cos(vS), s = sin(vS);
           q = mat2(c, -s, s, c) * q;
           float star = max(1. - abs(q.x) * 9. - abs(q.y) * 1.6, 1. - abs(q.y) * 9. - abs(q.x) * 1.6);
-          float core = smoothstep(.22, 0., length(q));
+          float core = 1. - smoothstep(0., .22, length(q));
           float a = clamp(star, 0., 1.) + core;
-          gl_FragColor = vec4(vC * a * (1. + core), a * vA);
+          gl_FragColor = vec4(vC * a * (1. + core), a * opacity);
           return;
         }
         float r = length(q) * 2.;
         if (r > 1.) discard;
         if (vK > 1.5) {
-          float a = smoothstep(1., .1, r) * vA * .55;
+          float a = (1. - smoothstep(.1, 1., r)) * opacity * .55;
           gl_FragColor = vec4(vC, a);
           return;
         }
-        float a = smoothstep(1., 0., r);
+        float a = 1. - smoothstep(0., 1., r);
         float hot = pow(a, 5.);
-        gl_FragColor = vec4(vC * (a + 1.4 * hot), a * vA);
+        gl_FragColor = vec4(vC * (a + 1.4 * hot), a * opacity);
       }`,
   });
   const points = new T.Points(g, material);
@@ -161,10 +172,12 @@ const vUv =
 
 // ------------------------------------------------------------------ factory
 export function makeVFX(scene, renderer, camera, reduceMotion) {
-  const glow = particles(14000, true),
-    smoke = particles(3000, false);
+  const mageEllipse = { value: new T.Vector4() };
+  const glow = particles(14000, true, mageEllipse),
+    smoke = particles(3000, false, mageEllipse);
   scene.add(glow.points, smoke.points);
   const drawCorona = corona(scene);
+  const ribbons = castRibbons(scene);
   let now = 0;
 
   const rings = pool(scene, 32, () => {
@@ -755,6 +768,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
   const proj = new T.Vector3();
   function update(M, dt, compact) {
     drawCorona(M, compact, reduceMotion.matches);
+    ribbons(M, compact, reduceMotion.matches);
     now += dt;
     const me = M.me;
     if (M !== lastMatch) {
@@ -1265,6 +1279,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
         b1: { value: null },
         b2: { value: null },
         b3: { value: null },
+        mageEllipse,
         bloom: { value: 0.6 },
         res: { value: new T.Vector2() },
         time: { value: 0 },
@@ -1277,29 +1292,32 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
       },
       vertexShader: fsVert,
       fragmentShader: `varying vec2 vUv;
+        ${mageMask}
         uniform sampler2D scene, b0, b1, b2, b3;
         uniform float bloom, time, ca, flash, hurt, desat;
         uniform vec2 res; uniform vec3 flashColor; uniform vec4 waves[4];
         float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main(){
+          float cover = mageCoverage();
           vec2 uv = vUv, aspect = vec2(res.x / res.y, 1.);
           for (int i = 0; i < 4; i++) {
             vec4 w = waves[i];
             if (w.w <= 0.) continue;
             vec2 d = (uv - w.xy) * aspect;
             float r = length(d);
-            float band = exp(-pow((r - w.z) / .045, 2.));
+            float offset = (r - w.z) / .045;
+            float band = exp(-offset * offset) * (1. - .85 * cover);
             uv -= normalize(d + 1e-5) / aspect * band * w.w * .022;
           }
           vec2 c = uv - .5;
-          float k = .0003 + ca * .0024;
+          float k = (.0003 + ca * .0024) * (1. - cover);
           vec3 color = vec3(texture2D(scene, uv - c * k * 2.).r, texture2D(scene, uv).g, texture2D(scene, uv + c * k * 2.).b);
           vec3 glow = texture2D(b0, uv).rgb * .45 + texture2D(b1, uv).rgb * .6 + texture2D(b2, uv).rgb * .8 + texture2D(b3, uv).rgb * 1.;
-          color += glow * bloom;
-          color += flashColor * flash * .45;
+          color += glow * bloom * (1. - .72 * cover);
+          color += flashColor * flash * (.45 - .27 * cover);
           float l = dot(color, vec3(.299, .587, .114));
           color = mix(color, vec3(l) * vec3(.92, .97, 1.08), desat);
-          float v = smoothstep(1.05, .3, length(c * vec2(aspect.x * .78, 1.)));
+          float v = 1. - smoothstep(.3, 1.05, length(c * vec2(aspect.x * .78, 1.)));
           color *= mix(.78, 1., v);
           color = mix(color, vec3(.5, .02, .07), hurt * (1. - v) * .9);
           color += (hash(vUv * res + fract(time) * 91.) - .5) * .025;
@@ -1377,6 +1395,18 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
       const scale = (cam.projectionMatrix.elements[5] * h) / 2;
       glow.material.uniforms.scale.value = smoke.material.uniforms.scale.value =
         scale;
+      // Project after camera shake and look-ahead, before either render path.
+      const me = lastMatch?.me;
+      if (me?.hp > 0 && scale > 0) {
+        cam.updateMatrixWorld();
+        proj.set(me.x, 1.93, me.z).project(cam);
+        mageEllipse.value.set(
+          (proj.x + 1) * w * .5,
+          (proj.y + 1) * h * .5,
+          1 / (.89 * scale),
+          1 / (1.48 * scale),
+        );
+      } else mageEllipse.value.set(-10, -10, 1, 1);
       if (compact) {
         renderer.setRenderTarget(null);
         renderer.render(scene3, cam);

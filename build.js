@@ -26,7 +26,10 @@ fs.writeFileSync(
     ",lut=" +
     JSON.stringify(lut),
 );
-let html = read("template.html");
+let html = read("template.html").replace(
+  "/*ACADEMY*/",
+  read("schools.css") + read("book.css") + read("guide.css"),
+);
 for (let [key, prefix] of Object.entries({
   cinzelFont: "cinzel",
   spaceFont: "space",

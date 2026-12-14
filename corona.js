@@ -107,6 +107,7 @@ export function corona(scene) {
       for (const e of M.fx) {
         if (n >= limit) break;
         const impact = e.kind === "impact";
+        if (e.sigil) continue; // The inscription supplies its own elemental crown.
         if (
           major
             ? !["nova", "echoNova", "reaction", "convergence"].includes(e.kind)

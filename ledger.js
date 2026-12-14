@@ -1,3 +1,4 @@
+import { restoreSchools } from "./schools.js";
 // Persistent progress: moonstones, Observatory talents, lifetime statistics and
 // the forty feats. Storage is optional; the game runs when it is blocked.
 const KEY = "moonfall.ledger";
@@ -144,10 +145,12 @@ export class Ledger {
     this.storage = storage;
     this.temporary = !storage;
     this.data = fresh();
+    let previousBook;
     try {
       const saved = JSON.parse(storage?.getItem(KEY) || "null");
       if (saved) {
         const base = fresh();
+        previousBook = saved.book;
         this.data = {
           ...base,
           ...saved,
@@ -156,6 +159,7 @@ export class Ledger {
         };
       }
     } catch {}
+    restoreSchools(this.data.book, previousBook, this.life.matches);
   }
   save() {
     try {
@@ -215,6 +219,7 @@ export class Ledger {
       me = match.me,
       win = match.place === 1;
     L.matches++;
+    this.data.book.finishes = L.matches;
     if (win) {
       L.wins++;
       L.schoolWins[school] = (L.schoolWins[school] || 0) + 1;

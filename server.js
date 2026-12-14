@@ -1,3 +1,4 @@
+import { schools, schoolForRig } from "./schools.js";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -51,10 +52,12 @@ function snapshot(m) {
       owner,
       empowered,
       tint,
+      sigil,
       engraving,
       element,
     }) => ({
       tint,
+      sigil,
       engraving,
       element,
       id,
@@ -92,11 +95,11 @@ export function host() {
   const html = readFileSync(new URL("./index.html", import.meta.url));
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
-    if (/^\/models-[0-9]+\.js$/.test(path)) {
+    if (/^\/models-[0-9]+\.js$/.test(path) || /^\/plates\/[A-Za-z0-9_-]+\.webp$/.test(path)) {
       try {
         const data = readFileSync(new URL("." + path, import.meta.url));
         res.writeHead(200, {
-          "Content-Type": "text/javascript",
+          "Content-Type": path.endsWith(".webp") ? "image/webp" : "text/javascript",
           "Cache-Control": "no-cache",
         });
         return res.end(data);
@@ -204,7 +207,17 @@ export function host() {
         if (!r || r.match || r.users.size >= 16)
           return reject("Room unavailable");
         room = r;
+        const schoolId =
+          Number.isInteger(msg.schoolId) &&
+          schools[msg.schoolId]?.channel === msg.school
+            ? msg.schoolId
+            : msg.school;
         player = {
+          schoolId,
+          rig:
+            Number.isInteger(msg.rig) && schoolForRig(msg.rig) === schoolId
+              ? msg.rig
+              : schools[schoolId].rig,
           school: msg.school,
           runes: [0, 1, 2].map((i) =>
             Array.isArray(msg.runes) && catalog.has(msg.runes[i])
@@ -228,7 +241,13 @@ export function host() {
         );
         room.match = new Match(0, Math.random, room.arena, slots);
         for (const p of room.users.values())
-          install(room.match.mages[p.id], p.runes);
+          install(
+            Object.assign(room.match.mages[p.id], {
+              schoolId: p.schoolId,
+              rig: p.rig,
+            }),
+            p.runes,
+          );
         room.begin = now + 3000;
         room.frame = 0;
         for (let client of room.users.keys())

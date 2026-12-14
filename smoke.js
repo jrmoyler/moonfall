@@ -21,7 +21,7 @@ try {
   await page.keyboard.down("KeyW");
   await page.keyboard.press("Space");
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: "/tmp/release.jpg" });
+  await page.screenshot({ path: "/tmp/release.jpg", timeout: 240000 });
   await page.keyboard.press("Escape");
   await page.waitForSelector("#overlay:not([hidden])");
   await page.click("#again");

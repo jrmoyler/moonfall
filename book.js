@@ -1,7 +1,14 @@
 import { icon } from "./icons.js";
 import { roster } from "./sim.js";
 import entries from "./grimoire.json" with { type: "json" };
-import { profile } from "./inscription.js";
+import {
+  schools,
+  schoolForRig,
+  schoolForElement,
+  unlocked,
+  enroll,
+} from "./schools.js";
+import { profile, combination, passives } from "./inscription.js";
 // Four name/element pairs are shared by distinct records.
 const duplicates = new Set(),
   seen = new Set();
@@ -25,7 +32,9 @@ import {
   catalog,
   dailySlots,
 } from "./mastery.js";
-export function grimoire(portrait, ledger, school) {
+import { relatedPlate } from "./plates.js";
+export { relatedPlate };
+export function grimoire(portrait, ledger, guide) {
   const by = (id) => document.getElementById(id);
   const dialog = by("book"),
     query = by("query"),
@@ -33,13 +42,50 @@ export function grimoire(portrait, ledger, school) {
     detail = by("effect"),
     button = by("library");
   const body = by("bodyRig");
-  roster.forEach((actor, i) =>
-    body.add(
-      new Option(String(i + 1).padStart(2, "0") + " · " + actor.name, i),
-    ),
-  );
+  body.replaceChildren();
+  body.setAttribute("aria-label", "Wizard and school");
+  roster.forEach((actor, i) => body.add(new Option(actor.name, i)));
+  const affiliation = document.createElement("select");
+  affiliation.id = "schoolFilter";
+  affiliation.setAttribute("aria-label", "School of magic");
+  affiliation.add(new Option("All schools", ""));
+  schools.forEach((s, i) => affiliation.add(new Option(s.name, i)));
+  by("filters").prepend(affiliation);
+
+  const lineage = document.createElement("figcaption");
+  lineage.id = "lineage";
+  by("rotate").after(lineage);
+  const channelHelp = document.createElement("p");
+  channelHelp.id = "channelHelp";
+  channelHelp.textContent =
+    "Pick a channel, then equip any unlocked spell. Switch with Q, RB or Switch.";
+  by("bindings").setAttribute("aria-label", "Spell channels");
+  by("bindings").before(channelHelp);
+  const synergy = document.createElement("p");
+  synergy.id = "synergy";
+  synergy.setAttribute("aria-live", "polite");
+  by("bindings").after(synergy);
+  const preview = document.createElement("p");
+  preview.id = "comboPreview";
+  preview.setAttribute("aria-live", "polite");
+  by("focusArt").after(preview);
+  const related = document.createElement("button");
+  related.id = "relatedPlate";
+  related.setAttribute("aria-haspopup", "dialog");
+  preview.after(related);
   const model = by("portrait");
-  let angle = -0.33,
+  const zoom = document.createElement("button");
+  zoom.id = "closeup";
+  zoom.textContent = "Inspect face";
+  by("rotate").after(zoom);
+  zoom.onclick = () => {
+    model.classList.toggle("closeup");
+    zoom.textContent = model.classList.contains("closeup")
+      ? "Full figure"
+      : "Inspect face";
+    draw();
+  };
+  let angle = 0,
     drag,
     scheduled;
   function draw() {
@@ -109,6 +155,13 @@ export function grimoire(portrait, ledger, school) {
         list.selectedIndex = first + j;
         show();
         folio.children[j]?.focus({ preventScroll: true });
+        // Expose the selected spell and its actions below the gallery on short screens.
+        if (
+          by("cancelRune").getBoundingClientRect().bottom >
+          dialog.getBoundingClientRect().bottom
+        ) {
+          by("cancelRune").scrollIntoView({ block: "nearest" });
+        }
       };
       return tile;
     });
@@ -152,6 +205,32 @@ export function grimoire(portrait, ledger, school) {
     folio.querySelector('[aria-pressed="true"]')?.focus();
   };
   function summary() {
+    const current = schools[data.school];
+    for (const [i, option] of Array.from(body.options).entries()) {
+      const id = schoolForRig(i);
+      option.disabled = !unlocked(data, id);
+      option.text =
+        schools[id].name +
+        " · " +
+        roster[i].name +
+        " " +
+        String(i + 1).padStart(2, "0") +
+        (option.disabled
+          ? " · Locked until " +
+            schools[id].at +
+            (schools[id].at === 1 ? " finish" : " finishes")
+          : "");
+    }
+    body.value = String(data.rig < 0 ? current.rig : data.rig);
+    dialog.style.setProperty("--affinity", current.color);
+    const schoolName = document.createElement("strong");
+    schoolName.textContent = current.name + " school";
+    lineage.replaceChildren(
+      schoolName,
+      passives[data.school] + " on each inscription.",
+    );
+    synergy.textContent =
+      "Equipped · " + combination(data.slots.map((id) => catalog.get(id)));
     const count = Object.keys(data.xp).length;
     button.textContent =
       "Grimoire · " +
@@ -184,7 +263,8 @@ export function grimoire(portrait, ledger, school) {
         tab.append(art);
       }
       tab.append(label);
-      tab.title = name;
+      tab.title = names[i] + " channel · " + name;
+      tab.setAttribute("aria-label", tab.title);
       tab.setAttribute("aria-pressed", String(slot === i));
     });
   }
@@ -194,6 +274,8 @@ export function grimoire(portrait, ledger, school) {
     equip.disabled = upgrade.disabled = true;
     by("tryRune").disabled = !e || by("start").disabled;
     by("clearRune").disabled = !data.slots[slot];
+    preview.hidden = true;
+    related.hidden = true;
     if (!e) {
       detail.textContent = "No matches. Try another filter.";
       equip.textContent = "Equip";
@@ -203,6 +285,15 @@ export function grimoire(portrait, ledger, school) {
     const r = rank(data, e.uid),
       p = profile(e, r || 1),
       price = cost(data, e.uid);
+    const plate = guide?.lookup(relatedPlate(e.element, p.shape));
+    if (plate) {
+      const thumb = new Image();
+      thumb.alt = "";
+      thumb.src = plate.thumb || plate.src;
+      related.replaceChildren(thumb, "Field guide · " + plate.title);
+      related.hidden = false;
+      related.onclick = () => guide.inspect(plate);
+    }
     const stat = ["gate", "summon"].includes(p.shape)
       ? "echo duration"
       : ["counter", "stance", "self"].includes(p.shape)
@@ -222,6 +313,8 @@ export function grimoire(portrait, ledger, school) {
     detail.textContent =
       e.label +
       " · " +
+      schools[schoolForElement(e.element)].name +
+      " school · " +
       e.element +
       " · " +
       e.family +
@@ -246,9 +339,22 @@ export function grimoire(portrait, ledger, school) {
       heading,
       detail.textContent.slice(e.label.length + 3),
     );
-    equip.disabled = !r;
-    equip.textContent =
-      data.slots[slot] === e.uid ? "Equipped" : "Equip " + names[slot];
+    const bound = data.slots[slot] === e.uid;
+    equip.disabled = !r || bound;
+    equip.textContent = bound
+      ? "Equipped · " + names[slot]
+      : "Equip to " + names[slot];
+    if (!bound) {
+      const candidate = data.slots.map((id, i) =>
+        i === slot ? e : catalog.get(id),
+      );
+      const before = catalog.get(data.slots[slot])?.label;
+      preview.textContent =
+        (before ? "Replaces " + before : "Fills " + names[slot]) +
+        " · " +
+        combination(candidate);
+      preview.hidden = false;
+    }
     upgrade.disabled = r === 5 || price > ledger.stones;
     upgrade.textContent =
       r === 5
@@ -263,6 +369,8 @@ export function grimoire(portrait, ledger, school) {
     filtered = entries.filter((e) => {
       const level = rank(data, e.uid);
       return (
+        (!affiliation.value ||
+          schoolForElement(e.element) === Number(affiliation.value)) &&
         (!family.value || e.family === family.value) &&
         (!element.value || e.element === element.value) &&
         {
@@ -304,7 +412,7 @@ export function grimoire(portrait, ledger, school) {
   }
   function selectSlot(i) {
     slot = i;
-    query.value = family.value = element.value = "";
+    query.value = affiliation.value = family.value = element.value = "";
     scope.value = "all";
     refresh();
   }
@@ -319,13 +427,13 @@ export function grimoire(portrait, ledger, school) {
   button.onclick = () => {
     daily = dailySlots(new Date().toISOString().slice(0, 10));
     body.value = String(data.rig);
-    selectSlot(school());
+    selectSlot(schools[data.school].channel);
     dialog.showModal();
-    angle = -0.33;
+    angle = 0;
     draw();
     dialog.scrollTop = 0;
   };
-  for (const filter of [scope, family, element])
+  for (const filter of [scope, affiliation, family, element])
     filter.onchange = () => refresh();
   query.oninput = () => refresh();
   list.onchange = show;
@@ -340,8 +448,15 @@ export function grimoire(portrait, ledger, school) {
   by("clearRune").onclick = () => bind(null);
   by("cancelRune").onclick = () => dialog.close();
   body.onchange = () => {
-    data.rig = Number(body.value);
+    const rig = Number(body.value);
+    const id = schoolForRig(rig);
+    if (!unlocked(data, id)) {
+      summary();
+      return;
+    }
+    enroll(data, id, rig);
     ledger.save();
+    selectSlot(schools[id].channel);
     draw();
   };
   dialog.onclose = summary;
@@ -372,7 +487,12 @@ export function grimoire(portrait, ledger, school) {
         return;
       }
       if (hit(14) || hit(15)) {
-        body.selectedIndex = (body.selectedIndex + (hit(14) ? 15 : 1)) % 16;
+        const choices = Array.from(body.options).filter((o) => !o.disabled);
+        const index = choices.findIndex((o) => o.selected);
+        body.value =
+          choices[
+            (index + choices.length + (hit(14) ? -1 : 1)) % choices.length
+          ].value;
         body.onchange();
       } else if (hit(1)) dialog.close();
       else if (hit(0)) by("equip").click();

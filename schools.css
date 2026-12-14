@@ -1,0 +1,100 @@
+#path,
+#bonus {
+  font: 0.78em J;
+  color: #ecd399;
+  letter-spacing: 0.025em;
+}
+#path {
+  margin-top: 1.35em;
+  text-transform: uppercase;
+}
+#home #schools {
+  margin: 0.5em auto 0.75em;
+  width: 98%;
+}
+#home #schools button {
+  padding: 0.35em 0;
+  min-width: 0;
+  font: 600 0.76em S;
+}
+#home #schools canvas {
+  width: min(4.2vw, 3.7em);
+  height: auto;
+  margin-bottom: 0.25em;
+}
+#home #schools button:disabled {
+  opacity: 0.53;
+  filter: grayscale(1);
+}
+#desc {
+  font-size: 0.86em;
+  min-height: 1.35em;
+  margin: 0 auto;
+}
+#kit {
+  display: flex;
+  width: 96%;
+  margin: 0.45em auto;
+}
+#kit button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  text-align: left;
+  line-height: 1.05;
+  padding: 0.25em;
+  font-size: 0.78em;
+  color: var(--tone);
+  border-top: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+}
+#kit canvas {
+  position: static;
+  width: 2.8em;
+  height: 2.8em;
+  margin-right: 0.3em;
+}
+#kit span {
+  overflow-wrap: anywhere;
+}
+#kit button:hover {
+  background: #213348;
+}
+#bonus {
+  color: #c7dbef;
+}
+@media (max-aspect-ratio: 1/1) {
+  #home #schools canvas {
+    width: 9vw;
+  }
+  #home {
+    margin-top: 6vh;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #path {
+    margin-top: 0.5em;
+  }
+  #home #schools canvas {
+    width: 7vh;
+  }
+  #home #schools {
+    margin: 0.1em auto 0.35em;
+  }
+  #kit {
+    margin: 0 auto;
+  }
+  #home #library {
+    margin-top: 0.3em;
+  }
+  #home #choice {
+    margin-top: 0.3em;
+  }
+}
+#kit .opening {
+  border-top-color: var(--tone);
+  background: linear-gradient(
+    color-mix(in srgb, var(--tone) 12%, transparent),
+    transparent
+  );
+}

@@ -1,3 +1,5 @@
+import {lesson,titleOf} from "./field-kit.js";
+import { invocationFrame,fieldFrame } from "./plates.js";
 import { icon } from "./icons.js";
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
@@ -285,9 +287,16 @@ export function paint(c, M, project, pad, mouse) {
   }
   c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
+  for(const s of M.sites||[]){
+    if(s.hp<=0||dist(s,m)>5.5)continue;
+    const [x,y]=P(s,0), [px,py]=P(m,0);
+    const above = Math.abs(px-x)<104*U && y<py+15*U;
+    const labelY = above ? Math.min(y-2.3*scale,py-3.45*scale) : y+17*U;
+    txt(s.title+(s.ready>t?" · "+Math.ceil(s.ready-t)+"s":""),x,labelY,12*U,s.ready>t?"#a0b5ce":"#ffe5a6");
+  }
   for (let a of M.mages)
     if (a.hp) {
-      let [x, y] = P(a, a.warden ? 4.2 : 3.5),
+      let [x, y] = P(a, a.form ? (a.patterns?4.2:2.1) : a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
       if (a.windup) {
         const [cx, cy] = P(a);
@@ -508,7 +517,7 @@ export function paint(c, M, project, pad, mouse) {
             : "#ff7066",
       );
   const newest = M.events.find((e) => t - e.t < 2.5);
-  if (newest) {
+  if (newest && !(M.flare && t-M.flare.at<1.25)) {
     const width = Math.min(
       w - 40,
       Math.max(140, newest.text.length * 8.8 + 24),
@@ -519,7 +528,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune) {
-    c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
+    if (!invocationFrame(c, m)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
     const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
       key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
@@ -680,14 +689,47 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
+  const task=lesson(M,tactile,pad);
+  c.save();
+  if(tactile && portrait)c.translate(0,492-h);
+  const flare=M.flare;
+  if(flare && t-flare.at<1.25){
+    panel(w/2-126,h-207,252,48);
+    fieldFrame(c,flare.id,t-flare.at,w/2-120,h-203,40);
+    txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");
+  }
+  if(task && (M.learning||M.lessons.complete||t<12)){
+    panel(w/2-172,h-146,344,36);
+    txt(task,w/2,h-122,16,"#ffecbf","S");
+    for(let i=0;i<5;i++)line(w/2-156+i*63,h-111,w/2-96+i*63,h-111,2,M.lessons.steps&(1<<i)?"#64ffd4":"#786746");
+    c.restore();
+    c.restore();
+    return;
+  }
+  c.restore();
+  const learning = M.learning && t < 25 && m.rune && !m.combo;
+  const firstCast = learning && !Object.keys(m.runeUses).length;
+  const hint = firstCast
+    ? "Hold " +
+      (tactile ? "Cast" : pad ? "RT" : "F") +
+      " · " +
+      m.remaining +
+      " to trigger " +
+      m.rune.label
+    : m.type === m.baseType
+      ? (tactile ? "Switch" : pad ? "RB" : "Q") +
+        " · Change spells to combine hits"
+      : "Hit the same rival again within 3 seconds";
   if (
-    t < 5 &&
+    (learning || t < 5) &&
     !(m.rune && M.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
   )
     txt(
-      portrait
-        ? "Hold seals for a Crown  •  Switch to combine"
-        : "Hold seals for a Crown   •   Hit one rival with all 3 schools for Convergence",
+      learning
+        ? hint
+        : portrait
+          ? "Hold seals for a Crown  •  Switch to combine"
+          : "Hold seals for a Crown   •   Hit one rival with all 3 channels for Convergence",
       w / 2,
       h - 121,
       17,

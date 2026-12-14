@@ -1,3 +1,4 @@
+import { schools } from "./schools.js";
 // Reuse the game renderer and assembled rigs. Render only on selection and
 // rotation, so the book does not require a second WebGL context or idle loop.
 import * as T from "three";
@@ -6,14 +7,40 @@ export function atelier(renderer, environment, assemble) {
     camera = new T.PerspectiveCamera(31, 0.8, 0.1, 40);
   scene.environment = environment;
   scene.environmentIntensity = 0.9;
-  scene.background = new T.Color(0x081321);
-  const key = new T.DirectionalLight(0xffe4bf, 3.4);
+  // A diffuse pool behind the upper silhouette keeps black metal legible.
+  const backdrop = document.createElement("canvas");
+  backdrop.width = 400;
+  backdrop.height = 500;
+  const ctx = backdrop.getContext("2d");
+  scene.background = new T.CanvasTexture(backdrop);
+  scene.background.colorSpace = T.SRGBColorSpace;
+  function relight(tint) {
+    ctx.fillStyle = "#060d19";
+    ctx.fillRect(0, 0, 400, 500);
+    const glow = ctx.createRadialGradient(200, 192, 12, 200, 192, 267);
+    glow.addColorStop(0, tint + "55");
+    glow.addColorStop(0.62, tint + "15");
+    glow.addColorStop(1, tint + "00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 400, 500);
+    scene.background.needsUpdate = true;
+    rim.color.set(tint).lerp(new T.Color(0xffffff), 0.28);
+  }
+  const key = new T.DirectionalLight(0xffe4bf, 2.65);
   key.position.set(-4, 6, 6);
-  const rim = new T.DirectionalLight(0x71dfff, 4.1);
+  const rim = new T.DirectionalLight(0x91cdff, 3.8);
   rim.position.set(3, 3, -3);
   const lamp = new T.PointLight(0xffab51, 4, 5);
   lamp.position.set(-1, 1.4, -1.4);
-  scene.add(key, rim, lamp, new T.HemisphereLight(0xbedfff, 0x854727, 1.3));
+  const fill = new T.PointLight(0xffebd7, 1.6, 3.8);
+  fill.position.set(0, 2.42, 1.62);
+  scene.add(
+    key,
+    rim,
+    lamp,
+    fill,
+    new T.HemisphereLight(0xbedfff, 0x854727, 0.8),
+  );
   const step = new T.Mesh(
     new T.CylinderGeometry(1.44, 1.55, 0.19, 64),
     new T.MeshStandardMaterial({
@@ -37,15 +64,32 @@ export function atelier(renderer, environment, assemble) {
     scene.add(rim);
   }
   let actor, current;
-  return (canvas, index, school, angle) => {
-    const id = index + "/" + school;
+  return (canvas, index, school, angle, schoolId) => {
+    const id = index + "/" + school + "/" + schoolId;
     if (current !== id) {
       actor?.dispose();
-      actor = assemble(scene, index, school);
+      actor = assemble(scene, index, school, schoolId);
+      relight(schools[schoolId ?? school].color);
       current = id;
     }
-    camera.position.set(8.4 * Math.sin(angle), 3.15, 8.4 * Math.cos(angle));
+    // Keep forward-pointing catalysts clear of the eyes in the opening pose.
+    angle +=
+      [
+        0.63, 0.48, -0.29, -0.44, -0.35, -0.38, -0.27, 0.56, -0.28, -0.37,
+        -0.41, 0.55, 0.62, 0.46, 0.68,
+      ][index] ?? 0.35;
+    camera.position.set(8.4 * Math.sin(angle), 2.35, 8.4 * Math.cos(angle));
     camera.lookAt(0, 1.88, 0);
+    if (canvas.classList.contains("closeup")) {
+      const head = actor.body.getObjectByName("Portrait");
+      const target = head.localToWorld(new T.Vector3(0, 0.11, 0.03));
+      camera.position
+        .copy(target)
+        .add(
+          new T.Vector3(1.04 * Math.sin(angle), 0.035, 1.04 * Math.cos(angle)),
+        );
+      camera.lookAt(target);
+    }
     renderer.setSize(canvas.width, canvas.height, false);
     renderer.render(scene, camera);
     canvas.getContext("2d").drawImage(renderer.domElement, 0, 0);
