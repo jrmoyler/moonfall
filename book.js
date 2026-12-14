@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import { roster } from "./sim.js";
 import entries from "./grimoire.json" with { type: "json" };
 import { profile } from "./inscription.js";
@@ -79,6 +80,77 @@ export function grimoire(portrait, ledger, school) {
     for (const name of [...new Set(entries.map((e) => e[filter.id]))].sort())
       filter.add(new Option(name, name));
   }
+  const folio = by("folio"),
+    large = by("insignia");
+  const pageSize = 12;
+  function stamp(canvas, id, size) {
+    canvas.width = canvas.height = size;
+    canvas.getContext("2d").drawImage(icon(id, size), 0, 0);
+  }
+  function gallery() {
+    const current = list.selectedIndex;
+    const first = Math.max(0, Math.floor(current / pageSize) * pageSize);
+    const buttons = filtered.slice(first, first + pageSize).map((e, j) => {
+      const tile = document.createElement("button"),
+        art = document.createElement("canvas");
+      tile.title = optionName(e);
+      tile.setAttribute("aria-label", tile.title);
+      tile.setAttribute("aria-pressed", String(current === first + j));
+      tile.dataset.uid = e.uid;
+      stamp(art, e.uid, 160);
+      tile.append(art);
+      const level = rank(data, e.uid);
+      if (level) {
+        const badge = document.createElement("i");
+        badge.textContent = "R" + level;
+        tile.append(badge);
+      }
+      tile.onclick = () => {
+        list.selectedIndex = first + j;
+        show();
+        folio.children[j]?.focus({ preventScroll: true });
+      };
+      return tile;
+    });
+    folio.replaceChildren(...buttons);
+    by("leaf").textContent = filtered.length
+      ? 1 + first / pageSize + " / " + Math.ceil(filtered.length / pageSize)
+      : "0 / 0";
+    by("earlier").disabled = first === 0;
+    by("later").disabled = first + pageSize >= filtered.length;
+    large.hidden = current < 0;
+    if (current >= 0) {
+      stamp(large, filtered[current].uid, 240);
+      large.setAttribute("aria-label", optionName(filtered[current]));
+    }
+  }
+  function shift(delta) {
+    if (!filtered.length) return;
+    list.selectedIndex = Math.max(
+      0,
+      Math.min(filtered.length - 1, list.selectedIndex + delta),
+    );
+    show();
+  }
+  by("earlier").onclick = () =>
+    shift(-pageSize - (list.selectedIndex % pageSize));
+  by("later").onclick = () => shift(pageSize - (list.selectedIndex % pageSize));
+  folio.onkeydown = (event) => {
+    const columns =
+      getComputedStyle(folio).gridTemplateColumns.split(" ").length;
+    const delta = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowUp: -columns,
+      ArrowDown: columns,
+      PageDown: pageSize,
+      PageUp: -pageSize,
+    }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    shift(delta);
+    folio.querySelector('[aria-pressed="true"]')?.focus();
+  };
   function summary() {
     const count = Object.keys(data.xp).length;
     button.textContent =
@@ -101,13 +173,23 @@ export function grimoire(portrait, ledger, school) {
     by("stones").textContent = "◆ " + ledger.stones;
     tabs.forEach((tab, i) => {
       const name = catalog.get(data.slots[i])?.label ?? "Empty";
-      tab.textContent =
-        names[i] + "\n" + (name.length > 14 ? name.slice(0, 13) + "…" : name);
+      const label = document.createElement("span"),
+        schoolName = document.createElement("strong");
+      schoolName.textContent = names[i];
+      label.append(schoolName, name);
+      tab.replaceChildren();
+      if (data.slots[i]) {
+        const art = document.createElement("canvas");
+        stamp(art, data.slots[i], 96);
+        tab.append(art);
+      }
+      tab.append(label);
       tab.title = name;
       tab.setAttribute("aria-pressed", String(slot === i));
     });
   }
   function show() {
+    gallery();
     const e = filtered[list.selectedIndex];
     equip.disabled = upgrade.disabled = true;
     by("tryRune").disabled = !e || by("start").disabled;
@@ -158,6 +240,12 @@ export function grimoire(portrait, ledger, school) {
         : r
           ? " · Next +8%" + (r === 4 ? " and −1 cast" : "")
           : "");
+    const heading = document.createElement("strong");
+    heading.textContent = e.label;
+    detail.replaceChildren(
+      heading,
+      detail.textContent.slice(e.label.length + 3),
+    );
     equip.disabled = !r;
     equip.textContent =
       data.slots[slot] === e.uid ? "Equipped" : "Equip " + names[slot];
@@ -298,9 +386,9 @@ export function grimoire(portrait, ledger, school) {
           : hit(13)
             ? 1
             : hit(4)
-              ? -15
+              ? -pageSize
               : hit(5)
-                ? 15
+                ? pageSize
                 : 0;
         if (delta) {
           list.selectedIndex =

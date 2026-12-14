@@ -16,6 +16,20 @@ try {
   await p.goto("file://" + process.cwd() + "/Moonfall.html");
   await p.click("#library");
   assert.equal(await p.locator("#entries option").count(), 722);
+  const visited = await p.evaluate(() => {
+    const ids = [];
+    for (let page = 0; page < 61; page++) {
+      const tiles = [...document.querySelectorAll("#folio button")];
+      ids.push(...tiles.map((b) => b.dataset.uid));
+      tiles.at(-1).click();
+      if (document.querySelector("#entries").value !== ids.at(-1))
+        throw Error("Mismatched tile");
+      if (page < 60) document.querySelector("#later").click();
+    }
+    return ids;
+  });
+  assert.equal(visited.length, 722);
+  assert.equal(new Set(visited).size, 722);
   await p.selectOption("#scope", "daily");
   assert.equal(await p.locator("#entries option").count(), 3);
   await p.selectOption("#scope", "all");
@@ -89,6 +103,7 @@ try {
     return m.runeUses;
   });
   assert.deepEqual(Object.values(state), [1, 1, 1]);
+  await p.screenshot({ path: "/tmp/icon-hud.jpg" });
   assert.deepEqual(errors, []);
   console.log(
     "Search, loan filter, three unlocks, reload, school switching and live casting passed",

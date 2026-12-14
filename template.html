@@ -149,6 +149,52 @@ article.wide #copy .status{grid-column:1/-1}
 #book #upgrade{color:#71f2d8}
 #book #lesson{margin-bottom:0}
 @media(max-width:650px){#book #portrait{height:16dvh}#book[open]{display:block}#book section{margin-top:.4em}}
+#book[open]{width:min(96vw,60em);grid-template-columns:minmax(0,2fr) minmax(0,3.5fr);background:radial-gradient(ellipse at 17% 46%,#183451,#0a1424 40%,#080f1c);box-shadow:inset 0 0 0 4px #071021,inset 0 0 0 5px #ba945939}
+#book canvas:not(#portrait){position:static;inset:auto;display:block;height:auto;pointer-events:none}
+#book #bindings button{display:flex;align-items:center;gap:.5em;min-height:3.6em;padding:.4em;line-height:1.4}
+#bindings span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#bindings strong{display:block;color:#fae1b0;font-weight:400}
+#bindings canvas{width:2.75em;flex:none}
+#folio{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3em;padding:.4em;background:#020817a8;touch-action:pan-y;border-block:1px solid #bc9f6344}
+#book #folio button{position:relative;padding:4px;display:grid;place-items:center;touch-action:pan-y;border:1px solid transparent}
+#folio canvas{width:100%;max-width:min(9vh,84px)}
+#book #folio button[aria-pressed=true]{border-color:#ffedbd;background:#bb935044;box-shadow:inset 0 0 9px #d49f5b75}
+#folio button:hover{background:#34547380}
+#folio i{position:absolute;right:0;bottom:0;background:#081723;color:#96ffe4;border:1px solid #67988e;font:11px J;padding:1px 4px}
+#folioNav{display:flex;align-items:center;gap:.4em}
+#book #folioNav button{font:1.6em S;color:#f1d197;padding:0;width:1.5em;flex:none}
+#leaf{font:.76em J;white-space:nowrap}
+#book #entries{min-width:0;height:auto;font:.86em S;margin:.5em 0}
+#focusArt{display:flex;gap:1em;align-items:center;margin:.2em 0 .6em}
+#book #insignia{width:clamp(68px,8vw,112px);flex:none}
+#book #effect{margin:0;font-size:.86em;line-height:1.55}
+#book #effect strong{font:1.15em C;color:#ffeabe;display:block}
+#book #query{margin:.4em 0}
+#book #lesson{font: .75em/1.4 S}
+#book #cancelRune{color:#f4d99a}
+#touch #ti{background-color:#0c1422!important;text-shadow:0 1px 4px black;display:grid;place-content:center;font:11px J}
+#touch #ti span{pointer-events:none}
+#touch #ti canvas{position:static;width:2.9em;height:2.9em;pointer-events:none;margin:auto}
+@media(max-width:650px){
+#book[open]{display:block;padding:1em}
+#book figure{display:flex;justify-content:center;align-items:center}
+#book #portrait{height:10dvh;margin:0}
+#book #bindings button{font-size:.72em;gap:.25em}
+#book #bindings canvas{width:2.2em}
+#book #folio{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px}
+#book #folio button{padding:2px}
+#book #folio canvas{max-width:min(7.3dvh,15vw)}
+#book #focusArt{gap:.6em}
+#book #effect{font-size:.8em}
+#book #folioNav{gap:.2em}
+#book #folioNav button{width:1.2em}
+#book #lesson{font-size:.8em}
+}
+@media(max-height:540px) and (orientation:landscape){
+#book[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+#book #folio{grid-template-columns:repeat(6,minmax(0,1fr))}
+#book #folio canvas{max-width:12vh}
+}
 </style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button><button id="guide">How to play</button></header>
@@ -161,7 +207,8 @@ article.wide #copy .status{grid-column:1/-1}
 <select id="bodyRig" aria-label="Sorcerer model"><option value="-1">Sorcerer · Match school</option></select><div id="bindings" aria-label="School slots"><button></button><button></button><button></button></div>
 <div id="filters"><select id="scope" aria-label="Collection"><option value="all">All</option><option value="owned">Unlocked</option><option value="new">Locked</option><option value="daily">Daily loan</option><option value="max">Mastered</option></select><select id="family" aria-label="Family"><option value="">All families</option></select><select id="element" aria-label="Element"><option value="">All elements</option></select></div>
 <input id="query" type="search" placeholder="Search name, element or family" aria-label="Search inscriptions">
-<select id="entries" aria-label="Inscriptions" size="6"></select>
-<p id="effect" aria-live="polite"></p><button id="equip">Equip</button><button id="upgrade">Upgrade</button><button id="tryRune" disabled>Practice</button><button id="clearRune">Clear slot</button><button id="cancelRune">Done</button>
+<div id="folio" aria-label="Inscription artwork"></div>
+<div id="folioNav"><button id="earlier" aria-label="Previous icon page">‹</button><span id="leaf"></span><button id="later" aria-label="Next icon page">›</button><select id="entries" aria-label="Inscriptions"></select></div>
+<div id="focusArt"><canvas id="insignia" width="240" height="240"></canvas><p id="effect" aria-live="polite"></p></div><button id="equip">Equip</button><button id="upgrade">Upgrade</button><button id="tryRune" disabled>Practice</button><button id="clearRune">Clear slot</button><button id="cancelRune">Done</button>
 <p id="lesson">Practice is unscored. Start with 3 keys. Earn 1 per solo finish. Trigger inscriptions to rank up or spend moonstones. Daily loans unlock on use after finishing. Trials and rooms use rank 1. G / Y / Rune casts early for 25 Crown.</p></section></dialog>
 <script>/*CODE*/</script></body></html>

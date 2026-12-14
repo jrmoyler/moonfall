@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
 import { install, dailySlots } from "./mastery.js";
@@ -1255,7 +1256,19 @@ function frame(now) {
       }
     }
     $("ti").hidden = !m.rune;
-    $("ti").textContent = m.invokeCd > 0 ? m.invokeCd.toFixed(1) : "Rune";
+    if (m.rune) {
+      const trigger = $("ti");
+      if (trigger.dataset.uid !== m.rune.uid) {
+        const image = document.createElement("canvas");
+        image.width = image.height = 96;
+        image.getContext("2d").drawImage(icon(m.rune.uid, 96), 0, 0);
+        trigger.replaceChildren(image, document.createElement("span"));
+        trigger.dataset.uid = m.rune.uid;
+        trigger.setAttribute("aria-label", "Invoke " + m.rune.label);
+      }
+      trigger.lastChild.textContent =
+        m.invokeCd > 0 ? m.invokeCd.toFixed(1) : "Rune";
+    }
     $("ti").disabled = !!m.invokeCd || m.charge < 25;
     if (m.invokeCd > (beforeInvoke || 0)) {
       tone(330, 990, 0.24, 0.06, "triangle");

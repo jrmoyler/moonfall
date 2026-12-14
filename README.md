@@ -70,6 +70,10 @@ Every solo match earns **moonstones** for kills, reactions, placement, wins and 
 
 ## Grimoire
 
+[Browse all 722 spell icons by element](docs/icons/README.md)
+
+Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move between tiles or Page Up and Page Down to turn pages. Bumpers move a page on a controller. The name selector jumps directly to any entry in the current filter. A corner badge shows the rank of each unlocked inscription.
+
 ![Fifteen sorcerers in the three school outfits](docs/roster.webp)
 
 Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.

@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
 const { PI, sin, cos } = Math,
@@ -518,6 +519,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune) {
+    c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
     const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
       key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
@@ -529,14 +531,14 @@ export function paint(c, M, project, pad, mouse) {
       "right",
     );
     txt(
-      m.rune.label.slice(0, 19) +
+      m.rune.label +
         " · R" +
         (m.rune.rank ?? 1) +
         " · " +
         (m.remaining ?? m.rune.period),
       226,
       123,
-      11,
+      Math.min(11, 309 / (m.rune.label.length + 9)),
       m.rune.tint,
       "J",
       "right",
@@ -554,6 +556,7 @@ export function paint(c, M, project, pad, mouse) {
   for (const sign of [-1, 1]) {
     line(cx, h - 103, cx + sign * 198, h - 103, 1, "#ebb97095");
   }
+  c.drawImage(icon(crowns[m.type].uid), cx - 234, h - 74, 46, 46);
   txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, "#fff9e8");
   for (const [y, f, color] of [
     [h - 56, m.hp / m.max, "#48f5cb"],
@@ -632,16 +635,20 @@ export function paint(c, M, project, pad, mouse) {
       c.lineWidth = 2;
       c.stroke();
     }
-    txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
+    const artId =
+      i === 0 ? spells[m.type].uid : i === 1 ? "collective/blink" : "core/nova";
+    c.save();
+    c.globalAlpha = k > 0 ? 0.33 : 1;
+    c.drawImage(icon(artId), x - 18, cy - (i === 0 ? 28 : 25), 36, 36);
+    c.restore();
+    if (k > 0) txt(k.toFixed(1), x, cy - 3, 14, "#fff8e5");
     txt(
       tactile
-        ? k > 0
-          ? label
-          : ""
-        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
+        ? label
+        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i] + " " + label,
       x,
       h - 13,
-      11,
+      9.5,
       "#f7f2dd",
     );
   });
