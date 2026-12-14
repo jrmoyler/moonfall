@@ -1,12 +1,12 @@
 {
   "name": "moonfall",
   "version": "2.0.0",
-  "description": "Moonfall • The Last Magus",
+  "description": "Moonfall \u2022 The Last Magus",
   "main": "main.js",
   "scripts": {
-    "test": "node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node nights-test.js",
+    "test": "node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node nights-test.js && node feel-test.js",
     "build": "node build.js",
-    "browser": "node build.js test && node art-check.js && node browser-test.js && node nights-browser.js && node build.js && node smoke.js && node lobby-test.js",
+    "browser": "node build.js test && node art-check.js && node browser-test.js && node nights-browser.js && node vfx-browser.js /tmp/moonfall-vfx && node build.js && node smoke.js && node lobby-test.js",
     "capture": "node build.js test && node film.js && node build.js",
     "start": "node server.js"
   },

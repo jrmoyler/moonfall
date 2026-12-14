@@ -52,6 +52,14 @@ export const RULES = Object.freeze({
   ember: 1,
 });
 const unitOf = unit;
+export const STREAKS = [
+  "",
+  "",
+  "Double eclipse",
+  "Triple eclipse",
+  "Moonfall",
+  "Godslayer",
+];
 export class Match {
   constructor(school, random = Math.random, arena = 0, players = null) {
     this.rng = random;
@@ -82,6 +90,7 @@ export class Match {
     this.time = 0;
     this.radius = 32;
     this.fx = [];
+    this.fxSeq = 0;
     this.shots = [];
     this.loot = [];
     this.events = [];
@@ -334,6 +343,7 @@ export class Match {
   }
   effect(x, z, type, kind = "impact", size = 1, rune) {
     this.fx.push({
+      id: ++this.fxSeq,
       x,
       z,
       type,
@@ -466,9 +476,11 @@ export class Match {
       if (M.crit && this.rng() < M.crit) {
         n *= M.critMul;
         this.fx.push({
+          id: ++this.fxSeq,
           x: m.x,
           z: m.z,
           kind: "number",
+          crit: true,
           age: 0,
           life: 0.5,
           value: "!",
@@ -527,9 +539,26 @@ export class Match {
         m.thorned = false;
       }
     }
+    const before = m.hp;
     m.hp = Math.max(0, m.hp - n);
+    // Second wind. Once per match a human dropping through 22% vitality gets
+    // a short guard and sheds slow and burn, so a bad trade can be recovered.
+    if (
+      m.human &&
+      !m.secondWind &&
+      m.hp > 0 &&
+      m.hp < m.max * 0.22 &&
+      before >= m.max * 0.22
+    ) {
+      m.secondWind = true;
+      m.guard = Math.max(m.guard, 1.1);
+      m.slow = m.burn = 0;
+      this.effect(m.x, m.z, m.type, "wind", 2.4);
+      this.event("Second wind • guard 1s", m);
+    }
     if (n > 4)
       this.fx.push({
+        id: ++this.fxSeq,
         x: m.x,
         z: m.z,
         kind: "number",
@@ -544,6 +573,18 @@ export class Match {
       this.alive--;
       if (k && k !== m) {
         k.kills++;
+        if (k.human) {
+          // Kill streaks within five seconds of each other feed the Crown.
+          k.streak =
+            this.time - (k.lastKillAt ?? -99) < 5 ? (k.streak || 1) + 1 : 1;
+          k.lastKillAt = this.time;
+          k.bestStreak = Math.max(k.bestStreak || 0, k.streak);
+          if (k.streak >= 2) {
+            k.charge = Math.min(100, k.charge + 10 * k.streak);
+            this.effect(k.x, k.z, k.type, "streak", Math.min(5, k.streak));
+            this.event(STREAKS[Math.min(5, k.streak)], k);
+          }
+        }
         if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 20);
         k.charge = Math.min(100, k.charge + 22);
         if (k.mods) {
@@ -597,6 +638,7 @@ export class Match {
         seen.push(near);
         this.hurt(near, 9, k);
         this.fx.push({
+          id: ++this.fxSeq,
           x: from.x,
           z: from.z,
           x2: near.x,
@@ -609,6 +651,31 @@ export class Match {
         from = near;
       }
     }
+  }
+  // A human shot that meets a rival's shot in flight destroys both. Lets a
+  // player shoot down Warden barrages instead of only dodging them.
+  clash() {
+    let any = false;
+    for (const s of this.shots) {
+      if (s.dead || !s.owner?.human) continue;
+      for (const o of this.shots)
+        if (
+          o !== s &&
+          !o.dead &&
+          o.owner !== s.owner &&
+          Math.abs(o.x - s.x) < 0.62 &&
+          Math.abs(o.z - s.z) < 0.62 &&
+          dist(o, s) < 0.62
+        ) {
+          o.dead = any = true;
+          if (!s.empowered) s.dead = true;
+          s.owner.clashes = (s.owner.clashes || 0) + 1;
+          s.owner.charge = Math.min(100, s.owner.charge + 3);
+          this.effect((s.x + o.x) / 2, (s.z + o.z) / 2, s.type, "clash", 1.2);
+          if (s.dead) break;
+        }
+    }
+    if (any) this.shots = this.shots.filter((s) => !s.dead);
   }
   nearest(m, max = 1e3, skip) {
     let best;
@@ -778,6 +845,16 @@ export class Match {
           (1 - 0.35 * surface.ice),
       );
       if (blink && !m.blink) {
+        // Perfect blink. Slipping an enemy shot at the last instant refunds
+        // most of the cooldown and feeds the Crown.
+        const perfect =
+          m.human &&
+          this.shots.some(
+            (s) =>
+              s.owner !== m &&
+              dist(s, m) < 2.1 &&
+              (s.x - m.x) * s.ax + (s.z - m.z) * s.az < 0,
+          );
         if (m.human) {
           m.echo = { x: m.x, z: m.z, until: t + 2.1 };
           this.event("Echo awakened • 2s", m);
@@ -785,6 +862,14 @@ export class Match {
         }
         m.blink = (m.haste ? 2 : m.human ? 3.3 : 8) * stat(m, "blinkCd");
         m.guard = 0.39;
+        if (perfect) {
+          m.blink *= 0.4;
+          m.guard = 0.6;
+          m.charge = Math.min(100, m.charge + 20);
+          m.perfects = (m.perfects || 0) + 1;
+          this.effect(m.x, m.z, m.type, "perfect", 2.2);
+          this.event("Perfect blink • cooldown refunded", m);
+        }
         for (let i = 0; i < 6; i++) {
           this.effect(m.x, m.z, m.type, "blink", 0.7);
           this.move(m, m.moving ? x : ax, m.moving ? z : az, 0.86);
@@ -900,6 +985,15 @@ export class Match {
             (1 + stat(m, "frenzy") * (m.frenzyStacks || 0)),
           ...(m.mods?.pierce ? { pierce: m.mods.pierce } : {}),
         });
+        // Every fourth human cast is empowered: heavier, faster and piercing.
+        if (m.human && (m.casts = (m.casts || 0) + 1) % 4 === 0) {
+          const shot = this.shots.at(-1);
+          shot.damage *= 1.5;
+          shot.speed *= 1.15;
+          shot.pierce = (shot.pierce || 0) + 1;
+          shot.empowered = true;
+          this.effect(m.x + ax, m.z + az, m.type, "empower", 1.4);
+        }
         if (m.split) {
           const shot = this.shots.at(-1);
           for (const angle of [-0.19, 0.19])
@@ -994,6 +1088,7 @@ export class Match {
       });
       return false;
     });
+    this.clash();
     const me = this.me;
     if (this.objective && !this.network && me.hp > 0 && !this.place) {
       if (this.progress() >= 1) {

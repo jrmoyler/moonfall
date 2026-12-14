@@ -16,6 +16,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
+import { makeVFX } from "./vfx.js";
 const tau = Math.PI * 2,
   { sin, cos } = Math,
   V = T.Vector3;
@@ -1009,6 +1010,7 @@ export async function makeWorld(canvas) {
   rim.position.set(9, 3, 10);
   scene.add(rim);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const vfx = makeVFX(scene, renderer, camera, reduceMotion);
   let framing = 0,
     framingSpeed = 0;
   let actors = [],
@@ -1087,14 +1089,17 @@ export async function makeWorld(canvas) {
       12.3 + framing * 2.5,
       Math.min(21.4 + framing * 1.6, 14.4 + 5 * aspect) / aspect,
     );
-    const w = view * aspect;
+    vfx.update(match, dt, compact);
+    const feel = vfx.camera(vfx.stats.now),
+      zoomed = view * feel.zoom;
+    const w = zoomed * aspect;
     if (canvas.width !== W || canvas.height !== H)
       renderer.setSize(W, H, false);
     Object.assign(camera, {
-      left: -w / 2,
-      right: w / 2,
-      top: view / 2,
-      bottom: -view / 2,
+      left: -w / 2 + feel.x,
+      right: w / 2 + feel.x,
+      top: zoomed / 2 + feel.y,
+      bottom: -zoomed / 2 + feel.y,
     });
     camera.updateProjectionMatrix();
     const pull = Math.min(0.068, Math.max(0, (rad(m) - 18) * 0.01));
@@ -1298,10 +1303,14 @@ export async function makeWorld(canvas) {
     dust.material.uniforms.time.value = t;
     dust.material.uniforms.realm.value = match.arena;
     dust.position.set(focus.x * 0.45, 0, focus.z * 0.45);
-    renderer.render(scene, camera);
+    vfx.render(scene, camera, W, H, compact);
   }
   return {
     render,
+    timeScale: (dt) => vfx.timeScale(dt),
+    get feel() {
+      return vfx.stats;
+    },
     portrait: atelier(renderer, scene.environment, (stage, index, type) => {
       const mage = {
         i: 0,

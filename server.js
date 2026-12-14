@@ -36,8 +36,9 @@ function snapshot(m) {
     pools,
   } = m;
   const mages = m.mages.map(({ source, route, events, ...a }) => a);
-  const shots = m.shots.map(({ id, x, z, ax, az, type, owner }) => ({
+  const shots = m.shots.map(({ id, x, z, ax, az, type, owner, empowered }) => ({
     id,
+    empowered,
     x,
     z,
     ax,

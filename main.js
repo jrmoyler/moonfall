@@ -1098,6 +1098,10 @@ function controls() {
 function frame(now) {
   let dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (__TEST__ && window.qaHold) {
+    requestAnimationFrame(frame);
+    return;
+  }
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
     if (previous.length) {
@@ -1197,7 +1201,8 @@ function frame(now) {
     } else {
       for (const k of ["fire", "blink", "nova"])
         if (input[k]) pending[k] = true;
-      debt += dt;
+      // Hitstop and slow motion stretch the solo clock only.
+      debt += dt * view.timeScale(dt);
       while (debt >= 1 / 60) {
         match.tick(1 / 60, { ...input, ...pending });
         pending = {};
@@ -1309,6 +1314,37 @@ if (__TEST__)
     },
     get match() {
       return match;
+    },
+    get feel() {
+      return view.feel;
+    },
+    // Deterministic capture for the VFX pass: hold the loop, step the match
+    // and its renderer together, then read the frame back with the HUD.
+    hold(on) {
+      window.qaHold = on;
+    },
+    step(n, input = {}, dt = 1 / 60) {
+      const W = c.canvas.width,
+        H = c.canvas.height;
+      for (let i = 0; i < n; i++) {
+        let scaled = dt * view.timeScale(dt);
+        match.tick(scaled, input);
+        input = { ...input, nova: false, blink: false, crown: false };
+        match.aim = null;
+        view.render(match, W, H, dt);
+      }
+      paint(c, match, view.project, null, null);
+      return this.snap();
+    },
+    snap() {
+      const world = $("world"),
+        out = document.createElement("canvas");
+      out.width = c.canvas.width;
+      out.height = c.canvas.height;
+      const g = out.getContext("2d");
+      g.drawImage(world, 0, 0, out.width, out.height);
+      g.drawImage(c.canvas, 0, 0);
+      return out.toDataURL("image/jpeg", 0.9);
     },
     get run() {
       return run;

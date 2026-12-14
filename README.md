@@ -6,20 +6,43 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Feel pass: VFX, gameplay and impact
+
+![A kill streak: soul pillars, shockwaves and scorch marks](docs/vfx-streak.jpg)
+
+Every fight now reads louder without changing how the arena looks at rest.
+
+**New VFX (render-only, `vfx.js`).** GPU particles solved in the vertex shader (14,000 light sparks and 3,000 smoke puffs, two draw calls). Bolt trails and muzzle flashes, impact sparks, Nova and meteor shockwaves, soul pillars on every death, scorch marks that glow and cool, chain lightning ribbons, burning meteors over pulsing telegraph discs, Crown openings, Warden wind-up implosions, Crown-ready and guard auras, low-vitality embers and a pool of flash lights. A post pass adds bloom, shockwave distortion, a light chromatic hit, school-coloured flashes, a hurt vignette and grain. The frame underneath is rendered exactly as before, so the authored colours stay intact.
+
+**Impact.** Camera trauma shake and a zoom punch scale with distance to the hit. Solo play adds hitstop on your kills and slow motion on a perfect blink, second wind, a Warden kill and the final kill. Rooms never stretch the clock. _Reduce motion_ turns off shake, distortion and slow motion and softens flashes. Performance mode keeps particles at half rate and skips the post pass.
+
+| Mechanic       | How it works                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Empowered cast | Every fourth primary cast is 50% stronger, 15% faster and pierces one rival                                              |
+| Perfect blink  | Blink while an enemy bolt is closing within 2.1 m: 60% of the cooldown back, +20 Crown charge, a longer guard            |
+| Clash          | Your bolts shoot rival bolts out of the air, +3 charge each. Empowered bolts keep going. Warden barrages can be cut open |
+| Kill streak    | Kills within 5 s chain into Double eclipse, Triple eclipse, Moonfall and Godslayer, +10 charge per step                  |
+| Second wind    | Once per match, dropping through 22% vitality grants 1.1 s of guard and clears slow and burn                             |
+
+These apply to human mages only, so bots fight exactly as before. Like the rest of the simulation they run on the server in private rooms, and every effect has an id so solo and rooms draw the same moments.
+
+![Perfect blink through an incoming bolt](docs/vfx-perfect-blink.jpg)
+![Caldera meteors over their telegraphs](docs/vfx-meteors.jpg)
+
 ## Forty Nights
 
 ![Choosing a path on night one](docs/nights-map.jpg)
 
 Choose **Forty Nights** on the title screen, or press N (Menu on a controller), to start a five-act odyssey. Each act ends with its Warden. Before every night, choose one of two or three paths:
 
-| Path | What happens | Reward |
-|---|---|---|
-| Skirmish | A full royale with one goal: reach the final few, defeat rivals, trigger reactions, claim seals, survive or deal damage | Embers |
-| Trial | The same, with two mutators | Embers and a relic from two |
-| Elite | Two lesser Wardens share the arena. Slay both | Embers and a relic from three |
-| Shrine | No fight. Mend a moon, take a random relic, gain embers or trade a moon for a legendary choice | One gift |
-| Vault | No fight. Spend embers on relics, a spare moon or a new stock | Purchases |
-| Warden | The act's Warden, with four to seven techniques | Embers and a rare or legendary relic |
+| Path     | What happens                                                                                                            | Reward                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Skirmish | A full royale with one goal: reach the final few, defeat rivals, trigger reactions, claim seals, survive or deal damage | Embers                               |
+| Trial    | The same, with two mutators                                                                                             | Embers and a relic from two          |
+| Elite    | Two lesser Wardens share the arena. Slay both                                                                           | Embers and a relic from three        |
+| Shrine   | No fight. Mend a moon, take a random relic, gain embers or trade a moon for a legendary choice                          | One gift                             |
+| Vault    | No fight. Spend embers on relics, a spare moon or a new stock                                                           | Purchases                            |
+| Warden   | The act's Warden, with four to seven techniques                                                                         | Embers and a rare or legendary relic |
 
 The night ends as soon as you finish its goal. Falling before then costs a moon, and the same night returns with the same paths. Losing every moon ends the odyssey. Each new act restores one moon. The run is saved after every night, so **Continue** resumes it later.
 
@@ -54,8 +77,8 @@ The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 
 
 These staged close-ups use the game renderer with a perspective camera. The normal camera and HUD are shown above.
 
-| Ashkeeper | Nightweaver | Eclipse Regent |
-|---|---|---|
+| Ashkeeper                  | Nightweaver                 | Eclipse Regent              |
+| -------------------------- | --------------------------- | --------------------------- |
 | ![Drake](docs/warden1.jpg) | ![Spider](docs/warden2.jpg) | ![Wraith](docs/warden3.jpg) |
 
 ## Eclipse Hunt
@@ -64,12 +87,12 @@ Choose **Eclipse Hunt** on the title screen to take your mage through all three 
 
 After each of the first two wins, select a relic and confirm the next round. Both choices stay active in the final fight. Rivals start fresh each round.
 
-| Relic | Effect |
-|---|---|
-| Mirror choir | Two side bolts at 48% damage |
-| Blood moon | Restore 12 health on a combo and 20 on a kill |
-| Afterimage | Two-second Blink cooldown and double echo damage |
-| Star eater | Start with a full Crown and earn 35 charge per combo |
+| Relic        | Effect                                               |
+| ------------ | ---------------------------------------------------- |
+| Mirror choir | Two side bolts at 48% damage                         |
+| Blood moon   | Restore 12 health on a combo and 20 on a kill        |
+| Afterimage   | Two-second Blink cooldown and double echo damage     |
+| Star eater   | Start with a full Crown and earn 35 charge per combo |
 
 ## Play
 
@@ -92,21 +115,21 @@ A Dockerfile is also included. Build with `docker build -t moonfall .` and run w
 
 Hold fire for repeated casts. Each primary hit marks an opponent for three seconds. Hit that target with another element before the mark fades. The order is up to you.
 
-| Pair | Reaction | Effect |
-|---|---|---|
-| Frost + Ember | Thermal shock | 14 extra damage |
-| Frost + Storm | Conductive ice | Brief stun and 6 extra damage |
-| Ember + Storm | Plasma flare | 8 extra damage and a blast that hits nearby rivals |
+| Pair          | Reaction       | Effect                                             |
+| ------------- | -------------- | -------------------------------------------------- |
+| Frost + Ember | Thermal shock  | 14 extra damage                                    |
+| Frost + Storm | Conductive ice | Brief stun and 6 extra damage                      |
+| Ember + Storm | Plasma flare   | 8 extra damage and a blast that hits nearby rivals |
 
 Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away and grants a brief shield. Within five metres it clears hostile bolts. Incoming bolts within 2.8 metres are sent back toward the original caster for 26 damage in your current school. It deals extra damage against burning, slowed or electrically charged-ground targets.
 
 Gold shards increase damage up to rank five. Green shards restore 34 health. Deal damage or hold a gold seal uncontested for 1.25 seconds to fill your Crown meter. Your current school determines which three-second field you unleash.
 
-| School | Primary | Crown |
-|---|---|---|
-| Frost | Frost Lance slows movement | Glacial Crown slows and intercepts incoming bolts |
-| Ember | Solar Lash burns | Pyre Crown deals intense repeated damage |
-| Storm | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups |
+| School | Primary                            | Crown                                             |
+| ------ | ---------------------------------- | ------------------------------------------------- |
+| Frost  | Frost Lance slows movement         | Glacial Crown slows and intercepts incoming bolts |
+| Ember  | Solar Lash burns                   | Pyre Crown deals intense repeated damage          |
+| Storm  | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups     |
 
 ## Arenas and modes
 
@@ -117,28 +140,28 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 
 ## Controls
 
-| Action | Keyboard and mouse | Standard gamepad |
-|---|---|---|
-| Choose school | Left / right | LB / RB or D-pad left / right |
-| Choose arena | Up / down | D-pad up / down |
-| Play / confirm | Enter | A |
-| Eclipse Hunt | H | RT on title |
-| Choose relic | Up/down then Enter | D-pad up/down then A |
-| Forty Nights | N | Menu on title |
-| Observatory / Feats | O / K | Pointer |
-| Daily trial | T | X on title |
-| Private room on server | P | LT on title |
-| Guide | How to play | Y on title |
-| Move | WASD | Left stick |
-| Aim and cast | Mouse and left click | Right stick and RT |
-| Auto-target | Hold F | Hold RT with centered right stick |
-| Switch school | Q / Shift+Q | RB / LB |
-| Blink | Space | B |
-| Nova | E | X |
-| Crown | R | LT |
-| Pause solo / leave online | Esc | Menu |
-| Change quality | Title button | View on title |
-| Toggle sound | M | Title button with pointer |
+| Action                    | Keyboard and mouse   | Standard gamepad                  |
+| ------------------------- | -------------------- | --------------------------------- |
+| Choose school             | Left / right         | LB / RB or D-pad left / right     |
+| Choose arena              | Up / down            | D-pad up / down                   |
+| Play / confirm            | Enter                | A                                 |
+| Eclipse Hunt              | H                    | RT on title                       |
+| Choose relic              | Up/down then Enter   | D-pad up/down then A              |
+| Forty Nights              | N                    | Menu on title                     |
+| Observatory / Feats       | O / K                | Pointer                           |
+| Daily trial               | T                    | X on title                        |
+| Private room on server    | P                    | LT on title                       |
+| Guide                     | How to play          | Y on title                        |
+| Move                      | WASD                 | Left stick                        |
+| Aim and cast              | Mouse and left click | Right stick and RT                |
+| Auto-target               | Hold F               | Hold RT with centered right stick |
+| Switch school             | Q / Shift+Q          | RB / LB                           |
+| Blink                     | Space                | B                                 |
+| Nova                      | E                    | X                                 |
+| Crown                     | R                    | LT                                |
+| Pause solo / leave online | Esc                  | Menu                              |
+| Change quality            | Title button         | View on title                     |
+| Toggle sound              | M                    | Title button with pointer         |
 
 On touch, drag on the left and hold Cast to auto-target. Landscape is recommended. In the lobby, X adds a digit, up/down changes it and Y removes it. A confirms. In a live room the match continues while the leave prompt is open. A disconnected mage passes to AI control. Before a match, hosting transfers to the next connected player.
 
