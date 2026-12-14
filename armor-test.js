@@ -1,3 +1,5 @@
+import { schools } from "./schools.js";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import * as T from "three";
@@ -17,8 +19,24 @@ const raiment = await read("raiment");
 let total = 0;
 for (let n = 1; n <= 15; n++) {
   const { scene, animations } = await read("mage" + String(n).padStart(2, "0"));
-  for (let k = 0; k < 3; k++) {
-    equipArmor(scene, raiment, k);
+  for (const [house, { channel: k }] of schools.entries()) {
+    if (n === 1) {
+      const cuts = new Set();
+      for (let v = 0; v < 16; v++) {
+        equipArmor(scene, raiment, k, house, v);
+        const piece = scene.getObjectByName("Order" + k);
+        const hash = createHash("sha256");
+        for (const child of piece.children) {
+          const xyz = child.geometry.attributes.position.array;
+          assert(xyz.every(Number.isFinite));
+          hash.update(xyz);
+        }
+        cuts.add(hash.digest("hex"));
+        piece.removeFromParent();
+      }
+      assert.equal(cuts.size, 16, schools[house].name);
+    }
+    equipArmor(scene, raiment, k, house, 0);
     const shell = scene.getObjectByName("Order" + k);
     const spine = scene.getObjectByName("spine2");
     assert.equal(shell.parent, spine);
@@ -49,5 +67,5 @@ for (let n = 1; n <= 15; n++) {
 }
 console.log(
   total,
-  "armor attachments and animated bounds checked on all 15 rigs and 3 orders",
+  "armor attachments and animated bounds checked on all 15 rigs and 8 schools with 16 distinct cuts each",
 );

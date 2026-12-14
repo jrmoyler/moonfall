@@ -32,3 +32,31 @@ assert.equal(colors.size, 8);
 console.log(
   "Eight school dyes, crown bounds, geometry sharing and independent casting gems passed",
 );
+
+// In a full lobby, even 16 players from one school need different silhouettes.
+// Compare positions in hood space, independently of materials.
+for (const id of schools.keys()) {
+  const silhouettes = new Set();
+  for (let variant = 0; variant < 16; variant++) {
+    const hood = new T.Group();
+    const gem = tailor(new T.Group(), hood, null, id, variant);
+    const bounds = new T.Box3().setFromObject(hood, true);
+    assert.ok(bounds.max.y > 0.5 && bounds.max.y < 1.3 && bounds.min.y > -0.3);
+    const dimensions = bounds.getSize(new T.Vector3());
+    silhouettes.add(
+      dimensions
+        .toArray()
+        .map((x) => x.toFixed(3))
+        .join("/"),
+    );
+    hood.traverse((o) => {
+      if (o.isMesh) {
+        for (const attr of Object.values(o.geometry.attributes))
+          assert.ok(attr.array.every(Number.isFinite));
+      }
+    });
+    gem.dispose();
+  }
+  assert.equal(silhouettes.size, 16, schools[id].name);
+}
+console.log("128 independent headwear profiles passed");

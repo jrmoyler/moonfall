@@ -1,3 +1,8 @@
+import { identities, signature } from "./identities.js";
+import { cutMantle } from "./cloak.js";
+import { skirts } from "./skirts.js";
+import { focus as dressFocus } from "./focus.js";
+import { visage } from "./visage.js";
 import { castLayer } from "./motion.js";
 import { atelier } from "./atelier.js";
 import { dressWarden } from "./wardens.js";
@@ -368,7 +373,7 @@ const gold = "#da9950",
   dark = "#192039",
   trim = "#ffe199";
 // Local metre units. The hood follows the head joint and the mantle trails turns.
-function vestments(body, rig, scale, m, local, hat) {
+function vestments(body, rig, scale, m, local, house, variant) {
   const head = rig.getObjectByName("head"),
     hood = group(body),
     cloak = group(body);
@@ -380,12 +385,11 @@ function vestments(body, rig, scale, m, local, hat) {
   const proportion = local ? 1 : 2.74 / 3.15;
   hood.scale.multiplyScalar(0.85 * proportion);
   cloak.scale.multiplyScalar(proportion);
-  const house = m.schoolId ?? schoolForRig(m.rig) ?? m.baseType;
+
   const brow = [0.113, 0.161, 0.155, 0.157, 0.122, 0.13, 0.136, 0.089][house];
-  const gem = tailor(rig, hood, hat, house);
+  const gem = tailor(rig, hood, null, house, variant);
   hood.position.y = 2.22 / scale;
-  const fabric = new T.PlaneGeometry(1, 1, 14, 12);
-  const pos = fabric.attributes.position;
+  const { fabric, drape } = cutMantle(house, variant, local);
   const cape = mesh(cloak, fabric, cloth);
   cape.frustumCulled = false;
   cape.castShadow = true;
@@ -419,35 +423,7 @@ function vestments(body, rig, scale, m, local, hat) {
       0.2,
       (cloak.position.y * scale) / proportion - 0.36,
     );
-    for (let j = 0; j <= 12; j++) {
-      const v = j / 12,
-        trail = v * v,
-        wave = sin((5 + 0.3 * m.i) * t - 6 * v + m.i);
-      for (let i = 0; i <= 14; i++) {
-        const x = i / 7 - 1,
-          fold = cos(x * 13 + v * 1.5);
-        const hem =
-          house >= 3
-            ? 0.13 * (1 + cos(x * Math.PI * (house - 1)))
-            : house === 0
-            ? 0.28 * Math.abs(x)
-            : house === 1
-              ? 0.29 * (1 - Math.abs(x))
-              : 0.17 * x * x;
-        pos.setXYZ(
-          j * 15 + i,
-          x * (0.39 + 0.28 * v) + trail * (drag + wave * 0.095),
-          -length * v + trail * (0.07 * wave + hem + 0.29 * speed),
-          -0.33 +
-            x * x * 0.16 -
-            v * (0.56 + 0.77 * speed) +
-            fold * (0.048 + 0.045 * v) +
-            v * wave * 0.1,
-        );
-      }
-    }
-    pos.needsUpdate = true;
-    fabric.computeVertexNormals();
+    drape(length, t, m.i, drag, speed);
   }
   return {
     update,
@@ -456,7 +432,7 @@ function vestments(body, rig, scale, m, local, hat) {
     },
   };
 }
-function wizard(root, m, source, local, hat, raiment) {
+function wizard(root, m, source, local, look) {
   const base = group(root),
     body = group(base),
     rig = clone(source.scene);
@@ -519,8 +495,15 @@ function wizard(root, m, source, local, hat, raiment) {
     : (local ? 3.15 : 2.74) / (box.max.y - box.min.y);
   body.scale.setScalar(scale);
   rig.position.y -= box.min.y;
-  if (!m.warden) equipArmor(rig, raiment, m.baseType);
-  const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat);
+  let outfit;
+  if (!m.warden) {
+    const {house,variant} = look;
+    skirts(rig, house, variant);
+    dressFocus(rig, house, variant);
+    equipArmor(rig, null, m.baseType, house, variant);
+    visage(rig, house, variant);
+    outfit = vestments(body, rig, scale, m, local, house, variant);
+  }
   const shadow = mesh(
     base,
     geo("shadow", () => new T.PlaneGeometry(2.15, 1.75)),
@@ -724,10 +707,6 @@ export async function makeWorld(canvas) {
       "drake-oath-01",
       "spider",
       "wraith-oath-09",
-      "cowl0",
-      "cowl1",
-      "cowl2",
-      "raiment",
     ].map((id) =>
       loader.parseAsync(
         Uint8Array.from(atob(files[id]), (c) => c.charCodeAt(0)).buffer,
@@ -1074,20 +1053,11 @@ export async function makeWorld(canvas) {
       light.visible = !compact;
 
       actors.forEach((o) => o.dispose());
-      actors = match.mages.map((a) =>
+      const looks = identities(match.mages);
+      actors = match.mages.map((a,i) =>
         wizard(
-          scene,
-          a,
-          rigs[
-            a.warden
-              ? 14 + a.warden
-              : a.human
-                ? (a.rig ?? schools[a.schoolId ?? a.baseType].rig)
-                : Math.max(0, a.i - 1)
-          ],
-          a.i === m.i,
-          rigs[18 + a.baseType].scene,
-          rigs[21],
+          scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
+          a.i === m.i, looks[i],
         ),
       );
       if (double) {
@@ -1363,8 +1333,7 @@ export async function makeWorld(canvas) {
         mage,
         rigs[index < 0 ? schools[schoolId].rig : index],
         true,
-        rigs[18 + type].scene,
-        rigs[21],
+        { house: schoolId, variant: signature(index) },
       );
       actor.animate(mage, 0.5, 0.35);
       return actor;

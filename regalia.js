@@ -71,11 +71,33 @@ export function embroideredMantle() {
         crest = max(satin(r-.14,.015),satin(length(vec2(q.x,q.y*3.4))-.20,.019));
       }
       crest *= 1.-smoothstep(.21,.225,r);
-      float thread = max(max(braid,filigree),satin(r-.264,.01));
+      // The border follows the actual bias cut, including scalloped hems.
+      float column = abs(q.x);
+      float bead = length(vec2(column-.427, mod(loom.y*1.7,.081)-.0405));
+      float welts = max(satin(seam-.013,.005),satin(seam-.062,.004));
+      float chain = satin(bead-.012,.005);
+      float point = column + abs(loom.y-.091)*1.55;
+      float hemwork = satin(mod(point+.06,.12)-.06,.009)
+                    * (1.-smoothstep(.121,.137,loom.y));
+      float edging = max(max(welts,chain),max(filigree,hemwork));
+      float petal = cos(angle * (house < 3.5 ? 6. : 8.));
+      float nimbus = satin(r-.287-.018*petal,.005);
+      float setting = max(satin(r-.252,.012),nimbus);
+      float pendant = max(satin(column-.045+.34*abs(abs(q.y)-.376),.009)
+                       * step(.264,abs(q.y)),satin(column,.006)*step(.38,abs(q.y)));
+      float thread = max(max(braid,edging),max(setting,pendant));
       vec3 enamel = diffuseColor.rgb;
-      diffuseColor.rgb *= .35+.65*loom.y;
+      // Low-relief damask and a darker facing behind the braid.
+      vec2 grain = loom*vec2(82.,121.);
+      float fine = 1.-smoothstep(.55,2.,max(fwidth(grain.x),fwidth(grain.y)));
+      float silk = cos(grain.x+grain.y)*cos(grain.x-grain.y);
+      float field = .5+.5*cos(48.*column+2.*sin(42.*loom.y))*cos(53.*loom.y);
+      diffuseColor.rgb *= (.39+.61*loom.y)*(.84+.16*field+.095*fine*silk);
+      diffuseColor.rgb *= .46+.54*smoothstep(.083,.095,seam);
+      diffuseColor.rgb *= .60+.40*smoothstep(.224,.242,r);
+      diffuseColor.rgb = mix(diffuseColor.rgb,braidTint*.42,.46*braid);
       diffuseColor.rgb = mix(diffuseColor.rgb,braidTint,thread);
-      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(1.,.88,.61),crest);
+      diffuseColor.rgb = mix(diffuseColor.rgb,mix(braidTint,vec3(1.),.47),crest);
     `,
         )
         .replace(
@@ -97,7 +119,7 @@ export function embroideredMantle() {
           `
       #include <emissivemap_fragment>
       totalEmissiveRadiance += crest*(.24+pulse*2.)*(enamel+vec3(.4))+
-        thread*vec3(.19,.095,.024);
+        thread*braidTint*(.095+.22*pulse);
     `,
         );
   };

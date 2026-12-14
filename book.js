@@ -68,7 +68,7 @@ export function grimoire(portrait, ledger) {
   preview.setAttribute("aria-live", "polite");
   by("focusArt").after(preview);
   const model = by("portrait");
-  let angle = -0.33,
+  let angle = 0,
     drag,
     scheduled;
   function draw() {
@@ -402,7 +402,7 @@ export function grimoire(portrait, ledger) {
     body.value = String(data.rig);
     selectSlot(schools[data.school].channel);
     dialog.showModal();
-    angle = -0.33;
+    angle = 0;
     draw();
     dialog.scrollTop = 0;
   };

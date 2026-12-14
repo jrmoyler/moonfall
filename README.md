@@ -95,9 +95,11 @@ Every solo match earns **moonstones** for kills, reactions, placement, wins and 
 
 Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move between tiles or Page Up and Page Down to turn pages. Bumpers move a page on a controller. The name selector jumps directly to any entry in the current filter. A corner badge shows the rank of each unlocked inscription.
 
-![Fifteen sorcerers in the eight school outfits](docs/roster.webp)
+![The fifteen Moonfall sorcerers](docs/roster.webp)
 
-Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
+The Grimoire shows each wizard’s default costume. If several players choose the same wizard, seat order determines who keeps that costume. The others receive alternate headwear, shoulder armor and mantle cuts. Computer-controlled rivals choose last. These changes are cosmetic and preserve school abilities, gear and saved selections.
+
+Select **Rotate sorcerer** to inspect the outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
 
 Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by school, family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
