@@ -49,12 +49,24 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 @media(max-height:480px){#home{width:49vw}#touch #tf,#touch #tn{bottom:8%}#touch #tb,#touch #tr{bottom:29%}#touch #ts{bottom:39%}#home #hunt,#home #online,#home #daily,#home #guide{padding:.4em}}
 @media(prefers-reduced-motion:reduce){#menu:before{animation:none}}
 @media(max-height:450px){footer{display:none}#home{margin-top:3vh}#schools{margin:.7vh auto .2em}#schools button{padding:.3em .45em}#choice{margin-top:.6vh}}
-</style></head><body>
+#library{font: .78em J;color:#8fe5dd;padding:.45em}
+#book{background:#081423;color:#fff1d4;border:1px solid #977b48;width:min(92vw,32em);padding:1.25em;max-height:94dvh;touch-action:pan-y}
+#book::backdrop{background:#010817d9}
+#book input,#book select{display:block;color:#e5f4ff;background:#101f32;width:100%;padding:.5em;font:1em S;border:1px solid #355573;margin:.65em 0;touch-action:auto;user-select:text}
+#book select{height:min(31vh,17em)}#book option{padding:.3em}
+#book button{padding:.6em .7em}#equip{color:#74f3df}#effect{min-height:3em}
+@media(max-height:500px){#book{font-size:12px;padding:.6em}#book select{height:24vh}}
+#book #bodyRig{height:auto;padding:.3em;margin:.4em 0}</style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button></header>
 <div id="home"><h1>Moonfall</h1><div class="tag">The Last Magus</div>
-<div id="schools"></div><p id="desc"></p><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div><button id="hunt" disabled>Eclipse Hunt</button><button id="daily">Daily trial</button><button id="online" hidden>Private room</button><button id="guide">How to play</button></div></div>
+<div id="schools"></div><p id="desc"></p><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div><button id="hunt" disabled>Eclipse Hunt</button><button id="daily">Daily trial</button><button id="online" hidden>Private room</button><button id="library">Grimoire · 722</button><button id="guide">How to play</button></div></div>
 <footer><span>Solo royale &nbsp; / &nbsp; 16 mages</span><span id="record"></span></footer></div>
 <div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp">II</button></div>
 <div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Title screen</button></article></div>
+<dialog id="book" aria-label="Grimoire"><small>Grimoire · Solo and Hunt</small>
+<select id="bodyRig" aria-label="Sorcerer model"><option value="-1">Sorcerer · Match school</option></select><p>Equip one Matrix adaptation to trigger as you cast.</p>
+<input id="query" type="search" placeholder="Search name, element or family" aria-label="Search inscriptions">
+<select id="entries" aria-label="Inscriptions" size="8"></select>
+<p id="effect" aria-live="polite"></p><button id="equip">Equip</button><button id="clearRune">Body only</button><button id="cancelRune">Cancel</button></dialog>
 <script>/*CODE*/</script></body></html>

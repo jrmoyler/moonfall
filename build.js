@@ -50,12 +50,46 @@ let js = (
     define: { __TEST__: process.argv.includes("test") ? "true" : "false" },
   })
 ).outputFiles[0].text;
-fs.writeFileSync(
-  "Moonfall.html",
-  html.replace("/*CODE*/", () => js.replace(/<\/script/gi, "<\\/script")) +
-    "\n<!-- " +
-    read("NOTICE").replaceAll("--", "—") +
-    " -->",
-);
-if (!process.argv.includes("test"))
-  fs.copyFileSync("Moonfall.html", "index.html");
+const page = (code) =>
+  html.replace("/*CODE*/", () => code.replace(/<\/script/gi, "<\\/script")) +
+  "\n<!-- " +
+  read("NOTICE").replaceAll("--", "—") +
+  " -->";
+if (process.argv.includes("test")) {
+  fs.writeFileSync("Moonfall.html", page(js));
+} else {
+  fs.writeFileSync("Moonfall-Eclipse.html", page(js));
+  // Classic scripts work from file:// and from static hosts without fetch or CORS.
+  let tags = "",
+    pack = {},
+    bytes = 0,
+    number = 0;
+  function flush() {
+    const path = "models-" + ++number + ".js";
+    fs.writeFileSync(
+      path,
+      "Object.assign(globalThis.moonModels??={}, " +
+        JSON.stringify(pack) +
+        ");\n",
+    );
+    tags += '<script src="' + path + '"></script>';
+    pack = {};
+    bytes = 0;
+  }
+  for (const [name, data] of Object.entries(files)) {
+    if (data.length < 90000) continue;
+    if (bytes + data.length > 8500000) flush();
+    const literal = JSON.stringify(data);
+    if (!js.includes(literal)) throw Error("Missing bundled asset " + name);
+    js = js.replace(
+      literal,
+      () => "globalThis.moonModels[" + JSON.stringify(name) + "]",
+    );
+    pack[name] = data;
+    bytes += data.length;
+  }
+  if (bytes) flush();
+  const release = page(js).replace("<script>", tags + "<script>");
+  for (const file of ["index.html", "Moonfall.html"])
+    fs.writeFileSync(file, release);
+}

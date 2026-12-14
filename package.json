@@ -4,9 +4,9 @@
   "description": "Moonfall • The Last Magus",
   "main": "main.js",
   "scripts": {
-    "test": "node test.js && node arena-test.js && node hunt-test.js && node network-test.js",
+    "test": "node rig-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js",
     "build": "node build.js",
-    "browser": "node build.js test && node browser-test.js && node build.js && node smoke.js && node lobby-test.js",
+    "browser": "node build.js test && node art-check.js && node browser-test.js && node build.js && node smoke.js && node lobby-test.js",
     "capture": "node build.js test && node film.js && node build.js",
     "start": "node server.js"
   },

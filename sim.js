@@ -1,3 +1,4 @@
+import { inscribe, imprint } from "./inscription.js";
 import { createBiomeSurfaceLayer } from "./surface/index.mjs";
 import { segSeg, clamp } from "./combat.js";
 import map from "./baked.json" with { type: "json" };
@@ -231,6 +232,7 @@ export class Match {
         for (let a of this.mages)
           if (a.hp && a !== owner && dist(a, f) < f.radius) {
             this.hurt(a, [9, 13, 10][f.type], owner, f.type, true);
+            imprint(this, owner, a, f.element);
             if (!a.guard && f.type === 0) a.slow = 1.8;
           }
         if (f.type === 0)
@@ -607,6 +609,7 @@ export class Match {
               damage: shot.damage * 0.48,
             });
         }
+        if (m.rune) inscribe(this, m, ax, az, d);
         if (m.human && m.echo && a) {
           const e = m.echo,
             [u, v] = unit(a.x - e.x, a.z - e.z);
@@ -658,8 +661,10 @@ export class Match {
       if (wall) {
         wall.hp -= s.damage;
         if (wall.hp <= 0) this.effect(wall.x, wall.z, s.type, "break");
-      } else if (m) this.hurt(m, s.damage, s.owner, s.type);
-      else if (s.left > 0 && rad(s) < 32) return true;
+      } else if (m) {
+        this.hurt(m, s.damage, s.owner, s.type);
+        imprint(this, s.owner, m, s.element);
+      } else if (s.left > 0 && rad(s) < 32) return true;
       this.effect(s.x, s.z, s.type);
       this.effect(s.x, s.z, s.type, "ground", 1.5);
       this.surface.impact({

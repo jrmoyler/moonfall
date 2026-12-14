@@ -1,8 +1,8 @@
 Moonfall • Eclipse Hunt
 Node v24.24.0 on Linux x64. Playwright and Chromium with software WebGL.
-0276ee866d5131f94c59a3130c87c364047d8715c8e44c534886e9023b717984  index.html
-0276ee866d5131f94c59a3130c87c364047d8715c8e44c534886e9023b717984  Moonfall.html
+d1528d6ee36b78d4567e4126fe3b0ed57b5cf6c53181df7565f3f5a3a5614a6e  Moonfall-Eclipse.html
 
+15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
 0 rank 1 kills 7 seconds 36.7
 1 rank 1 kills 7 seconds 39.2
 2 rank 1 kills 5 seconds 46.3
@@ -14,8 +14,10 @@ Combos in both orders, three Crowns, seals, cooldowns, pools, meteors and interp
 round 1 rank 1 kills 7 time 34.2
 round 2 rank 1 kills 5 time 38.5
 round 3 rank 1 kills 11 time 32.2
+722 inscription triggers and elemental payload checks passed
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
 16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
+Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
 Hunt victory screens, relic selection, carryover and completion passed
@@ -27,3 +29,10 @@ The six quick matches and three Hunt rounds ran in simulation through placement.
 The browser checks used controlled eliminations for results and a simulated controller.
 The two-page Chromium check used Deck quality on localhost. A separate network test used 16 scripted clients.
 No physical Steam Deck, physical mobile, public hosting or WAN latency tests were performed.
+The 722-entry simulation test verifies triggers, effect creation and finite state. It does not establish individual visual approval or parity with Ability Matrix.
+c9705c6e936cd36ba7e71cf8e25e600acede2bd284faaef4ac6ad875f97af769  index.html
+c9705c6e936cd36ba7e71cf8e25e600acede2bd284faaef4ac6ad875f97af769  Moonfall.html
+77eda6c8f25398a22a23d5af4ee9bcd25792be1f15c1f0baf1f2e4903de04210  models-1.js
+10508e7c6d865af526ad62e540d78df68fc1379a19370dd4af0bc33bdccb432f  models-2.js
+457d7b7c4d56eeac67ed971bd2eed1192a77468006bfbbce8313bbcc0c5c77d6  models-3.js
+ea50eccc31e830d1171acc7c1d64ad5be762d7f27a029246964d64ee7f170f14  models-4.js

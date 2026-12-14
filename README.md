@@ -2,7 +2,23 @@
 
 A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
-![Moonfall title screen](docs/title.jpg)
+![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
+
+## Grimoire
+
+Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
+
+On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
+
+The 722 inscriptions adapt Ability Matrix records into shared effects for this arena. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
+
+### Warden studies
+
+These staged close-ups use the game renderer with a perspective camera. The normal camera and HUD are shown above.
+
+| Ashkeeper | Nightweaver | Eclipse Regent |
+|---|---|---|
+| ![Drake](docs/warden1.jpg) | ![Spider](docs/warden2.jpg) | ![Wraith](docs/warden3.jpg) |
 
 ## Eclipse Hunt
 
@@ -19,7 +35,7 @@ After each of the first two wins, select a relic and confirm the next round. Bot
 
 ## Play
 
-**Solo and daily trials** — [Download Moonfall.html](https://github.com/jrmoyler/moonfall/raw/refs/heads/main/Moonfall.html) and open the downloaded file in a WebGL 2 browser. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
 
 **Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
 
@@ -32,7 +48,7 @@ Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave 
 
 A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
 
-![Storm mage in Mooncourt](docs/mooncourt.jpg)
+![Storm mage in Mooncourt](docs/storm.jpg)
 
 ## Combat
 
@@ -95,7 +111,7 @@ npm test
 npm run browser
 ```
 
-The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. The latter is portable. The former is the entry point for a static server or the included Node server. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
+The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. Both pages use local model scripts. The build also writes a portable Moonfall-Eclipse.html with all scripts inline. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
 
 The server owns the 60 Hz simulation, combat outcomes and placement. Clients send controls. The server broadcasts state at 20 Hz and the renderer interpolates player and spell positions. Rooms are held in memory on one server. There is no account system, global matchmaking, persistence across restarts or reconnect guarantee. Private codes are intended for friend groups. Public deployment still needs infrastructure, traffic testing and operational monitoring.
 
@@ -103,7 +119,9 @@ See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [c
 
 ## Optional production rebuilds
 
-Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the six sorcerers using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs include nine animation clips each and use Meshopt and WebP. The game embeds the models and decoder for offline use.
+Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the 15 sorcerers and three Wardens using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs use Meshopt and WebP. Each sorcerer has nine clips and each Warden has seven. The game embeds the models and decoder for offline use.
+
+Run `blender-5.3.1 -b -t 4 --python forge.py` to generate the three school hats. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
 
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 

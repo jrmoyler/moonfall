@@ -1,3 +1,5 @@
+import { grimoire } from "./book.js";
+const book = grimoire();
 import { Hunt } from "./hunt.js";
 let hunt,
   selection = 0;
@@ -177,6 +179,8 @@ function start(daily = false, run = null) {
   match = hunt
     ? hunt.enter()
     : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+  if (!daily && book.rig >= 0) match.me.rig = book.rig;
+  if (!daily && book.rune) match.me.rune = book.rune;
   match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   resume();
@@ -500,6 +504,7 @@ function confirmAction() {
   else if (mode !== "live") $("again").click();
 }
 onkeydown = (e) => {
+  if (book.open) return;
   if (e.target.id === "joincode" && e.code !== "Escape" && e.code !== "Enter")
     return;
   if (e.code === "Space" || e.code === "Enter") e.preventDefault();
@@ -640,6 +645,12 @@ function frame(now) {
   }
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
+    if (mode === "home" && (book.open || hit(10))) {
+      book.pad(hit);
+      previous = pad.buttons.map((a) => a.pressed);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (mode === "home") {
       if (hit(14) || hit(4)) select(school - 1);
       if (hit(15) || hit(5)) select(school + 1);
@@ -790,6 +801,18 @@ makeWorld($("world"))
   });
 if (__TEST__)
   window.qa = {
+    stage(round) {
+      const run = new Hunt(0, round - 1);
+      while (run.round < round) run.gifts.push(run.choices[0]);
+      const arena = run.enter(() => 0.5);
+      Object.assign(arena.me, { x: -1.9, z: 1, yaw: 0 });
+      Object.assign(arena.mages[8], { x: 1.9, z: 0, yaw: 0, windup: 1 });
+      arena.castCrown(arena.me, 0, 0);
+      for (let i = 0; i < 3; i++)
+        arena.shots.push({ type: i, ax: 1, az: 0, x: (i - 1) * 3, z: 3 });
+      for (let i = 0; i < 3; i++) view.render(arena, 1248, 720, 0.06);
+      return view.capture(0, 5.1, 6.6).png;
+    },
     film(i) {
       if (i === 0) {
         let seed = 144;

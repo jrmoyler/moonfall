@@ -1,3 +1,4 @@
+import { magic, brocade, mantle, wardGlass } from "./arcana.js";
 import { sampleKeys } from "./combat.js";
 import { variation, pose, spring, union } from "./adapt.js";
 import brick from "./bricks.json" with { type: "json" };
@@ -213,7 +214,7 @@ const gold = "#da9950",
   dark = "#192039",
   trim = "#ffe199";
 // Local metre units. The hood follows the head joint and the mantle trails turns.
-function vestments(body, rig, scale, m, local) {
+function vestments(body, rig, scale, m, local, hat) {
   const head = rig.getObjectByName("head"),
     hood = group(body),
     cloak = group(body);
@@ -224,73 +225,9 @@ function vestments(body, rig, scale, m, local) {
     roughness: 0.65,
     side: T.DoubleSide,
   });
-  const gilt = new T.MeshStandardMaterial({
-    color: local || m.warden ? 0xffc676 : 0x997a52,
-    metalness: 0.38,
-    roughness: 0.29,
-  });
-  const edge = new T.MeshBasicMaterial({ color: colors[m.type] });
-  const profile = [
-    [0.38, -0.1],
-    [0.31, 0.08],
-    [0.275, 0.29],
-    [0.195, 0.42],
-    [0.065, 0.48],
-    [0.001, 0.52],
-  ];
-  mesh(
-    hood,
-    geo(
-      "cowl",
-      () =>
-        new T.LatheGeometry(
-          profile.map((p) => new T.Vector2(...p)),
-          20,
-          0.73,
-          tau - 1.46,
-        ),
-    ),
-    cloth,
-  );
-  for (const side of [-1, 1]) {
-    const rail = geo(
-      "seam" + side,
-      () =>
-        new T.TubeGeometry(
-          new T.CatmullRomCurve3(
-            profile.map(
-              ([r, y]) => new V(side * r * sin(0.73), y, r * cos(0.73)),
-            ),
-          ),
-          16,
-          0.018,
-          5,
-          false,
-        ),
-    );
-    mesh(hood, rail, gilt);
-  }
-  const crown = mesh(
-    hood,
-    geo("coronet", () => new T.TorusGeometry(0.31, 0.028, 6, 24)),
-    gilt,
-    0,
-    0.26,
-  );
-  crown.rotation.x = 1.72;
-  for (let j = -2; j <= 2; j++) {
-    const a = j * 0.64;
-    const prong = mesh(
-      hood,
-      geo("prong", () => new T.OctahedronGeometry(0.062)),
-      j === 0 ? edge : gilt,
-      sin(a) * 0.31,
-      0.36,
-      cos(a) * 0.31,
-    );
-    prong.scale.y = (j === 0 ? 3.3 : 2.25) * (m.warden ? 1.9 : 1);
-    prong.rotation.z = -sin(a) * 0.35;
-  }
+  brocade(cloth);
+  hood.add(hat.clone());
+  hood.position.y = 2.22 / scale;
   const fabric = new T.PlaneGeometry(1, 1, 14, 12);
   const pos = fabric.attributes.position;
   const cape = mesh(cloak, fabric, cloth);
@@ -302,7 +239,7 @@ function vestments(body, rig, scale, m, local) {
       head.getWorldPosition(hood.position);
       body.worldToLocal(hood.position);
     } else hood.position.y = 2.22 / scale;
-    edge.color.set(colors[a.type]);
+    cloth.color.set(colors[a.type]).multiplyScalar(0.38);
     const turn = Math.atan2(sin(a.yaw - prev), cos(a.yaw - prev));
     prev = a.yaw;
     drag = T.MathUtils.clamp(
@@ -336,11 +273,11 @@ function vestments(body, rig, scale, m, local) {
   return {
     update,
     dispose() {
-      for (const x of [cloth, gilt, edge, fabric]) x.dispose();
+      for (const x of [cloth, fabric]) x.dispose();
     },
   };
 }
-function wizard(root, m, source, local, staff) {
+function wizard(root, m, source, local, staff, hat) {
   const base = group(root),
     body = group(base),
     rig = clone(source.scene);
@@ -351,6 +288,16 @@ function wizard(root, m, source, local, staff) {
   );
   let active;
   function play(name, duration) {
+    if (m.warden)
+      name =
+        {
+          idle_combat: "idle",
+          cast_aoe: "roar",
+          cast_projectile: "attack",
+          strafe_l: "run",
+          strafe_r: "run",
+          backpedal: "walk",
+        }[name] || name;
     const next = clips[name];
     if (next === active) return;
     if (active) active.fadeOut(0.085);
@@ -365,25 +312,33 @@ function wizard(root, m, source, local, staff) {
   play("idle_combat");
   mixer.update(0);
   rig.updateMatrixWorld(true);
+  const charge = { value: 0 },
+    skins = new Map();
   rig.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true;
       o.frustumCulled = false;
+      if (m.warden) {
+        if (!skins.has(o.material))
+          skins.set(o.material, mantle(o.material, m.warden, charge));
+        o.material = skins.get(o.material);
+      }
     }
   });
   const box = (source.bounds ??= new T.Box3().setFromObject(rig, true));
-  const scale =
-    (m.warden ? 3.72 : local ? 3.15 : 2.74) / (box.max.y - box.min.y);
+  const scale = m.warden
+    ? 4.65 / Math.max(...box.getSize(new V()).toArray())
+    : (local ? 3.15 : 2.74) / (box.max.y - box.min.y);
   body.scale.setScalar(scale);
   rig.position.y -= box.min.y;
-  const outfit = vestments(body, rig, scale, m, local);
+  const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat);
   const hand =
     rig.getObjectByName("sockethandR") || rig.getObjectByName("handR");
   const grip = group(body);
   grip.scale.setScalar(1 / scale);
   const wand = staff.clone();
   wand.position.y = -0.94;
-  grip.add(wand);
+  if (!m.warden) grip.add(wand);
   const castKeys = [
     [0, [0]],
     [0.075, [1.1]],
@@ -411,12 +366,7 @@ function wizard(root, m, source, local, staff) {
   const ward = mesh(
     base,
     geo("bubble", () => new T.IcosahedronGeometry(1.55, 2)),
-    new T.MeshBasicMaterial({
-      wireframe: true,
-      color: colors[m.type],
-      transparent: true,
-      opacity: 0.24,
-    }),
+    wardGlass(new T.Color(colors[m.type])),
     0,
     1.28,
   );
@@ -452,6 +402,7 @@ function wizard(root, m, source, local, staff) {
     lastX = a.x;
     lastZ = a.z;
     if (!a.hp) play("death", 0.65);
+    else if (a.windup) play("roar", 0.95);
     else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
     else if (a.cast > 0) play("cast_projectile", 0.23);
     else if (a.hit > 0.06) play("hit", 0.16);
@@ -468,7 +419,7 @@ function wizard(root, m, source, local, staff) {
       );
     mixer.update(dt);
     body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
-    outfit.update(a, t, dt);
+    outfit?.update(a, t, dt);
     if (hand) {
       hand.getWorldPosition(grip.position);
       body.worldToLocal(grip.position);
@@ -478,7 +429,9 @@ function wizard(root, m, source, local, staff) {
     aura.position.y = (0.1 * sin(t * 4 + a.i)) / scale;
     aura.rotation.z = 0.15 * sin(t * 3 + a.i);
     mote.color.set(colors[a.type]);
-    ward.material.color.copy(mote.color);
+    charge.value = a.windup ? Math.max(0, 1 - (a.windup - t)) : 0;
+    ward.material.uniforms.ink.value.copy(mote.color);
+    ward.material.uniforms.clock.value = t;
     ward.visible = a.guard > 0;
     mark.visible = !!a.hp;
     mark.scale.setScalar(1 + 0.035 * sin(t * 5));
@@ -493,7 +446,8 @@ function wizard(root, m, source, local, staff) {
       mixer.uncacheRoot(rig);
       rig.traverse((o) => o.skeleton?.dispose());
       for (const mesh of [ward, shadow]) mesh.material.dispose();
-      outfit.dispose();
+      for (const mat of skins.values()) mat.dispose();
+      outfit?.dispose();
       mote.dispose();
     },
   };
@@ -577,11 +531,22 @@ export async function makeWorld(canvas) {
     powerPreference: "high-performance",
   });
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const effects = magic();
   const rigs = await Promise.all(
-    ["02", "01", "03", "06", "10", "14"].map((id) =>
+    [
+      ...Array.from(
+        { length: 15 },
+        (_, i) => "mage" + String(i + 1).padStart(2, "0"),
+      ),
+      "drake-oath-01",
+      "spider",
+      "wraith-oath-09",
+      "cowl0",
+      "cowl1",
+      "cowl2",
+    ].map((id) =>
       loader.parseAsync(
-        Uint8Array.from(atob(files["mage" + id]), (c) => c.charCodeAt(0))
-          .buffer,
+        Uint8Array.from(atob(files[id]), (c) => c.charCodeAt(0)).buffer,
         "",
       ),
     ),
@@ -896,9 +861,16 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
         wizard(
           scene,
           a,
-          rigs[a.baseType + (a.human || a.i % 2 ? 0 : 3)],
+          rigs[
+            a.warden
+              ? 14 + a.warden
+              : a.human
+                ? (a.rig ?? [1, 0, 2][a.baseType])
+                : Math.max(0, a.i - 1)
+          ],
           a.i === m.i,
           staff,
+          rigs[18 + a.baseType].scene,
         ),
       );
       if (double) {
@@ -1009,7 +981,17 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
         let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
         orbGhost.scale.set(1, 2.6, 1);
       }
+    effects.clock.value = t;
+    function sealFX(x, z, type, radius, color) {
+      const rune = get(effects.plane, colors[type], x, 0.08, z);
+      rune.material = effects.material(type, color || colors[type], true);
+      rune.scale.setScalar(2 * radius);
+    }
+    for (const e of match.fx)
+      if (e.kind === "nova" || e.kind === "reaction")
+        sealFX(e.x, e.z, e.type, e.size * Math.min(1, e.age * 3), e.tint);
     for (let f of match.fields) {
+      sealFX(f.x, f.z, f.type, f.radius, f.tint);
       for (let j = 0; j < (compact ? 8 : 16); j++) {
         let angle =
             (j * tau) / (compact ? 8 : 16) +
@@ -1037,10 +1019,15 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       o.rotation.z = t * 5;
     }
     for (let a of match.shots) {
-      let o = get(orb, colors[a.type], a.x, 1.12, a.z);
-      if (a.type === 1) o.scale.set(0.71, 0.71, 1.15);
-      else if (a.type === 2) o.scale.set(0.26, 0.27, 2);
-      else o.scale.set(0.34, 0.34, 1.6);
+      const o = get(
+        effects.plane,
+        colors[a.type],
+        a.x - a.ax * 0.93,
+        1.12,
+        a.z - a.az * 0.93,
+      );
+      o.material = effects.material(a.type, a.tint || colors[a.type], false);
+      o.scale.set(a.type === 1 ? 1.75 : 1.44, 1, 3.2);
       o.rotation.y = Math.atan2(a.ax, a.az);
     }
     for (let a of match.loot)

@@ -167,7 +167,7 @@ export function paint(c, M, project, pad, mouse) {
     circle(x, y, scale * 3 * (1 - h.left / 1.75), "#ff491ccc", 3 * U, 0.668);
   }
   for (let f of M.fields) {
-    let col = colors[f.type],
+    let col = f.tint || colors[f.type],
       r = f.radius * scale,
       [x, y] = P(f);
     rune(f, r, col, t * 0.62, Math.min(1, f.left * 3));
@@ -229,7 +229,7 @@ export function paint(c, M, project, pad, mouse) {
   }
   for (let s of M.shots) {
     let [x, y] = P(s, 1.12),
-      col = colors[s.type];
+      col = s.tint || colors[s.type];
     let [X, Y] = project(s.x - s.ax * 1.8, 1.12, s.z - s.az * 1.8);
     for (let k = 0; k < 4; k++) {
       let off = (k - 2) * 3;
@@ -450,10 +450,24 @@ export function paint(c, M, project, pad, mouse) {
               : "#ffc15e"
             : "#ff7066",
       );
-  M.events
-    .filter((e) => t - e.t < 3.5)
-    .forEach((e, i) =>
-      txt(e.text, 32, 125 + i * 24, 16, "#ffe6a8", "S", "left"),
+  const newest = M.events.find((e) => t - e.t < 2.5);
+  if (newest) {
+    const width = Math.min(
+      w - 40,
+      Math.max(140, newest.text.length * 8.8 + 24),
+    );
+    panel(w / 2 - width / 2, h - 185, width, 26);
+    txt(newest.text, w / 2, h - 167, 14, "#ffe6a8", "S");
+  }
+  if (m.rune)
+    txt(
+      "RUNE " + (m.remaining ?? m.rune.period),
+      226,
+      101,
+      11,
+      m.rune.tint,
+      "J",
+      "right",
     );
   const col = colors[m.type],
     cx = w / 2,

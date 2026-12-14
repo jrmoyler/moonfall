@@ -15,10 +15,21 @@ await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
-for (const id of ["02", "01", "03", "06", "10", "14"]) {
-  const doc = await io.read(process.argv[2] + "/oath-" + id + "-sorcerer.glb");
+const monsters = ["drake-oath-01", "spider", "wraith-oath-09"];
+for (const id of [
+  ...Array.from({ length: 15 }, (_, i) => String(i + 1).padStart(2, "0")),
+  ...monsters,
+]) {
+  const beast = monsters.includes(id);
+  const doc = await io.read(
+    process.argv[2] +
+      (beast
+        ? "/../creatures/" + id + ".glb"
+        : "/oath-" + id + "-sorcerer.glb"),
+  );
   for (const a of doc.getRoot().listAnimations())
     if (
+      !beast &&
       ![
         "idle_combat",
         "run",
@@ -45,5 +56,5 @@ for (const id of ["02", "01", "03", "06", "10", "14"]) {
     }),
     meshopt({ encoder: MeshoptEncoder, level: "medium" }),
   );
-  await io.write("assets/mage" + id + ".glb", doc);
+  await io.write("assets/" + (beast ? id : "mage" + id) + ".glb", doc);
 }
