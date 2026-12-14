@@ -70,10 +70,20 @@ try {
     const result = await page.evaluate(() => {
       qa.hold(true);
       qa.match.me.charge = 100;
-      const frame = qa.step(6, { invoke: true, ax: 0.88, az: 0.47 }, 1 / 30);
+      const frame = qa.step(
+        6,
+        { invoke: true, fire: true, ax: 0.88, az: 0.47 },
+        1 / 30,
+      );
       const id = qa.match.me.heroId;
       if (!qa.match.me.gesture?.sigil || qa.match.kit[14] !== id)
         throw Error("Missing gesture or discipline " + id);
+      if (
+        !qa.match.shots.some(
+          (s) => s.flightArt === id && s.launchAt <= qa.match.time,
+        )
+      )
+        throw Error("Missing hero projectile " + id);
       qa.hold(false);
       return frame;
     });

@@ -1,3 +1,4 @@
+import { sitePoses } from "./site-poses.js";
 // Arena mechanisms. Batch the cast metal, masonry and luminous inlays per moving part.
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -23,14 +24,16 @@ export function structureModel(id) {
   const root = new T.Group(),
     motion = new T.Group();
   root.name = id;
-  root.add(motion);
+  const assembly = new T.Group();
+  root.add(assembly);
+  assembly.add(motion);
   let group = root;
   const batches = new Map(),
     animations = [];
   function add(g, c, x, y, z, rx = 0, ry = 0, rz = 0) {
     const lit = typeof c === "string";
     const key =
-      (group === root ? 0 : 3) +
+      (group === root ? 0 : group === motion ? 3 : 6) +
       (lit ? 2 : [gold, bronze, iron, silver].includes(c) ? 1 : 0);
     if (!batches.has(key)) batches.set(key, []);
     if (g.index) g = g.toNonIndexed();
@@ -192,6 +195,7 @@ export function structureModel(id) {
       last = p;
     }
   }
+  group = assembly;
   switch (id) {
     case "B01_09":
       disc(cyan, 0.21, 0.53, 0.024);
@@ -734,13 +738,14 @@ export function structureModel(id) {
     const mesh = new T.Mesh(mergeGeometries(pieces), material);
     mesh.castShadow = key % 3 !== 2;
     mesh.receiveShadow = true;
-    (key >= 3 ? motion : root).add(mesh);
+    (key >= 6 ? assembly : key >= 3 ? motion : root).add(mesh);
   }
   batches.clear();
   root.userData.tick = (t, moving = 0, attack = 0) => {
     for (const animate of animations) animate(t, attack);
     glow.color.setScalar(0.91 + 0.09 * sin(t * 3) + attack * 0.45);
   };
+  sitePoses(root, assembly, id);
   root.userData.tick(0);
   return root;
 }

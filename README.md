@@ -24,7 +24,7 @@ On a controller, use LB/RB for heroes, left stick click for Grimoire and right s
 
 Open **Field kit** and select **Enter solo** to bring a specific subject into the arena. Search by name or sheet ID. A chosen boss or wild rival starts ahead of you. A selected site or pickup appears a few steps forward. Walk into range to use it. Familiar, glider and focus selections take effect on entry. Blink deploys the glider again. Focus items float beside the caster and modify combat stats.
 
-**Play as** gives direct control of any of the 24 living forms in scored solo matches. Move, aim and cast as usual. Nova alternates between the two techniques of your chosen boss. Escape or the pause control suspends combat. Replay and travel keep the same form. A finish records placement, mastery and earned moonstones.
+**Play as** gives direct control of any of the 24 living forms in scored solo matches. Move, aim and cast as usual. Boss Nova calls a stronger version of that boss’s illustrated attack. Creature attacks lock their direction during wind-up and resolve on the contact pose. Cover, movement or a stun can interrupt them. Escape or the pause control suspends combat. Replay and travel keep the same form. A finish records placement, mastery and earned moonstones.
 
 | Sheet groups | Independent models | Function |
 | --- | ---: | --- |
@@ -36,21 +36,21 @@ Use **Equip** to save a familiar, glider, focus, condition, bolt, Nova effect an
 
 In a battle, move, cast, blink, use Nova and switch channels in any order. The five actions grant up to 25 Crown and one second of guard once per match. Conditions trigger every fourth successful nonlethal projectile hit, the equipped bolt appears on every primary cast and applies its secondary effect every fourth cast, Nova effects on Nova, and mantles at deployment.
 
-Each of the 154 entries has a Three.js model or effect. **3D model** in the Field Guide shows the arena mesh. Drag to rotate, then switch to **Artwork** to compare the 16 original frames. The meshes are stylized reconstructions. Each uses a pigment ramp and relief sample from its own reference. Run `python patina.py` to regenerate those samples.
+Each of the 154 entries has a Three.js model or effect. **Compare** in the Field Guide shows the original frame beside the corresponding 3D pose. Drag the model to rotate and move the slider to inspect frames 1–16. The guide includes presentation bases and training targets. The arena uses live terrain and opponents. See the [frame comparison and full measurements](docs/frame-audit.md). The meshes are stylized reconstructions. Each uses a pigment ramp and relief sample from its own reference. Run `python patina.py` to regenerate those samples.
 
 The nine heroes have default conditions, projectiles, Novas and mantle passives in solo, Hunt and Forty Nights. The school controls your three inscription bindings. Selecting a hero with a locked affinity keeps your active school. Gear overrides the matching technique without changing your hero. The 27 spell models appear on their actual combat triggers. Daily trials and private rooms retain the chosen appearance with their standardized rules.
 
-| Hero | Condition | Bolt | Nova |
+| Hero | Condition | Signature cast | Nova |
 | --- | --- | --- | --- |
-| Pyromancer | Burn | Pyroblast | Meteor Cataclysm |
-| Cryomancer | Freeze | Ice Lance | Glacial Tempest |
-| Stormweaver | Shock | Chain Lightning | Thunderstorm Tempest |
-| Voidwalker | Silence | Void Rift | Abyssal Singularity |
-| Earthshaper | Venom | Thorn Bramble | Bramble Overgrowth |
-| Chronomancer | Enrage | Chrono Bolt | Temporal Stasis |
-| Necromancer | Drain | Venom Glob | Toxic Miasma |
-| Lightbringer | Shield | Solar Smite | Divine Sanctuary |
-| Windrunner | Stun | Arcane Missiles | Arcane Nova |
+| Pyromancer | Burn | Fireball | Meteor Cataclysm |
+| Cryomancer | Freeze | Glacial Ice Spear | Glacial Tempest |
+| Stormweaver | Shock | Lightning Bolt | Thunderstorm Tempest |
+| Voidwalker | Silence | Abyssal Rift | Abyssal Singularity |
+| Earthshaper | Venom | Bramble Spike | Bramble Overgrowth |
+| Chronomancer | Enrage | Temporal Beam | Temporal Stasis |
+| Necromancer | Drain | Spectral Death | Toxic Miasma |
+| Lightbringer | Shield | Celestial Light | Divine Sanctuary |
+| Windrunner | Stun | Cyclone Blast | Arcane Nova |
 
 ![Forest Elder Ent encounter](docs/field-battle.jpg)
 ![Frost Wyrm in scored solo](docs/live-wyrm.jpg) ![Equipped kit](docs/live-kit.jpg)

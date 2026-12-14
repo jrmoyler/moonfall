@@ -1,3 +1,4 @@
+import {beastAttack} from "./beast-attacks.js";
 import { heroKit } from "./painted-roster.js";
 import { applyKit, cleanKit, imprint } from "./field-kit.js";
 import { sheet } from "./mods.js";
@@ -71,7 +72,7 @@ export function deployment(id) {
         "Shock",
         "Root",
         "Slow",
-        "Rapid shot",
+        "Gear field",
       ][i]
     );
   if (g === 6) return "Blink · " + glide[i];
@@ -221,12 +222,14 @@ function collect(M, s) {
   if (i === 3 || i === 5) p.blink = 0;
   if (i === 4 || i === 8) restore(M, p, 50);
   if (i === 6) p.mods.cdr *= 0.9;
+  s.activated=M.time;
   s.hp = 0;
   M.effect(s.x, s.z, p.type, "loot", 2);
   M.event(s.title + " · " + prizes[i]);
 }
 export function launchGlider(M, p) {
   const i = rank(p.gliderId);
+  p.glideAt = M.time;
   p.didGlide = true;
   p.glideUntil = M.time + (i === 5 ? 1.65 : 1);
   if (i === 0) p.charge = Math.min(100, p.charge + 9);
@@ -264,29 +267,7 @@ export function tickExpedition(M, dt) {
   if (b && t >= f.ready) {
     f.ready = t + (i === 8 ? 1.35 : 2.9);
     f.activated = t;
-    if (i === 0 && !b.guard) {
-      b.burn = 1.3;
-      b.source = p;
-    }
-    if (i === 1) restore(M, p, 5);
-    if (i === 2 && !b.guard) restore(M, p, 3);
-    if (i === 3) p.charge = Math.min(100, p.charge + 6);
-    if (i === 4) p.guard = Math.max(p.guard, 0.4);
-    if (i === 5 && !b.guard) b.stun = Math.max(b.stun, 0.2);
-    if (i === 6 && !b.guard) b.stun = Math.max(b.stun, 0.35);
-    if (i === 7 && !b.guard) b.slow = Math.max(b.slow, 1);
-    M.shots.push({
-      id: ++M.projectile,
-      x: f.x,
-      z: f.z,
-      owner: p,
-      type: i % 3,
-      ax: Math.sin(f.yaw),
-      az: Math.cos(f.yaw),
-      speed: 16,
-      left: 14,
-      damage: i === 5 ? 10 : 6,
-    });
+    beastAttack(M,f,Math.sin(f.yaw),Math.cos(f.yaw),i===5?10:6);
   }
   for (const a of M.mages)
     if (a.hp && a.form) {

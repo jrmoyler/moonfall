@@ -131,6 +131,8 @@ export function crest(index, head, shoulders, chest) {
   const [base, edge, gem] = gilding[index];
   const h = smith(head),
     torso = smith(chest);
+  // The cleric fans the two banks of flight feathers during the invocation.
+  const wings = [];
   if (index === 7) h.ring(0xffdf78, 0, 0.69, 0, 0.36, 0.021, true);
   for (const s of [-1, 1]) {
     const a = smith(shoulders[s < 0 ? 0 : 1]);
@@ -291,7 +293,33 @@ export function crest(index, head, shoulders, chest) {
           );
         }
         break;
-      case 7:
+      case 7: {
+        const root = new T.Group();
+        root.name = "Flight feathers " + s;
+        root.position.set(s * 0.24, 0.2, -0.23);
+        chest.add(root);
+        wings.push({ root, s });
+        const wing = smith(root);
+        for (let i = 0; i < 7; i++) {
+          const x = 1.41 - 0.093 * i,
+            y = 1.43 - 0.231 * i;
+          const edge = -0.14 - 0.028 * i;
+          wing.leaf(
+            i % 2 ? 0xffe6a7 : 0xfff9dd,
+            [s * 0.04, 0.05, -0.11],
+            [s * x * 0.63, 0.19 + y * 0.62, edge],
+            [s * x, y, edge - 0.17],
+            0.132,
+            0.046,
+          );
+          wing.horn(
+            0xffcb69,
+            [s * 0.12, 0.08, -0.084, 0.027],
+            [s * x * 0.65, 0.17 + y * 0.61, edge + 0.038, 0.014],
+            [s * x, y, edge - 0.16, 0.001],
+          );
+        }
+        wing.finish();
         for (let i = 0; i < 4; i++)
           fan(
             i % 2 ? 0xfff0c7 : 0xfffdee,
@@ -307,6 +335,7 @@ export function crest(index, head, shoulders, chest) {
           h.pebble(0xffea90, 0.184 * s, 0.694, z, 0.039, 0.089, 0.04, true);
         }
         break;
+      }
       case 8:
         for (let i = 0; i < 3; i++)
           fan(
@@ -325,4 +354,12 @@ export function crest(index, head, shoulders, chest) {
   if (index === 6) torso.pebble(edge, 0, 0.055, 0.341, 0.067, 0.276, 0.05);
   h.finish();
   torso.finish();
+  return (frame) => {
+    const lift = Math.max(0, 1 - Math.abs(frame - 4) * 0.42);
+    for (const { root, s } of wings) {
+      root.visible = lift > 0.02;
+      root.scale.setScalar(0.3 + 0.7 * lift);
+      root.rotation.set(-0.18, s * (1 - lift) * 0.79, s * (lift - 1) * 0.65);
+    }
+  };
 }

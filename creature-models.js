@@ -587,6 +587,233 @@ function sculpt(id) {
     default:
       throw new RangeError("Unknown creature " + id);
   }
+  // Add moving appendages and spell meshes after the neutral sculpture.
+  // They use the same vertex paint and material as the model.
+  part = joint("release");
+  const rays = (t, y, r, z, n = 9) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n;
+      leaf(
+        t,
+        [0, y, z],
+        [Math.sin(a) * r, y + Math.cos(a) * r, z + 0.1 * (i % 2)],
+        0.048,
+      );
+    }
+  };
+  switch (id) {
+    case "B04_01":
+    case "B04_09":
+      rays(gold, 0.29, 0.52, id === "B04_01" ? 0.93 : 1.1, 11);
+      for (let s of sides)
+        leaf(ivory, [s * 0.19, 0.23, 0.45], [s * 0.36, 0.27, 0.999], 0.048);
+      break;
+    case "B04_02":
+      for (let i = 0; i < 12; i++) {
+        let x = 0.22 * Math.sin(i * 0.54);
+        rod(
+          mint,
+          [x, 0.43, 0.165 * i],
+          [0.22 * Math.sin((i + 1) * 0.54), 0.43, 0.165 * (i + 1)],
+          0.039,
+          0.035,
+        );
+        leaf(
+          0xb2db62,
+          [x, 0.43, 0.165 * i],
+          [x + 0.101, 0.53, 0.165 * i + 0.166],
+          0.036,
+        );
+      }
+      break;
+    case "B04_03":
+      bead(0x5794bb, 0, 0.42, 0, 0.394);
+      for (let i = 0; i < 16; i++)
+        for (const s of sides) {
+          const y = Math.sin((i * Math.PI) / 8),
+            z = Math.cos((i * Math.PI) / 8);
+          leaf(
+            i % 2 ? ice : 0x79c4ef,
+            [s * 0.145, 0.42 + y * 0.26, z * 0.26],
+            [s * 0.252, 0.42 + y * 0.435 - z * 0.211, z * 0.435 + y * 0.211],
+            0.111,
+          );
+        }
+      break;
+    case "B04_04":
+    case "B04_07":
+    case "B05_08": {
+      const c = id === "B04_04" ? 0xff7d14 : id === "B04_07" ? 0x95c748 : ice;
+      for (let i = 0; i < 13; i++) {
+        let x = Math.cos(i * 0.483),
+          z = Math.sin(i * 0.483);
+        leaf(
+          c,
+          [0.356 * x, 0.01, 0.356 * z],
+          [0.89 * x, 0.32 + 0.173 * (i % 3), 0.89 * z],
+          0.089,
+        );
+        bead(
+          c,
+          0.879 * x,
+          0.51 + 0.173 * (i % 3),
+          0.879 * z,
+          0.045,
+          0.072,
+          0.045,
+          0,
+          0,
+        );
+      }
+      break;
+    }
+    case "B04_05":
+      bead(0xe183ff, 0, 0.563, 1.207, 0.19);
+      rays(0xf1cfff, 0.563, 0.482, 1.216);
+      break;
+    case "B04_06":
+      for (let i = 0; i < 4; i++)
+        circle(0xc479fa, 0, 0.471, 0.56 + 0.337 * i, 0.137 + 0.092 * i, 0.016);
+      break;
+    case "B04_08":
+    case "B05_06":
+      for (const s of sides)
+        for (let i = 0; i < 5; i++) {
+          rod(ice, [0, 0.59, 0], [s * 0.32, 0.52, 0.153 * i], 0.034, 0.028);
+          rod(
+            ice,
+            [s * 0.32, 0.52, 0.153 * i],
+            [s * 0.279, 0.429, 0.183 * i],
+            0.028,
+            0.021,
+          );
+          rod(
+            ice,
+            [s * 0.279, 0.429, 0.183 * i],
+            [s * 0.814, 0.06, 0.211 * i],
+            0.021,
+          );
+        }
+      break;
+    case "B05_01":
+    case "B05_02":
+      rays(id === "B05_01" ? 0xff8629 : ivory, 0.562, 0.78, -0.161, 13);
+      circle(gold, 0, 0.444, 0, 0.533, 0.013, Math.PI / 2);
+      break;
+    case "B05_03":
+    case "B05_04":
+      for (let i = 0; i < 3; i++)
+        circle(
+          id === "B05_03" ? 0xda6eff : ice,
+          0,
+          0.17 + 0.26 * i,
+          0,
+          0.677 - 0.095 * i,
+          0.017,
+          Math.PI / 2 + 0.24 * i,
+        );
+      break;
+    case "B05_05":
+      for (let i = 0; i < 6; i++)
+        circle(0x98ffc1, 0, 0.326, 0, 0.773, 0.017, 0, (i * Math.PI) / 6);
+      circle(gold, 0, 0.33, 0, 0.773, 0.018, Math.PI / 2);
+      break;
+    case "B05_07":
+      circle(mint, 0, 0.124, 0, 0.741, 0.024, Math.PI / 2);
+      for (let i = 0; i < 9; i++)
+        for (let j = 0; j < 5; j++) {
+          const x = 0.722 * Math.cos(i * 0.698),
+            z = 0.722 * Math.sin(i * 0.698);
+          leaf(
+            j % 2 ? 0xffabcc : ivory,
+            [x, 0.151, z],
+            [
+              x + 0.103 * Math.sin(j * 1.257),
+              0.224,
+              z + 0.103 * Math.cos(j * 1.257),
+            ],
+            0.043,
+          );
+        }
+      break;
+    case "B05_09":
+      for (let i = 0; i < 3; i++) {
+        let x = 0.49 * Math.cos(i * 2.094),
+          z = 0.49 * Math.sin(i * 2.094);
+        circle(gold, x, 0.074, z, 0.316, 0.031, Math.PI / 2);
+        for (let j = 0; j < 10; j++)
+          rod(
+            gold,
+            [
+              x + 0.24 * Math.cos(j * 0.628),
+              0.074,
+              z + 0.24 * Math.sin(j * 0.628),
+            ],
+            [
+              x + 0.387 * Math.cos(j * 0.628),
+              0.074,
+              z + 0.387 * Math.sin(j * 0.628),
+            ],
+            0.033,
+            0.038,
+          );
+      }
+  }
+  if (id.startsWith("B04")) {
+    // The last wildlife poses leave a cracked carapace, crystals, ash
+    // or loose plumes on the ground after the body has collapsed.
+    const kind = Number(id.slice(-1));
+    const tint = [
+      0x8e7256,
+      0x6aa238,
+      ice,
+      0xff7331,
+      0xb173dc,
+      0x844eb3,
+      0x7a7936,
+      0x81caff,
+      0x756355,
+    ][kind - 1];
+    part = joint("remains");
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.39996,
+        r = 0.13 + 0.038 * i;
+      const x = r * Math.cos(a),
+        z = r * Math.sin(a);
+      if ([2, 3, 7, 8].includes(kind)) {
+        leaf(
+          i % 3 ? tint : ivory,
+          [x, 0.018, z],
+          [x * 1.48, 0.08 + 0.057 * (i % 3), z * 1.48],
+          0.073,
+        );
+      } else if ([4, 5, 6].includes(kind)) {
+        bead(
+          i % 3 ? tint : ink,
+          x,
+          0.091 + 0.103 * (i % 4),
+          z,
+          0.051,
+          0.088,
+          0.051,
+          0,
+          0,
+        );
+        bead(ink, x, 0.023, z, 0.117, 0.026, 0.084, 0, 0);
+      } else
+        bead(
+          i % 3 ? tint : ink,
+          x,
+          0.036,
+          z,
+          0.119,
+          0.063 + 0.016 * (i % 4),
+          0.087,
+          0,
+          0,
+        );
+    }
+  }
   for (const [mesh, parts] of pieces) {
     mesh.geometry.dispose();
     mesh.geometry = mergeGeometries(parts);
@@ -616,35 +843,121 @@ export function creatureModel(id) {
     "B05_07",
   ].includes(id);
   const slime = id === "B04_04";
+  const fx = pose.getObjectByName("release");
+  pose.remove(fx);
+  const remains = pose.getObjectByName("remains");
+  if (remains) {
+    pose.remove(remains);
+    root.add(remains);
+  }
   const scale = 1 / new T.Box3().setFromObject(pose).max.y;
   pose.scale.setScalar(scale);
-  root.userData.tick = (t, moving = 0, attack = 0) => {
+  root.add(fx);
+  const wild = id.startsWith("B04"),
+    kind = Number(id.slice(-1));
+  const roll = id === "B04_03",
+    wyrm = id === "B05_04",
+    turtle = id === "B05_05";
+  const bird = !wild && [1, 2, 9].includes(kind);
+  root.userData.tick = (t, moving = 0, attack = 0, frame) => {
+    const f = Number.isFinite(frame) ? frame : 0,
+      keyed = Number.isFinite(frame);
+    const ramp = (start, end) => T.MathUtils.smoothstep(f, start, end);
+    const wind = keyed ? ramp(1, 4) * (1 - ramp(4, 6)) : attack;
+    const hit = keyed ? ramp(4, 7) * (1 - ramp(7, 10)) : attack;
+    const fall = wild ? ramp(10, 13) : 0,
+      dissolve = wild ? ramp(13, 15) : 0;
     const wave = Math.sin(t * 11),
       breath = Math.sin(t * 3);
-    pose.position.y = flying
-      ? 0.145 + 0.085 * breath
-      : 0.037 * moving * Math.abs(wave);
-    pose.position.z = attack * 0.143;
-    pose.rotation.x = attack * 0.22;
-    const height = 1 + (slime ? 0.108 : 0.017) * breath;
+    const dive = id === "B04_06" || id === "B04_08";
+    const jump = slime ? ramp(3, 5) * (1 - ramp(5, 7)) : 0;
+    const swipe = id === "B04_02" || id === "B04_07";
+    const leap = id === "B05_03" || id === "B05_08";
+    const dash = wild && [1, 3, 9].includes(kind);
+    const curl = roll ? (keyed ? ramp(2, 4) * (1 - ramp(8, 9)) : attack) : 0;
+    const blink = wyrm ? ramp(8, 9) * (1 - ramp(9, 10)) : 0;
+    const turn =
+      keyed && !wild && [2, 4, 6, 7, 9].includes(kind) ? ramp(9, 12) : 0;
+    pose.position.y =
+      (flying ? 0.145 + 0.085 * breath : 0.037 * moving * Math.abs(wave)) *
+        (1 - fall) +
+      0.614 * jump +
+      (dive ? 0.31 * wind - 0.12 * hit : 0) +
+      (bird ? 0.217 * hit : 0) +
+      (leap ? 0.231 * hit : 0) +
+      0.23 * fall;
+    pose.position.z =
+      (dash ? 0.46 : swipe ? 0.19 : leap ? 0.39 : 0.081) * hit - 0.109 * wind;
+    pose.rotation.x =
+      (dive ? 0.46 : swipe ? 0.33 : dash ? -0.22 : leap ? -0.31 : 0.12) * hit +
+      (dash ? 0.21 : -0.177) * wind;
+    pose.rotation.y =
+      (id === "B04_05" ? ramp(1, 5) : turn) * Math.PI * 2 +
+      (swipe ? 0.49 * (wind - hit) : 0);
+    pose.rotation.z =
+      (kind % 2 ? 1 : -1) * fall * (kind === 1 ? Math.PI : 1.49);
+    const height =
+      1 +
+      (slime ? 0.108 : 0.017) * breath +
+      (slime
+        ? 0.468 * jump - 0.29 * wind - 0.421 * hit
+        : leap
+          ? -0.27 * wind
+          : 0);
+    const size =
+      scale * Math.max(0.001, (1 - dissolve) * (1 - blink) * (1 - curl));
     pose.scale.set(
-      scale / Math.sqrt(height),
-      scale * height,
-      scale / Math.sqrt(height),
+      size / Math.sqrt(height),
+      size * height,
+      size / Math.sqrt(height),
     );
+    if (remains) {
+      const scatter = ramp(12, 15);
+      remains.visible = scatter > 0;
+      remains.rotation.y = 0.64 * scatter;
+      remains.scale.setScalar(scale * Math.max(0.001, scatter));
+    }
+    const intensity = roll ? curl : hit;
+    fx.visible = intensity > 0.01;
+    const extent = scale * Math.max(0.001, intensity);
+    fx.scale.setScalar(extent);
+    fx.position.set(0, 0, pose.position.z);
+    fx.rotation.set(0, 0, 0);
+    if (roll) {
+      fx.rotation.x = keyed ? Math.PI * 2 * ramp(3, 8) : t * 9;
+      fx.position.y =
+        0.42 * extent * (1 - Math.cos(fx.rotation.x)) + 0.175 * curl;
+      fx.position.z -= 0.42 * extent * Math.sin(fx.rotation.x);
+    } else if (wild && [2, 5, 6].includes(kind)) {
+      fx.scale.y = scale;
+      fx.scale.x = scale * Math.sqrt(hit);
+    } else if (!wild && [3, 4, 7, 9].includes(kind)) fx.rotation.y = t * 3;
     for (const [i, bone] of pose.children.entries()) {
       const side = bone.name.endsWith("-1") ? -1 : 1;
       if (bone.name.startsWith("step"))
-        bone.rotation.x = side * wave * (moving * 0.59 + (flying ? 0.13 : 0));
+        bone.rotation.x =
+          side *
+          wave *
+          (moving * 0.59 + (flying ? 0.13 : 0) + (dash ? 0.45 * hit : 0));
       if (bone.name.startsWith("arm"))
-        bone.rotation.x = -side * wave * moving * 0.43 - attack * 1.2;
-      if (bone.name.startsWith("wing"))
-        bone.rotation.z = side * wave * (flying ? 0.57 : 0.14 + moving * 0.29);
+        bone.rotation.x =
+          -side * wave * moving * 0.43 -
+          (swipe ? 2.13 * wind + 0.43 * hit : 1.2 * hit);
+      if (bone.name.startsWith("wing")) {
+        bone.rotation.z =
+          side *
+          (wave * (flying ? 0.57 : 0.14 + moving * 0.29) +
+            (bird ? 1.83 * hit : dive ? 0.62 * wind - 0.49 * hit : 0.48 * hit));
+        bone.rotation.y = side * (dive ? 0.91 * hit : bird ? -0.52 * hit : 0);
+      }
       if (bone.name === "tail")
-        bone.rotation.y = Math.sin(t * 5) * (0.29 + moving * 0.21);
+        bone.rotation.y =
+          Math.sin(t * 5) * (0.29 + moving * 0.21) +
+          (wyrm ? 2.17 * wind : leap ? 0.84 * hit : 0);
       if (bone.name === "head") {
         bone.rotation.y = 0.136 * breath;
-        bone.rotation.x = attack * 0.32 + 0.06 * wave;
+        bone.rotation.x = 0.32 * hit + 0.06 * wave - 0.478 * wind;
+        if (turtle) bone.position.z = 0.338 - 0.39 * wind;
       }
       if (bone.name === "bubble") {
         const age = (t * 0.69 + i * 0.39) % 1;
@@ -653,6 +966,8 @@ export function creatureModel(id) {
       }
     }
   };
+  root.userData.frame = (f) =>
+    root.userData.tick(f / 8, 0, 0, T.MathUtils.clamp(f, 0, 15));
   root.userData.tick(0);
   return root;
 }

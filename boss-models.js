@@ -101,7 +101,7 @@ const palettes = {
   B03_03: ["#402637", "#753934", "#231a2a", "#ff5616", "#f79235"],
   B03_04: ["#344977", "#829ab4", "#192841", "#6adfff", "#c8fbff"],
   B03_05: ["#73462d", "#b38250", "#382b22", "#50ff8b", "#d7b97c"],
-  B03_06: ["#342453", "#604073", "#1d152e", "#df53ff", "#d8b48d"],
+  B03_06: ["#524074", "#986cc9", "#291b46", "#cb70ff", "#d8b48d"],
 };
 export function bossModel(id) {
   if (!palettes[id]) throw new RangeError("Unknown boss " + id);
@@ -453,6 +453,28 @@ export function bossModel(id) {
         }
       }
     }
+    if (chimera) {
+      stone(torso, hide, 0, 1.13, 0.06, 0.797, 0.688, 1.19, 0, 0, 1);
+      for (const s of sides) {
+        stone(
+          torso,
+          hide,
+          0.577 * s,
+          1.073,
+          0.511,
+          0.411,
+          0.582,
+          0.451,
+          s * 0.21,
+        );
+        for (let k = 0; k < 4; k++)
+          sweep(torso, k % 2 ? light : hide, [
+            [s * 0.44, 1.24, 0.84 - k * 0.2, 0.184],
+            [s * 0.62, 1.46, 0.65 - k * 0.2, 0.141],
+            [s * 0.71, 1.72, 0.49 - k * 0.2, 0.002],
+          ]);
+      }
+    }
     if (lava)
       for (const s of sides) {
         flare(torso, [
@@ -488,7 +510,62 @@ export function bossModel(id) {
             0.002,
           ],
         ]);
-      if (chimera || lava) {
+      if (chimera) {
+        // The near lion and the horned ram have separate bite lines.
+        for (let k = 0; k < 5; k++) {
+          const height = y + 0.39 - k * 0.182;
+          sweep(head, k === 0 ? light : hide, [
+            [s * 0.149, height, z + 0.038, 0.136],
+            [s * 0.383, height + 0.093, z - 0.067, 0.152],
+            [s * (0.412 + k * 0.061), height + 0.114, z - 0.423, 0.001],
+          ]);
+        }
+        sweep(head, light, [
+          [s * 0.083, y + 0.29, z + 0.138, 0.11],
+          [s * 0.13, y + 0.568, z - 0.191, 0.086],
+          [s * 0.126, y + 0.666, z - 0.388, 0.002],
+        ]);
+        stone(
+          head,
+          hide,
+          0.816 + s * 0.172,
+          y + 0.081,
+          z - 0.051,
+          0.249,
+          0.355,
+          0.388,
+        );
+        stone(head, hide, 0.816, y + 0.012, z + 0.193, 0.251, 0.221, 0.34);
+        stone(head, dark, 0.816, y - 0.119, z + 0.389, 0.177, 0.086, 0.205);
+        stone(
+          head,
+          glow,
+          0.816 + s * 0.16,
+          y + 0.114,
+          z + 0.27,
+          0.056,
+          0.035,
+          0.063,
+        );
+        stone(jaw, hide, 0.816, y - 0.239, z + 0.284, 0.161, 0.101, 0.28);
+        sweep(
+          head,
+          horn,
+          [
+            [0.816 + s * 0.139, y + 0.242, z - 0.032, 0.098],
+            [0.816 + s * 0.223, y + 0.459, z - 0.171, 0.101],
+            [0.816 + s * 0.207, y + 0.478, z - 0.404, 0.069],
+            [0.816 + s * 0.169, y + 0.24, z - 0.497, 0.005],
+          ],
+          9,
+        );
+        sweep(torso, hide, [
+          [s * 0.275, 1.21, 0.444, 0.341],
+          [s * 0.411, 1.166, 1.067, 0.36],
+          [s * 0.415, 1.105, 1.304, 0.267],
+        ]);
+      }
+      if (lava) {
         sweep(
           head,
           horn,
@@ -561,7 +638,7 @@ export function bossModel(id) {
               .clone()
               .lerp(edge, 0.48)
               .add(new V(0, 0.158, 0));
-            tri(wing, dark, wrist, bend, middle);
+            tri(wing, chimera ? light : dark, wrist, bend, middle);
             tri(wing, hide, bend, edge, middle);
           }
         });
@@ -569,10 +646,10 @@ export function bossModel(id) {
           wing.g.rotation.z =
             s *
             ((chimera ? 0.16 : 0.03) * (1 - a) -
-              0.29 * a +
+              (chimera ? 0.11 : 0.29) * a +
               0.159 * Math.sin(t * (3 + 3 * m)));
           wing.g.rotation.y = s * (chimera ? 0.815 - 0.47 * a : 0.372);
-          if (chimera) wing.g.scale.setScalar(0.69 + 0.31 * a);
+          if (chimera) wing.g.scale.setScalar(0.86 + 0.24 * a);
         });
       }
     }
@@ -583,16 +660,199 @@ export function bossModel(id) {
         (lava ? 0.34 : 0.104) + 0.045 * Math.cos(t * 2) + a * 0.73;
     });
   }
+  // Anchor breath to the jaw pivot. Ground eruptions remain independent
+  // of the spine while the attacker transfers weight into the strike.
+  const breath = ice || chimera;
+  const mouth = breath ? torso.g.getObjectByName("skull") : null;
+  const blast = joint(null, "release");
+  if (breath) {
+    if (chimera) {
+      for (let h of [0, 0.816]) {
+        sweep(
+          blast,
+          0xffccff,
+          [
+            [h, 0, 0.41, 0.069],
+            [h, -0.066, 1.04, 0.125],
+            [h, -0.147, 1.83, 0.101],
+            [h, -0.269, 2.292, 0.008],
+          ],
+          7,
+          3.3,
+        );
+        for (let i = 0; i < 7; i++) {
+          const path = [];
+          for (let j = 0; j <= 6; j++) {
+            const a = (i * 2 * Math.PI) / 7 + j * 0.413;
+            const r = 0.067 + j * 0.047;
+            path.push([
+              h + r * Math.cos(a),
+              r * Math.sin(a) - j * 0.043,
+              0.41 + j * (0.265 + 0.039 * (i % 3)),
+              j === 6 ? 0.002 : 0.038 + j * 0.019,
+            ]);
+          }
+          sweep(
+            blast,
+            [
+              0xe795ff, 0x9140d2, 0x45216d, 0xebbaff, 0x8d4bed, 0x502376,
+              0x3d1b57,
+            ][i],
+            path,
+            4,
+            i % 3 === 0 ? 2.5 : 1.34,
+          );
+        }
+      }
+    } else
+      for (let i = 0; i < 7; i++) {
+        const theta = (i * 2 * Math.PI) / 7;
+        const path = [];
+        for (let j = 0; j <= 8; j++) {
+          const r = j * (ice ? 0.059 : 0.044);
+          const angle = theta + j * (ice ? 0.18 : 0.66);
+          path.push([
+            r * Math.cos(angle),
+            r * Math.sin(angle) - j * 0.123,
+            0.49 + j * 0.389,
+            j === 8 ? 0.002 : 0.04 + 0.009 * j,
+          ]);
+        }
+        if (i % 2) flare(blast, path);
+        else sweep(blast, ice ? light : hide, path, 5, 1.4);
+      }
+    if (ice)
+      for (let i = -3; i <= 3; i++) {
+        sweep(blast, horn, [
+          [i * 0.21, -1.42, 3.54, 0.02],
+          [i * 0.236, -1.168, 3.41, 0.151],
+          [i * 0.353, -0.414 + Math.abs(i) * 0.128, 3.8, 0.001],
+        ]);
+      }
+  } else {
+    for (let i = 0; i < 12; i++) {
+      const angle = (i * Math.PI) / 6,
+        x = Math.sin(angle),
+        z = Math.cos(angle);
+      const p = (r, h, w) => [r * x, h, r * z, w];
+      if (ent) {
+        sweep(blast, hide, [
+          p(0.64, 0.08, 0.061),
+          p(1.35, 0.28, 0.155),
+          p(1.99, 0.151, 0.107),
+          p(2.33, 0.81, 0.079),
+          p(2.07, 1.51 + 0.35 * (i % 3), 0.002),
+        ]);
+        flare(blast, [
+          p(1, 0.1, 0.032),
+          p(1.94, 0.24, 0.044),
+          p(2.22, 0.8, 0.021),
+        ]);
+      } else if (storm) {
+        flare(blast, [
+          p(0.18, 2.63, 0.04),
+          p(0.62, 1.33, 0.048),
+          p(0.51, 1.06, 0.04),
+          p(1.33, 0.12, 0.059),
+          p(2.45, 0.28, 0.013),
+        ]);
+      } else {
+        flare(blast, [
+          p(0.41, 0.069, 0.024),
+          p(1.28, 0.142, 0.084),
+          p(2.42, 0.151, 0.002),
+        ]);
+        if (lava) {
+          sweep(blast, light, [
+            p(0.65, 0.067, 0.104),
+            p(1.28, 0.5, 0.17),
+            p(1.5, 1.52 - 0.31 * (i % 4), 0.004),
+          ]);
+        } else {
+          stone(
+            blast,
+            hide,
+            x * 1.918,
+            0.26 + 0.21 * (i % 3),
+            z * 1.918,
+            0.169,
+            0.185,
+            0.172,
+            angle,
+          );
+          sweep(blast, light, [
+            p(1.22, 0.081, 0.229),
+            p(1.64, 0.661 + 0.13 * (i % 2), 0.01),
+          ]);
+        }
+      }
+    }
+  }
   const root = finish();
   root.name = id;
+  blast.g.scale.setScalar(0.0001);
   root.scale.setScalar(3 / new T.Box3().setFromObject(root).getSize(new V()).y);
-  root.userData.tick = (t, m = 0, a = 0) => {
+  if (mouth) mouth.add(blast.g);
+  const skull = torso.g.getObjectByName("skull");
+  const golem = id === "B03_01";
+  const hit = ent ? 6 : ice ? 5 : chimera ? 6 : 7;
+  root.userData.tick = (t, m = 0, a = 0, frame) => {
+    const f = Number.isFinite(frame) ? frame : 0,
+      keyed = Number.isFinite(frame);
+    const rise = (start, end) => T.MathUtils.smoothstep(f, start, end);
+    const wind = keyed ? rise(1, hit - 1) * (1 - rise(hit - 1, hit)) : a;
+    const strike = keyed ? rise(hit - 1, hit) * (1 - rise(9, 12)) : a;
+    const power = keyed ? rise(hit - 1, hit + 1) * (1 - rise(8, 11)) : a;
+    const slam = golem || ent;
+    const dive = storm ? strike : 0;
+    const pitch = slam
+      ? 0.593
+      : lava
+        ? 0.25
+        : storm
+          ? 0.56
+          : ice
+            ? 0.153
+            : 0.049;
     torso.g.position.y =
-      1 + 0.022 * Math.sin(t * 2) + 0.065 * m * Math.abs(Math.cos(6 * t));
-    torso.g.rotation.x = -0.113 * a;
-    torso.g.rotation.y = 0.075 * m * Math.sin(t * 6);
-    for (const motion of motions) motion(t, m, a);
+      1 +
+      0.022 * Math.sin(t * 2) +
+      0.065 * m * Math.abs(Math.cos(6 * t)) +
+      wind * (lava ? 0.193 : 0.081) -
+      strike * (slam ? 0.24 : storm ? 0.48 : 0.031);
+    torso.g.position.z = 0.19 * strike - 0.094 * wind;
+    torso.g.rotation.x = -0.183 * wind + pitch * strike;
+    torso.g.rotation.y =
+      0.075 * m * Math.sin(t * 6) +
+      (chimera ? 0.45 : storm ? 0.82 : 0.097) * wind;
+    torso.g.scale.y = 1 - 0.46 * dive;
+    for (const motion of motions)
+      motion(t, m, slam ? wind : wind * 0.83 + strike);
+    if (slam) {
+      for (const s of sides) {
+        const arm = torso.g.getObjectByName("shoulder" + s);
+        arm.rotation.x += 0.12 * strike;
+        arm.rotation.z -= s * 0.39 * strike;
+        torso.g.getObjectByName("hip" + s).rotation.x -= 0.59 * strike;
+      }
+    }
+    if (chimera) skull.position.x = -0.375;
+    if (breath) {
+      skull.rotation.x += strike * 0.49;
+      skull.rotation.y += strike * 0.12 * Math.sin(t * 6);
+      blast.g.position.set(0, -0.194, 0);
+      blast.g.rotation.z = chimera ? 0.049 * Math.sin(t * 12) : 0;
+      blast.g.scale.set(chimera ? 1 : power, power, Math.sqrt(power));
+    } else {
+      const width = keyed ? 0.6 + 0.55 * rise(hit - 1, 10) : 1;
+      blast.g.scale.set(width, power, width);
+      blast.g.rotation.y = storm ? t * 1.82 : 0;
+    }
+    blast.g.visible = power > 0.008;
+    if (!blast.g.visible) blast.g.scale.setScalar(0.0001);
   };
+  root.userData.frame = (f) =>
+    root.userData.tick(f / 8, 0, 0, T.MathUtils.clamp(f, 0, 15));
   root.userData.tick(0);
   return root;
 }

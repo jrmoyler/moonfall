@@ -41,9 +41,17 @@ for (const { id } of entries) {
     p.x = s.x;
     p.z = s.z;
     p.charge = 100;
+    // A beacon needs two uninterrupted seconds. Keep its activation test
+    // independent of rival displacement and contest timing.
+    if (id === "B17_08")
+      for (const rival of match.mages) if (rival !== p) rival.stun = 2.1;
   }
+  // Hold blink until it can fire. A stunned mage ignores a one-tick tap.
   for (let frame = 0; frame < 185; frame++)
-    match.tick(1 / 60, { fire: true, blink: frame === 140 });
+    match.tick(1 / 60, {
+      fire: true,
+      blink: frame >= 140 && !(p.glideUntil > 2),
+    });
   if (s) assert.ok(s.activated != null || s.hp === 0, id);
   for (const m of match.mages)
     assert.ok([m.hp, m.x, m.z].every(Number.isFinite), id);

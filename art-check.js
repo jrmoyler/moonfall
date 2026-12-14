@@ -69,6 +69,22 @@ try {
       .count()
   )
     throw Error("Uncropped guide image");
+  await p.click("#fieldGuide [data-compare]");
+  await p.waitForSelector(".fgPaper canvas[data-model]");
+  await p.fill("#fieldGuide [data-scrub]", "8");
+  const aligned = await p
+    .locator(".fgPaper canvas")
+    .evaluateAll(
+      (pair) => pair.length === 2 && pair.every((c) => c.dataset.frame === "7"),
+    );
+  if (!aligned) throw Error("Guide pair desynchronized");
+  await p.click("#fieldGuide button[data-model]");
+  if (
+    (await p
+      .locator(".fgPaper canvas[data-model]")
+      .getAttribute("data-frame")) !== "7"
+  )
+    throw Error("Guide model lost selected pose");
   await p.click("#fieldGuide [data-close]");
   await p.click("#library");
   if ((await p.locator("#entries option").count()) !== 722)

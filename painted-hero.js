@@ -1,3 +1,4 @@
+import { samplePose } from "./painted-poses.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { heroById } from "./painted-roster.js";
@@ -588,7 +589,7 @@ export function paintedHero(id) {
       0,
     );
   finish();
-  crest(k, head, shoulders, chest);
+  const accent = crest(k, head, shoulders, chest);
   const focus = relic(k);
   arms[0].hand.add(focus);
   const spark = joint(arms[1].hand, "Invocation", 0.063, -0.368, 0);
@@ -686,6 +687,33 @@ export function paintedHero(id) {
         .rotateZ(u);
     magic.add(new T.Mesh(geo, light));
   }
+  // Spectral skull, orbiting harvest wisps and jaw, strongest on key five.
+  if (k === 6) {
+    const skull = new T.IcosahedronGeometry(0.113, 1).scale(1, 1.16, 0.83);
+    const jaw = new T.BoxGeometry(0.112, 0.081, 0.095).translate(
+      0,
+      -0.091,
+      0.024,
+    );
+    const parts = [skull, jaw.toNonIndexed()];
+    parts.forEach((g) => g.deleteAttribute("uv"));
+    add(mergeGeometries(parts), new T.MeshBasicMaterial({ color: 0x8affdf }));
+    const sockets = [];
+    for (const s of [-1, 1])
+      sockets.push(
+        new T.OctahedronGeometry(0.041)
+          .scale(1, 0.82, 0.55)
+          .rotateZ(0.3 * s)
+          .translate(s * 0.047, 0.003, 0.083),
+      );
+    sockets.push(new T.OctahedronGeometry(0.024).translate(0, -0.049, 0.081));
+    add(mergeGeometries(sockets), new T.MeshBasicMaterial({ color: 0x0e423e }));
+    parts.forEach((g) => g.dispose());
+    jaw.dispose();
+    sockets.forEach((g) => g.dispose());
+  }
+  const pose = new Float32Array(11),
+    rest = new Float32Array(11);
   const score = [
     0, 0.12, 0.31, 0.57, 0.8, 0.94, 1, 0.98, 0.85, 0.67, 0.44, 0.28, 0.17, 0.1,
     0.035, 0,
@@ -699,20 +727,42 @@ export function paintedHero(id) {
     axis = new V(),
     target = new V(),
     rot = new T.Quaternion();
-  function tick(t, move = 0, cast = 0, a = {}) {
+  function tick(t, move = 0, cast = 0, a = {}, frame) {
     const g = a.gesture;
-    const p = g ? (t - g.at) / (g.shape === "bolt" ? 0.29 : 0.48) : 1;
+    const p =
+      frame !== undefined
+        ? frame / 15
+        : g
+          ? (t - g.at) / (g.shape === "bolt" ? 0.29 : 0.48)
+          : cast > 0
+            ? 1 - cast * 0.55
+            : -1;
+    const active = p >= 0 && p <= 1;
+    // After the final sheet key, ease residual recovery back to the opening idle.
+    const progress = active
+      ? p * 15
+      : p > 1
+        ? Math.max(0, 1 - (p - 1) * 6) * 15
+        : 0;
+    samplePose(k, active ? progress : 0, pose);
+    accent(active ? progress : 0);
+    if (!active && progress > 0) {
+      const idle = samplePose(k, 15, rest);
+      for (let i = 0; i < pose.length; i++)
+        pose[i] += ((idle[i] - pose[i]) * progress) / 15;
+    }
     const w = Math.max(cast, sample(p)),
       beat = sin(t * 10) * move;
-    const sweep = k === 1 || k === 4 || k === 6;
+    const dip = pose[8] * (1 - move * 0.75);
     waist.position.y =
-      1.41 +
+      1.41 -
+      dip +
       sin(t * 2) * 0.023 +
       Math.abs(beat) * 0.053 +
       (k === 8 ? 0.08 + 0.047 * sin(t * 3) : 0);
     chest.rotation.set(
-      0.088 * move + 0.17 * w,
-      0.11 * sin(t * 10) * move + (sweep ? 0.58 : -0.37) * w,
+      0.088 * move + pose[7],
+      0.11 * sin(t * 10) * move + pose[6],
       -0.04 * beat,
     );
     head.rotation.set(
@@ -725,17 +775,20 @@ export function paintedHero(id) {
     for (const { leg, shin, s } of legs) {
       leg.rotation.x =
         s * beat * 0.59 -
+        Math.sqrt(dip) * 0.8 -
         0.12 * move +
         s *
           (1 - move) *
           [0.11, 0.13, -0.12, -0.06, 0.15, 0.18, -0.09, 0.06, -0.17][k];
       leg.rotation.z =
         s * [0.05, 0.02, 0.05, 0.03, 0.115, -0.02, 0.024, -0.024, 0.06][k];
-      shin.rotation.x = move * (0.34 + 0.32 * cos(10 * t + (s * PI) / 2));
+      shin.rotation.x =
+        Math.sqrt(dip) * 1.6 +
+        move * (0.34 + 0.32 * cos(10 * t + (s * PI) / 2));
     }
     cape.rotation.set(
       0.16 + 0.31 * move + 0.12 * w + 0.062 * sin(t * 3),
-      0.08 * sin(t * 2),
+      0.08 * sin(t * 2) - 0.48 * pose[6],
       0.085 * sin(t * 2) + 0.055 * move,
     );
     sash.rotation.x = -0.09 - 0.25 * move - 0.067 * sin(t * 3);
@@ -744,15 +797,11 @@ export function paintedHero(id) {
         (tail.rotation.x = 0.12 * beat * (i ? -1 : 1) + 0.05 * sin(t * 2 + i)),
     );
     for (const { arm, elbow, hand, s } of arms) {
-      const primary = sweep ? s === -1 : s === 1;
-      const rise = [
-        -0.42, -0.57, -0.62, -0.29, -0.45, -0.28, -0.44, -0.26, -0.51,
-      ][k];
-      const spread = [0.5, 0.56, 0.53, 0.41, 0.612, 0.51, 0.59, 0.42, 0.56][k];
+      const offset = s < 0 ? 0 : 3;
       target.set(
-        spread + 0.12 * w,
-        (s < 0 ? -0.5 : rise) + 0.045 * sin(3 * t + s) + 0.43 * w,
-        0.41 + 0.081 * s * beat + 0.44 * w * (primary ? 1 : -0.3),
+        pose[offset],
+        pose[offset + 1] + 0.034 * sin(3 * t + s),
+        pose[offset + 2] + 0.081 * s * beat,
       );
       if (g?.sigil && gestures[g.sigil] && p >= 0 && p <= 1) {
         const base = target.clone();
@@ -777,25 +826,27 @@ export function paintedHero(id) {
         .setFromUnitVectors(down, target)
         .premultiply(rot.copy(arm.quaternion).invert());
       hand.quaternion.copy(elbow.quaternion).invert().multiply(rot);
-      if (s < 0)
-        hand.rotateZ(
-          [0.095, 0.067, 0.17, 0.123, 0.019, 0.168, 0.079, 0.103, 0.47][k] +
-            0.38 * w,
-        );
+      if (s < 0) hand.rotateZ(pose[9]);
       else hand.rotateZ(1.99 + 0.43 * w);
     }
-    focus.rotation.x = w * (sweep ? 1.28 : -0.37);
+    focus.rotation.x = k === 1 && active ? 0.18 * w : -0.14 * w;
     focus.userData.tick?.(t, w);
     spark.quaternion
       .copy(arms[1].hand.quaternion)
       .invert()
       .multiply(arms[1].elbow.quaternion.clone().invert())
       .multiply(arms[1].arm.quaternion.clone().invert());
-    spark.scale.setScalar(1 + 0.18 * sin(4 * t) + 0.64 * w);
+    spark.visible = pose[10] > 0.04;
+    spark.scale.setScalar(Math.max(0.01, pose[10]) * (1 + 0.11 * sin(4 * t)));
+    halo.material.uniforms.ink.value.set(color).multiplyScalar(1 + w * 0.65);
+    magic.scale.setScalar(1 + 0.12 * sin(t * 15 + k));
+    if (k === 3 || k === 8) magic.rotation.x = t * 2.2;
+    if (k === 2) magic.rotation.y = sin(t * 63) * 0.67;
     magic.rotation.z =
       k === 0 ? 0.12 * sin(t * 5) : k === 5 ? -0.33 * t : t * 0.86;
     orb.scale.setScalar(k === 5 ? 0.32 : k === 3 ? 0.66 : 1);
     orb.scale.y = k === 0 ? 1.64 : orb.scale.x;
+    if (k === 6) orb.visible = false;
     light.color.set(color).lerp(new T.Color(0xffffff), 0.23 + 0.22 * w);
     sparks.forEach((m, i) => {
       const u = t * 2 + (i * PI) / 3;
@@ -804,9 +855,25 @@ export function paintedHero(id) {
         0.135 * sin(u) + 0.037 * sin(3 * u),
         0.071 * sin(2 * u),
       );
-      m.scale.y = k === 0 ? 2.9 : 1.4;
+      if (k === 6) {
+        const harvest = active
+          ? Math.max(0, 1 - Math.abs(progress - 3.8) / 3.7)
+          : 0;
+        const radius = 0.19 + 0.27 * harvest;
+        m.position.set(
+          radius * cos(u * 1.7 + i),
+          radius * sin(u * 1.7 + i),
+          0.12 * sin(u),
+        );
+        m.rotation.z = u * 1.7 + i;
+      }
+      m.scale.y = k === 0 ? 2.9 : k === 6 ? 2.35 : 1.4;
     });
   }
+  body.userData.frame = (frame) => {
+    const f = Number.isFinite(frame) ? T.MathUtils.clamp(frame, 0, 15) : 0;
+    tick((f / 15) * 0.48, 0, 0, {}, f);
+  };
   body.userData.tick = tick;
   tick(0);
   return body;

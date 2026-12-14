@@ -1,3 +1,4 @@
+import { equipmentActions } from "./equipment-actions.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -33,6 +34,9 @@ export function equipmentModel(id) {
   }[family]?.[n - 1];
   if (!tint) throw new RangeError(id);
   const root = new T.Group(),
+    wings = [],
+    fingers = [],
+    lit = [],
     batches = new Map(),
     animations = [];
   root.name = id;
@@ -43,6 +47,7 @@ export function equipmentModel(id) {
     p.position.set(x, y, z);
     parent = p;
     animations.push((...args) => fn(p, ...args));
+    return p;
   }
   function add(g, c, x, y, z, orientation) {
     if (orientation) g.applyQuaternion(orientation);
@@ -230,11 +235,51 @@ export function equipmentModel(id) {
           const a = (i + 0.5) * 0.091,
             h = 0.82 + 0.16 * cos(a * 10);
           gem(brass, a, 0.644, 0.062, 0.052, 0.067, 0.044);
-          line(ink, [a, 0.638, 0], [a, h, -0.032], 0.049, 0.04);
-          line(bronze, [a, h, -0.032], [a, h + 0.071, -0.08], 0.04, 0.024);
-          ring(tint, a, h - 0.04, -0.029, 0.041, 0.007);
+          const length = h - 0.638;
+          const joint = pivot(a, 0.638, 0, () => {});
+          fingers.push(joint);
+          line(ink, [0, 0, 0], [0, length * 0.57, 0], 0.047, 0.043);
+          line(
+            bronze,
+            [0, length * 0.15, 0],
+            [0, length * 0.44, 0],
+            0.049,
+            0.044,
+          );
+          ring(tint, 0, length * 0.45, 0, 0.044, 0.008);
+          const tip = pivot(0, length * 0.57, 0, () => {});
+          joint.add(tip);
+          joint.userData.tip = tip;
+          line(ink, [0, 0, 0], [0, length * 0.54, 0], 0.041, 0.031);
+          line(
+            bronze,
+            [0, length * 0.26, 0],
+            [0, length * 0.54, 0.005],
+            0.043,
+            0.03,
+          );
+          gem(brass, 0, 0.03, 0.034, 0.035, 0.048, 0.015);
+          parent = root;
         }
-        line(ink, [0.133, 0.465, 0], [0.225, 0.65, -0.035], 0.07, 0.04);
+        egg(tint, 0, 0.529, 0.099, 0.088, 0.09, 0.037);
+        ring(brass, 0, 0.529, 0.103, 0.09, 0.013, 0);
+        for (const s of sides) {
+          path(
+            bronze,
+            [
+              [0.12 * s, 0.06, 0.168],
+              [0.084 * s, 0.24, 0.147],
+              [0.145 * s, 0.38, 0.081],
+            ],
+            0.018,
+          );
+          gem(brass, 0.1 * s, 0.24, 0.145, 0.042, 0.065, 0.018);
+        }
+        const thumb = pivot(0.131, 0.46, 0, () => {});
+        fingers.push(thumb);
+        line(ink, [0, 0, 0], [0.12, 0.115, 0.047], 0.072, 0.046);
+        line(bronze, [0.12, 0.115, 0.047], [0.126, 0.204, 0.081], 0.047, 0.03);
+        parent = root;
         break;
       }
       case 3:
@@ -440,7 +485,8 @@ export function equipmentModel(id) {
           for (const y of [0.163, 0.272, 0.381])
             box(ink, 0, y, s * 0.372, 1.14, 0.01, 0.01);
       }
-      pivot(0, 0.548, -0.36, (g, t, m, a) => (g.rotation.x = -1.33 * a));
+      pivot(0, 0.548, -0.36, (g, t, m, a) => (g.rotation.x = -1.63 * a));
+      box(n === 1 ? 0x551835 : 0x172958, 0, -0.005, 0.36, 1.08, 0.01, 0.63);
       box(shell, 0, 0.057, 0.36, 1.18, 0.114, 0.72);
       add(
         new T.CylinderGeometry(0.36, 0.36, 1.18, 12, 1, false, 0, PI).rotateZ(
@@ -660,6 +706,19 @@ export function equipmentModel(id) {
       for (const z of [-0.795, 0, 0.795]) ring(tint, 0, 0.231, z, 0.119, 0.012);
       return;
     }
+    if (n === 9) {
+      for (const s of sides)
+        for (let i = 0; i < 5; i++) {
+          line(
+            i % 2 ? 0xcc7033 : 0x8c9d39,
+            [s * 0.12, 0.52, -0.33],
+            [s * (0.12 + i * 0.061), 0.6 + i * 0.02, -1.7 + i * 0.14],
+            0.118,
+            0,
+            5,
+          );
+        }
+    }
     egg(body, 0, 0.484, 0, 0.323, 0.309, 0.786);
     egg(trim, 0, 0.39, 0.02, 0.288, 0.233, 0.73);
     egg(leather, 0, 0.746, -0.036, 0.255, 0.115, 0.332);
@@ -674,6 +733,22 @@ export function equipmentModel(id) {
         0.025,
       );
     if (n === 3) {
+      for (const s of sides) {
+        add(
+          new T.TorusGeometry(0.168, 0.029, 6, 16).rotateY(PI / 2),
+          brass,
+          s * 0.321,
+          0.441,
+          0.302,
+        );
+        line(
+          bronze,
+          [s * 0.29, 0.441, 0.302],
+          [s * 0.365, 0.441, 0.302],
+          0.118,
+          0.09,
+        );
+      }
       line(steel, [0, 0.484, 0.374], [0, 0.484, 0.936], 0.35, 0.209, 12);
       line(brass, [0, 0.484, 0.917], [0, 0.484, 0.984], 0.18, 0.156);
       for (const s of sides) {
@@ -702,6 +777,8 @@ export function equipmentModel(id) {
           );
       }
     } else if (n === 5) {
+      for (const s of sides)
+        egg(tint, s * 0.185, 0.544, 0.596, 0.06, 0.038, 0.086);
       for (const s of sides)
         path(
           trim,
@@ -872,6 +949,7 @@ export function equipmentModel(id) {
               (0.108 + 0.198 * m) * sin(t * (n === 3 ? 9 : 4.33)) +
               0.32 * a)),
       );
+      wings.push(parent);
       const membrane = [2, 3, 5, 7].includes(n);
       const wrist = [
         s * 0.829,
@@ -909,7 +987,30 @@ export function equipmentModel(id) {
           ),
         );
         geo.computeVertexNormals();
-        add(geo, trim, 0, 0, 0);
+        add(geo, n === 5 ? 0x405fa5 : trim, 0, 0, 0);
+        for (let j = 0; j < 5; j++) {
+          const p = edge[j];
+          if (n === 5) {
+            for (let k = 1; k < 5; k++) {
+              const a = v(wrist).lerp(v(p), k * 0.18);
+              gem(k % 2 ? tint : ivory, a.x, a.y + 0.036, a.z, 0.027);
+            }
+          } else if (n === 7) {
+            line(
+              tint,
+              p,
+              [p[0] + s * 0.083, p[1] + 0.128, p[2] - 0.166],
+              0.056,
+              0,
+              5,
+            );
+          } else if (n === 2) {
+            line(tint, wrist, p, 0.014, 0.005, 5);
+            gem(0xc084f9, p[0], p[1], p[2], 0.038, 0.065, 0.079);
+          } else {
+            gem(bronze, p[0], p[1], p[2], 0.048);
+          }
+        }
       } else {
         for (let i = 0; i < 13; i++) {
           const f = i / 12,
@@ -917,7 +1018,15 @@ export function equipmentModel(id) {
             y = 0.219 * f,
             z = 0.112 * f;
           line(
-            n === 4 && i % 3 === 1 ? tint : i % 3 === 1 ? body : trim,
+            n === 9
+              ? i % 2
+                ? 0xd77131
+                : 0xb35d2d
+              : n === 4 && i % 3 === 1
+                ? tint
+                : i % 3 === 1
+                  ? body
+                  : trim,
             [s * x, y, z],
             [s * (x + 0.895 * f), y + 0.201 * f, z - 0.785 + 0.493 * f],
             0.145,
@@ -933,6 +1042,17 @@ export function equipmentModel(id) {
             6,
           );
         }
+      }
+      if (n === 9) {
+        for (let j = 0; j < 6; j++)
+          line(
+            0x569943,
+            [s * (0.25 + j * 0.19), 0.15 + j * 0.028, 0],
+            [s * (0.45 + j * 0.205), 0.34 + j * 0.03, -0.22],
+            0.079,
+            0,
+            5,
+          );
       }
       for (let j = 0; j < 3; j++)
         gem(
@@ -951,6 +1071,32 @@ export function equipmentModel(id) {
   if (family === "B13") focus();
   else if (family === "B06") glider();
   else loot();
+  const body = new T.Group();
+  body.name = "Rig";
+  for (const p of [...root.children]) body.add(p);
+  root.add(body);
+  const group = (name) => {
+    const p = new T.Group();
+    p.name = name;
+    parent = p;
+    root.add(p);
+    return p;
+  };
+  const pose = equipmentActions({
+    family,
+    n,
+    group,
+    body,
+    wings,
+    tint,
+    gem,
+    box,
+    path,
+    line,
+    ring,
+    egg,
+    add,
+  });
   for (const [p, batch] of batches)
     for (const [mode, geos] of Object.entries(batch)) {
       const mat =
@@ -972,10 +1118,50 @@ export function equipmentModel(id) {
                 : {}),
             });
       const mesh = new T.Mesh(mergeGeometries(geos), mat);
-      p.add(mesh);
+      if (mode === "lit") lit.push(mat);
+      (p === root ? body : p).add(mesh);
     }
+  let start = -Infinity,
+    previous = 0,
+    last = -Infinity;
+  const duration = family === "B06" ? 1 : family === "B10" ? 1.45 : 0.82;
+  function animate(f, t, m, active) {
+    const lift =
+      n === 3 && family === "B10"
+        ? Math.max(0, Math.min(1, (f - 2) * 1.5, 8 - f))
+        : Math.max(0, Math.min(1, (f - 2) / 3));
+    for (const update of animations) update(t, m, family === "B10" ? lift : 0);
+    for (let j = 0; j < fingers.length; j++) {
+      const spread = [
+        0.3, 0.5, 1, 0.65, 0.88, 0.96, 0.8, 1, 0.73, 0.58, 0.31, 0.18, 0.06,
+        0.11, 0.22, 0.33,
+      ];
+      const k = Math.floor(f),
+        open = spread[k] + (spread[Math.min(k + 1, 15)] - spread[k]) * (f - k);
+      const joint = fingers[j];
+      joint.rotation.z = (1.5 - j) * (0.03 + open * 0.257);
+      joint.rotation.x = (1 - open) * (1.25 - 0.075 * j);
+      if (joint.userData.tip)
+        joint.userData.tip.rotation.x = (1 - open) * 1.43 + 0.12;
+    }
+    const power = pose(f, t, active);
+    for (const mat of lit) mat.emissiveIntensity = 0.43 + power * 1.26;
+  }
   root.userData.tick = (t, m = 0, a = 0) => {
-    for (const update of animations) update(t, m, a);
+    const signal = family === "B06" ? m : a;
+    if (
+      signal > 0 &&
+      (signal > previous + 0.001 || t - last > 0.21 || t < last)
+    )
+      start = t;
+    previous = signal;
+    last = t;
+    const frame = ((t - start) * 15) / duration;
+    animate(frame <= 15 ? frame : 0, t, m, frame <= 15);
+  };
+  root.userData.frame = (frame) => {
+    const f = Math.max(0, Math.min(15, frame));
+    animate(f, (f * duration) / 15, 1, true);
   };
   root.userData.tick(0);
   return root;

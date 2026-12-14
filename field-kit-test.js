@@ -84,13 +84,19 @@ for (const kind of ["warden", "elite", "trial", "hunt"]) {
 }
 const game = new Match(0);
 deploy(game, "B03_01", true);
-game.tick(1 / 60, { nova: true });
-assert.ok(game.hazards.length);
+game.walls = [];
+game.sites = [];
+Object.assign(game.me, { x: 0, z: 0 });
 const victim = game.mages[2];
-Object.assign(victim, { x: game.hazards[0].x, z: game.hazards[0].z });
-game.hazards[0].left = 0;
-game.tick(1 / 60, {});
-assert.ok(game.me.damage >= 25);
+Object.assign(victim, { x: 0, z: 6, guard: 0, stun: 2 });
+game.tick(1 / 60, { nova: true, ax: 0, az: 1 });
+const slam = game.beastQueue.find((q) => q.owner === game.me);
+assert.equal(slam.shape, "slam");
+assert.ok(slam.strong);
+assert.equal(victim.hp, victim.max);
+for (let i = 0; i < 34; i++) game.tick(1 / 60, {});
+assert.ok(game.me.damage >= 20);
+assert.ok(victim.hp < victim.max);
 for (const a of game.mages.slice(1)) {
   a.guard = 0;
   game.hurt(a, 10000, game.me);

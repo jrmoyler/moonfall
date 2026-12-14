@@ -1,6 +1,6 @@
 # The nine playable heroes
 
-Each capture shows a paid inscription triggered in the solo arena. The selected school determines the inscription. The hero determines the default field kit.
+Each capture shows a signature projectile and a paid inscription triggered together in the solo arena. The selected school determines the inscription. The hero determines the default field kit.
 
 ## Pyromancer
 

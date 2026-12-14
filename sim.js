@@ -1,4 +1,6 @@
-import {advance,empower,novaArt,strike} from "./field-kit.js";
+import {heroById} from "./painted-roster.js";
+import {beastAttack,tickAttacks} from "./beast-attacks.js";
+import {advance,empower,novaArt,strike,impactArt} from "./field-kit.js";
 import {tickExpedition,launchGlider} from "./expedition.js";
 import { activate } from "./mastery.js";
 import { inscribe, imprint } from "./inscription.js";
@@ -238,6 +240,13 @@ export class Match {
         }
       };
     const aim = a ? Math.atan2(a.x - m.x, a.z - m.z) : 0;
+    if (m.form?.startsWith("B03")) {
+      const yaw=m.human?m.yaw:aim;
+      beastAttack(this,m,Math.sin(yaw),Math.cos(yaw),power*1.6,true);
+      m.strongUntil=this.time+m.actionDuration;
+      m.cd = Math.max(m.cd,m.actionDuration);
+      return;
+    }
     switch (m.pattern) {
       case "spiral":
         m.burst = {
@@ -686,11 +695,11 @@ export class Match {
   clash() {
     let any = false;
     for (const s of this.shots) {
-      if (s.dead || !s.owner?.human) continue;
+      if (s.dead || s.launchAt>this.time || !s.owner?.human) continue;
       for (const o of this.shots)
         if (
           o !== s &&
-          !o.dead &&
+          !o.dead && !(o.launchAt>this.time) &&
           o.owner !== s.owner &&
           Math.abs(o.x - s.x) < 0.62 &&
           Math.abs(o.z - s.z) < 0.62 &&
@@ -739,6 +748,8 @@ export class Match {
   tick(dt, input = {}) {
     if (this.ended || this.place) return;
     this.time += dt;
+    if(this.spellBursts)this.spellBursts=this.spellBursts.filter(b=>b.start+b.duration>this.time);
+    tickAttacks(this,dt);
     let t = this.time;
     const R = this.rules;
     this.radius = clamp(32 - (t - 9) * 0.36 * R.shrink, 0, 32);
@@ -1041,7 +1052,7 @@ export class Match {
         inscribe(this, m, ax, az, d);
         if (m.countdowns) m.countdowns[m.type] = m.remaining;
       }
-      if (fire && !m.cd && !m.windup) {
+      if (fire && !m.cd && !m.windup && !(m.strongUntil > t)) {
         m.cd =
           spell.cooldown *
           (!m.human ? (1.95 + this.rng()) * R.enemyCast : stat(m, "cdr"));
@@ -1075,21 +1086,29 @@ export class Match {
           this.effect(m.x + ax, m.z + az, m.type, "empower", 1.4);
         }
         const primary=this.shots.at(-1);
-        // The equipped bolt is visible on every launch. Only empowered shots
-        // carry the gameplay imprint and apply its secondary effect.
-        if(m===this.me && this.kit?.[9]) primary.flightArt=this.kit[9];
-        if (m.split) {
-          const shot = primary;
-          for (const angle of [-0.19, 0.19])
-            this.shots.push({
-              ...shot,
-              id: ++this.projectile,
-              ax: ax * Math.cos(angle) - az * Math.sin(angle),
-              az: az * Math.cos(angle) + ax * Math.sin(angle),
-              damage: shot.damage * 0.48,
-            });
+        if (m.form) {
+          this.shots.pop();
+          beastAttack(this,m,ax,az,primary.damage);
+        } else {
+          primary.flightArt = (m===this.me && this.kit?.[9]) || m.heroId;
+          if(m.heroId) {
+            // The projectile leaves the casting hand at the extension key.
+            const key=heroById.get(m.heroId).releaseFrame;
+            primary.launchAt=t+key*.29/15;
+          }
+          if (m.split) {
+            const shot = primary;
+            for (const angle of [-0.19, 0.19])
+              this.shots.push({
+                ...shot,
+                id: ++this.projectile,
+                ax: ax * Math.cos(angle) - az * Math.sin(angle),
+                az: az * Math.cos(angle) + ax * Math.sin(angle),
+                damage: shot.damage * 0.48,
+              });
+          }
+          if(primary.empowered && m===this.me)empower(this,primary);
         }
-        if(primary.empowered && m===this.me)empower(this,primary);
         if (m.rune && !invoke) {
           inscribe(this, m, ax, az, d);
           if (m.countdowns) m.countdowns[m.type] = m.remaining;
@@ -1135,6 +1154,12 @@ export class Match {
         }
     }
     this.shots = this.shots.filter((s) => {
+      if (s.launchAt>t) {
+        if(!s.owner.hp)return false;
+        s.x=s.owner.x;
+        s.z=s.owner.z;
+        return true;
+      }
       let start = [s.x, 0, s.z],
         step = s.speed * dt;
       s.x += s.ax * step;
@@ -1158,6 +1183,7 @@ export class Match {
           return true;
         }
         this.hurt(m, s.damage, s.owner, s.type);
+        impactArt(this,s);
         strike(this,s,m);
         imprint(this, s.owner, m, s.element);
         if (s.pierce > 0) {
@@ -1168,6 +1194,7 @@ export class Match {
         }
       } else if (s.left > 0 && rad(s) < 32) return true;
       this.effect(s.x, s.z, s.type, "impact", 1, s);
+      if(!m || wall)impactArt(this,s);
       this.effect(s.x, s.z, s.type, "ground", 1.5, s);
       this.surface.impact({
         eventId: "spell" + this.seq++,

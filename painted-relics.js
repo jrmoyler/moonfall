@@ -388,7 +388,26 @@ export function relic(index) {
     );
     root.add(mesh);
   }
+  // Tight moving corona around the actual catalyst tip, separate from the
+  // projectile so it remains attached during recoil and recovery.
+  const halo = new T.Mesh(
+    new T.SphereGeometry(0.36, 12, 8),
+    new T.ShaderMaterial({
+      uniforms: { tint: { value: new T.Color(tint) }, power: { value: 0.42 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `varying vec3 n; void main(){ n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec3 n; uniform float power;uniform vec3 tint;void main(){float a=max(0.,normalize(n).z);gl_FragColor=vec4(tint,power*pow(a,5.));}`,
+    }),
+  );
+  halo.position.set(0, h, index === 6 ? 0.131 : 0.075);
+  root.add(halo);
   root.userData.tick = (t, cast = 0) => {
+    const pulse = sin(t * (index === 2 ? 53 : 9) + index);
+    halo.material.uniforms.power.value = 0.27 + 0.09 * pulse + 0.36 * cast;
+    halo.scale.setScalar(0.89 + 0.11 * pulse + 0.46 * cast);
+    if (index === 0) halo.scale.y *= 1.47;
     glow.emissiveIntensity = 0.43 + 0.12 * sin(3 * t + index) + 1.47 * cast;
   };
   return root;

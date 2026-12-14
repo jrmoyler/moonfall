@@ -1,3 +1,4 @@
+import { heroShot } from "./hero-shots.js";
 import { paintedHero } from "./painted-hero.js";
 import { paintModel } from "./patina.js";
 import { spellObject } from "./spell-objects.js";
@@ -64,6 +65,10 @@ function signal(parent, r, color) {
   parent.add(ring);
   return ring;
 }
+function actionFrame(a, t) {
+  const u = (t - a.actionAt) / a.actionDuration;
+  if (u >= 0 && u <= 1) return u * (a.form?.startsWith("B04") ? 10 : 15);
+}
 export function creatureActor(scene, m) {
   const base = new T.Group(),
     body = instantiate(m.form);
@@ -84,10 +89,19 @@ export function creatureActor(scene, m) {
       if (!a.hp) fallen += dt;
       base.visible = fallen < 0.55;
       base.position.set(a.x, 0, a.z);
-      body.rotation.y = a.yaw;
-      body.rotation.z = fallen * 2 + a.hit * 0.6;
-      body.scale.setScalar(scale * Math.max(0.01, 1 - fallen * 1.65));
-      body.userData.tick(t, +a.moving, a.windup ? 1 : Math.min(1, a.cast * 5));
+      const frame = actionFrame(a, t);
+      body.rotation.y = frame != null ? a.actionYaw : a.yaw;
+      const dying = !a.hp && a.form.startsWith("B04");
+      body.rotation.z = dying ? 0 : fallen * 2 + a.hit * 0.6;
+      body.scale.setScalar(
+        dying ? scale : scale * Math.max(0.01, 1 - fallen * 1.65),
+      );
+      body.userData.tick(
+        t,
+        +a.moving,
+        a.windup ? 1 : Math.min(1, a.cast * 5),
+        dying ? 11 + Math.min(4, fallen * 9) : frame,
+      );
       ring.material.color.setHex(
         a.guard
           ? 0x9adfff
@@ -175,11 +189,12 @@ function resonance(layer) {
   };
 }
 export function scenery(scene, M) {
-  if (!M.pet) return;
   const layer = new T.Group();
   scene.add(layer);
-  const resonate = resonance(layer);
+
   const updateSpells = spellLayers(layer, M);
+  if (!M.pet) return { dispose: () => release(layer), update: updateSpells };
+  const resonate = resonance(layer);
   const p = M.me,
     f = M.pet,
     pet = instantiate(f.id),
@@ -207,11 +222,12 @@ export function scenery(scene, M) {
       const bob = Math.sin(t * 2.6);
       pet.visible = focus.visible = !!p.hp;
       pet.position.set(f.x, 0.04, f.z);
-      pet.rotation.y = f.yaw;
+      pet.rotation.y = actionFrame(f, t) != null ? f.actionYaw : f.yaw;
       pet.userData.tick(
         t,
         +p.moving,
         Math.max(0, 1 - (t - (f.activated ?? -1)) * 3),
+        actionFrame(f, t),
       );
       const a = p.yaw;
       focus.position.set(
@@ -225,18 +241,28 @@ export function scenery(scene, M) {
       if (wing.visible) {
         wing.position.set(p.x, 0.04, p.z);
         wing.rotation.y = a;
-        wing.userData.tick(t, 1, 0);
+        wing.userData.frame(
+          15 *
+            Math.min(
+              1,
+              (t - (p.glideAt ?? 0)) / (p.glideUntil - (p.glideAt ?? 0)),
+            ),
+        );
       }
       for (const { s, root, model, ring } of marks) {
+        const age = t - (s.activated ?? -Infinity);
+        const pickup = groupOf(s.id) === 10;
+        ring.visible = s.hp > 0;
         root.visible =
-          s.hp > 0 &&
+          (s.hp > 0 || age < (pickup ? 1.45 : 1)) &&
           Math.abs(p.x - s.x) < w * 0.6 + 4 &&
           Math.abs(p.z - s.z) < h * 0.8 + 5;
         if (!root.visible) continue;
         const pulse = Math.max(0, 1 - (t - (s.activated ?? -1)) * 2);
         ring.material.opacity = s.ready > t ? 0.18 : 0.68 + 0.17 * bob;
         ring.scale.setScalar(1 + 0.34 * pulse);
-        model.userData.tick(t, 0, pulse);
+        if (pickup && age < 1.45) model.userData.frame((age * 15) / 1.45);
+        else model.userData.tick(t, 0, pulse, age);
         root.scale.y =
           Math.abs(s.x - p.x) < 1.45 && s.z - p.z > 0 && s.z - p.z < 3.3
             ? 0.35
@@ -250,20 +276,13 @@ export function scenery(scene, M) {
 // The field layer owns the pooled geometries and releases them on match change.
 function spellLayers(layer, M) {
   const pools = new Map();
-  for (const slot of [8, 9, 12]) {
-    const id = M.kit?.[slot];
-    if (!id) continue;
-    const obj = instantiate(id);
-    obj.visible = false;
-    layer.add(obj);
-    pools.set(id, [obj]);
-  }
   function acquire(id) {
+    if (!pools.has(id)) pools.set(id, []);
     const pool = pools.get(id);
-    if (!pool) return;
     let obj = pool.find((o) => !o.visible);
     if (!obj) {
-      obj = instantiate(id);
+      obj = groupOf(id) === 14 ? heroShot(id) : instantiate(id);
+      obj.name = id;
       layer.add(obj);
       pool.push(obj);
     }
@@ -277,13 +296,17 @@ function spellLayers(layer, M) {
     for (const pool of pools.values())
       for (const actor of pool) actor.visible = false;
     for (const shot of M.shots) {
-      if (!shot.flightArt) continue;
+      if (!shot.flightArt || shot.launchAt > t) continue;
       const obj = acquire(shot.flightArt);
       if (!obj) continue;
-      obj.position.set(shot.x, 1.12, shot.z);
+      obj.position.set(
+        shot.x,
+        shot.flightArt === "B14_05" ? 0.45 : 1.32,
+        shot.z,
+      );
       obj.rotation.y = Math.atan2(shot.ax, shot.az);
       obj.scale.setScalar(shot.imprint ? 1 : 0.72);
-      obj.userData.tick(t, 1, 0);
+      obj.userData.tick(t - (shot.launchAt ?? 0), 1, 0);
     }
     for (const event of M.spellBursts || []) {
       const age = t - event.start,
@@ -293,7 +316,11 @@ function spellLayers(layer, M) {
       if (!obj) continue;
       const anchor = M.mages[event.follow] || event;
       const impact = event.yaw != null;
-      obj.position.set(anchor.x, impact ? 1.12 : 0.06, anchor.z);
+      obj.position.set(
+        anchor.x,
+        impact ? (event.id === "B14_05" ? 0.45 : 1.32) : 0.06,
+        anchor.z,
+      );
       obj.rotation.y = event.yaw ?? 0;
       const fade = Math.min(1, (1 - u) * 4);
       if (event.reach) {

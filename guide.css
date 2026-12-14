@@ -103,7 +103,7 @@
   height: 100%;
   object-fit: contain;
 }
-#fieldGuide .fgPaper.magnify canvas {
+#fieldGuide .fgPaper.magnify .fgPanels {
   width: 175%;
   height: 175%;
 }
@@ -263,5 +263,66 @@
   }
   #fieldGuide strong {
     display: none;
+  }
+}
+
+#fieldGuide .fgPanels {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  gap: 6px;
+}
+#fieldGuide .fgPanels canvas {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+#fieldGuide .fgTimeline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #0d1928;
+  border-top: 1px solid #a08b6433;
+}
+#fieldGuide .fgTimeline input {
+  flex: 1;
+  accent-color: #e7bb69;
+  touch-action: pan-y;
+}
+#fieldGuide [data-position] {
+  white-space: nowrap;
+  color: #8affdf;
+  font: 0.88em J;
+}
+#fieldGuide [aria-pressed="true"] {
+  color: #8affdf;
+  border-color: #479981;
+}
+@media (max-width: 700px) and (min-height: 471px) {
+  #fieldGuide .fgPanels {
+    flex-direction: column;
+  }
+  #fieldGuide .fgTimeline {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  #fieldGuide .fgTimeline button {
+    flex: 1 0 28%;
+    font-size: 12px;
+  }
+  #fieldGuide .fgTimeline input {
+    flex: 1 0 70%;
+    min-height: 28px;
+  }
+}
+@media (max-height: 470px) {
+  #fieldGuide .fgTimeline {
+    font-size: 12px;
+    gap: 3px;
+    padding: 2px;
+  }
+  #fieldGuide .fgBar:last-child button {
+    min-height: 29px;
+    padding: 2px;
   }
 }

@@ -1,3 +1,4 @@
+import { heroById } from "./painted-roster.js";
 import { slots, cleanKit, titleOf } from "./field-kit.js";
 import { deployment, groupOf } from "./expedition.js";
 import { frameRect, shadeCorners } from "./plates.js";
@@ -85,6 +86,7 @@ export function armory({ getKit, setKit, inspect, defaults }) {
       b.setAttribute("aria-pressed", slot === g);
       b.querySelector("em").textContent =
         titleOf(kit[g]) ||
+        (g === 9 && heroById.get(defaults?.()[14])?.technique) ||
         titleOf(defaults?.()[g]) ||
         ([5, 6, 13].includes(g) ? "Random" : "Empty");
     });

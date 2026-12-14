@@ -1,7 +1,8 @@
+import { referenceYaw } from "./frame-audit-fit.js";
 import { armory } from "./armory.js";
 import { slots, cleanKit, titleOf } from "./field-kit.js";
 import { deployment, beast, groupOf } from "./expedition.js";
-import { frameRect, shadeCorners } from "./plates.js";
+import { frameRect } from "./plates.js";
 import sheets from "./sheets.json";
 
 export function fieldGuide(enter, inspect3D, defaults) {
@@ -23,9 +24,16 @@ export function fieldGuide(enter, inspect3D, defaults) {
       <div class="fgList"></div>
       <div class="fgPaper" tabindex="0"></div>
     </div>
+    <div class="fgTimeline">
+      <button data-model data-emblem="hero">3D model</button>
+      <button data-compare data-emblem="map" aria-pressed="false">Compare</button>
+      <button data-play>Play</button>
+      <input type="range" aria-label="Animation frame" min="1" max="16" step="1" value="1" data-scrub>
+      <span data-position>01 / 16</span>
+    </div>
     <div class="fgBar">
       <button data-prev>Previous</button><output></output>
-      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-model data-emblem="hero">3D model</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
+      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-zoom>Zoom</button><button data-next>Next</button>
     </div>`;
   document.body.append(dialog);
   const find = (sel) => dialog.querySelector(sel);
@@ -103,15 +111,15 @@ export function fieldGuide(enter, inspect3D, defaults) {
   deploy.onclick = () => launch(false);
   form.onclick = () => launch(true);
   // Keep the source image detached, even while loading, pausing and zooming.
-  const toggle = find("[data-model]");
-  let in3D = false;
-  toggle.onclick = () => {
-    in3D = !in3D;
-    if (!in3D) inspect3D(null, null);
-    show(current, false);
-  };
-  let timer,
-    drawNext,
+  const toggle = find("[data-model]"),
+    compare = find("[data-compare]"),
+    slider = find("[data-scrub]"),
+    counter = find("[data-position]");
+  let mode = "art",
+    frame = 0,
+    angle = 0.28,
+    draw,
+    timer,
     request = 0;
   let autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function stop() {
@@ -120,17 +128,33 @@ export function fieldGuide(enter, inspect3D, defaults) {
     play.textContent = "Play";
   }
   function resume() {
-    if (timer || !drawNext || !dialog.open) return;
-    timer = setInterval(drawNext, 100);
+    if (timer || !draw || !dialog.open) return;
+    timer = setInterval(() => {
+      frame = (frame + 1) % 16;
+      draw();
+    }, 100);
     play.textContent = "Pause";
   }
+  function switchMode(next) {
+    if (next === "art") inspect3D(null, null);
+    mode = next;
+    show(current, false);
+  }
+  toggle.onclick = () => switchMode(mode === "model" ? "art" : "model");
+  compare.onclick = () => switchMode(mode === "compare" ? "art" : "compare");
+  slider.oninput = () => {
+    autoplay = false;
+    stop();
+    frame = Number(slider.value) - 1;
+    draw?.();
+  };
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     stop();
-    if (in3D) inspect3D(null, null);
-    in3D = false;
+    if (mode !== "art") inspect3D(null, null);
+    mode = "art";
     request++;
-    drawNext = null;
+    draw = null;
     paper.replaceChildren();
   });
   play.onclick = () => {
@@ -139,29 +163,63 @@ export function fieldGuide(enter, inspect3D, defaults) {
     else stop();
   };
   function animate(art, sheet) {
-    const canvas = document.createElement("canvas");
-    const [, , w, h] = frameRect(sheet, 0);
-    canvas.width = w;
-    canvas.height = h;
-    canvas.setAttribute("aria-label", sheet.title + " animation");
-    const ctx = canvas.getContext("2d");
-    let frame = 0;
-    drawNext = () => {
-      ctx.drawImage(art, ...frameRect(sheet, frame), 0, 0, w, h);
-      shadeCorners(ctx);
-      canvas.dataset.frame = frame;
-      frame = (frame + 1) % 16;
+    const panels = document.createElement("div");
+    panels.className = "fgPanels";
+    let paint, render;
+    if (art) {
+      const canvas = document.createElement("canvas");
+      const [, , w, h] = frameRect(sheet, 0);
+      canvas.width = w;
+      canvas.height = h;
+      canvas.setAttribute("aria-label", sheet.title + " artwork");
+      const ctx = canvas.getContext("2d");
+      paint = () => {
+        ctx.drawImage(art, ...frameRect(sheet, frame), 0, 0, w, h);
+        canvas.dataset.frame = frame;
+      };
+      panels.append(canvas);
+    }
+    if (mode !== "art") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 448;
+      canvas.style.cssText =
+        "cursor:grab;pointer-events:auto;touch-action:none";
+      canvas.setAttribute("aria-label", sheet.title + " · drag to rotate");
+      render = () => inspect3D(canvas, sheet.id, angle, frame);
+      canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+      canvas.onpointermove = (e) => {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          angle -= e.movementX * 0.014;
+          render();
+        }
+      };
+      panels.append(canvas);
+    }
+    draw = () => {
+      paint?.();
+      render?.();
+      slider.value = frame + 1;
+      counter.textContent = String(frame + 1).padStart(2, "0") + " / 16";
     };
-    drawNext();
-    paper.replaceChildren(canvas);
-    play.disabled = false;
+    paper.replaceChildren(panels);
+    draw();
+    play.disabled = slider.disabled = false;
     if (autoplay) resume();
   }
   function show(sheet, scroll = true) {
     stop();
     const token = ++request;
-    drawNext = null;
-    play.disabled = true;
+    draw = null;
+    play.disabled = slider.disabled = true;
+    if (scroll) {
+      frame = 0;
+      angle = referenceYaw(sheet?.id);
+    }
+    if (!sheet && mode !== "art") inspect3D(null, null);
+    paper.dataset.mode = mode;
+    toggle.textContent = mode === "model" ? "Artwork" : "3D model";
+    compare.setAttribute("aria-pressed", String(mode === "compare"));
     current = sheet;
     binding();
     const index = results.indexOf(sheet);
@@ -176,7 +234,7 @@ export function fieldGuide(enter, inspect3D, defaults) {
     paper.replaceChildren();
     paper.classList.remove("magnify");
     find("[data-zoom]").textContent = "Zoom";
-    for (const key of ["prev", "next", "zoom", "model"])
+    for (const key of ["prev", "next", "zoom", "model", "compare"])
       find("[data-" + key + "]").disabled = !sheet;
     find("output").textContent = sheet
       ? `${index + 1} / ${results.length} · ${sheet.title}`
@@ -192,34 +250,7 @@ export function fieldGuide(enter, inspect3D, defaults) {
       form.title = "Solo royale · Earn mastery and moonstones";
     }
     if (!sheet) return;
-    toggle.textContent = in3D ? "Artwork" : "3D model";
-    if (in3D) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 448;
-      canvas.style.cssText =
-        "cursor:grab;pointer-events:auto;touch-action:none";
-      canvas.setAttribute("aria-label", sheet.title + " · drag to rotate");
-      let angle = 0.28,
-        t = 0.2;
-      const render = () => inspect3D(canvas, sheet.id, angle, t);
-      drawNext = () => {
-        t += 0.1;
-        render();
-      };
-      canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
-      canvas.onpointermove = (e) => {
-        if (canvas.hasPointerCapture(e.pointerId)) {
-          angle -= e.movementX * 0.014;
-          render();
-        }
-      };
-      paper.replaceChildren(canvas);
-      play.disabled = false;
-      render();
-      if (autoplay) resume();
-      return;
-    }
+    if (mode === "model") return animate(null, sheet);
     const art = new Image();
     paper.textContent = "Loading " + sheet.title + "…";
     art.onerror = () => {
@@ -289,7 +320,12 @@ export function fieldGuide(enter, inspect3D, defaults) {
   };
   dialog.onkeydown = (e) => {
     e.stopPropagation();
-    if (e.target === search || e.target === category || e.target === preview)
+    if (
+      e.target === slider ||
+      e.target === search ||
+      e.target === category ||
+      e.target === preview
+    )
       return;
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();

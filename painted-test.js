@@ -22,10 +22,10 @@ for (const h of heroes) {
   deploy(m);
   for (const [slot, id] of Object.entries(heroKit(h.id)))
     assert.equal(m.kit[slot], id);
-  m.tick(1/60,{fire:true,ax:1,az:0});
-  const opening=m.shots.find(s=>s.owner===p);
-  assert.equal(opening.flightArt,m.kit[9]);
-  assert.equal(opening.imprint,undefined);
+  m.tick(1 / 60, { fire: true, ax: 1, az: 0 });
+  const opening = m.shots.find((s) => s.owner === p);
+  assert.equal(opening.flightArt, h.id);
+  assert.equal(opening.imprint, undefined);
   const actor = heroActor(scene, p);
   assert.equal(actor.body.name, h.id);
   const hands = [-1, 1].map((s) => actor.body.getObjectByName("Hand" + s));
