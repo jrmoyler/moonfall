@@ -6,6 +6,38 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Forty Nights
+
+![Choosing a path on night one](docs/nights-map.jpg)
+
+Choose **Forty Nights** on the title screen, or press N (Menu on a controller), to start a five-act odyssey. Each act ends with its Warden. Before every night, choose one of two or three paths:
+
+| Path | What happens | Reward |
+|---|---|---|
+| Skirmish | A full royale with one goal: reach the final few, defeat rivals, trigger reactions, claim seals, survive or deal damage | Embers |
+| Trial | The same, with two mutators | Embers and a relic from two |
+| Elite | Two lesser Wardens share the arena. Slay both | Embers and a relic from three |
+| Shrine | No fight. Mend a moon, take a random relic, gain embers or trade a moon for a legendary choice | One gift |
+| Vault | No fight. Spend embers on relics, a spare moon or a new stock | Purchases |
+| Warden | The act's Warden, with four to seven techniques | Embers and a rare or legendary relic |
+
+The night ends as soon as you finish its goal. Falling before then costs a moon, and the same night returns with the same paths. Losing every moon ends the odyssey. Each new act restores one moon. The run is saved after every night, so **Continue** resumes it later.
+
+![The Ashkeeper winding up at night eight](docs/nights-warden.jpg)
+
+- **8 Wardens.** Ashkeeper, Hoarfrost Oracle, Cinder Matriarch, Gloam Sovereign and Selene Unbound guard the five acts. Nightweaver, Eclipse Regent and The Hollow Moon join them as Elites. Their techniques are radial volleys, spirals, barrages, fans, starbursts, meteor rings, eclipse rings, Crown fields and lunges. The HUD names each one during its wind-up.
+- **40 relics.** 18 common, 14 rare and 8 legendary. They cover damage, cast speed, vitality, criticals, piercing bolts, lifesteal, thorns, extra Storm chains, longer Crowns, a bigger Nova, dodging, eclipse resistance and the four Eclipse Hunt relics.
+- **20 mutators.** Glass Moon, Starfall, Stormfront, Drought, Bloodlust, Meteor Tempest, rival buffs and handicaps. Act four always adds Starfall. Act five adds Stormfront and one more.
+- **Ascension 0 to 10.** Finishing Forty Nights unlocks the next level. Each one adds a rule, such as tougher rivals, one fewer moon, a faster circle or a mutator on every fight. At Ascension 10, Selene calls lightning.
+
+## Observatory and feats
+
+![Observatory talents](docs/nights-observatory.jpg)
+
+Every solo match earns **moonstones** for kills, reactions, placement, wins and cleared goals. Wardens, acts and feats pay more. Spend them in the **Observatory** (O) across 12 talents with 41 ranks. Eight change combat in quick play, Eclipse Hunt and Forty Nights. Four improve Forty Nights runs only. Daily trials and private rooms ignore talents, so scores stay comparable.
+
+**Feats** (K) lists 40 achievements with lifetime totals for matches, kills, reactions, damage, nights and Wardens slain.
+
 ## Grimoire
 
 ![Fifteen sorcerers in the three school outfits](docs/roster.webp)
@@ -92,6 +124,8 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Play / confirm | Enter | A |
 | Eclipse Hunt | H | RT on title |
 | Choose relic | Up/down then Enter | D-pad up/down then A |
+| Forty Nights | N | Menu on title |
+| Observatory / Feats | O / K | Pointer |
 | Daily trial | T | X on title |
 | Private room on server | P | LT on title |
 | Guide | How to play | Y on title |

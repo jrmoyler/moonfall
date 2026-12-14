@@ -51,6 +51,24 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 #modes button{font-size:.86em;padding:.4em .8em;letter-spacing:.025em}
 #modes button+button{border-left:1px solid #edd09359}
 #hunt{color:#91eee2}
+#nights{color:#ffd88f;font-weight:600}
+#meta{display:flex;justify-content:center;align-items:center;gap:.4em;margin-top:.35em;font-size:.82em}
+#meta button{padding:.3em .7em;color:#c9d9ff;border:1px solid #c9d9ff33}
+#stones{font:.86em J;color:#ffe3a6;letter-spacing:.08em}
+article.wide{width:min(56em,96vw)}
+article.wide #copy{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.5em;text-align:left}
+article.wide #copy .status{grid-column:1/-1}
+.gift em{display:block;font:normal .78em J;letter-spacing:.06em;color:#9fd8e8;margin-top:.35em}
+.gift .tier1{color:#9ec7ff}.gift .tier2{color:#ffb347}
+.gift[data-off]{opacity:.45}
+.gift .kind{float:right;font:.72em J;letter-spacing:.14em;color:#e9c98a;text-transform:uppercase}
+.status{font:.82em J;letter-spacing:.06em;color:#e8d4a8;margin:.2em 0 .6em;line-height:1.7}
+.status b{color:#fff2cf;font-weight:500}
+.feat{border:1px solid #2d3a4e;padding:.55em .7em;font-size:.82em;line-height:1.35;color:#8796ab}
+.feat strong{display:block;font:1.05em C;color:#6d7b90}
+.feat.got{border-color:#c9a76488;color:#d9e6f2;background:#14233a}
+.feat.got strong{color:#ffe19c}
+.toast{color:#9dffb8}
 #guide{display:inline-block;font:inherit;margin:0 0 0 .6em}
 #touch #tp{top:1.8%;right:23%;width:36px;height:36px}
 #touch button{background:radial-gradient(circle at 50% 15%,#35546acc,#05132ade 72%);box-shadow:0 0 0 3px #04102199,inset 0 0 0 3px #07142788}
@@ -121,7 +139,7 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button><button id="guide">How to play</button></header>
 <div id="home"><h1>Moonfall</h1><div class="tag">The Last Magus</div>
-<div id="schools"></div><p id="desc"></p><button id="library">Grimoire · 722</button><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm" aria-live="polite"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div id="modes"><button id="hunt" disabled>Eclipse Hunt</button><button id="daily">Daily trial</button><button id="online" hidden>Private room</button></div></div>
+<div id="schools"></div><p id="desc"></p><button id="library">Grimoire · 722</button><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm" aria-live="polite"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div id="modes"><button id="nights" disabled>Forty Nights</button><button id="hunt" disabled>Eclipse Hunt</button><button id="daily">Daily trial</button><button id="online" hidden>Private room</button></div><div id="meta"><button id="observatory">Observatory</button><button id="feats">Feats</button><span id="stones"></span></div></div>
 <footer><span>Solo royale &nbsp; / &nbsp; 16 mages</span><span id="record"></span></footer></div>
 <div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp">II</button></div>
 <div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Title screen</button></article></div>

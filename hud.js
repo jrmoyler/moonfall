@@ -276,7 +276,22 @@ export function paint(c, M, project, pad, mouse) {
           3 * U,
           0.668,
         );
-        txt("VOLLEY", x, y - 26 * U, 15 * U, "#ffac87");
+        txt(
+          {
+            spiral: "SPIRAL",
+            stream: "BARRAGE",
+            fan: "FAN",
+            cross: "STARBURST",
+            meteors: "METEORS",
+            ring: "ECLIPSE RING",
+            field: "CROWN",
+            blink: "LUNGE",
+          }[a.pattern] || "VOLLEY",
+          x,
+          y - 26 * U,
+          15 * U,
+          "#ffac87",
+        );
       }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
@@ -371,6 +386,28 @@ export function paint(c, M, project, pad, mouse) {
   const clock = portrait ? 162 : 0;
   if (M.round)
     txt("HUNT  " + M.round + " / 3", w / 2, clock + 87, 14, "#ffe2a3");
+  else if (M.banner) {
+    txt(M.banner, w / 2, clock + 87, 14, "#ffe2a3");
+    if (M.objective && M.progress) {
+      const done = Math.min(1, M.progress());
+      txt(
+        M.objective.label.toUpperCase() + "   " + Math.floor(done * 100) + "%",
+        w / 2,
+        clock + 109,
+        12,
+        done >= 1 ? "#9dffb8" : "#b9f3ff",
+        "J",
+      );
+      line(
+        w / 2 - 90,
+        clock + 118,
+        w / 2 - 90 + 180 * done,
+        clock + 118,
+        2,
+        "#9ef4ffcc",
+      );
+    }
+  }
   panel(23, 23, 222, 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
@@ -436,9 +473,10 @@ export function paint(c, M, project, pad, mouse) {
       w - 40,
       Math.max(140, newest.text.length * 8.8 + 24),
     );
-    const eventY = m.rune && (m.echo || m.rune.shape==="rain") ? clock + 102 : h - 185;
+    const eventY =
+      m.rune && (m.echo || m.rune.shape === "rain") ? clock + 102 : h - 185;
     panel(w / 2 - width / 2, eventY, width, 26);
-    txt(newest.text, w / 2, eventY+18, 14, "#ffe6a8", "S");
+    txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune)
     txt(
@@ -553,7 +591,10 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
+  if (
+    t < 5 &&
+    !(m.rune && m.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
+  )
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"

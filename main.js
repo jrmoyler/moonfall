@@ -4,6 +4,35 @@ const book = grimoire((canvas, rig, angle) =>
   view?.portrait(canvas, rig, school, angle),
 );
 import { Hunt } from "./hunt.js";
+import {
+  Odyssey,
+  ACTS,
+  KINDS,
+  NIGHTS,
+  TIERS,
+  ASCENSIONS,
+  relic,
+  mutator,
+} from "./odyssey.js";
+import { Ledger, TALENTS, FEATS, talentCost } from "./ledger.js";
+import { sheet } from "./mods.js";
+const ledger = new Ledger();
+let run = null,
+  nightNode = null,
+  vault = null,
+  items = [],
+  listHead = "",
+  listChange = null;
+const LISTS = new Set([
+  "draft",
+  "map",
+  "shrine",
+  "vault",
+  "relicdraft",
+  "observatory",
+  "ascend",
+  "nights",
+]);
 let hunt,
   selection = 0;
 const invite = new URLSearchParams(location.search).get("room")?.toUpperCase();
@@ -117,6 +146,8 @@ function disconnect() {
 }
 function home() {
   hunt = null;
+  nightNode = null;
+  $("overlay").querySelector("article").classList.remove("wide");
   disconnect();
   trial = "";
   $("again").disabled = false;
@@ -125,6 +156,7 @@ function home() {
   $("menu").hidden = false;
   $("overlay").hidden = $("touch").hidden = true;
   $("record").textContent = wins + " victories  /  " + played + " matches";
+  $("stones").textContent = "◆ " + ledger.stones;
   select(school);
 }
 home();
@@ -143,13 +175,19 @@ function overlay(type, sub, title, copy, action) {
   for (let [k, v] of Object.entries({ sub, title, copy, again: action }))
     $(k).innerHTML = v;
   $("back").hidden = type === "guide";
+  // Enter must confirm this screen, not re-press the menu button behind it.
+  if (!$("overlay").contains(document.activeElement))
+    document.activeElement?.blur?.();
+  $("overlay")
+    .querySelector("article")
+    .classList.toggle("wide", type === "observatory" || type === "feats");
 }
 function help() {
   overlay(
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
+    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
@@ -169,7 +207,7 @@ function randomDay(seed) {
   let v = Number(seed.replaceAll("-", ""));
   return () => (v = (v * 16807) % 2147483647) / 2147483647;
 }
-function start(daily = false, run = null) {
+function start(daily = false, chase = null, night = null) {
   if (!view) return;
   try {
     ctx ??= new AudioContext();
@@ -178,13 +216,18 @@ function start(daily = false, run = null) {
   trial = daily ? "daily" : "";
   day = new Date().toISOString().slice(0, 10);
   let random = daily ? randomDay(day) : Math.random;
-  hunt = run;
-  match = hunt
-    ? hunt.enter()
-    : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+  hunt = chase;
+  nightNode = night;
+  match = night
+    ? run.enter(night, ledger.combatMods())
+    : hunt
+      ? hunt.enter()
+      : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+  // Observatory talents apply to solo play and Hunts, never to scored trials.
+  if (!daily && !night) match.setup({ mods: sheet(ledger.combatMods()) });
   if (!daily && book.rig >= 0) match.me.rig = book.rig;
   if (!daily && book.rune) match.me.rune = book.rune;
-  match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
+  if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   resume();
   tone(147, 294, 0.9);
@@ -220,6 +263,14 @@ function end() {
   try {
     localStorage.setItem("moonfall1", JSON.stringify([wins, played]));
   } catch {}
+  const progress = online
+    ? null
+    : ledger.record(
+        match,
+        nightNode ? "night" : hunt ? "hunt" : trial ? "daily" : "quick",
+        match.me.baseType ?? school,
+      );
+  if (nightNode) return endNight(progress);
   let win = match.place === 1;
   let score =
       match.me.kills * 100 +
@@ -266,6 +317,7 @@ function end() {
       return;
     }
   }
+  if (progress) extra += rewards(progress);
   const wasOnline = online;
   disconnect();
   overlay(
@@ -312,6 +364,409 @@ function drawRelics() {
         }),
     );
 }
+// ─── Forty Nights, Observatory and Feats ───────────────────────────────────
+const esc = (t) =>
+  String(t).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+function redraw() {
+  if (mode === "draft") drawRelics();
+  else drawList();
+}
+function drawList() {
+  if (!items.length) return;
+  selection = (selection + items.length) % items.length;
+  $("copy").innerHTML =
+    listHead +
+    items
+      .map(
+        (it, i) =>
+          `<button class="gift" aria-pressed="${i === selection}"${it.off ? " data-off" : ""}>${it.html}</button>`,
+      )
+      .join("");
+  $("copy")
+    .querySelectorAll("button.gift")
+    .forEach(
+      (button, i) =>
+        (button.onclick = (e) => {
+          e.stopPropagation();
+          if (selection === i && e.detail !== 1) return $("again").click();
+          selection = i;
+          drawList();
+        }),
+    );
+  $("copy")
+    .querySelectorAll("button.gift")
+    [selection]?.scrollIntoView?.({ block: "nearest" });
+  listChange?.(items[selection]);
+}
+function list(type, sub, title, entries, action, head = "", change = null) {
+  overlay(type, sub, title, "", action);
+  items = entries;
+  listHead = head;
+  listChange = change;
+  selection = 0;
+  drawList();
+}
+function rewards(p) {
+  let out = "<br><span class=toast>+" + p.stones + " moonstones</span>";
+  for (const f of p.feats)
+    out +=
+      "<br><span class=toast>Feat · " +
+      esc(f.name) +
+      "  +" +
+      f.reward +
+      "</span>";
+  return out;
+}
+const moonRow = (r) =>
+  "●".repeat(Math.max(0, r.moons)) +
+  "○".repeat(Math.max(0, r.maxMoons - r.moons));
+function status() {
+  const relics = run.relics.map((id) => relic(id)?.name).filter(Boolean);
+  return (
+    `<div class=status><b>${moonRow(run)}</b> moons &nbsp;·&nbsp; <b>${run.embers}</b> embers &nbsp;·&nbsp; ` +
+    `Ascension <b>${run.ascension}</b> &nbsp;·&nbsp; ${["Frost", "Ember", "Storm"][run.school]}` +
+    (relics.length
+      ? `<br>${relics.length} relics · ${esc(relics.join(", "))}`
+      : "<br>No relics yet") +
+    "</div>"
+  );
+}
+function nodeHTML(n) {
+  const k = KINDS[n.kind];
+  const muts = n.mutators.map((id) => mutator(id)?.name).filter(Boolean);
+  return (
+    `<span class=kind>${k.name}</span><strong>${n.objective ? esc(n.objective.label) : k.name}</strong>` +
+    (n.objective ? arenas[n.arena].name + " · " : "") +
+    esc(k.text) +
+    (muts.length ? `<em>${esc(muts.join(" · "))}</em>` : "")
+  );
+}
+const relicHTML = (r, extra = "") =>
+  `<span class=kind>${TIERS[r.tier]}${extra}</span><strong class="tier${r.tier}">${esc(r.name)}</strong>${esc(r.text)}`;
+function saveRun() {
+  ledger.saveRun(run && !run.done ? run : null);
+}
+function newRun(ascension) {
+  run = new Odyssey({ school, ascension, talents: ledger.runTalents() });
+  saveRun();
+  showMap();
+}
+function showNights() {
+  const saved = ledger.data.run;
+  if (saved && !saved.done) {
+    const r = Odyssey.restore(saved);
+    return list(
+      "nights",
+      "Forty Nights",
+      "The eclipse remembers",
+      [
+        {
+          id: "continue",
+          html: `<strong>Continue · Night ${r.night} of ${NIGHTS}</strong>${esc(ACTS[r.act].name)} · ${moonRow(r)} · ${r.embers} embers · ${r.relics.length} relics`,
+        },
+        {
+          id: "new",
+          html: "<strong>Begin a new odyssey</strong>Abandons the saved run.",
+        },
+      ],
+      "Choose",
+    );
+  }
+  showAscend();
+}
+function showAscend() {
+  const top = ledger.life.unlocked;
+  if (!top) return newRun(0);
+  list(
+    "ascend",
+    "Forty Nights",
+    "Choose an Ascension",
+    ASCENSIONS.slice(0, top + 1).map((text, i) => ({
+      id: i,
+      html: `<strong>Ascension ${i}</strong>${esc(i ? "Adds: " + text : text)}`,
+    })),
+    "Begin",
+    "<p>Each level keeps every rule beneath it.</p>",
+  );
+  selection = top;
+  drawList();
+}
+function showMap() {
+  nightNode = null;
+  if (run.done) return runOver();
+  const act = ACTS[run.act];
+  list(
+    "map",
+    "Night " +
+      run.night +
+      " / " +
+      NIGHTS +
+      " · Act " +
+      (run.act + 1) +
+      " · " +
+      act.name,
+    run.step === NIGHTS / ACTS.length ? "The Warden waits" : "Choose your path",
+    run.options().map((n) => ({ node: n, html: nodeHTML(n) })),
+    "Begin night",
+    status(),
+    (it) =>
+      ($("again").textContent =
+        it.node.kind === "shrine"
+          ? "Visit shrine"
+          : it.node.kind === "vault"
+            ? "Enter vault"
+            : "Begin night"),
+  );
+}
+function showDraft(draft, sub, title, note = "") {
+  if (!draft?.length) return showMap();
+  list(
+    "relicdraft",
+    sub,
+    title,
+    draft.map((r) => ({ id: r.id, html: relicHTML(r) })),
+    "Take relic",
+    note,
+  );
+}
+function showShrine() {
+  list(
+    "shrine",
+    "Night " + run.night + " · Shrine",
+    "Kneel at the shrine",
+    run.shrine().map((g) => ({
+      id: g.id,
+      html: `<strong>${esc(g.name)}</strong>${esc(g.text)}`,
+    })),
+    "Accept gift",
+    status(),
+  );
+}
+function showVault(keep) {
+  if (!keep) vault = { rolls: 0, stock: run.stock(0) };
+  const entries = vault.stock
+    .filter((r) => !run.relics.includes(r.id))
+    .map((r) => ({
+      item: r,
+      off: run.embers < r.price,
+      html: relicHTML(r, " · " + r.price),
+    }));
+  entries.push(
+    {
+      item: "moon",
+      off: run.embers < run.moonPrice,
+      html: `<span class=kind>${run.moonPrice}</span><strong>A spare moon</strong>Survive one more failed night.`,
+    },
+    {
+      item: "reroll",
+      off: run.embers < 20,
+      html: "<span class=kind>20</span><strong>Turn the stock</strong>Draw four new relics.",
+    },
+    {
+      item: "leave",
+      html: "<strong>Leave the vault</strong>Continue to the next night.",
+    },
+  );
+  const at = keep ? selection : 0;
+  list(
+    "vault",
+    "Night " + run.night + " · Vault",
+    "The ember vault",
+    entries,
+    "Buy",
+    status(),
+    (it) =>
+      ($("again").textContent =
+        it.item === "leave"
+          ? "Leave vault"
+          : it.off
+            ? "Not enough embers"
+            : "Buy"),
+  );
+  selection = Math.min(at, entries.length - 1);
+  drawList();
+}
+function endNight(progress) {
+  const node = nightNode;
+  nightNode = null;
+  const res = run.resolve(node, match);
+  const more = ledger.recordNight(run, node, res);
+  saveRun();
+  progress.stones += more.stones;
+  progress.feats.push(...more.feats);
+  const me = match.me;
+  const lines =
+    `${esc(node.objective.label)} · ${res.cleared ? "complete" : "failed"}<br>` +
+    `Placement ${match.place} / 16 · ${me.kills} kills · ${me.combo} reactions<br>` +
+    `<span class=toast>+${res.embers} embers</span>` +
+    (res.wardens.length ? `<br>Slain · ${esc(res.wardens.join(", "))}` : "") +
+    (res.lostMoon ? `<br>A moon fades. ${run.moons} remain.` : "") +
+    rewards(progress);
+  tone(res.cleared ? 220 : 180, res.cleared ? 880 : 40, 1.4, 0.15);
+  if (run.done) return runOver(lines);
+  if (res.draft?.length)
+    return showDraft(
+      res.draft,
+      "Night cleared",
+      "Claim a relic",
+      "<p>" + lines + "</p>",
+    );
+  overlay(
+    "nightresult",
+    "Night " + node.night + " · " + KINDS[node.kind].name,
+    res.cleared ? "Night cleared" : "The night holds",
+    lines +
+      (res.cleared
+        ? ""
+        : "<br><br>The same night returns. Choose a path again."),
+    "Continue",
+  );
+}
+function runOver(lines = "") {
+  const won = run.won;
+  overlay(
+    "runover",
+    "Forty Nights · Ascension " + run.ascension,
+    won ? "The eclipse is broken" : "The eclipse claims you",
+    (lines ? lines + "<br><br>" : "") +
+      `Reached night ${run.night} · ${run.slain.length} Wardens slain · ${run.relics.length} relics<br>` +
+      `Odyssey score <b>${run.score}</b>` +
+      (won && run.ascension < 10
+        ? `<br>Ascension ${run.ascension + 1} unlocked.`
+        : ""),
+    "New odyssey",
+  );
+  ledger.saveRun(null);
+}
+function showObservatory(note = "") {
+  list(
+    "observatory",
+    "Observatory · ◆ " + ledger.stones + " moonstones",
+    "Constellations",
+    TALENTS.map((t) => {
+      const r = ledger.rank(t.id),
+        max = r >= t.ranks,
+        cost = talentCost(t, r);
+      return {
+        talent: t,
+        cost,
+        max,
+        off: max || ledger.stones < cost,
+        html: `<span class=kind>${max ? "Complete" : "◆ " + cost}</span><strong>${esc(t.name)} · ${r}/${t.ranks}</strong>${esc(t.text)} per rank`,
+      };
+    }),
+    "Buy rank",
+    `<div class=status>Earn moonstones in every solo mode. Talents apply to quick play, Eclipse Hunt and Forty Nights, never to daily trials or private rooms.${note}</div>`,
+    (it) =>
+      ($("again").textContent = it.max
+        ? "Complete"
+        : ledger.stones < it.cost
+          ? "Need ◆ " + it.cost
+          : "Buy rank · ◆ " + it.cost),
+  );
+}
+function showFeats() {
+  const got = FEATS.filter((f) => ledger.data.feats[f.id]).length,
+    L = ledger.life;
+  overlay(
+    "feats",
+    "Feats · " + got + " / " + FEATS.length,
+    "The Codex",
+    `<div class=status>${L.matches} matches · ${L.wins} victories · ${L.kills} kills · ${L.combos} reactions · ${L.damage} damage<br>` +
+      `${L.nights} nights cleared · ${L.wardens.length} / 8 Wardens slain · ${L.odysseys} odysseys · ◆ ${L.stonesEarned} earned</div>` +
+      FEATS.map(
+        (f) =>
+          `<div class="feat${ledger.data.feats[f.id] ? " got" : ""}"><strong>${esc(f.name)}</strong>${esc(f.text)} · ◆ ${f.reward}</div>`,
+      ).join(""),
+    "Return",
+  );
+}
+// Primary button for every Forty Nights screen. Returns true when handled.
+function nightAction() {
+  const it = items[selection];
+  if (mode === "nights") {
+    if (it.id === "continue") {
+      run = Odyssey.restore(ledger.data.run);
+      run.talents = ledger.runTalents();
+      return (showMap(), true);
+    }
+    return (showAscend(), true);
+  }
+  if (mode === "ascend") return (newRun(it.id), true);
+  if (mode === "map") {
+    const n = it.node;
+    if (n.kind === "shrine") return (showShrine(), true);
+    if (n.kind === "vault") return (showVault(), true);
+    return (start(false, null, n), true);
+  }
+  if (mode === "shrine") {
+    const draft = run.pray(it.id);
+    ledger.recordNight(
+      run,
+      { kind: "shrine", act: run.act },
+      { cleared: true },
+    );
+    saveRun();
+    if (draft?.length)
+      showDraft(draft, "Blood pact", "Choose a legendary relic");
+    else showMap();
+    return true;
+  }
+  if (mode === "relicdraft") {
+    run.take(it.id);
+    ledger.check({ kind: "run", run });
+    saveRun();
+    return (showMap(), true);
+  }
+  if (mode === "vault") {
+    if (it.item === "leave") {
+      run.leaveVault();
+      ledger.recordNight(
+        run,
+        { kind: "vault", act: run.act },
+        { cleared: true },
+      );
+      saveRun();
+      return (showMap(), true);
+    }
+    if (it.off) return true;
+    if (run.buy(it.item)) {
+      tone(660, 990, 0.3);
+      if (it.item === "reroll") vault.stock = run.stock(++vault.rolls);
+      ledger.check({ kind: "run", run });
+      saveRun();
+    }
+    return (showVault(true), true);
+  }
+  if (mode === "nightresult") return (showMap(), true);
+  if (mode === "runover") return (showAscend(), true);
+  if (mode === "observatory") {
+    if (!it.off && ledger.buy(it.talent.id)) {
+      tone(523, 1046, 0.4);
+      const feats = ledger.check({ kind: "meta" });
+      ledger.save();
+      const at = selection;
+      showObservatory(
+        feats
+          .map((f) => "<br><span class=toast>Feat · " + esc(f.name) + "</span>")
+          .join(""),
+      );
+      selection = at;
+      drawList();
+      $("stones").textContent = "◆ " + ledger.stones;
+    }
+    return true;
+  }
+  if (mode === "feats") return (home(), true);
+  return false;
+}
+$("nights").onclick = () => view && showNights();
+$("observatory").onclick = () => showObservatory();
+$("feats").onclick = showFeats;
+
 $("hunt").onclick = () => start(false, new Hunt(arena, school));
 $("start").onclick = () => start();
 $("daily").onclick = () => start(true);
@@ -492,6 +947,7 @@ $("again").onclick = () => {
     hunt.gifts.push(hunt.choices[selection]);
     return start(false, hunt);
   }
+  if (nightAction()) return;
   if (mode === "end")
     return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
   if (mode === "guide" || mode === "finished") home();
@@ -520,9 +976,12 @@ onkeydown = (e) => {
     if (e.code === "Space") pending.blink = true;
     if (e.code === "KeyF") pending.fire = true;
   }
-  if (mode === "draft" && ["ArrowUp", "ArrowDown"].includes(e.code)) {
-    selection += e.code === "ArrowUp" ? -1 : 1;
-    drawRelics();
+  if (
+    LISTS.has(mode) &&
+    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)
+  ) {
+    selection += ["ArrowUp", "ArrowLeft"].includes(e.code) ? -1 : 1;
+    redraw();
   }
   if (e.code === "Escape")
     !["live", "paused", "leave"].includes(mode) ? home() : pause();
@@ -536,6 +995,9 @@ onkeydown = (e) => {
     if (e.code === "ArrowUp") choose(arena - 1);
     if (e.code === "ArrowDown") choose(arena + 1);
     if (e.code === "KeyH") $("hunt").click();
+    if (e.code === "KeyN") $("nights").click();
+    if (e.code === "KeyO") $("observatory").click();
+    if (e.code === "KeyK") $("feats").click();
     if (e.code === "KeyT") start(true);
     if (e.code === "ArrowRight") select(school + 1);
     if (e.code === "ArrowLeft") select(school - 1);
@@ -664,10 +1126,11 @@ function frame(now) {
       else if (hit(3)) help();
       else if (hit(2)) start(true);
       else if (hit(8)) quality(!compact);
+      else if (hit(9)) $("nights").click();
     }
-    if (mode === "draft" && (hit(12) || hit(13))) {
-      selection += hit(12) ? -1 : 1;
-      drawRelics();
+    if (LISTS.has(mode) && (hit(12) || hit(13) || hit(14) || hit(15))) {
+      selection += hit(12) || hit(14) ? -1 : 1;
+      redraw();
     }
     if (mode === "room") {
       const input = $("joincode");
@@ -687,7 +1150,7 @@ function frame(now) {
       if (hit(6)) pending.crown = true;
     }
     if (hit(0)) confirmAction();
-    if (hit(9)) pause();
+    if (hit(9) && mode !== "home") pause();
     if (hit(1) && mode !== "live") home();
     previous = pad.buttons.map((a) => a.pressed);
     if (mode === "home") {
@@ -695,7 +1158,7 @@ function frame(now) {
       $("online").textContent = "LT · Room";
     }
     if (mode === "home" && !$("guide").textContent.startsWith("LB/"))
-      $("guide").textContent = "LB/RB School · A Play · Y Guide";
+      $("guide").textContent = "LB/RB School · A Play · Menu Nights · Y Guide";
   }
   if (mode === "live") {
     let W = Math.round(
@@ -800,7 +1263,7 @@ makeWorld($("world"))
     view = v;
     if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
-    $("start").disabled = $("hunt").disabled = false;
+    $("start").disabled = $("hunt").disabled = $("nights").disabled = false;
     $("start").textContent = "Enter the arena";
     requestAnimationFrame(frame);
   })
@@ -846,6 +1309,15 @@ if (__TEST__)
     },
     get match() {
       return match;
+    },
+    get run() {
+      return run;
+    },
+    ledger,
+    save: saveRun,
+    pick(i) {
+      selection = i;
+      redraw();
     },
     get mode() {
       return mode;
