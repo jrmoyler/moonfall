@@ -17,12 +17,35 @@ article{max-height:94vh;overflow:auto;touch-action:pan-y;width:min(32em,94vw);pa
 [hidden]{display:none!important}#hud{pointer-events:none}#touch{pointer-events:none;z-index:4}#touch button{pointer-events:auto;border:1px solid #ffe6a7;background:#0d163dd9;position:absolute;bottom:14%;right:4%;border-radius:50%;width:4.8em;height:4.8em;padding:0}#touch #tn{right:16%;bottom:9%}#touch #tb{bottom:36%}#touch #tp{top:4%;right:42%;width:3em;height:3em}#stick{position:absolute;width:22vh;height:22vh;border-radius:50%;border:1px solid #fff7;background:#101a3077;bottom:10%;left:6%}
 @media(max-aspect-ratio:1/1){#menu{padding:0;justify-content:center;background-position:70% center}#home{width:90vw;background:#06101ec9;padding:7vw 2vw}h1{font-size:13vw}#schools{margin:3vh 0 1em}footer{font-size:9px}#touch #tn{right:24%}}
 @media(max-height:550px){body{font-size:12px}#schools{margin:2vh 0 .6em}#schools canvas{width:2.8em;height:2.8em}.primary{margin:.75em auto .2em}article{font-size:11px;padding:1em}header{top:3%}footer{bottom:3%}}
+
+#schools{margin:3.5vh auto .7em}
+#choice{display:flex;align-items:center;justify-content:center;gap:1em;margin-top:2.5vh;color:#ffdf9d}
+#realm{width:10.4em;font:1.16em C}
+#choice button{font:1.6em C;padding:0 .5em}
+#detail{font-size:.82em;color:#bfd4e0}
+#guide,#online,#daily{display:inline-block;padding:.55em .7em;font-size:.82em;color:#f9e3b5}
+#options{margin-left:auto}
+#touch #ts{left:4%;bottom:40%}
+#touch #tr{right:16%;bottom:31%;color:#ffe7a4}
+#joincode{font:1.3em J;letter-spacing:.22em;width:11em;padding:.6em;background:#040e19;color:#ffde99;border:1px solid #9e8758;text-align:center;user-select:text;touch-action:auto;text-transform:uppercase}
+article p{margin:.7em auto}article button:disabled{opacity:.5}
+#online[hidden]{display:none}
+#menu{background-position:60% center}
+@media(max-height:550px){#schools{margin:1.5vh auto .4em}#choice{margin-top:1.5vh}footer{bottom:3%;font-size:.72em}#home{width:43vw}#detail{font-size:.8em}#home h1{font-size:10vh}#home .primary{margin:.6em auto .3em}#home #schools canvas{height:2.5em;width:2.5em}header{font-size:.73em}#guide,#online,#daily{padding:.5em .45em}}
+@media(max-aspect-ratio:1/1){#home{width:94vw}#touch #tr{right:26%}#touch #ts{bottom:44%}header{font-size:.62em}}
+header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
+#home button:disabled{opacity:.58;pointer-events:none}
+#guide,#online,#daily{font-family:S}
+#menu:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 74% 33%,#90faff19,transparent 22%);animation:breathe 4s ease-in-out infinite alternate}
+@keyframes breathe{0%{opacity:.1}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#menu:before{animation:none}}
+@media(max-height:450px){footer{display:none}#home{margin-top:3vh}#schools{margin:.7vh auto .2em}#schools button{padding:.3em .45em}#choice{margin-top:.6vh}}
 </style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
-<div id="menu"><header><span>Collective AI Inc.</span><button id="audio">Sound on</button></header>
+<div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button></header>
 <div id="home"><h1>Moonfall</h1><div class="tag">The Last Magus</div>
-<div id="schools"></div><p id="desc"></p><button class="primary" id="start" disabled>Awakening…</button><button id="guide">How to play</button></div>
+<div id="schools"></div><p id="desc"></p><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div><button id="daily">Daily trial</button><button id="online" hidden>Private room</button><button id="guide">How to play</button></div></div>
 <footer><span>Solo royale &nbsp; / &nbsp; 16 mages</span><span id="record"></span></footer></div>
-<div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="tp">II</button></div>
+<div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp">II</button></div>
 <div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Title screen</button></article></div>
 <script>/*CODE*/</script></body></html>

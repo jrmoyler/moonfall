@@ -1,4 +1,6 @@
-import { Match, spells, colors } from "./sim.js";
+import { MotionBuffer } from "./interpolate.js";
+let motion = new MotionBuffer();
+import { Match, spells, colors, arenas, crowns } from "./sim.js";
 import { makeWorld } from "./world.js";
 import { paint, sigil } from "./hud.js";
 import { files } from "./resources.js";
@@ -67,7 +69,47 @@ for (let i = 0; i < 3; i++) {
   b.onclick = () => select(i);
   $("schools").append(b);
 }
+let arena = 0,
+  compact = false,
+  online = false,
+  ws = null,
+  lobby = null,
+  lastSent = 0,
+  trial = "",
+  day = "",
+  netPrev = null;
+function choose(n) {
+  arena = (n + 3) % 3;
+  $("realm").textContent = arenas[arena].name;
+  $("detail").textContent = arenas[arena].detail;
+}
+$("prev").onclick = () => choose(arena - 1);
+$("next").onclick = () => choose(arena + 1);
+function quality(low) {
+  compact = low;
+  $("options").textContent = low ? "Quality · Deck" : "Quality · High";
+  try {
+    localStorage.setItem("moonfall.low", String(low));
+  } catch {}
+}
+$("options").onclick = () => quality(!compact);
+try {
+  quality(localStorage.getItem("moonfall.low") === "true");
+} catch {}
+choose(0);
+function disconnect() {
+  const old = ws;
+  ws = null;
+  online = false;
+  lobby = null;
+  netPrev = null;
+  old?.close();
+}
 function home() {
+  disconnect();
+  trial = "";
+  $("again").disabled = false;
+  $("guide").textContent = "How to play";
   mode = "home";
   $("menu").hidden = false;
   $("overlay").hidden = $("touch").hidden = true;
@@ -76,7 +118,11 @@ function home() {
 }
 home();
 function overlay(type, sub, title, copy, action) {
+  if (online && type === "leave" && ws.readyState === 1)
+    ws.send(JSON.stringify({ type: "input" }));
   mode = type;
+  $("again").disabled = false;
+  held.clear();
   $("overlay").hidden = false;
   $("touch").hidden = true;
   firing = false;
@@ -92,31 +138,56 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Defeat 15 AI mages. The pink eclipse drains life outside its edge. Green shards restore health. Gold raises spell damage. Break pillars to expose rivals.<br><br>Move with WASD or the left stick. Aim with the mouse or right stick. Hold left click or RT to cast. With no aim, RT or F tracks the closest rival.<br><br>Space / B blinks through danger and leaves a two-second echo that copies your shots. E / X unleashes a nova that repels rivals, clears enemy shots and shields you briefly. Hit a burning, slowed or charged-ground rival with Nova for bonus damage. Esc / Menu pauses.<br><br>Touch the left side to move. Hold Cast to auto-aim.",
+    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
 function resume() {
   pending = {};
   mode = "live";
+  $("home")
+    .querySelectorAll("button")
+    .forEach((b) => b.blur());
   $("overlay").hidden = $("menu").hidden = true;
   $("touch").hidden = !touch || !!pad;
   mouse = null;
   last = performance.now();
   debt = 0;
 }
-function start() {
+function randomDay(seed) {
+  let v = Number(seed.replaceAll("-", ""));
+  return () => (v = (v * 16807) % 2147483647) / 2147483647;
+}
+function start(daily = false) {
   if (!view) return;
   try {
     ctx ??= new AudioContext();
     ctx.resume();
   } catch {}
-  match = new Match(school);
+  trial = daily ? "daily" : "";
+  day = new Date().toISOString().slice(0, 10);
+  let random = daily ? randomDay(day) : Math.random;
+  match = new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+  match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
+
   resume();
   tone(147, 294, 0.9);
   tone(220, 440, 0.86);
 }
 function pause() {
+  if (online) {
+    if (mode === "live")
+      overlay(
+        "leave",
+        "Live match",
+        "Leave arena?",
+        "Other players keep fighting. Leaving gives your mage to an AI rival.",
+        "Keep playing",
+      );
+    else if (mode === "leave") resume();
+    return;
+  }
+
   if (mode === "live")
     overlay(
       "paused",
@@ -134,6 +205,25 @@ function end() {
     localStorage.setItem("moonfall1", JSON.stringify([wins, played]));
   } catch {}
   let win = match.place === 1;
+  let score =
+      match.me.kills * 100 +
+      Math.floor(match.me.damage) +
+      match.me.combo * 40 +
+      (16 - match.place) * 60,
+    extra = "";
+  if (trial) {
+    let best = score;
+    try {
+      best = Math.max(
+        score,
+        Number(localStorage.getItem("moonfall.day." + day) || 0),
+      );
+      localStorage.setItem("moonfall.day." + day, best);
+    } catch {}
+    extra = "<br>Daily score " + score + " · Best " + best;
+  }
+  const wasOnline = online;
+  disconnect();
   overlay(
     "end",
     "Placement  " + match.place + " / 16",
@@ -145,16 +235,147 @@ function end() {
       match.me.level +
       " &nbsp; · &nbsp; " +
       Math.floor(match.time) +
-      " seconds",
-    "Play again",
+      " seconds<br>" +
+      Math.floor(match.me.damage) +
+      " damage · " +
+      match.me.combo +
+      " combos" +
+      extra,
+    wasOnline ? "Return to title" : "Play again",
   );
+  if (wasOnline) {
+    mode = "finished";
+    $("back").hidden = true;
+  }
   tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
 }
-$("start").onclick = start;
+$("start").onclick = () => start();
+$("daily").onclick = () => start(true);
+if (location.protocol.startsWith("http"))
+  fetch("/health")
+    .then((r) => r.json())
+    .then((d) => {
+      if (d.moonfall === 2) $("online").hidden = false;
+    })
+    .catch(() => {});
+$("online").onclick = () => {
+  overlay(
+    "room",
+    "Private royale",
+    "Gather mages",
+    'Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
+    "Host room",
+  );
+  $("joincode").oninput = () => {
+    $("again").textContent = $("joincode").value.trim()
+      ? "Join room"
+      : "Host room";
+  };
+};
+function fail(reason) {
+  disconnect();
+  overlay(
+    "finished",
+    "Private royale",
+    "Room closed",
+    reason,
+    "Return to title",
+  );
+  $("back").hidden = true;
+}
+function connect() {
+  const code = $("joincode").value.trim().toUpperCase();
+  if (code && !/^[A-F0-9]{6}$/.test(code)) {
+    $("joincode").focus();
+    $("again").textContent = "Use 6 hex digits";
+    return;
+  }
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume();
+  } catch {}
+  const sock = (ws = new WebSocket(
+    (location.protocol === "https:" ? "wss://" : "ws://") +
+      location.host +
+      "/arena",
+  ));
+  online = true;
+  trial = "";
+  match = null;
+  lastSent = 0;
+  overlay(
+    "wait",
+    "Private royale",
+    "Connecting",
+    "Opening the arena…",
+    "Waiting",
+  );
+  $("again").disabled = true;
+  sock.onopen = () =>
+    sock.send(JSON.stringify({ type: "join", code, arena, school }));
+  sock.onclose = () => {
+    if (ws === sock)
+      fail("Connection lost. You can host a new room or play offline.");
+  };
+  sock.onmessage = (e) => {
+    if (ws !== sock) return;
+    const data = JSON.parse(e.data);
+    if (data.type === "error") return fail(data.reason);
+    if (data.type === "lobby") {
+      lobby = data;
+      overlay(
+        "lobby",
+        arenas[data.arena].name,
+        "Room " + data.code,
+        data.count +
+          " of 16 joined. Share this code with friends on the same server. Empty slots become AI mages.",
+        data.host ? "Begin match" : "Waiting for host",
+      );
+      $("again").disabled = !data.host;
+    } else if (data.type === "starting") {
+      overlay(
+        "wait",
+        "Private royale",
+        "Prepare",
+        "Entering the arena in three seconds…",
+        "Waiting",
+      );
+      $("again").disabled = true;
+    } else if (data.type === "state") {
+      const first = !match;
+      if (first) {
+        match = { events: [] };
+        motion = new MotionBuffer();
+      } else netPrev = { ...match.me, time: match.time };
+      motion.receive(data, performance.now());
+      Object.assign(match, data);
+      match.me = data.mages[lobby.id];
+      match.echo = match.me.echo;
+      if (first) {
+        netPrev = null;
+        resume();
+      }
+    } else if (data.type === "events" && match) match.events = data.events;
+    else if (data.type === "result" && match) {
+      Object.assign(match.me, data);
+      match.time = data.time;
+      match.cause = data.cause;
+      match.place = data.place;
+      end();
+    }
+  };
+}
+
 $("guide").onclick = help;
 $("back").onclick = home;
-$("again").onclick = () =>
-  mode === "guide" ? home() : mode === "paused" ? resume() : start();
+$("again").onclick = () => {
+  if (mode === "room") return connect();
+  if (mode === "lobby" && lobby?.host)
+    return ws.send(JSON.stringify({ type: "start" }));
+  if (mode === "paused" || mode === "leave") return resume();
+  if (mode === "end") return start(!!trial);
+  if (mode === "guide" || mode === "finished") home();
+};
 $("audio").onclick = () => {
   $("audio").textContent = (sound = !sound) ? "Sound on" : "Sound off";
 };
@@ -166,16 +387,20 @@ function confirmAction() {
   else if (mode !== "live") $("again").click();
 }
 onkeydown = (e) => {
+  if (e.target.id === "joincode" && e.code !== "Escape" && e.code !== "Enter")
+    return;
   if (e.code === "Space" || e.code === "Enter") e.preventDefault();
   if (e.repeat) return;
   keys[e.code] = true;
   if (mode === "live") {
+    if (e.code === "KeyQ") pending.swap = e.shiftKey ? -1 : 1;
+    if (e.code === "KeyR") pending.crown = true;
     if (e.code === "KeyE") pending.nova = true;
     if (e.code === "Space") pending.blink = true;
     if (e.code === "KeyF") pending.fire = true;
   }
   if (e.code === "Escape")
-    mode === "guide" || mode === "end" ? home() : pause();
+    !["live", "paused", "leave"].includes(mode) ? home() : pause();
   if (e.code === "Enter")
     document.activeElement?.matches("button:focus-visible") &&
     mode !== "live" &&
@@ -183,9 +408,14 @@ onkeydown = (e) => {
       ? document.activeElement.click()
       : confirmAction();
   if (mode === "home") {
+    if (e.code === "ArrowUp") choose(arena - 1);
+    if (e.code === "ArrowDown") choose(arena + 1);
+    if (e.code === "KeyT") start(true);
     if (e.code === "ArrowRight") select(school + 1);
     if (e.code === "ArrowLeft") select(school - 1);
   }
+  if (mode === "home" && e.code === "KeyP" && !$("online").hidden)
+    $("online").click();
   if (e.code === "KeyM") $("audio").click();
 };
 onkeyup = (e) => (keys[e.code] = false);
@@ -218,7 +448,7 @@ onpointerdown = (e) => {
   } else {
     touch = true;
     $("touch").hidden = false;
-    if (e.clientX < innerWidth * 0.5) {
+    if (e.clientX < innerWidth * 0.5 && !e.target.closest("button")) {
       ox = e.clientX;
       oy = e.clientY;
       finger = e.pointerId;
@@ -229,6 +459,8 @@ onpointerdown = (e) => {
       keys[key] = true;
       held.set(e.pointerId, key);
     }
+    if (e.target.id === "ts") pending.swap = 1;
+    if (e.target.id === "tr") pending.crown = true;
     if (e.target.id === "tp") pause();
   }
 };
@@ -269,26 +501,56 @@ function frame(now) {
   last = now;
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
   if (!pad) {
+    if (previous.length) {
+      $("daily").textContent = "Daily trial";
+      $("online").textContent = "Private room";
+    }
     previous = [];
-    if (mode === "home") $("guide").textContent = "How to play";
+    if (mode === "home" && $("guide").textContent !== "How to play")
+      $("guide").textContent = "How to play";
   }
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
     if (mode === "home") {
       if (hit(14) || hit(4)) select(school - 1);
       if (hit(15) || hit(5)) select(school + 1);
-      if (hit(3)) help();
+      if (hit(12)) choose(arena - 1);
+      if (hit(13)) choose(arena + 1);
+      if (hit(6) && !$("online").hidden) $("online").click();
+      else if (hit(3)) help();
+      else if (hit(2)) start(true);
+      else if (hit(8)) quality(!compact);
+    }
+    if (mode === "room") {
+      const input = $("joincode");
+      if (hit(3)) input.value = input.value.slice(0, -1);
+      if (hit(2) && input.value.length < 6) input.value += "0";
+      if ((hit(12) || hit(13)) && input.value.length) {
+        const last = parseInt(input.value.at(-1), 16) || 0;
+        input.value =
+          input.value.slice(0, -1) +
+          ((last + (hit(12) ? 1 : 15)) % 16).toString(16).toUpperCase();
+      }
+      if (hit(2) || hit(3) || hit(12) || hit(13)) input.oninput();
+    }
+    if (mode === "live") {
+      if (hit(4)) pending.swap = -1;
+      if (hit(5)) pending.swap = 1;
+      if (hit(6)) pending.crown = true;
     }
     if (hit(0)) confirmAction();
     if (hit(9)) pause();
     if (hit(1) && mode !== "live") home();
     previous = pad.buttons.map((a) => a.pressed);
-    if (mode === "home")
-      $("guide").textContent =
-        "LB / RB   School      ·      A   Play      ·      Y   Guide";
+    if (mode === "home") {
+      $("daily").textContent = "X · Trial";
+      $("online").textContent = "LT · Room";
+    }
+    if (mode === "home" && !$("guide").textContent.startsWith("LB/"))
+      $("guide").textContent = "LB/RB School · A Play · Y Guide";
   }
   if (mode === "live") {
-    let W = Math.min(innerWidth, 1600),
+    let W = Math.min(innerWidth, compact ? 960 : 1600),
       H = Math.round((W * innerHeight) / innerWidth);
     if (c.canvas.width !== W || c.canvas.height !== H) {
       c.canvas.width = W;
@@ -296,29 +558,78 @@ function frame(now) {
     }
     let input = controls(),
       m = match.me,
-      cd = m.cd,
-      hp = m.hp,
-      n = m.nova,
-      b = m.blink,
-      t = match.time;
-    for (const k of ["fire", "blink", "nova"]) if (input[k]) pending[k] = true;
-    debt += dt;
-    while (debt >= 1 / 60) {
-      match.tick(1 / 60, { ...input, ...pending });
-      pending = {};
-      debt -= 1 / 60;
+      before = netPrev || m,
+      cd = before.cd,
+      hp = before.hp,
+      n = before.nova,
+      b = before.blink,
+      t = online ? (before.time ?? match.time) : match.time,
+      charge = before.charge;
+    if (online) {
+      motion.sample(now);
+      if (ws.readyState === 1 && now - lastSent >= 32) {
+        let v = { ...input, ...pending },
+          d = Math.hypot(v.ax, v.az) || 1;
+        ws.send(
+          JSON.stringify({ ...v, ax: v.ax / d, az: v.az / d, type: "input" }),
+        );
+        lastSent = now;
+        pending = {};
+      }
+      netPrev = null;
+    } else {
+      for (const k of ["fire", "blink", "nova"])
+        if (input[k]) pending[k] = true;
+      debt += dt;
+      while (debt >= 1 / 60) {
+        match.tick(1 / 60, { ...input, ...pending });
+        pending = {};
+        debt -= 1 / 60;
+      }
     }
-    if (m.cd > cd) tone([900, 370, 640][school], 85, 0.22, 0.052, "triangle");
-    if (m.hp < hp - 3) tone(130, 34, 0.31, 0.12, "triangle");
+    if (charge > m.charge) {
+      tone(70, 34, 1, 0.2);
+      tone(1250, 280, 0.85, 0.08, "triangle");
+    }
+    if (charge < 100 && m.charge >= 100) {
+      tone(660, 880, 0.5);
+      tone(990, 1320, 0.6);
+    }
+    if (!$("touch").hidden)
+      $("tr").textContent =
+        m.charge >= 100 ? "Crown" : Math.floor(m.charge) + "%";
+    if (m.cd > cd) tone([900, 370, 640][m.type], 85, 0.22, 0.052, "triangle");
+    if (m.hp < hp - 3) {
+      tone(130, 34, 0.31, 0.12, "triangle");
+      pad?.vibrationActuator
+        ?.playEffect?.("dual-rumble", {
+          duration: 80,
+          strongMagnitude: 0.3,
+          weakMagnitude: 0.45,
+        })
+        ?.catch(() => {});
+    }
     if (m.nova > n) tone(90, 820, 0.7, 0.12);
     if (m.blink > b) tone(380, 1160, 0.27);
+    if (m.combo > (match.lastCombo || 0)) {
+      tone(370, 740, 0.29, 0.06, "triangle");
+      tone(553, 1106, 0.38, 0.046);
+      match.lastCombo = m.combo;
+    }
+    if (m.kills > (match.lastKill || 0)) {
+      tone(220, 440, 0.7, 0.08);
+      tone(329, 659, 0.55, 0.06);
+      match.lastKill = m.kills;
+    }
+
     if (Math.floor(t * 2) !== Math.floor(match.time * 2)) {
       let j = Math.floor(match.time * 2);
       let f = [146.83, 220, 293.66, 349.23, 329.63, 220, 174.61, 196][j % 8];
       tone(f, f * 0.99, 1.25, 0.019);
       if (j % 4 === 0) tone(j % 16 < 8 ? 73.42 : 58.27, 54, 2.8, 0.07);
     }
-    view.render(match, W, H, dt);
+    match.aim = input.ax || input.az ? Math.atan2(input.ax, input.az) : null;
+    view.render(match, W, H, dt, compact);
     paint(
       c,
       match,

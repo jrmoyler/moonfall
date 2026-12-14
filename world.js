@@ -4,7 +4,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import baked from "./baked.json" with { type: "json" };
-import { colors, rad, dist } from "./sim.js";
+import { colors, rad, dist, arenas } from "./sim.js";
 import { sampleKeys } from "./combat.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
@@ -96,7 +96,7 @@ function batch(root) {
     gs.forEach((x) => x.dispose());
   }
 }
-function floor(cliff) {
+function floor(cliff, atlas) {
   let canvas = document.createElement("canvas");
   canvas.width = canvas.height = 2048;
   let ctx = canvas.getContext("2d");
@@ -194,10 +194,18 @@ function floor(cliff) {
       ctx.fill();
     }
   }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.86;
+  ctx.drawImage(atlas, 0, 0, 2048, 2048);
   let map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  return new T.MeshStandardMaterial({ map });
+  return new T.MeshStandardMaterial({
+    map,
+    bumpMap: map,
+    bumpScale: 0.035,
+    roughness: 0.72,
+  });
 }
 const gold = "#da9950",
   dark = "#192039",
@@ -256,9 +264,41 @@ function wizard(root, m, staff) {
   wand.scale.z *= 1.55;
   wand.position.set(0.47, -0.96, 0.14);
   arm.add(wand);
-  stone(arm, 0.47, 1.18, 0.14, 0.138, "!" + colors[m.type]);
+  const spark = stone(arm, 0.47, 1.18, 0.14, 0.138, "!" + colors[m.type]);
   let tail = cyl(body, 0.15, 0.06, 1.28, scarf, 1.15, -0.24, -0.87, 5);
   tail.rotation.x = 1.28;
+  for (let i = 0; i < 14; i++) {
+    const a = (tau * i) / 14;
+    stone(
+      robe,
+      0.673 * Math.sin(a),
+      1.845,
+      0.673 * Math.cos(a),
+      i % 2 ? 0.031 : 0.052,
+      gold,
+    );
+    const edge = cyl(
+      robe,
+      0.012,
+      0.019,
+      0.72,
+      gold,
+      0.57,
+      0.5 * Math.sin(a),
+      0.5 * Math.cos(a),
+      4,
+    );
+    edge.rotation.set(-0.26 * Math.cos(a), 0, 0.26 * Math.sin(a));
+  }
+  const band = cyl(robe, 0.232, 0.258, 0.05, gold, 2.32);
+  const halo = mesh(
+    arm,
+    geo("wandhalo", () => new T.TorusGeometry(0.267, 0.028, 6, 26)),
+    gold,
+    0.47,
+    1.18,
+    0.14,
+  );
   batch(robe);
   let ward = mesh(
     base,
@@ -277,7 +317,7 @@ function wizard(root, m, staff) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = true;
   });
-  return { base, body, tail, arm, ward, mark };
+  return { base, body, tail, arm, ward, mark, spark, halo };
 }
 function portal(root, x, z, i) {
   let g = group(root, x, 0, z);
@@ -335,7 +375,9 @@ export async function makeWorld(canvas) {
   }
   let cliff = new Image();
   cliff.src = "data:image/jpeg;base64," + files.cliff;
-  await cliff.decode();
+  let atlas = new Image();
+  atlas.src = "data:image/jpeg;base64," + files.astrolabe;
+  await Promise.all([atlas.decode(), cliff.decode()]);
   let [staff, tree, lantern, phoenix, shrimp, gate, seal, fern, moss] =
     await Promise.all([
       model("staff", 2.18),
@@ -372,17 +414,19 @@ export async function makeWorld(canvas) {
   scene.add(sun);
   const island = group(scene);
   cyl(island, 32, 30, 4, "#16283e", -2.03, 0, 0, 128);
-  let ground = mesh(island, new T.CircleGeometry(32, 160), floor(cliff));
+  let ground = mesh(island, new T.CircleGeometry(32, 160), floor(cliff, atlas));
   ground.receiveShadow = true;
   ground.rotation.x = -Math.PI / 2;
   let ocean = mesh(
     scene,
     new T.PlaneGeometry(210, 210),
     new T.ShaderMaterial({
-      uniforms: { t: { value: 0 } },
+      uniforms: { t: { value: 0 }, biome: { value: 0 } },
       vertexShader:
         "varying vec2 p; void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec2 p; uniform float t;void main(){float r=length(p);float f=sin(p.x*2.+t)+cos(p.y*3.+sin(p.x*3.+t)+t*.8)+sin(r*2.-2.*t);float a=exp(-abs(r-33.)*.19);gl_FragColor=vec4(mix(vec3(.035,.085,.16),vec3(.05,.61,.64),a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}`,
+      fragmentShader: `varying vec2 p; uniform float t;uniform float biome;void main(){float r=length(p);float f=sin(p.x*2.+t)+cos(p.y*3.+sin(p.x*3.+t)+t*.8)+sin(r*2.-2.*t);float a=exp(-abs(r-33.)*.19);vec3 shallow=biome>1.5?vec3(1.,.28,.02):biome>.5?vec3(.42,.89,1.):vec3(.05,.61,.64);
+vec3 deep=biome>1.5?vec3(.22,.011,.02):vec3(.035,.085,.16);
+gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}`,
     }),
     0,
     -1.16,
@@ -394,6 +438,17 @@ export async function makeWorld(canvas) {
       arch = gate.clone();
     arch.position.set(34.5 * sin(a), -0.28, 34.5 * cos(a));
     arch.rotation.y = a;
+    cyl(
+      decor,
+      3.1,
+      3.9,
+      1.8,
+      "#293b53",
+      -1.13,
+      arch.position.x,
+      arch.position.z,
+      10,
+    );
     scene.add(arch);
   }
   seal.traverse((o) => {
@@ -422,6 +477,8 @@ export async function makeWorld(canvas) {
       t.position.set(x * 1.08, -1, z * 1.08);
       t.rotation.y = a;
       t.scale.multiplyScalar(z > 10 ? 0.48 : 0.6 + rng() * 0.7);
+      stone(decor, t.position.x, -1.55, t.position.z, 1.38, "#304461");
+      t.position.y = -0.5;
       scene.add(t);
     }
     if (i % 12 === 0 && z < 12) {
@@ -541,6 +598,11 @@ export async function makeWorld(canvas) {
   cyl(ghost, 0.75, 0.8, 0.1, mist, 1.72);
   cyl(ghost, 0.04, 0.46, 0.9, mist, 2.18);
   ring(ghost, 0.85, 0.04, "!#96fff4");
+  let light = new T.PointLight(0x62caff, 10, 6, 2);
+  scene.add(light);
+  const rim = new T.DirectionalLight(0x93e8ff, 1.5);
+  rim.position.set(4, 7, 12);
+  scene.add(rim);
   let actors = [],
     pool = [],
     vel = new V(),
@@ -548,11 +610,23 @@ export async function makeWorld(canvas) {
     current;
   let rock = geo("rock", () => new T.BoxGeometry(0.59, 0.59, 0.59)),
     orb = geo("orb", () => new T.OctahedronGeometry(0.34));
-  function render(match, W, H, dt) {
+  function render(match, W, H, dt, compact = false) {
     let m = match.me,
       t = match.time;
     if (current !== match) {
       current = match;
+      let biome = arenas[match.arena];
+      ocean.material.uniforms.biome.value = match.arena;
+      ground.material.color.set(biome.tint);
+      rim.color.set(biome.sky);
+      scene.fog.color.set(["#235170", "#32617a", "#83343c"][match.arena]);
+      sun.color.set(["#ffe1b1", "#ccefff", "#ffb460"][match.arena]);
+      pillars.forEach((p, i) =>
+        p.position.set(match.walls[i].x, 0, match.walls[i].z),
+      );
+      renderer.shadowMap.enabled = !compact;
+      light.visible = !compact;
+
       actors.forEach((o) => {
         scene.remove(o.base);
         o.body.children[0].traverse((part) => {
@@ -561,11 +635,18 @@ export async function makeWorld(canvas) {
         o.ward.material.dispose();
         o.base.children[1].material.dispose();
       });
-      actors = match.mages.map((a) => wizard(scene, a, staff));
+      actors = match.mages.map((a) =>
+        wizard(scene, { ...a, i: a.i === m.i ? 0 : 1 }, staff),
+      );
       vel.set(0, 0, 0);
       focus.set(m.x, 0, m.z);
     }
-    let view = Math.max(17, (25 * H) / W),
+    let view =
+        Math.max(
+          17,
+          (Math.min(32, 25 + Math.max(0, 1.4 - W / H) * 5) * H) / W,
+        ) +
+        Math.max(0, m.guard) * 0.6,
       w = (view * W) / H;
     if (canvas.width !== W || canvas.height !== H)
       renderer.setSize(W, H, false);
@@ -581,6 +662,9 @@ export async function makeWorld(canvas) {
     }
     camera.position.set(focus.x, 26, focus.z + 29);
     camera.lookAt(focus);
+    light.color.set(colors[m.type]);
+    light.position.set(m.x, 2.95, m.z);
+    light.intensity = 6 + m.cast * 38 + m.guard * 6;
     const omega = jonswapParams(7, 17).peakOmega;
     ocean.material.uniforms.t.value = t * omega;
     circle.scale.setScalar(match.radius);
@@ -607,10 +691,25 @@ export async function makeWorld(canvas) {
           : 1);
     });
     for (let a of match.mages) {
-      let { base, body, tail, arm, ward, mark } = actors[a.i];
+      let { base, body, tail, arm, ward, mark, spark, halo } = actors[a.i];
+      ward.material.color.set(colors[a.type]);
+      halo.rotation.y = t * 2;
+      halo.rotation.z = t * 3;
+      spark.material = geo(
+        "spark" + a.type,
+        () => new T.MeshBasicMaterial({ color: colors[a.type] }),
+      );
+      spark.scale.setScalar(0.135 + 0.03 * sin(5 * t) + 0.25 * a.cast);
+
       base.visible = a.hp > 0;
       base.position.set(a.x, 0, a.z);
-      body.rotation.y = a.yaw;
+      body.rotation.y +=
+        Math.atan2(
+          Math.sin(a.yaw - body.rotation.y),
+          Math.cos(a.yaw - body.rotation.y),
+        ) *
+        (1 - Math.exp(-dt * 26));
+      body.rotation.z = a.stun ? 0.14 * sin(t * 40) : 0.024 * sin(t * 3 + a.i);
       body.position.y = 0.07 + 0.065 * sin(t * (a.moving ? 10 : 3) + a.i);
       body.rotation.x = pose(a.moving ? 0.14 : 0, -0.16, a.cast * 4);
       tail.rotation.z = 0.26 * sin(t * 6);
@@ -640,9 +739,43 @@ export async function makeWorld(canvas) {
     ghost.visible = !!match.echo;
     if (match.echo)
       ghost.position.set(match.echo.x, 0.04 + 0.04 * sin(9 * t), match.echo.z);
+    for (let a of match.mages)
+      if (a !== m && a.echo && a.echo.until > t) {
+        let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
+        orbGhost.scale.set(1, 2.6, 1);
+      }
+    for (let f of match.fields) {
+      for (let j = 0; j < (compact ? 8 : 16); j++) {
+        let angle =
+            (j * tau) / (compact ? 8 : 16) +
+            f.age * (f.type === 2 ? 1.8 : 0.28),
+          r = f.radius;
+        let x = f.x + r * sin(angle),
+          z = f.z + r * cos(angle);
+        const h =
+          (0.6 + 0.35 * sin(j * 23 + f.age * 6)) *
+          Math.min(1, f.age * 6, f.left * 5);
+        let o = get(
+          orb,
+          colors[f.type],
+          x,
+          0.12 + h * (f.type === 1 ? 1.9 : 0.67),
+          z,
+        );
+        o.scale.set(0.36, h * (f.type === 1 ? 1.1 : 2.6), 0.35);
+        o.rotation.z = sin(angle) * 0.38;
+      }
+    }
+    for (let h of match.hazards) {
+      let o = get(orb, "#ff6538", h.x, h.left * 7, h.z);
+      o.scale.set(1, 2.2, 1);
+      o.rotation.z = t * 5;
+    }
     for (let a of match.shots) {
       let o = get(orb, colors[a.type], a.x, 1.12, a.z);
-      o.scale.set(0.34, 0.34, 1.6);
+      if (a.type === 1) o.scale.set(0.71, 0.71, 1.15);
+      else if (a.type === 2) o.scale.set(0.26, 0.27, 2);
+      else o.scale.set(0.34, 0.34, 1.6);
       o.rotation.y = Math.atan2(a.ax, a.az);
     }
     for (let a of match.loot)

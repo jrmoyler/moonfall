@@ -1,11 +1,30 @@
-0 rank 1 kills 5 seconds 42.8
-1 rank 1 kills 5 seconds 32.8
-2 rank 1 kills 7 seconds 40.7
-3 rank 16 kills 0 seconds 21.6
-4 rank 16 kills 0 seconds 21.6
-5 rank 16 kills 0 seconds 21.6
+Moonfall 2.0
+Linux x64 • Node 24 • Chromium via Playwright • software WebGL
+Clean npm ci followed by node build.js produced identical standalone and root files.
+e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  index.html
+e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  Moonfall.html
+
+npm test
+0 rank 1 kills 7 seconds 36.7
+1 rank 1 kills 7 seconds 39.2
+2 rank 1 kills 5 seconds 46.3
+3 rank 16 kills 0 seconds 10.5
+4 rank 16 kills 0 seconds 10.5
+5 rank 16 kills 0 seconds 10.5
 49 assertions plus per-tick checks passed
+Combos in both orders, three Crowns, seals, cooldowns, pools, meteors and interpolation passed
+WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
+
+Browser tests
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
 Touch cast, keyboard motion and no browser exceptions passed
 Release HTML offline launch, storm selection, play, pause, resume and quit passed
+Two browsers joined, switched school, cast Crown and displayed separate results
+
+The browser result screens were checked with controlled eliminations.
+Simulations played six rounds through to placement. Input checks used virtual gamepads.
+Production capture generated 49 perspective frames and camera poses.
+No physical Deck test, Steamworks test, remote latency measurement, Docker build or model inference was run.
+
+16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.

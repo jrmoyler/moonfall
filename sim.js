@@ -2,7 +2,7 @@ import { createBiomeSurfaceLayer } from "./surface/index.mjs";
 import { segSeg, clamp } from "./combat.js";
 import map from "./baked.json" with { type: "json" };
 import catalog from "./catalog.json" with { type: "json" };
-export const { spells, roster } = catalog;
+export const { spells, roster, crowns } = catalog;
 export const colors = ["#65eaff", "#ff923e", "#be97ff"];
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
   rad = (a) => Math.hypot(a.x, a.z);
@@ -10,9 +10,52 @@ const unit = (x, z) => {
   let d = Math.hypot(x, z) || 1;
   return [x / d, z / d];
 };
+export const arenas = [
+  {
+    name: "Mooncourt",
+    detail: "Hold the golden seals to charge your crown.",
+    tint: "#ffffff",
+    sky: "#95cfff",
+  },
+  {
+    name: "Rime Gardens",
+    detail: "Frozen pools speed up movement and amplify Storm.",
+    tint: "#9bdaff",
+    sky: "#66fff9",
+  },
+  {
+    name: "Caldera",
+    detail: "Dodge the red circles before meteors fall.",
+    tint: "#ffbb95",
+    sky: "#ff8643",
+  },
+];
 export class Match {
-  constructor(school, random = Math.random) {
+  constructor(school, random = Math.random, arena = 0, players = null) {
     this.rng = random;
+    this.arena = arena;
+    this.network = !!players;
+    this.ended = false;
+    this.hazards = [];
+    this.nextRain = 5;
+    this.fields = [];
+    this.seals = Array.from({ length: 4 }, (_, i) => {
+      const a = Math.PI * (0.25 + i * 0.5);
+      return {
+        x: Math.sin(a) * 7,
+        z: Math.cos(a) * 7,
+        owner: -1,
+        progress: 0,
+        cooldown: 0,
+      };
+    });
+    this.pools =
+      arena === 1
+        ? Array.from({ length: 6 }, (_, i) => ({
+            x: Math.sin((i * Math.PI) / 3) * 14,
+            z: Math.cos((i * Math.PI) / 3) * 14,
+          }))
+        : [];
     this.time = 0;
     this.radius = 32;
     this.fx = [];
@@ -20,13 +63,18 @@ export class Match {
     this.loot = [];
     this.events = [];
     this.seq = 0;
+    this.projectile = 0;
     this.alive = 16;
     this.surface = createBiomeSurfaceLayer("amazon", {
       materialAt: () => "soil",
       cellSize: 1.5,
       maxCells: 1600,
     });
-    this.walls = map.pillars.map(([x, z]) => ({ x, z, hp: 60 }));
+    this.walls = map.pillars.map(([x, z]) => ({
+      x,
+      z,
+      hp: arena === 2 ? 40 : 60,
+    }));
     this.mages = map.spawns.map(([x, z], i) => ({
       i,
       x,
@@ -51,6 +99,37 @@ export class Match {
       cast: 0,
     }));
     this.me = this.mages[0];
+    for (let m of this.mages) {
+      Object.assign(m, {
+        human: players ? players.has(m.i) : !m.i,
+        charge: 0,
+        swapping: 0,
+        mark: -1,
+        marked: 0,
+        stun: 0,
+        place: 0,
+        damage: 0,
+        combo: 0,
+        chainCount: 0,
+        events: [],
+        baseType: m.type,
+      });
+      if (m.human) {
+        m.type = m.baseType = players?.get(m.i) ?? school;
+        m.max = m.hp = 110;
+        m.cd = m.nova = 0;
+        if (players) m.name = "Magus " + (m.i + 1);
+      }
+    }
+    this.events = this.me.events;
+    if (arena === 1)
+      for (const w of this.walls) {
+        [w.x, w.z] = [w.x * 0.924 - w.z * 0.383, w.z * 0.924 + w.x * 0.383];
+      }
+    if (arena === 2)
+      this.walls.forEach((w, i) => {
+        if (i % 4 === 0) w.hp = 0;
+      });
     for (let i = 0; i < 8; i++) {
       let a = (i * Math.PI) / 4 + 0.39;
       this.loot.push({
@@ -60,9 +139,9 @@ export class Match {
       });
     }
   }
-  event(text) {
-    this.events.unshift({ text, t: this.time });
-    this.events.length = Math.min(4, this.events.length);
+  event(text, recipient = this.me) {
+    recipient.events.unshift({ text, t: this.time });
+    recipient.events.length = Math.min(4, recipient.events.length);
   }
   effect(x, z, type, kind = "impact", size = 1) {
     this.fx.push({
@@ -75,8 +154,130 @@ export class Match {
       life: kind === "break" ? 1.8 : kind === "ground" ? 3 : 0.56,
     });
   }
-  hurt(m, n, k, element = -1) {
-    if (m.hp <= 0 || (m.guard > 0 && k)) return;
+  impact(x, z, type, radius = 1.6) {
+    this.surface.impact({
+      eventId: "spell" + this.seq++,
+      position: [x, 0, z],
+      radius,
+      intensity: 1,
+      element: spells[type].element,
+    });
+  }
+  castCrown(m, x, z) {
+    const type = m.type,
+      radius = crowns[type].zoneRadius;
+    m.charge = 0;
+    this.fields.push({
+      x,
+      z,
+      type,
+      radius,
+      age: 0,
+      left: 3,
+      pulse: 0,
+      owner: m.i,
+    });
+    this.impact(x, z, type, radius);
+    this.event(crowns[type].label, m);
+  }
+  advanceArena(dt) {
+    for (const s of this.seals) {
+      s.cooldown = Math.max(0, s.cooldown - dt);
+      if (s.cooldown) continue;
+      let holders = this.mages.filter((m) => m.hp && dist(s, m) < 2);
+      if (holders.length !== 1) {
+        s.progress = 0;
+        s.owner = -1;
+        continue;
+      }
+      let a = holders[0];
+      if (s.owner !== a.i) s.progress = 0;
+      s.owner = a.i;
+      s.progress += dt;
+      if (s.progress >= 1.25) {
+        s.progress = 0;
+        s.owner = -1;
+        s.cooldown = 15;
+        a.charge = 100;
+        a.hp = Math.min(a.max, a.hp + 16);
+        this.effect(s.x, s.z, a.type, "loot", 2);
+        this.event("Seal claimed • Crown ready", a);
+      }
+    }
+    if (this.arena === 2 && this.time >= this.nextRain) {
+      this.nextRain += 5;
+      for (let a of this.mages
+        .filter((m) => m.hp)
+        .sort((a, b) => b.hp - a.hp)
+        .slice(0, 4))
+        this.hazards.push({ x: a.x, z: a.z, left: 1.75 });
+    }
+    this.hazards = this.hazards.filter((h) => {
+      h.left -= dt;
+      if (h.left > 0) return true;
+      this.effect(h.x, h.z, 1, "nova", 3);
+      this.impact(h.x, h.z, 1, 3);
+      for (let a of this.mages)
+        if (a.hp && dist(h, a) < 3) this.hurt(a, 25, null, -1, false, true);
+      return false;
+    });
+    this.fields = this.fields.filter((f) => {
+      f.left -= dt;
+      f.age += dt;
+      f.pulse -= dt;
+      if (f.pulse <= 0 && f.left > 0) {
+        f.pulse += 0.6;
+        let owner = this.mages[f.owner];
+        for (let a of this.mages)
+          if (a.hp && a !== owner && dist(a, f) < f.radius) {
+            this.hurt(a, [9, 13, 10][f.type], owner, f.type, true);
+            if (!a.guard && f.type === 0) a.slow = 1.8;
+          }
+        if (f.type === 0)
+          this.shots = this.shots.filter(
+            (s) => s.owner === owner || dist(s, f) > f.radius,
+          );
+      }
+      return f.left > 0;
+    });
+  }
+  hurt(m, n, k, element = -1, field = false, meteor = false) {
+    if (this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
+    if (element >= 0 && k && !field) {
+      if (m.marked > 0 && m.mark !== element) {
+        const pair = m.mark + element;
+        const label = ["", "Thermal shock", "Conductive ice", "Plasma flare"][
+          pair
+        ];
+        if (pair === 1) {
+          n += 14;
+          m.burn = m.slow = 0;
+        }
+        if (pair === 2) {
+          m.stun = 0.48;
+          n += 6;
+        }
+        if (pair === 3) {
+          n += 8;
+          for (const other of this.mages)
+            if (other !== k && other !== m && other.hp && dist(other, m) < 3.6)
+              this.hurt(other, 12, k);
+        }
+        m.marked = 0;
+        k.combo++;
+        this.event(label, k);
+        this.effect(m.x, m.z, element, "reaction", 3);
+      } else {
+        m.mark = element;
+        m.marked = 3;
+      }
+      if (element === 2 && this.pools.some((p) => dist(p, m) < 3.5)) n += 7;
+    }
+    if (k && k !== m) {
+      k.damage += Math.min(n, m.hp);
+      if (!field && n > 4)
+        k.charge = Math.min(100, k.charge + Math.min(n, m.hp) * 0.74);
+    }
     m.hp = Math.max(0, m.hp - n);
     if (n > 4)
       this.fx.push({
@@ -86,7 +287,7 @@ export class Match {
         age: 0,
         life: 0.66,
         value: Math.round(n),
-        player: !m.i,
+        victim: m.i,
         type: m.type,
       });
     if (n >= 5) m.hit = 0.2;
@@ -94,7 +295,8 @@ export class Match {
       this.alive--;
       if (k && k !== m) {
         k.kills++;
-        if (!k.i) this.event("Vanquished " + m.name);
+        k.charge = Math.min(100, k.charge + 22);
+        if (k.human) this.event("Vanquished " + m.name, k);
       }
       this.effect(m.x, m.z, m.type, "death", 2.6);
       this.loot.push({
@@ -102,9 +304,17 @@ export class Match {
         z: m.z,
         kind: this.rng() < 0.52 ? "heal" : "power",
       });
-      if (!m.i) {
-        this.place = this.alive + 1;
-        this.cause = k ? k.name : "The eclipse";
+      m.place = this.alive + 1;
+      m.cause = k ? k.name : meteor ? "Meteor fall" : "The eclipse";
+      if (!m.i && !this.network) {
+        this.place = m.place;
+        this.cause = m.cause;
+      }
+      if (this.alive === 1) {
+        let winner = this.mages.find((a) => a.hp);
+        winner.place = 1;
+        this.ended = true;
+        if (!this.network && winner === this.me) this.place = 1;
       }
       return;
     }
@@ -155,28 +365,66 @@ export class Match {
     }
   }
   tick(dt, input = {}) {
-    if (this.place) return;
+    if (this.ended || this.place) return;
     this.time += dt;
     let t = this.time;
     this.radius = clamp(32 - (t - 9) * 0.36, 0, 32);
-    this.surface.update(dt, { temperature: 12 });
+    this.surface.update(dt, { temperature: this.arena === 1 ? -5 : 12 });
+    this.advanceArena(dt);
     this.fx = this.fx.filter((e) => (e.age += dt) < e.life);
     for (let m of this.mages) {
       if (!m.hp) continue;
-      for (let k of ["cd", "blink", "nova", "guard", "slow", "hit", "cast"])
+      for (let k of [
+        "cd",
+        "blink",
+        "nova",
+        "guard",
+        "slow",
+        "hit",
+        "cast",
+        "marked",
+        "swapping",
+        "stun",
+      ])
         m[k] = Math.max(0, m[k] - dt);
       if (m.burn > 0) {
         m.burn -= dt;
         this.hurt(m, dt * 4, m.source);
       }
-      if (rad(m) > this.radius || !this.radius)
+      if (m.hp && (rad(m) > this.radius || !this.radius))
         this.hurt(m, (t > 100 ? 32 : 11) * dt, null);
       if (!m.hp) continue;
+      if (m.stun > 0 || this.ended) continue;
+      const command = this.network ? input.get(m.i) || {} : input;
       const a = this.nearest(m),
-        d = a ? dist(m, a) : 100,
-        spell = spells[m.type];
-      let { x = 0, z = 0, ax = 0, az = 0, fire, blink, nova } = input;
-      if (m.i) {
+        d = a ? dist(m, a) : 100;
+      let {
+        x = 0,
+        z = 0,
+        ax = 0,
+        az = 0,
+        fire,
+        blink,
+        nova,
+        swap,
+        crown,
+      } = command;
+      if (!m.human) {
+        swap =
+          !!a &&
+          a.marked > 0 &&
+          a.mark === m.type &&
+          m.i % 3 === 0 &&
+          m.cd < 0.1;
+        crown = d < 9;
+      }
+      if (swap && !m.swapping) {
+        m.type = (m.type + (swap === -1 ? 2 : 1)) % 3;
+        m.swapping = m.human ? 0.22 : 2;
+        this.effect(m.x, m.z, m.type, "loot", 1);
+      }
+      const spell = spells[m.type];
+      if (!m.human) {
         if (!a) continue;
         let [u, v] = unit(a.x - m.x, a.z - m.z),
           side = Math.sin(t * 1.3 + m.i * 3),
@@ -200,6 +448,27 @@ export class Match {
               z = p;
             }
           }
+        let goal = this.loot.find(
+          (l) =>
+            !l.used &&
+            l.kind === "heal" &&
+            m.hp < 52 &&
+            dist(l, m) < 5 &&
+            rad(l) < this.radius - 1,
+        );
+        if (!goal && m.i % 4 === 0 && m.charge < 60)
+          goal = this.seals.find(
+            (s) => !s.cooldown && dist(s, m) < 6 && rad(s) < this.radius - 1,
+          );
+        let hazard =
+          this.hazards.find((h) => dist(m, h) < 3.4) ||
+          this.fields.find((f) => f.owner !== m.i && dist(m, f) < f.radius);
+        if (hazard && m.i % 3 !== 1 && rad(m) < this.radius - 3) {
+          [x, z] = unit(m.x - hazard.x, m.z - hazard.z);
+          if (!x && !z) [x, z] = unit(-m.x, -m.z);
+        } else if (goal)
+          [x, z] =
+            dist(m, goal) < 0.5 ? [0, 0] : unit(goal.x - m.x, goal.z - m.z);
         let err = (this.rng() - 0.5) * 0.38;
         ax = u - v * err;
         az = v + u * err;
@@ -213,6 +482,10 @@ export class Match {
       if (!ax && !az) az = -1;
       [ax, az] = unit(ax, az);
       m.yaw = Math.atan2(ax, az);
+      if (crown && m.charge >= 100) {
+        let reach = Math.min(9, d);
+        this.castCrown(m, m.x + ax * reach, m.z + az * reach);
+      }
       m.moving = !!(x || z);
       if (m.moving) [x, z] = unit(x, z);
       let surface = this.surface.sample(m.x, m.z);
@@ -221,16 +494,18 @@ export class Match {
         x,
         z,
         dt *
-          (m.i ? 3.55 : 5.9) *
+          (m.human ? 5.9 : 3.55) *
+          (this.pools.some((p) => dist(p, m) < 3.5) ? 1.38 : 1) *
           (m.slow ? 0.56 : 1) *
           (1 - 0.35 * surface.ice),
       );
       if (blink && !m.blink) {
-        if (!m.i) {
-          this.echo = { x: m.x, z: m.z, until: t + 2.1 };
-          this.event("Echo awakened • 2s");
+        if (m.human) {
+          m.echo = { x: m.x, z: m.z, until: t + 2.1 };
+          this.event("Echo awakened • 2s", m);
+          if (!m.i) this.echo = m.echo;
         }
-        m.blink = m.i ? 8 : 3.3;
+        m.blink = m.human ? 3.3 : 8;
         m.guard = 0.39;
         for (let i = 0; i < 6; i++) {
           this.effect(m.x, m.z, m.type, "blink", 0.7);
@@ -238,7 +513,7 @@ export class Match {
         }
       }
       if (nova && !m.nova) {
-        m.nova = m.i ? 11 : 7;
+        m.nova = m.human ? 7 : 11;
         m.guard = 1.25;
         this.effect(m.x, m.z, m.type, "nova", 5);
         for (let b of this.mages)
@@ -249,16 +524,20 @@ export class Match {
               b.burn > 0 ||
               b.slow > 0 ||
               this.surface.sample(b.x, b.z).charge > 0.05;
-            this.hurt(b, m.i ? 16 : execute ? 52 : 34, m, m.type);
-            if (execute && !m.i) this.event("Resonance  +18");
+            this.hurt(b, !m.human ? 16 : execute ? 52 : 34, m, m.type);
+            if (execute && m.human) this.event("Resonance  +18", m);
           }
         this.shots = this.shots.filter((s) => s.owner === m || dist(m, s) > 5);
       }
-      if (this.echo && this.echo.until < t) this.echo = null;
+      if (m.echo && m.echo.until < t) {
+        m.echo = null;
+        if (!m.i) this.echo = null;
+      }
       if (fire && !m.cd) {
-        m.cd = spell.cooldown * (m.i ? 1.95 + this.rng() : 1);
+        m.cd = spell.cooldown * (!m.human ? 1.95 + this.rng() : 1);
         m.cast = 0.21;
         this.shots.push({
+          id: ++this.projectile,
           x: m.x,
           z: m.z,
           ax,
@@ -266,13 +545,14 @@ export class Match {
           type: m.type,
           owner: m,
           left: spell.range,
-          speed: m.i ? 13 : 20,
-          damage: (m.i ? 14 : 18) * (1 + 0.14 * (m.level - 1)),
+          speed: !m.human ? 13 : 20,
+          damage: (!m.human ? 14 : 18) * (1 + 0.14 * (m.level - 1)),
         });
-        if (!m.i && this.echo && a) {
-          const e = this.echo,
+        if (m.human && m.echo && a) {
+          const e = m.echo,
             [u, v] = unit(a.x - e.x, a.z - e.z);
           this.shots.push({
+            id: ++this.projectile,
             x: e.x,
             z: e.z,
             ax: u,
@@ -296,11 +576,12 @@ export class Match {
           }
           l.used = true;
           this.effect(m.x, m.z, m.type, "loot", 1.5);
-          if (!m.i)
+          if (m.human)
             this.event(
               l.kind === "heal"
                 ? "Vitality restored"
                 : "Spell power • Rank " + m.level,
+              m,
             );
         }
     }
@@ -331,6 +612,5 @@ export class Match {
       });
       return false;
     });
-    if (this.alive === 1 && this.me.hp) this.place = 1;
   }
 }

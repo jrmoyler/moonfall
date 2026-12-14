@@ -1,37 +1,93 @@
 # Moonfall • The Last Magus
 
-A solo browser battle royale for one player and fifteen local AI opponents. All resources for play are embedded in Moonfall.html. Open the downloaded HTML in a WebGL 2 browser with hardware acceleration. The title screen loads once the 3D assets are ready. On Steam Deck, use a browser in Desktop Mode and a standard gamepad layout. For Gaming Mode, add your browser as a non-Steam game with the HTML as its launch URL. A physical Deck and Steam integration remain untested.
+A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
-## How to win
+![Moonfall title screen](docs/title.jpg)
 
-Select Frost to slow rivals, Ember for lingering damage, or Storm to chain lightning between nearby targets. Gold raises your spell rank up to five. Green restores up to 34 HP. The ring contracts after nine seconds. Follow the gold pointer inward when caught outside. Destroy stone pylons to break lines of cover. A blink leaves a double for 2.1 seconds. Cast again to fire a weaker second shot from your old position. Nova clears nearby enemy shots, knocks enemies away and briefly shields you. A burning, slowed or charged-ground target takes 18 extra damage from your nova.
+## Play
+
+**Solo and daily trials** — [Download Moonfall.html](https://github.com/jrmoyler/moonfall/raw/refs/heads/main/Moonfall.html) and open the downloaded file in a WebGL 2 browser. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+
+**Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
+
+```sh
+npm ci --omit=dev
+npm start
+```
+
+Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave the code blank to host. Friends open the same server using the host's reachable address, then enter the six-character code. The host starts the match and AI fills empty slots. For remote browser gamepad access, use HTTPS with WebSocket upgrades enabled at /arena. Static hosting or opening the file directly supports offline modes only.
+
+A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
+
+![A multiplayer match in Caldera](docs/caldera.jpg)
+
+## Combat
+
+Hold fire for repeated casts. Each primary hit marks an opponent for three seconds. Hit that target with another element before the mark fades. The order is up to you.
+
+| Pair | Reaction | Effect |
+|---|---|---|
+| Frost + Ember | Thermal shock | 14 extra damage |
+| Frost + Storm | Conductive ice | Brief stun and 6 extra damage |
+| Ember + Storm | Plasma flare | 8 extra damage and a blast that hits nearby rivals |
+
+Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away, clears incoming shots and grants a brief shield. It deals extra damage against burning, slowed or electrically charged-ground targets.
+
+Gold shards increase damage up to rank five. Green shards restore 34 health. Deal damage or hold a gold seal uncontested for 1.25 seconds to fill your Crown meter. Your current school determines which three-second field you unleash.
+
+| School | Primary | Crown |
+|---|---|---|
+| Frost | Frost Lance slows movement | Glacial Crown slows and intercepts incoming bolts |
+| Ember | Solar Lash burns | Pyre Crown deals intense repeated damage |
+| Storm | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups |
+
+## Arenas and modes
+
+- **Mooncourt** has concentric stone cover and four contested seals.
+- **Rime Gardens** rotates the cover layout. Frozen pools accelerate movement and amplify Storm.
+- **Caldera** opens lanes through weaker cover. Red warning circles mark incoming meteor strikes.
+- **Daily trial** seeds the arena and opposition from the UTC date. Score combines placement, damage, eliminations and combos. Best scores and victory totals are saved locally when storage is permitted.
+
+## Controls
 
 | Action | Keyboard and mouse | Standard gamepad |
 |---|---|---|
-| Select school | Left / right | LB / RB or D-pad |
+| Choose school | Left / right | LB / RB or D-pad left / right |
+| Choose arena | Up / down | D-pad up / down |
 | Play / confirm | Enter | A |
-| Guide on title | How to play | Y |
+| Daily trial | T | X on title |
+| Private room on server | P | LT on title |
+| Guide | How to play | Y on title |
 | Move | WASD | Left stick |
 | Aim and cast | Mouse and left click | Right stick and RT |
-| Auto-target | Hold F | Hold RT with right stick centered |
+| Auto-target | Hold F | Hold RT with centered right stick |
+| Switch school | Q / Shift+Q | RB / LB |
 | Blink | Space | B |
 | Nova | E | X |
-| Pause / resume | Esc | Menu |
-| Quit paused match | Title screen | B |
-| Sound | M | Use title sound button with pointer |
+| Crown | R | LT |
+| Pause solo / leave online | Esc | Menu |
+| Change quality | Title button | View on title |
+| Toggle sound | M | Title button with pointer |
 
-On touch, drag the left side and hold Cast to auto-target. Landscape is recommended. Victory totals are local to the browser when storage is permitted. No account, server, payments or tracking.
+On touch, drag on the left and hold Cast to auto-target. Landscape is recommended. In the lobby, X adds a digit, up/down changes it and Y removes it. A confirms. In a live room the match continues while the leave prompt is open. A disconnected mage passes to AI control. Before a match, hosting transfers to the next connected player.
 
-## Build and verify
+## Engineering
 
-Use Node 24 and npm. Run npm ci, npm run build, then open Moonfall.html. The source template index.html is compiled with embedded assets by build.js. Run npm test for deterministic simulation checks. On Linux x64, npm run browser builds the instrumented version, runs browser-test.js, rebuilds production and verifies offline mode with smoke.js. If interrupted, run npm run build to remove the test interface. No production build exposes the QA controls.
+```sh
+npm ci
+npm run build
+npm test
+npm run browser
+```
 
-The checked-in baked.json, catalog.json, noise.bin and assets allow rebuilding without external source repositories. Optional regeneration uses node bake.js for physics and paths. The FastNoise2 C++ utility writes raw floats to standard output. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D 1.7 with Python 3.11. stone.mjs is a recipe for the Polyspoon toolkit and should be bundled in its extracted source tree with Three.js installed. The main build uses the exported models directly.
+The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. The latter is portable. The former is the entry point for a static server or the included Node server. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
 
-## Production experiments
+The server owns the 60 Hz simulation, combat outcomes and placement. Clients send controls. The server broadcasts state at 20 Hz and the renderer interpolates player and spell positions. Rooms are held in memory on one server. There is no account system, global matchmaking, persistence across restarts or reconnect guarantee. Private codes are intended for friend groups. Public deployment still needs infrastructure, traffic testing and operational monitoring.
 
-npm run capture generates a 49-frame scripted take at 15 fps from a perspective camera, distinct from the live orthographic view. It excludes the canvas HUD and canvas effects. Run python prepare.py with NumPy and FFmpeg available to regenerate production/. Those files are example inputs for separate experiments. No neural model weights or outputs are included. See RESOURCES.md for coverage and limitations.
+See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [credits](NOTICE). The game does not require neural models. The production experiments include inputs for ten external model projects. None has been run through model inference. Two Three.js asset catalogs remain reference-only. Steamworks integration and Steam Deck certification have not been completed.
 
-## Release status
+## Optional production rebuilds
 
-Playable prototype. One map, three primary spells, two shared abilities, procedural characters, local bots. It has no online matchmaking, authoritative network server, Steamworks services or verified Deck performance. Before distribution, verify the rights to the supplied repositories and their dependencies, clear the title, complete device and accessibility testing, balance against human players, and review the credits in NOTICE. The production experiments need separate infrastructure and model-specific license checks.
+The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
+
+Run npm run capture for a 49-frame perspective take. Run python prepare.py with NumPy and FFmpeg to regenerate production/. The take uses a separate camera without the HUD. The offline experiments do not affect the game simulation.

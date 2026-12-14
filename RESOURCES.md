@@ -6,7 +6,7 @@ All 41 requested entries are tracked here. A port means selected math or data wa
 
 | Repository and revision | Shipped scope |
 |---|---|
-| [Ability Matrix](https://github.com/jrmoyler/Ability-Matrix) cc2b508 | Three live catalog records in catalog.json supply elements, range, cooldown and names. Spell simulation and effects are local implementations. |
+| [Ability Matrix](https://github.com/jrmoyler/Ability-Matrix) cc2b508 | Six catalog records in catalog.json supply primary spell data and Crown labels and radii. Spell simulation and effects are local implementations. |
 | [Character Forge](https://github.com/jrmoyler/charcater-forge) 1da1a15 | Names and heights for all 15 sorcerers. Original procedural wizard geometry replaces full production rigs. |
 | [Combat Dynamics](https://github.com/jrmoyler/combat-dynamics) 3e82488 | combat.js supplies swept segment collision, clamping and casting pose interpolation. |
 | [Arsenal Forge](https://github.com/jrmoyler/Aresenal-Forge) 651e380 | Crystal staff LOD2 GLB on animated casting arm. |
@@ -64,3 +64,7 @@ These are prepared inputs and schema references only. No inference or compatibil
 | [LongLive](https://github.com/NVlabs/LongLive) | longlive/prompts.txt supplies three sequential scene prompts. |
 | [Lyra 2](https://github.com/nv-tlabs/lyra/tree/main/Lyra-2) | lyra2/first_frame.png, captions.json and trajectory.npz. Camera transform inversion verified for all frames. |
 | [GameCraft](https://github.com/Tencent-Hunyuan/Hunyuan-GameCraft-1.0) | gamecraft/args.txt supplies reference image, prompt and forward control arguments for the external runner. |
+
+## Moonfall artwork and multiplayer
+
+The title painting and astrolabe floor are original generated artwork. The floor is blended into the procedural paving. WebSocket rooms use the ws package under its MIT license. All game rendering runs in the browser. Online matches run the same simulation on the Node host.

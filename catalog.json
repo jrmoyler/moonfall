@@ -1,1 +1,248 @@
-{"spells": [{"uid": "linear/ice", "label": "Frost Lance", "element": "frost", "range": 15, "cooldown": 0.4, "accent": "#5fd0ff"}, {"uid": "codex/solarlash", "label": "Solar Lash", "element": "fire", "range": 20, "cooldown": 0.5, "accent": "#ffb347"}, {"uid": "linear/thunder", "label": "Storm Lance", "element": "storm", "range": 24, "cooldown": 0.5, "accent": "#7fb4ff"}], "roster": [{"id": "oath-01-sorcerer", "name": "Kiln Sorcerer", "role": "sorcerer", "oath": "oath-01", "revision": "game", "refs": ["reference-091"], "sha256": "da533aa16221afbd6b5273dd9d914140dc7f934d123f8dc216db76d6b36a35cd", "bytes": 3970332, "height": 1.614}, {"id": "oath-02-sorcerer", "name": "Rime Sorcerer", "role": "sorcerer", "oath": "oath-02", "revision": "game", "refs": ["reference-088"], "sha256": "0f8e9434b345b3ec874b2e089a43043f4c2f42e3af8a4b42af9eecdfd2f44017", "bytes": 2787848, "height": 2.045}, {"id": "oath-03-sorcerer", "name": "Storm Sorcerer", "role": "sorcerer", "oath": "oath-03", "revision": "game", "refs": ["reference-087"], "sha256": "03baf4f908ed52e531307a7acfffd92b5d6cc82914be091c296efebba171aac3", "bytes": 4935720, "height": 1.708}, {"id": "oath-04-sorcerer", "name": "Tidal Sorcerer", "role": "sorcerer", "oath": "oath-04", "revision": "game", "refs": ["reference-086"], "sha256": "1ac18105624bd5e5d70bed050070bbb8c209e679d13affa3dafd512b1bdb3a0f", "bytes": 2677432, "height": 1.774}, {"id": "oath-05-sorcerer", "name": "Fault Sorcerer", "role": "sorcerer", "oath": "oath-05", "revision": "game", "refs": ["reference-083"], "sha256": "bfeac681d3c893f76e0f3491774920813879271c1e2587116930a063dab84601", "bytes": 2608604, "height": 1.74}, {"id": "oath-06-sorcerer", "name": "Reed Sorcerer", "role": "sorcerer", "oath": "oath-06", "revision": "game", "refs": ["reference-080"], "sha256": "f5402e0ac4d543f41b9a8fe7362e8d35a473ce5ef9132b29c58bf7eb6cc0b549", "bytes": 2688072, "height": 1.975}, {"id": "oath-07-sorcerer", "name": "Graft Sorcerer", "role": "sorcerer", "oath": "oath-07", "revision": "game", "refs": ["reference-078"], "sha256": "58d39a730b7ac99b0b3ff96c169ede7104d05f514b7c43f530afb335a88823b5", "bytes": 2999892, "height": 1.584}, {"id": "oath-08-sorcerer", "name": "Bitterglass Sorcerer", "role": "sorcerer", "oath": "oath-08", "revision": "game", "refs": ["reference-076"], "sha256": "6f696ab5d1ef96db2d8efd2ddd3748fa4c66291a713204dca556783ecd1c0b8b", "bytes": 3103436, "height": 1.77}, {"id": "oath-09-sorcerer", "name": "Daybreak Sorcerer", "role": "sorcerer", "oath": "oath-09", "revision": "game", "refs": ["reference-074"], "sha256": "f1d658bd6743b7764469f061d6f5b51022b5b4375aea1e99b36b84df0fb72ef9", "bytes": 2617900, "height": 1.829}, {"id": "oath-10-sorcerer", "name": "Tidal Sorcerer", "role": "sorcerer", "oath": "oath-10", "revision": "game", "refs": ["reference-072"], "sha256": "32d68867e34b98407c567fecbbba60e9c81371e3ef9e3c60d94557281ae35069", "bytes": 2797036, "height": 1.614}, {"id": "oath-11-sorcerer", "name": "Missing Court Sorcerer", "role": "sorcerer", "oath": "oath-11", "revision": "game", "refs": ["reference-070"], "sha256": "43900d793b2a09bb1d33c1810964151da625dd250aea8d457fb8aa7f2b438ce1", "bytes": 2367552, "height": 1.927}, {"id": "oath-12-sorcerer", "name": "Sanguine Sorcerer", "role": "sorcerer", "oath": "oath-12", "revision": "game", "refs": ["reference-067"], "sha256": "841f7520b198e759a4bdf4332aec636dc034721d5b526c2d03fcbe495e073b77", "bytes": 3023212, "height": 1.752}, {"id": "oath-13-sorcerer", "name": "Folded Theatre Sorcerer", "role": "sorcerer", "oath": "oath-13", "revision": "game", "refs": ["reference-066"], "sha256": "2fd5d66c44696f2c7c6a54543b5cb36f919a2324b3a8fcf8dfac2991504ebaa7", "bytes": 2422556, "height": 1.761}, {"id": "oath-14-sorcerer", "name": "Escapement Sorcerer", "role": "sorcerer", "oath": "oath-14", "revision": "game", "refs": ["reference-064"], "sha256": "b6fcd6a00f929cd872bab8b5d1a56731993f345b7391c456e42a5208e0cbdc0e", "bytes": 3267220, "height": 1.723}, {"id": "oath-15-sorcerer", "name": "Impulse Foundry Sorcerer", "role": "sorcerer", "oath": "oath-15", "revision": "game", "refs": ["reference-062"], "sha256": "78bf6cd435e14c53bddfcd98e967ea7ba7db7e369540b75726f25901ab57110e", "bytes": 2704024, "height": 1.926}]}
+{
+  "spells": [
+    {
+      "uid": "linear/ice",
+      "label": "Frost Lance",
+      "element": "frost",
+      "range": 15,
+      "cooldown": 0.4,
+      "accent": "#5fd0ff"
+    },
+    {
+      "uid": "codex/solarlash",
+      "label": "Solar Lash",
+      "element": "fire",
+      "range": 20,
+      "cooldown": 0.5,
+      "accent": "#ffb347"
+    },
+    {
+      "uid": "linear/thunder",
+      "label": "Storm Lance",
+      "element": "storm",
+      "range": 24,
+      "cooldown": 0.5,
+      "accent": "#7fb4ff"
+    }
+  ],
+  "roster": [
+    {
+      "id": "oath-01-sorcerer",
+      "name": "Kiln Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-01",
+      "revision": "game",
+      "refs": [
+        "reference-091"
+      ],
+      "sha256": "da533aa16221afbd6b5273dd9d914140dc7f934d123f8dc216db76d6b36a35cd",
+      "bytes": 3970332,
+      "height": 1.614
+    },
+    {
+      "id": "oath-02-sorcerer",
+      "name": "Rime Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-02",
+      "revision": "game",
+      "refs": [
+        "reference-088"
+      ],
+      "sha256": "0f8e9434b345b3ec874b2e089a43043f4c2f42e3af8a4b42af9eecdfd2f44017",
+      "bytes": 2787848,
+      "height": 2.045
+    },
+    {
+      "id": "oath-03-sorcerer",
+      "name": "Storm Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-03",
+      "revision": "game",
+      "refs": [
+        "reference-087"
+      ],
+      "sha256": "03baf4f908ed52e531307a7acfffd92b5d6cc82914be091c296efebba171aac3",
+      "bytes": 4935720,
+      "height": 1.708
+    },
+    {
+      "id": "oath-04-sorcerer",
+      "name": "Tidal Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-04",
+      "revision": "game",
+      "refs": [
+        "reference-086"
+      ],
+      "sha256": "1ac18105624bd5e5d70bed050070bbb8c209e679d13affa3dafd512b1bdb3a0f",
+      "bytes": 2677432,
+      "height": 1.774
+    },
+    {
+      "id": "oath-05-sorcerer",
+      "name": "Fault Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-05",
+      "revision": "game",
+      "refs": [
+        "reference-083"
+      ],
+      "sha256": "bfeac681d3c893f76e0f3491774920813879271c1e2587116930a063dab84601",
+      "bytes": 2608604,
+      "height": 1.74
+    },
+    {
+      "id": "oath-06-sorcerer",
+      "name": "Reed Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-06",
+      "revision": "game",
+      "refs": [
+        "reference-080"
+      ],
+      "sha256": "f5402e0ac4d543f41b9a8fe7362e8d35a473ce5ef9132b29c58bf7eb6cc0b549",
+      "bytes": 2688072,
+      "height": 1.975
+    },
+    {
+      "id": "oath-07-sorcerer",
+      "name": "Graft Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-07",
+      "revision": "game",
+      "refs": [
+        "reference-078"
+      ],
+      "sha256": "58d39a730b7ac99b0b3ff96c169ede7104d05f514b7c43f530afb335a88823b5",
+      "bytes": 2999892,
+      "height": 1.584
+    },
+    {
+      "id": "oath-08-sorcerer",
+      "name": "Bitterglass Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-08",
+      "revision": "game",
+      "refs": [
+        "reference-076"
+      ],
+      "sha256": "6f696ab5d1ef96db2d8efd2ddd3748fa4c66291a713204dca556783ecd1c0b8b",
+      "bytes": 3103436,
+      "height": 1.77
+    },
+    {
+      "id": "oath-09-sorcerer",
+      "name": "Daybreak Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-09",
+      "revision": "game",
+      "refs": [
+        "reference-074"
+      ],
+      "sha256": "f1d658bd6743b7764469f061d6f5b51022b5b4375aea1e99b36b84df0fb72ef9",
+      "bytes": 2617900,
+      "height": 1.829
+    },
+    {
+      "id": "oath-10-sorcerer",
+      "name": "Tidal Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-10",
+      "revision": "game",
+      "refs": [
+        "reference-072"
+      ],
+      "sha256": "32d68867e34b98407c567fecbbba60e9c81371e3ef9e3c60d94557281ae35069",
+      "bytes": 2797036,
+      "height": 1.614
+    },
+    {
+      "id": "oath-11-sorcerer",
+      "name": "Missing Court Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-11",
+      "revision": "game",
+      "refs": [
+        "reference-070"
+      ],
+      "sha256": "43900d793b2a09bb1d33c1810964151da625dd250aea8d457fb8aa7f2b438ce1",
+      "bytes": 2367552,
+      "height": 1.927
+    },
+    {
+      "id": "oath-12-sorcerer",
+      "name": "Sanguine Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-12",
+      "revision": "game",
+      "refs": [
+        "reference-067"
+      ],
+      "sha256": "841f7520b198e759a4bdf4332aec636dc034721d5b526c2d03fcbe495e073b77",
+      "bytes": 3023212,
+      "height": 1.752
+    },
+    {
+      "id": "oath-13-sorcerer",
+      "name": "Folded Theatre Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-13",
+      "revision": "game",
+      "refs": [
+        "reference-066"
+      ],
+      "sha256": "2fd5d66c44696f2c7c6a54543b5cb36f919a2324b3a8fcf8dfac2991504ebaa7",
+      "bytes": 2422556,
+      "height": 1.761
+    },
+    {
+      "id": "oath-14-sorcerer",
+      "name": "Escapement Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-14",
+      "revision": "game",
+      "refs": [
+        "reference-064"
+      ],
+      "sha256": "b6fcd6a00f929cd872bab8b5d1a56731993f345b7391c456e42a5208e0cbdc0e",
+      "bytes": 3267220,
+      "height": 1.723
+    },
+    {
+      "id": "oath-15-sorcerer",
+      "name": "Impulse Foundry Sorcerer",
+      "role": "sorcerer",
+      "oath": "oath-15",
+      "revision": "game",
+      "refs": [
+        "reference-062"
+      ],
+      "sha256": "78bf6cd435e14c53bddfcd98e967ea7ba7db7e369540b75726f25901ab57110e",
+      "bytes": 2704024,
+      "height": 1.926
+    }
+  ],
+  "crowns": [
+    {
+      "uid": "linear/glacier",
+      "label": "Glacial Crown",
+      "element": "frost",
+      "zoneRadius": 4.6,
+      "accent": "#8ee8ff"
+    },
+    {
+      "uid": "linear-ext/pyre",
+      "label": "Pyre Crown",
+      "element": "fire",
+      "zoneRadius": 4.2,
+      "accent": "#ff6a1e"
+    },
+    {
+      "uid": "vfx-shots-2/tempest",
+      "label": "Tempest Crown",
+      "element": "storm",
+      "zoneRadius": 5,
+      "accent": "#9d8bff"
+    }
+  ]
+}

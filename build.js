@@ -57,4 +57,5 @@ fs.writeFileSync(
     read("NOTICE").replaceAll("--", "—") +
     " -->",
 );
-if (!process.argv.includes("test")) fs.copyFileSync("Moonfall.html","index.html");
+if (!process.argv.includes("test"))
+  fs.copyFileSync("Moonfall.html", "index.html");
