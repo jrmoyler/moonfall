@@ -12,6 +12,7 @@ p.on("pageerror",e=>errors.push(e.message));
 p.on("console",e=>{if(e.type()==="error")errors.push(e.text())});
 await p.goto("file://"+process.cwd()+"/Moonfall.html");
 await p.waitForFunction(()=>!document.getElementById("start").disabled);
+await p.evaluate(()=>{qa.ledger.data.book.finishes=12});
 await p.click("#library");
 fs.mkdirSync("frames/roster",{recursive:true});
 const read=()=>p.evaluate(async()=>{
@@ -24,7 +25,7 @@ assert.notEqual(first,await read());
 await p.click("#cancelRune");
 const seen=new Set(),layers=[];
 for(let k=0;k<3;k++){
- await p.click("#schools button:nth-child("+(k+1)+")");
+
  await p.click("#library");
  for(let i=k*5;i<k*5+5;i++){
   await p.selectOption("#bodyRig",String(i));

@@ -1,3 +1,4 @@
+import { castRibbons } from "./ribbons.js";
 import { corona } from "./corona.js";
 // Moonfall VFX. Everything here is render-only: it reads the match the
 // simulation produces (fx ids, shots, hazards, fields, mages) and never
@@ -165,6 +166,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
     smoke = particles(3000, false);
   scene.add(glow.points, smoke.points);
   const drawCorona = corona(scene);
+  const ribbons = castRibbons(scene);
   let now = 0;
 
   const rings = pool(scene, 32, () => {
@@ -755,6 +757,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
   const proj = new T.Vector3();
   function update(M, dt, compact) {
     drawCorona(M, compact, reduceMotion.matches);
+    ribbons(M, compact, reduceMotion.matches);
     now += dt;
     const me = M.me;
     if (M !== lastMatch) {

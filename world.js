@@ -1,5 +1,8 @@
+import { castLayer } from "./motion.js";
 import { atelier } from "./atelier.js";
 import { dressWarden } from "./wardens.js";
+import { tailor } from "./vesture.js";
+import { schools, schoolForRig } from "./schools.js";
 import { equipArmor } from "./armor.js";
 import { embroideredMantle } from "./regalia.js";
 import { observatoryLight } from "./lighting.js";
@@ -377,7 +380,9 @@ function vestments(body, rig, scale, m, local, hat) {
   const proportion = local ? 1 : 2.74 / 3.15;
   hood.scale.multiplyScalar(0.85 * proportion);
   cloak.scale.multiplyScalar(proportion);
-  hood.add(hat.clone());
+  const house = m.schoolId ?? schoolForRig(m.rig) ?? m.baseType;
+  const brow = [0.113, 0.161, 0.155, 0.157, 0.122, 0.13, 0.136, 0.089][house];
+  const gem = tailor(rig, hood, hat, house);
   hood.position.y = 2.22 / scale;
   const fabric = new T.PlaneGeometry(1, 1, 14, 12);
   const pos = fabric.attributes.position;
@@ -391,13 +396,15 @@ function vestments(body, rig, scale, m, local, hat) {
     if (head) {
       head.getWorldPosition(hood.position);
       body.worldToLocal(hood.position);
-      hood.position.y += (0.145 * proportion) / scale;
+      hood.position.y += (brow * proportion) / scale;
     }
     if (neck) {
       neck.getWorldPosition(cloak.position);
       body.worldToLocal(cloak.position);
     }
-    embroidery.animate(a.type, a.cast * 4.7);
+    const power = Math.min(1, a.cast * 4.7);
+    embroidery.animate(house, power);
+    gem.emissiveIntensity = 0.44 + 0.11 * sin(t * 2.8 + m.i) + 1.8 * power;
     speed += ((a.moving ? 1 : 0) - speed) * (1 - Math.exp(-dt * 8));
     const turn = Math.atan2(sin(a.yaw - prev), cos(a.yaw - prev));
     prev = a.yaw;
@@ -420,9 +427,11 @@ function vestments(body, rig, scale, m, local, hat) {
         const x = i / 7 - 1,
           fold = cos(x * 13 + v * 1.5);
         const hem =
-          a.baseType === 0
+          house >= 3
+            ? 0.13 * (1 + cos(x * Math.PI * (house - 1)))
+            : house === 0
             ? 0.28 * Math.abs(x)
-            : a.baseType === 1
+            : house === 1
               ? 0.29 * (1 - Math.abs(x))
               : 0.17 * x * x;
         pos.setXYZ(
@@ -443,7 +452,7 @@ function vestments(body, rig, scale, m, local, hat) {
   return {
     update,
     dispose() {
-      for (const x of [cloth, fabric]) x.dispose();
+      for (const x of [cloth, fabric, gem]) x.dispose();
     },
   };
 }
@@ -452,10 +461,12 @@ function wizard(root, m, source, local, hat, raiment) {
     body = group(base),
     rig = clone(source.scene);
   body.add(rig);
+  const layer = m.warden ? null : castLayer(rig);
   const mixer = new T.AnimationMixer(rig);
   const clips = Object.fromEntries(
     source.animations.map((clip) => [clip.name, mixer.clipAction(clip)]),
   );
+  const strides = new Set([clips.run, clips.strafe_l, clips.strafe_r, clips.backpedal]);
   let active;
   function play(name, duration) {
     if (m.warden)
@@ -470,8 +481,14 @@ function wizard(root, m, source, local, hat, raiment) {
         }[name] || name;
     const next = clips[name];
     if (next === active) return;
-    if (active) active.fadeOut(0.085);
-    next.reset().fadeIn(0.085).play();
+    // Preserve the planted foot through a strafe or reversal.
+    const stepping = layer && strides.has(active) && strides.has(next);
+    const blend = stepping ? 0.14 : 0.085;
+    if (active) active.fadeOut(blend);
+    next.reset().play();
+    if (stepping)
+      next.time = (active.time / active.getClip().duration) * next.getClip().duration;
+    if (active) next.fadeIn(blend);
     if (duration) {
       next.setLoop(T.LoopOnce, 1);
       next.clampWhenFinished = true;
@@ -542,7 +559,8 @@ function wizard(root, m, source, local, hat, raiment) {
     0,
     1.28,
   );
-  let lastX = m.x,
+  let lean = 0,
+    lastX = m.x,
     lastZ = m.z,
     fallen = 0;
   function animate(a, t, dt) {
@@ -561,13 +579,14 @@ function wizard(root, m, source, local, hat, raiment) {
     lastZ = a.z;
     if (!a.hp) play("death", 0.65);
     else if (a.windup) play("roar", 0.95);
-    else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
-    else if (a.cast > 0) play("cast_projectile", 0.23);
+    else if (!layer && a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
+    else if (!layer && a.cast > 0) play("cast_projectile", 0.23);
     else if (a.hit > 0.06) play("hit", 0.16);
     else if (!a.moving) play("idle_combat");
     else if (dx || dz)
       play(
-        Math.abs(side) > Math.abs(along)
+        Math.abs(side) > Math.abs(along) *
+          (active === clips.strafe_r || active === clips.strafe_l ? 0.86 : 1.14)
           ? side > 0
             ? "strafe_r"
             : "strafe_l"
@@ -575,7 +594,22 @@ function wizard(root, m, source, local, hat, raiment) {
             ? "backpedal"
             : "run",
       );
+    layer?.reset();
+    if (layer && strides.has(active) && dt > 0 && (dx || dz)) {
+      const speed = Math.hypot(dx, dz) / dt;
+      // Ignore blink displacement and smooth remote snapshot jitter.
+      if (speed < 14) {
+        const cadence = T.MathUtils.clamp(speed / 5.9, 0.56, 1.55);
+        active.timeScale += (cadence - active.timeScale) * (1 - Math.exp(-dt * 9));
+      }
+    }
     mixer.update(dt);
+    if (layer) {
+      const speed = Math.hypot(side, along);
+      const bank = a.moving && speed > 0.0001 ? -0.16 * side / speed : 0;
+      lean += (bank - lean) * (1 - Math.exp(-dt * 13));
+      layer.apply(a, t, lean);
+    }
     body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
     outfit?.update(a, t, dt);
     ward.material.uniforms.ink.value.set(colors[a.type]);
@@ -1048,7 +1082,7 @@ export async function makeWorld(canvas) {
             a.warden
               ? 14 + a.warden
               : a.human
-                ? (a.rig ?? [1, 0, 2][a.baseType])
+                ? (a.rig ?? schools[a.schoolId ?? a.baseType].rig)
                 : Math.max(0, a.i - 1)
           ],
           a.i === m.i,
@@ -1311,7 +1345,7 @@ export async function makeWorld(canvas) {
     get feel() {
       return vfx.stats;
     },
-    portrait: atelier(renderer, scene.environment, (stage, index, type) => {
+    portrait: atelier(renderer, scene.environment, (stage, index, type, schoolId = schoolForRig(index) ?? type) => {
       const mage = {
         i: 0,
         x: 0,
@@ -1319,6 +1353,7 @@ export async function makeWorld(canvas) {
         yaw: 0,
         type,
         baseType: type,
+        schoolId,
         hp: 110,
         cast: 0,
         moving: false,
@@ -1326,7 +1361,7 @@ export async function makeWorld(canvas) {
       const actor = wizard(
         stage,
         mage,
-        rigs[index < 0 ? [1, 0, 2][type] : index],
+        rigs[index < 0 ? schools[schoolId].rig : index],
         true,
         rigs[18 + type].scene,
         rigs[21],

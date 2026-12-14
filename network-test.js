@@ -19,6 +19,8 @@ function join(code = "", school = 0) {
     socket.sendJSON({
       type: "join",
       school,
+      schoolId: 4,
+      rig: 14,
       arena: 2,
       code,
       runes: ["invalid", { rank: 5 }, "codex/absence"],
@@ -54,6 +56,10 @@ try {
   const x = await a.next("state"),
     y = await b.next("state");
   assert.deepEqual(x, y);
+  assert.equal(x.mages[0].schoolId, 0);
+  assert.equal(x.mages[0].rig, 1);
+  assert.equal(x.mages[8].schoolId, 4);
+  assert.equal(x.mages[8].rig, 14);
   assert.equal(x.mages[0].rune, null);
   assert.equal(x.mages[8].rune, null);
   room.match.mages[8].charge = 25;
@@ -71,6 +77,7 @@ try {
   do {
     state = await a.next("state");
   } while (state.mages[8].type !== 2);
+  assert.equal(state.mages[8].gesture.shape, state.mages[8].rune.shape);
   assert.equal(state.mages[8].rune.rank, 1);
   assert.equal(state.mages[8].rune.uid, "codex/absence");
   assert(

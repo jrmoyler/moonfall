@@ -351,7 +351,7 @@ export class Match {
       type,
       kind,
       ...(rune?.element
-        ? { element: rune.element, tint: rune.tint, engraving: rune.engraving }
+        ? { element: rune.element, tint: rune.tint, engraving: rune.engraving, sigil: rune.sigil }
         : {}),
       size,
       age: 0,
@@ -858,6 +858,7 @@ export class Match {
       if (crown && m.charge >= 100) {
         let reach = Math.min(9, d);
         this.castCrown(m, m.x + ax * reach, m.z + az * reach);
+        m.gesture = { at: t, shape: "crown", type: m.type };
       }
       m.moving = !!(x || z);
       if (m.moving) [x, z] = unit(x, z);
@@ -874,6 +875,7 @@ export class Match {
           (1 - 0.35 * surface.ice),
       );
       if (blink && !m.blink) {
+        m.gesture = { at: t, shape: "blink", type: m.type };
         // Perfect blink. Slipping an enemy shot at the last instant refunds
         // most of the cooldown and feeds the Crown.
         const perfect =
@@ -908,6 +910,7 @@ export class Match {
         }
       }
       if (nova && !m.nova) {
+        m.gesture = { at: t, shape: "nova", type: m.type };
         m.nova = (m.human ? 7 : 11) * stat(m, "novaCd");
         m.guard = 1.25;
         const reach = 5 * stat(m, "novaRadius");
@@ -1024,6 +1027,8 @@ export class Match {
           spell.cooldown *
           (!m.human ? (1.95 + this.rng()) * R.enemyCast : stat(m, "cdr"));
         m.cast = 0.21;
+        if (!m.gesture || t - m.gesture.at > 0.33 || m.gesture.shape === "bolt")
+          m.gesture = { at: t, shape: "bolt", type: m.type };
         this.shots.push({
           id: ++this.projectile,
           x: m.x,
@@ -1073,7 +1078,7 @@ export class Match {
             x: e.x,
             z: e.z,
             ...(e.element
-              ? { element: e.element, tint: e.tint, engraving: e.engraving }
+              ? { element: e.element, tint: e.tint, engraving: e.engraving, sigil: e.sigil }
               : {}),
             ax: u,
             az: v,
@@ -1143,7 +1148,7 @@ export class Match {
         position: [s.x, 0, s.z],
         radius: 1.6,
         intensity: 1,
-        element: spells[s.type].element,
+        element: s.element || spells[s.type].element,
       });
       return false;
     });

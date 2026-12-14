@@ -1,3 +1,5 @@
+import { schools, schoolForElement } from "./schools.js";
+import entries from "./grimoire.json" with { type: "json" };
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -16,6 +18,28 @@ try {
   await p.goto("file://" + process.cwd() + "/Moonfall.html");
   await p.click("#library");
   assert.equal(await p.locator("#entries option").count(), 722);
+  const initialCount = await p.evaluate(
+    () => Object.keys(qa.ledger.data.book.xp).length,
+  );
+  assert.equal(await p.locator("#bodyRig option:disabled").count(), 10);
+  assert.equal(
+    await p.locator("#lineage strong").textContent(),
+    "Frost school",
+  );
+  for (const [i, school] of schools.entries()) {
+    await p.selectOption("#schoolFilter", String(i));
+    assert.deepEqual(
+      await p
+        .locator("#entries option")
+        .evaluateAll((options) => options.map((o) => o.value)),
+      entries
+        .filter((e) => schoolForElement(e.element) === i)
+        .map((e) => e.uid),
+      school.name,
+    );
+  }
+  await p.selectOption("#schoolFilter", "");
+  await p.selectOption("#entries", { index: 0 });
   const visited = await p.evaluate(() => {
     const ids = [];
     for (let page = 0; page < 61; page++) {
@@ -54,7 +78,7 @@ try {
   await p.reload();
   await p.click("#library");
   await p.selectOption("#scope", "owned");
-  assert.equal(await p.locator("#entries option").count(), 3);
+  assert.equal(await p.locator("#entries option").count(), initialCount + 3);
   await p.selectOption("#scope", "new");
   await p.fill("#query", "codex/");
   await p.waitForFunction(() => !document.querySelector("#tryRune").disabled);
@@ -78,7 +102,7 @@ try {
   assert.equal(await p.inputValue("#entries"), locked);
   assert.equal(
     await p.evaluate(() => Object.keys(qa.ledger.data.book.xp).length),
-    3,
+    initialCount + 3,
   );
   await p.click("#cancelRune");
   await p.waitForFunction(() => !document.querySelector("#start").disabled);

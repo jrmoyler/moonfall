@@ -6,9 +6,30 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Eight schools
+
+![School selection and starter spells](docs/schools.jpg)
+
+Choose a school on the title screen. The highlighted binding is your opening spell. Hold Cast, F or RT to advance its counter. Each time it fires you also trigger your wizard’s school passive. Switch channels to use the other two bindings. Tap any binding on the title screen to change it.
+
+| School | Solo finishes | Inscription trigger |
+| --- | ---: | --- |
+| Frost | 0 | Slow nearby enemies for one second |
+| Ember | 0 | Burn nearby enemies for one second |
+| Storm | 0 | Recover 0.4 seconds of Blink |
+| Tide | 1 | Remove slow and burn |
+| Earth | 3 | Guard for 0.16 seconds |
+| Nature | 5 | Heal 2 HP |
+| Light | 8 | Gain 3 Crown charge |
+| Void | 12 | Steal up to 5 charge from the nearest enemy within 10 metres |
+
+Each school remembers its own wizard and three bindings. Unlocks and ranks carry across schools. A completed solo battle counts even on defeat. Practice, private rooms and abandoned matches do not count. Previous solo finishes count automatically.
+
+All 722 inscriptions can go in any channel. Match all three elements for 10% more inscription power. A pair plus a different element recovers 0.3 seconds of Nova cooldown per trigger. Three different elements earn 2 Crown charge per trigger. Empty slots disable this bonus. The Grimoire previews the change before you equip.
+
 ## Convergence and Echo Nova
 
-- Land all three schools on the same rival. Each new school gives you three seconds to land the next. Repeating one does not reset the timer. Convergence adds 18 damage, deals 12 to other rivals within four metres and refunds 1.5 seconds of Blink cooldown.
+- Land all three channels on the same rival. Each new channel gives you three seconds to land the next. Repeating one does not reset the timer. Convergence adds 18 damage, deals 12 to other rivals within four metres and refunds 1.5 seconds of Blink cooldown.
 - Blink, then use Nova within 2.1 seconds to spend the echo. Its mint footprint covers 3.5 metres and deals 22 base damage. The main Nova takes priority in the overlap. Keep the echo instead if you want more mirrored shots.
 - Three gold pips mean the next primary cast is empowered. Watch incoming arcs for a gold Nova return window or a mint perfect Blink window. Mint takes priority when both are available.
 - Run `node build.js test && node vfx-browser.js /tmp/weave --weave` for the controlled gameplay captures. Run `npm run build` afterward to restore the production bundle.
@@ -74,18 +95,18 @@ Every solo match earns **moonstones** for kills, reactions, placement, wins and 
 
 Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move between tiles or Page Up and Page Down to turn pages. Bumpers move a page on a controller. The name selector jumps directly to any entry in the current filter. A corner badge shows the rank of each unlocked inscription.
 
-![Fifteen sorcerers in the three school outfits](docs/roster.webp)
+![Fifteen sorcerers in the eight school outfits](docs/roster.webp)
 
 Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
 
-Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
+Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by school, family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
 1. Start with three keys. **Unlock** spends one key, or four moonstones when out of keys. Each completed solo fight grants another key, including losses and individual Hunt or Forty Nights fights.
-2. Pick Frost, Ember or Storm and select **Equip**. Each school can hold any entry. **Clear slot** restores its standard kit. Your sorcerer, bindings and collection save in this browser with your existing Observatory progress.
-3. Switch schools with Q, RB or Switch. Each slot retains its own primary cast countdown. Press **G**, **Y** or **Rune** to cast immediately for 25 Crown charge, resetting that countdown. Manual casts share a two-second cooldown.
+2. Pick Frost, Ember or Storm and select **Equip**. Each channel can hold any entry. **Clear slot** restores its standard kit. Your sorcerer, bindings and collection save in this browser with your existing Observatory progress.
+3. Switch channels with Q, RB or Switch. Each slot retains its own primary cast countdown. Press **G**, **Y** or **Rune** to cast immediately for 25 Crown charge, resetting that countdown. Manual casts share a two-second cooldown.
 4. Finish a solo fight to bank activations. Ranks 2 through 5 require 4, 12, 24 and 40 cumulative activations. Alternatively spend 4, 8, 12 or 16 moonstones to reach the next threshold. Each rank adds eight percentage points to base damage, healing, guard or echo duration as applicable. Rank 5 also removes one cast from the trigger interval.
 
-**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their schools. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
+**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their channels. Trials use the starting channel’s default school and wizard. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
 
 **Controller** Click the left stick to open the Grimoire. Change sorcerer with left or right, entries with up or down, pages with bumpers and slots with triggers. Y unlocks or upgrades, A equips, X clears, Menu starts practice and B closes.
 
@@ -173,7 +194,7 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Move                      | WASD                 | Left stick                        |
 | Aim and cast              | Mouse and left click | Right stick and RT                |
 | Auto-target               | Hold F               | Hold RT with centered right stick |
-| Switch school             | Q / Shift+Q          | RB / LB                           |
+| Switch channel            | Q / Shift+Q          | RB / LB                           |
 | Blink                     | Space                | B                                 |
 | Nova                      | E                    | X                                 |
 | Crown                     | R                    | LT                                |

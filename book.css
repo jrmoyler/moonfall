@@ -1,0 +1,133 @@
+#book[open] {
+  width: min(96vw, 68em);
+  align-items: start;
+}
+#book figure {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+#book #portrait {
+  max-height: 58dvh;
+}
+#book #lineage {
+  margin: 0.75em auto 0;
+  max-width: 26em;
+  font: 0.95em/1.45 S;
+  color: #c4d5e7;
+}
+#book #lineage strong {
+  display: block;
+  font: 1.28em C;
+  color: var(--affinity);
+  margin-bottom: 0.2em;
+}
+#book #bodyRig {
+  border-color: color-mix(in srgb, var(--affinity) 52%, #16223a);
+  color: var(--affinity);
+}
+#book #channelHelp,
+#book #synergy,
+#book #comboPreview {
+  font: 0.85em/1.4 S;
+  margin: 0.3em 0;
+}
+#book #synergy {
+  color: #97ebdf;
+  border-left: 2px solid #609e9e;
+  padding: 0.35em 0.65em;
+  background: #102437;
+}
+#book #comboPreview {
+  color: #f4d392;
+}
+#book #filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#book #filters select {
+  height: auto;
+  font-size: 0.87em;
+  min-width: 0;
+  margin: 0.15em 0;
+}
+#book #bindings button {
+  font-size: 0.87em;
+  letter-spacing: 0;
+}
+#book #bindings button[aria-pressed="true"] {
+  background: #322c25;
+}
+#book #bindings button[aria-pressed="false"] strong {
+  color: #95b4d4;
+}
+#book #equip,
+#book #upgrade,
+#book #tryRune,
+#book #clearRune,
+#book #cancelRune {
+  font-size: 0.88em;
+  letter-spacing: 0;
+  margin: 0.25em 0.25em 0.25em 0;
+}
+#book :is(p, span, strong, figcaption) {
+  touch-action: pan-y;
+}
+#book #cancelRune {
+  border: 1px solid #aa8955;
+}
+@media (max-width: 760px) {
+  #book #filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #book figure {
+    position: static;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.8em;
+  }
+  #book #portrait {
+    grid-row: 1/3;
+    height: 15dvh;
+    width: auto;
+  }
+  #book #lineage {
+    grid-area: 1/2;
+    margin: 0;
+    align-self: end;
+    font-size: 0.87em;
+    text-align: left;
+  }
+  #book #rotate {
+    justify-self: start;
+    align-self: start;
+    padding-left: 0;
+  }
+  #book #bindings button {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0;
+    font-size: 0.86em;
+  }
+  #book #bindings span {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #book figure {
+    display: block;
+    position: sticky;
+  }
+  #book #portrait {
+    width: 100%;
+    height: 45dvh;
+  }
+  #book #lineage {
+    font-size: 0.85em;
+    text-align: center;
+  }
+}
+#book :is(#filters, #bindings, #focusArt, #folioNav, button) {
+  touch-action: pan-y;
+}

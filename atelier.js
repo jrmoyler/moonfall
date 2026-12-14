@@ -13,7 +13,15 @@ export function atelier(renderer, environment, assemble) {
   rim.position.set(3, 3, -3);
   const lamp = new T.PointLight(0xffab51, 4, 5);
   lamp.position.set(-1, 1.4, -1.4);
-  scene.add(key, rim, lamp, new T.HemisphereLight(0xbedfff, 0x854727, 1.3));
+  const fill = new T.PointLight(0xffebd7, 2.6, 3.8);
+  fill.position.set(0, 2.42, 1.62);
+  scene.add(
+    key,
+    rim,
+    lamp,
+    fill,
+    new T.HemisphereLight(0xbedfff, 0x854727, 1.3),
+  );
   const step = new T.Mesh(
     new T.CylinderGeometry(1.44, 1.55, 0.19, 64),
     new T.MeshStandardMaterial({
@@ -37,11 +45,11 @@ export function atelier(renderer, environment, assemble) {
     scene.add(rim);
   }
   let actor, current;
-  return (canvas, index, school, angle) => {
-    const id = index + "/" + school;
+  return (canvas, index, school, angle, schoolId) => {
+    const id = index + "/" + school + "/" + schoolId;
     if (current !== id) {
       actor?.dispose();
-      actor = assemble(scene, index, school);
+      actor = assemble(scene, index, school, schoolId);
       current = id;
     }
     camera.position.set(8.4 * Math.sin(angle), 3.15, 8.4 * Math.cos(angle));

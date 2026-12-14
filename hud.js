@@ -680,14 +680,29 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
+  const learning = M.learning && t < 25 && m.rune && !m.combo;
+  const firstCast = learning && !Object.keys(m.runeUses).length;
+  const hint = firstCast
+    ? "Hold " +
+      (tactile ? "Cast" : pad ? "RT" : "F") +
+      " · " +
+      m.remaining +
+      " to trigger " +
+      m.rune.label
+    : m.type === m.baseType
+      ? (tactile ? "Switch" : pad ? "RB" : "Q") +
+        " · Change spells to combine hits"
+      : "Hit the same rival again within 3 seconds";
   if (
-    t < 5 &&
+    (learning || t < 5) &&
     !(m.rune && M.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
   )
     txt(
-      portrait
-        ? "Hold seals for a Crown  •  Switch to combine"
-        : "Hold seals for a Crown   •   Hit one rival with all 3 schools for Convergence",
+      learning
+        ? hint
+        : portrait
+          ? "Hold seals for a Crown  •  Switch to combine"
+          : "Hold seals for a Crown   •   Hit one rival with all 3 channels for Convergence",
       w / 2,
       h - 121,
       17,

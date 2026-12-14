@@ -23,6 +23,11 @@ try {
     );
   }
   await p.screenshot({ path: "frames/title.jpg" });
+  if ((await p.locator("#schools button:enabled").count()) !== 3)
+    throw Error("Starter school count");
+  await p.evaluate(() => {
+    qa.ledger.data.book.finishes = 3;
+  });
   await p.click("#library");
   if ((await p.locator("#entries option").count()) !== 722)
     throw Error("Missing entries");
@@ -32,13 +37,39 @@ try {
     throw Error("Ambiguous inscription");
   await p.selectOption("#bodyRig", "14");
   await p.fill("#query", "Absence Lance");
+  await p.click("#upgrade");
   await p.click("#equip");
+  await p.click("#cancelRune");
+  await p.waitForSelector("#schools button:nth-child(5).selected");
   await p.click("#hunt");
   await p.keyboard.down("KeyF");
-  await p.waitForFunction(() => qa.match.me.remaining !== undefined);
-  if (!(await p.evaluate(() => qa.match.me.rig === 14)))
+  await p.waitForFunction(
+    () =>
+      qa.match.me.remaining !== undefined &&
+      document.getElementById("hud").width > 300,
+  );
+  if (
+    !(await p.evaluate(
+      () =>
+        qa.match.me.rig === 14 &&
+        qa.match.me.schoolId === 4 &&
+        qa.match.me.rune.uid === "codex/absence",
+    ))
+  )
     throw Error("Roster selection failed");
-  await p.screenshot({ path: "frames/hunt.jpg" });
+  const cast = await p.evaluate(() => {
+    qa.hold(true);
+    const m = qa.match.me;
+    m.charge = 100;
+    const frame = qa.step(4, { invoke: true, ax: 0.9, az: -0.4 }, 1 / 30);
+    if (!m.runeUses[m.rune.uid] || m.gesture.shape !== m.rune.shape)
+      throw Error("Equipped spell did not animate");
+    return frame;
+  });
+  fs.writeFileSync(
+    "frames/hunt.jpg",
+    Buffer.from(cast.split(",")[1], "base64"),
+  );
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Rendered three Wardens and schools, equipped an inscription and fired in Hunt.",

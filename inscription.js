@@ -1,3 +1,7 @@
+import grimoire from "./grimoire.json" with { type: "json" };
+// Carry the original cast identity through travel, reflection and contact.
+// A one-based wire index keeps room packets small. Zero means uninscribed.
+const sigils = new Map(grimoire.map((e, i) => [e.uid, i + 1]));
 import { sealDesign } from "./seal-designs.js";
 import { boltDesign } from "./bolt-designs.js";
 // Ranked in solo play, normalized in trials and rooms.
@@ -287,6 +291,7 @@ export function profile(e, rank = 1) {
   return {
     engraving: sealDesign(e.uid) || boltDesign(e.uid) || engraving(e, shape),
     uid: e.uid,
+    sigil: sigils.get(e.uid) ?? 0,
     rank,
     power: 1 + (rank - 1) * 0.08,
     shape,
@@ -314,12 +319,112 @@ export function profile(e, rank = 1) {
         : Math.max(3, Math.min(7, Math.ceil(e.cooldown || 2) + 2))),
   };
 }
+// The wizard's school persists through channel swaps. Evaluate on actual
+// activation (including Invoke), never once per bolt or per field tick.
+export const passives = [
+  "Slow foes within 5 m for 1s",
+  "Burn foes within 5 m for 1s",
+  "Recover 0.4s of Blink",
+  "Cleanse slow and burn",
+  "Guard for 0.16s",
+  "Heal 2 HP",
+  "Gain 3 charge",
+  "Siphon up to 5 charge from the nearest foe within 10 m",
+];
+
+function diversity(entries) {
+  if (entries?.length !== 3) return 0;
+  const elements = new Set();
+  for (const entry of entries) {
+    if (!entry?.element) return 0;
+    elements.add(entry.element);
+  }
+  return elements.size;
+}
+
+export function combination(entries) {
+  return [
+    "Bind all three for a bonus",
+    "One element · +10% inscription power",
+    "Element pair · −0.3s Nova per cast",
+    "Three elements · +2 charge per cast",
+  ][diversity(entries)];
+}
+
+function resonance(game, m) {
+  if (!Number.isInteger(m.schoolId) || !passives[m.schoolId]) return 1;
+  switch (m.schoolId) {
+    case 0:
+    case 1:
+      for (const foe of game.mages) {
+        if (
+          foe === m ||
+          foe.hp <= 0 ||
+          foe.guard > 0 ||
+          Math.hypot(foe.x - m.x, foe.z - m.z) > 5
+        )
+          continue;
+        if (m.schoolId === 0) foe.slow = Math.max(foe.slow, 1);
+        else if (foe.burn < 1) {
+          foe.burn = 1;
+          foe.source = m;
+        }
+      }
+      break;
+    case 2:
+      m.blink = Math.max(0, m.blink - 0.4);
+      break;
+    case 3:
+      m.slow = m.burn = 0;
+      break;
+    case 4:
+      m.guard = Math.max(m.guard, 0.16);
+      break;
+    case 5:
+      m.hp = Math.min(m.max, m.hp + 2);
+      break;
+    case 6:
+      m.charge = Math.min(100, m.charge + 3);
+      break;
+    case 7: {
+      let nearest,
+        distance = Infinity;
+      for (const foe of game.mages) {
+        if (foe === m || foe.hp <= 0 || foe.guard > 0) continue;
+        const d = Math.hypot(foe.x - m.x, foe.z - m.z);
+        if (d <= 10 && d < distance) {
+          distance = d;
+          nearest = foe;
+        }
+      }
+      if (nearest) {
+        const stolen = Math.min(5, nearest.charge, 100 - m.charge);
+        nearest.charge -= stolen;
+        m.charge += stolen;
+      }
+      break;
+    }
+  }
+  switch (diversity(m.runes)) {
+    case 1:
+      return 1.1;
+    case 2:
+      m.nova = Math.max(0, m.nova - 0.3);
+      break;
+    case 3:
+      m.charge = Math.min(100, m.charge + 2);
+      break;
+  }
+  return 1;
+}
+
 export function inscribe(game, m, ax, az, d) {
   const { shape, type, tint, label, range, radius, period } = m.rune;
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
+  m.gesture = { at: game.time, shape, type };
   game.event(label, m);
-  const power = m.rune.power ?? 1;
+  const power = (m.rune.power ?? 1) * resonance(game, m);
   if (m.runeUses) m.runeUses[m.rune.uid] = (m.runeUses[m.rune.uid] ?? 0) + 1;
   const shot = (angle, damage, school = type, speed = 21) =>
     game.shots.push({
@@ -330,6 +435,7 @@ export function inscribe(game, m, ax, az, d) {
       az: az * Math.cos(angle) + ax * Math.sin(angle),
       type: school,
       tint,
+      sigil: m.rune.sigil,
       engraving: m.rune.engraving,
       element: m.rune.element,
       owner: m,
@@ -341,6 +447,7 @@ export function inscribe(game, m, ax, az, d) {
     game.fields.push({
       type,
       tint,
+      sigil: m.rune.sigil,
       engraving: m.rune.engraving,
       element: m.rune.element,
       x: m.x + reach * ax - offset * az,
@@ -404,6 +511,7 @@ export function inscribe(game, m, ax, az, d) {
         x: m.x,
         z: m.z,
         until: game.time + 2 * power,
+        sigil: m.rune.sigil,
         engraving: m.rune.engraving,
         element: m.rune.element,
         tint,
