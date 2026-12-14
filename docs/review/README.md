@@ -1,110 +1,47 @@
-# Moonfall visual review
+# Moonfall combat review
 
-**AAA approval withheld.** Six reviewers split the 722 entries into consecutive groups and inspected controlled stills. They could see repeated silhouettes, bright overlapping bolts and effects that disappeared between launch and impact. Corrective work added contact bursts, changed dark ink levels, separated shield designs and moved echoes to an open flank. The sheets below show the revised output. The follow-up review covered selected cases only.
+## Scope and verdict
 
-[Live Hunt capture](../hunt.jpg) · [Element studies](../element-studies.png) · [Per-entry results](results.json)
+The compact solo readability review covers all 722 inscriptions. The [results](results.json) list the combat readings and sheet for each entry. The [judgments](judgments.json) record the first and last visual decisions, keyed by Ability Matrix ID and tied to the last world-frame digest.
 
-## Results
+The original [84 inscriptions](../../review-baseline.json) were grouped by identical captures. Their early frame pairs now separate within each group. The full set has 722 distinct three-frame sequences. Distinct pixels alone cannot establish distinct art. Damage, timing and movement in the fight can also change a frame.
 
-All 722 triggers produced a visible difference from the baseline. The smallest difference was 47 pixels for Apsis Needle at contact. The 722 samples produced 676 distinct RGB frames. In 38 groups, 84 inscriptions shared a frame with another entry. These matches are leads for further art review. Different timing or damage can produce identical stills.
+Six reviewers inspected the initial captures. They flagged 150 repeated treatments, 64 weak effects and 53 overlaps. We revised those 267 designs, replayed them and had a different reviewer inspect each affected group. Follow-up corrections covered thin projectile wakes, echo visibility and overlapping convergence shots.
+
+**AAA sign-off remains open.** This review evaluates readability on a compact solo camera. It does not measure continuous animation quality, frame pacing on target hardware, every combination of combat effects or art direction across the full game. The [sorcerers](../roster.webp) share their original upper bodies and rigs. The [Warden close-ups](../../README.md#warden-studies) use a separate camera.
 
 ## Reading the sheets
 
-Each number is the zero-based position in grimoire.json. The results file maps it to a stable UID. A primary frost shot is present by design. The inscription augments that shot. The camera, player, target and simulation time stay fixed so similar effects can be compared. Text and health overlays are omitted from these captures.
+Each row is a single activation in a seeded 16-mage Mooncourt match. The mage starts at the ordinary spawn, charges the equipped inscription by firing primary shots, then aims at a moving opponent. The test checks the shot count, activation event and reset counter. Enemies and collisions remain active. The simulation advances at 60 Hz and renders three samples with the gameplay camera, 150, 267 and 517 milliseconds after firing. Each 384 × 216 sample includes the HUD on the sheet. Frame hashes use unlabelled world pixels. A no-inscription replay checks for drift. Changed pixel counts include any difference from that control, including earlier shots used to charge the cast.
 
-A seeded Mooncourt match runs for 14 simulation ticks at 60 Hz with the inscription primed. The renderer samples the scene at 384 × 216 in Deck quality using Chromium software WebGL. The rig and camera are settled before sampling. Each needle gets a second frame at tick 9 to catch it before it hits.
+CLEAR means the reviewer could locate and follow the effect across the samples. WEAK means it faded into the scene, OVERLAP means competing visuals obscured it and REPEATED means another entry looked too similar. These are visual judgments by agents, without a numerical quality score.
 
-| Flight and contact | Entries |
-| --- | --- |
-| [Needles 1–10](needles-1.webp) | First ten in catalog order |
-| [Needles 11–20](needles-2.webp) | Next ten |
-| [Needles 21–29](needles-3.webp) | Remaining nine |
+[000–009](000.webp) · [010–019](010.webp) · [020–029](020.webp) · [030–039](030.webp) · [040–049](040.webp) · [050–059](050.webp) · [060–069](060.webp) · [070–079](070.webp) · [080–089](080.webp) · [090–099](090.webp)
 
-## All inscriptions
+[100–109](100.webp) · [110–119](110.webp) · [120–129](120.webp) · [130–139](130.webp) · [140–149](140.webp) · [150–159](150.webp) · [160–169](160.webp) · [170–179](170.webp) · [180–189](180.webp) · [190–199](190.webp)
 
-- [000–029](000.webp)
-- [030–059](030.webp)
-- [060–089](060.webp)
-- [090–119](090.webp)
-- [120–149](120.webp)
-- [150–179](150.webp)
-- [180–209](180.webp)
-- [210–239](210.webp)
-- [240–269](240.webp)
-- [270–299](270.webp)
-- [300–329](300.webp)
-- [330–359](330.webp)
-- [360–389](360.webp)
-- [390–419](390.webp)
-- [420–449](420.webp)
-- [450–479](450.webp)
-- [480–509](480.webp)
-- [510–539](510.webp)
-- [540–569](540.webp)
-- [570–599](570.webp)
-- [600–629](600.webp)
-- [630–659](630.webp)
-- [660–689](660.webp)
-- [690–719](690.webp)
-- [720–721](720.webp)
+[200–209](200.webp) · [210–219](210.webp) · [220–229](220.webp) · [230–239](230.webp) · [240–249](240.webp) · [250–259](250.webp) · [260–269](260.webp) · [270–279](270.webp) · [280–289](280.webp) · [290–299](290.webp)
 
-## Validation scope
+[300–309](300.webp) · [310–319](310.webp) · [320–329](320.webp) · [330–339](330.webp) · [340–349](340.webp) · [350–359](350.webp) · [360–369](360.webp) · [370–379](370.webp) · [380–389](380.webp) · [390–399](390.webp)
 
-The changed count compares RGB pixels with the same shot without an inscription. Each pixel counts if the sum of the absolute differences across the channels exceeds 45. Fewer than 10 pixels triggers an investigation. The SHA-256 value covers the uncompressed RGB frame before WebP conversion. The identicalTo list reports exact matches only. Different hashes can still look alike.
+[400–409](400.webp) · [410–419](410.webp) · [420–429](420.webp) · [430–439](430.webp) · [440–449](440.webp) · [450–459](450.webp) · [460–469](460.webp) · [470–479](470.webp) · [480–489](480.webp) · [490–499](490.webp)
 
-No frame count, pixel threshold or shader compilation result awards a visual grade. Full approval still needs motion review through windup, impact and decay, multi-cast readability and sustained frame times on physical target devices.
+[500–509](500.webp) · [510–519](510.webp) · [520–529](520.webp) · [530–539](530.webp) · [540–549](540.webp) · [550–559](550.webp) · [560–569](560.webp) · [570–579](570.webp) · [580–589](580.webp) · [590–599](590.webp)
 
-## Reproduction
+[600–609](600.webp) · [610–619](610.webp) · [620–629](620.webp) · [630–639](630.webp) · [640–649](640.webp) · [650–659](650.webp) · [660–669](660.webp) · [670–679](670.webp) · [680–689](680.webp) · [690–699](690.webp)
 
-Run from the repository root after installing dependencies with Node 24.
+[700–709](700.webp) · [710–719](710.webp) · [720–721](720.webp)
+
+## Reproduce
+
+Use Node 24 on Linux with the locked dependencies and Chromium software WebGL. Run the following from the repository root.
 
 ```sh
-npm test
-node element-test.js
+npm ci
 node build.js test
-node art-check.js
 node visual-test.js
 node review-sheets.js
-npm run build
+node build.js
 ```
 
-## Matching frames
-
-- 27 Arc Relay, 387 Neural Thunder Grid
-- 31 Ash Shutter, 41 Backdraft Reprisal
-- 50 Bellwether Seam, 173 Echo Bridge
-- 59 Blight Territory, 656 Twelvefold Blight
-- 73 Briar Retribution, 499 Root Sieve
-- 82 Camera Obscura, 253 Heliograph Relay, 331 Luxweaver
-- 85 Capillary Chain, 381 Nautilus Wake
-- 88 Carrier Current, 291 Jetstream Loom
-- 89 Cartwheel Galaxy, 254 Heliopause Sail
-- 103 Chimney Swift, 559 Skipping Brand
-- 136 Counterweight Court, 625 The Inverted Expanse
-- 137 Court Of Eaves, 622 The Endless Dusk
-- 139 Crimson Archon, 516 Sanguine Apotheosis
-- 156 Dissonance Break, 397 Null Beat, 466 Quarter Rest
-- 165 Drone Fabrication, 534 Service Swarm
-- 185 Eternal Second, 489 Rewind Loop
-- 203 Feedback Execution, 241 Grounding Comb
-- 215 Fuel Draft, 283 Infernal Circuit
-- 218 Fulgur Kite, 597 Stormstitch
-- 279 Impossible Stair, 418 Painted Ladies
-- 292 Jetstream Province, 511 Sailing Cathedral
-- 297 Kinetic Bulwark, 388 Newtonian Judgment, 447 Pressure Door
-- 310 Late Bolt, 526 Second Self
-- 315 Lee Notch, 522 Scent Shear, 673 Vacuum Riposte
-- 327 Living Rubric, 438 Pilgrim Stair
-- 341 Marrow Lamprey, 476 Red Seamstress
-- 352 Matchbook Requiem, 562 Slag Ladle
-- 354 Mercy Seat, 532 Seraphic Judgment
-- 368 Missing Carriage, 385 Negative Keel
-- 373 Monolith Cascade, 498 Roche Limit, 641 Tidal Terrace
-- 399 Null Verdict, 507 Rune Erasure
-- 427 Penumbra Sheet, 660 Umbral Guillotine
-- 461 Pulsar Lash, 478 Redshift Lance
-- 509 Runic Compiler, 576 Spell Weave
-- 518 Sap Splint, 608 Symbiosis, 621 The Elderwild Avatar, 654 Triage Moss
-- 549 Sigil Interception, 663 Unbinding
-- 567 Sluice Return, 665 Undertow Recall, 666 Undertow Reversal
-- 612 Talus Zipper, 710 Walking Trilithon
+The test build exposes the review controls. Restore the production build even if a test fails. For a smaller rerun, pass a zero-based start and exclusive end to visual-test.js. The sheet builder rejects changed frame digests until the affected rows have been reviewed again. GPU and browser differences can change pixel hashes.

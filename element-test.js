@@ -19,6 +19,9 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   const files = new Set([
     "arcana.js",
+    ...fs.readdirSync(".").filter(f=>/^polish[0-9]*\.js$/.test(f)),
+    "seal-designs.js",
+    "bolt-designs.js",
     "node_modules/three/build/three.module.js",
     "node_modules/three/build/three.core.js",
   ]);

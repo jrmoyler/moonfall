@@ -241,7 +241,12 @@ export function paint(c, M, project, pad, mouse) {
       circle(x, y, r, col, 4 * U, 0.668);
       circle(x, y, r * 0.88, col, 2 * U, 0.668);
     }
-    glow(x, y, Math.max(0.1, scale * 1.6), col);
+    // The trail and contact already live in the WebGL pass. Leave the
+    // receiver readable under simultaneous hits and elemental reactions.
+    if (e.kind === "impact" || e.kind === "reaction") {
+      c.globalAlpha *= 0.46;
+      glow(x, y, scale * 0.78, col);
+    } else glow(x, y, Math.max(0.1, scale * 1.25), col);
     for (let j = 0; j < 16; j++) {
       let a = j * 2.4,
         h = r * (0.8 + sin(j * 28) * 0.3);
@@ -431,8 +436,9 @@ export function paint(c, M, project, pad, mouse) {
       w - 40,
       Math.max(140, newest.text.length * 8.8 + 24),
     );
-    panel(w / 2 - width / 2, h - 185, width, 26);
-    txt(newest.text, w / 2, h - 167, 14, "#ffe6a8", "S");
+    const eventY = m.rune && (m.echo || m.rune.shape==="rain") ? clock + 102 : h - 185;
+    panel(w / 2 - width / 2, eventY, width, 26);
+    txt(newest.text, w / 2, eventY+18, 14, "#ffe6a8", "S");
   }
   if (m.rune)
     txt(
@@ -547,7 +553,7 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5)
+  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"

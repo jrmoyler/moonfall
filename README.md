@@ -8,6 +8,10 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 ## Grimoire
 
+![Fifteen sorcerers in the three school outfits](docs/roster.webp)
+
+Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
+
 Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
 
 On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
@@ -123,7 +127,7 @@ See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [c
 
 Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the 15 sorcerers and three Wardens using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs use Meshopt and WebP. Each sorcerer has nine clips and each Warden has seven. The game embeds the models and decoder for offline use.
 
-Run `blender-5.3.1 -b -t 4 --python forge.py` to generate the three school hats. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
+After packing fresh models, run `node tailor.mjs assets assets` once. The committed models already include this step. Run `blender -b -t 4 --python forge.py` and `blender -b -t 4 --python forge-armor.py` to regenerate school headgear and armor. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
 
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 

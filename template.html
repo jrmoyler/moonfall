@@ -103,7 +103,21 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 #book select{height:min(31vh,17em)}#book option{padding:.3em}
 #book button{padding:.6em .7em}#equip{color:#74f3df}#effect{min-height:3em}
 @media(max-height:500px){#book{font-size:12px;padding:.6em}#book select{height:24vh}}
-#book #bodyRig{height:auto;padding:.3em;margin:.4em 0}</style></head><body>
+#book #bodyRig{height:auto;padding:.3em;margin:.4em 0}
+#book[open]{width:min(94vw,51em);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.3em;align-items:center}
+#book section{min-width:0;touch-action:pan-y}
+#book figure{margin:0;text-align:center}
+#book #portrait{position:static;width:100%;height:auto;max-height:70vh;object-fit:contain;cursor:grab;touch-action:none}
+#portrait:active{cursor:grabbing}
+#book #rotate{font:.78em J;color:#e7c68d;border-bottom:1px solid #b9955e75}
+@media(max-width:600px) and (orientation:portrait){
+ #book[open]{display:block;padding:.9em}
+ #book #portrait{width:auto;height:min(26dvh,55vw);display:block;margin:auto}
+ #book #entries{height:18dvh}
+ #book section{margin-top:.6em}
+ #book button{font-size:.85em}
+}
+</style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button><button id="guide">How to play</button></header>
 <div id="home"><h1>Moonfall</h1><div class="tag">The Last Magus</div>
@@ -111,9 +125,9 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 <footer><span>Solo royale &nbsp; / &nbsp; 16 mages</span><span id="record"></span></footer></div>
 <div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp">II</button></div>
 <div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Title screen</button></article></div>
-<dialog id="book" aria-label="Grimoire"><small>Grimoire · Solo and Hunt</small>
+<dialog id="book" aria-label="Grimoire"><figure><canvas width="400" height="500" id="portrait" aria-label="Selected sorcerer. Drag to rotate."></canvas><button id="rotate">Rotate sorcerer</button></figure><section><small>Grimoire · Solo and Hunt</small>
 <select id="bodyRig" aria-label="Sorcerer model"><option value="-1">Sorcerer · Match school</option></select><p>Equip one Matrix adaptation to trigger as you cast.</p>
 <input id="query" type="search" placeholder="Search name, element or family" aria-label="Search inscriptions">
 <select id="entries" aria-label="Inscriptions" size="8"></select>
-<p id="effect" aria-live="polite"></p><button id="equip">Equip</button><button id="clearRune">Body only</button><button id="cancelRune">Cancel</button></dialog>
+<p id="effect" aria-live="polite"></p><button id="equip">Equip</button><button id="clearRune">Body only</button><button id="cancelRune">Cancel</button></section></dialog>
 <script>/*CODE*/</script></body></html>

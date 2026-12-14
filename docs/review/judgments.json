@@ -1,0 +1,3612 @@
+{
+  "codex/absence": {
+    "sha256": "389ae1df0cd63ccf5b685d528e29d8f3249ffe8585787815445c61598dba378d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/absolute-crystallization": {
+    "sha256": "37a8aa79aeb45de7a80a9895fdca8994b811896f167792d026af7b365e0feb70",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/absolute-zero-thread": {
+    "sha256": "df1f57e1f0f50f68b609643883ad1453c479c8cc4185b9636dafde5282af13fd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:holy:absolution": {
+    "sha256": "15f9c829e034197ca735c76eb7d60d3ba3e708b9ebfcec2b5fee8136929fe520",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "holy/absolution": {
+    "sha256": "330106249befae64785bab20a53bddacd29cfd0d31eeb6781fd7cf5692122bce",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/absolution": {
+    "sha256": "296d6f3014875baeb476f92737b51121707ee4b52974c823309fceb8a343cd3f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "casting/shark": {
+    "sha256": "429779d5c00da44bfd2488bd97f6366810b88787a51a5d10a85eb8ff810b3c89",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/spore": {
+    "sha256": "6fd36805add5ec12b350b43ae03e52cdb3ea4e9283a04e68d22e069d96228acb",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "gravity/accretion-merge": {
+    "sha256": "e1b0b5943461d0c4e859ed4734d4070babfac7b9293174c0593300fe6b0ed039",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/acidchoir": {
+    "sha256": "e3d01df656fe855f8f4460d45341a8c464555004c5878dcba6dee1dba7f371f2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/adaptive-countermeasure": {
+    "sha256": "f020803118583021578b202df987e747a59dfd9b7a1b032b30ae7bae60eac46a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/adaptive-fabricator": {
+    "sha256": "abd8895296acd41c1130326008ef0639a661a28c0b6e61753481c5172cf62751",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/adder-fan": {
+    "sha256": "f26add948616d42854c057b42b41e527ec0522e9f0cc52381a9c19c0a5bce7fc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/aegis": {
+    "sha256": "93538f2268c7acb6bf614bb12bac98d08acd1ab9b29591ce7002e6596c228ec4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/aegis-exemplar": {
+    "sha256": "cc54e93c0e6848724f59da3e46f34dd83f030243f0fcaf463dc84af6bedeb40e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/reversal": {
+    "sha256": "a7db75b272884612e71cd8e4810b3bdc218cea5580307bed46715a53d5a171e3",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-new/aetherblade": {
+    "sha256": "d848c1aeadd55e678112adb683e4f956afe0a928ab7a2f74f11d847f2fb43454",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "catalyst:illusion:afterimage-loom": {
+    "sha256": "20a34ace20027c20797f043bab1355c8865e49a5a8590243943fc7dee501f48e",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/afterimage": {
+    "sha256": "4d4fdc451305fdb76e4fc409d2ff7f20a5725c72f5efb80bdccf65159a3ad617",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/almanac-fall": {
+    "sha256": "85c2b407839ba366a1fe071013bfaf4a547a0e701454444f560af38420b8ba92",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/amethyst-carillon": {
+    "sha256": "3160169bb8d2e76d12ad8c6a36819477fc6ec0c886c3ca2d550b2f4d8140e9c4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "casting/amethyst": {
+    "sha256": "ef4686eda78de11eae153f2661bbc6cdcd01c9ca89520299f79d5869a25b979a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/annihilation-interface": {
+    "sha256": "368173b8d29774082f0f2c526d1c34be5492d08d7b1997abb2c9ed7c8f73af61",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/antiphase": {
+    "sha256": "800c12b374f6f4a5308ae897d9b4ece6fa1aff6928585fd1947aae41965b80e3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/antivenom-paradox": {
+    "sha256": "b6cea0b59c26adb66e4f7bfa9a56ba6306dfee314a1107d5ade21916fd41e279",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/apsis-needle": {
+    "sha256": "7491dcddd16d9ca358eba55e8cda4b6136916b6c738476313783e33ea5dd547f",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "linear-extended/growth": {
+    "sha256": "1109802a3332c405c217fe53e0b7f026931f7eef63fdfc36a99b0d17e498a41b",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "storm/arc-relay": {
+    "sha256": "d02513f82215fbf088c8a7edc0ea622d904d0302ff91978f6fea7d78a084e3c4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/relay": {
+    "sha256": "545b25c450b8499fcc8e18d5eeecb7609d21d0696a134cb0cd6a6775f7d7a17b",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/archmage-unbound": {
+    "sha256": "64e38f5f324a0e3f2f3018bd8f3d6bf784d96f0ff2c50522a7a925bd81fd4474",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/arterial": {
+    "sha256": "8636c573c5e84b227de0dcb192400ade38854adb045bec1b01f6a1450dab3991",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:fire:ash-shutter": {
+    "sha256": "399ee4e515c9009432836fdb52e37ffc2c450548efb6242002ff93774314e1cd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/ashen-doppelganger": {
+    "sha256": "bd288c599118bf248c967f4b5540d0f6cc207dd12da4dffe5f17b84207e53009",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "casting/wolf": {
+    "sha256": "ccf96073299d6c1509305eb55ba6895c022b8e72b141fff45d84a372d4f9ae5a",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/astral-imperator": {
+    "sha256": "5dc4e814a196af472b222a1eb91b4cf40fba32fd45b1c8256147dd08ef52c618",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "casting/tome": {
+    "sha256": "4d69f734bb929070642b3e84d45d9e25b07f3651939f7fcea4a35edd6f454d57",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/astral": {
+    "sha256": "82e354b61c13178e5e772cce031fd5492fe1777f35c34427608ef603342623ca",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/atmospheric-ascension": {
+    "sha256": "427383c859cd47dd66d693f78a9beca98ee6165fab4a560114442f0ebcf68178",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/aureole": {
+    "sha256": "4daf30b4ba87d58f95ac86e07db4939787a2ee4259dfe9d74bdcabb2d5e6c398",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/aurora": {
+    "sha256": "7f233bd2d79b0d88e76799af456d41a97b1dbe46e4116ed8078c733ceede6b2e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/avalanche": {
+    "sha256": "3d6d1e5290a41eaaad06bfabf108c1293dcf2b4af3b273dc9904e1cb57643f8c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/backdraft-reprisal": {
+    "sha256": "e6fe09ceb65553a86aad37dde7ee53e26184f711b52e08cd62f38c9e2bd0158a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/cascade": {
+    "sha256": "54edc0ab39427bde38a72e1720a22ef1b01eb41e252d338a55adc57dd59dd508",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/balllightning": {
+    "sha256": "5b3e454fc8e5d2d546c94aa1d64d747ab76513589f57c0fb7197fcc68c9240f1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "earth/ballast-roll": {
+    "sha256": "2cab22b7c8d0a85c1ce965a72a0008a412f4caaf103e55975d908683a9410476",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/banked-slalom": {
+    "sha256": "b39f105223cfb11e1904985634b1f7ec7ee73e44f552d1cd97134060170f26c2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/banshee": {
+    "sha256": "923cbecbed2eadd11c96567c4eaddd3165ab9fc1a888b92ae093c16715de4142",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/basalt": {
+    "sha256": "a77363a0a4ff65c1f88536122228d92f75cf7c88db42a725fb2ce2e88c2cb09f",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/bastion-geometry": {
+    "sha256": "5b8777f0711d58c25c47c67790843273a11e415eebb79525c9058b4aabf1f6cc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/bell-of-storms": {
+    "sha256": "0f3e4950950b413e9b733f324b75453ee5631d7f3085ae06e915fa34e1b77e63",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/bellwether-seam": {
+    "sha256": "014ee375669641df8fb44c2c125952fadfd7ac5ed22dad916994877f4d714e24",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/bent-note": {
+    "sha256": "45e0ebdfb8ad750677069549ee3542a2d3e6224275f356a7cb7e98751b06925a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/beryl-escapement": {
+    "sha256": "cf6d7c4da1454bd95a49f72ea196343c4df49c45450fa73edcd7fd466197aaea",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/bilelance": {
+    "sha256": "72c52e463d0ff68215237b41720acf989f35f969090af41e0b92ceedc786ad4f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:cosmic:binary-anchor": {
+    "sha256": "3479d769e64d07f67ba88369d8d651c5dcfee9baf5c611bff148f1ce66057cb0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/bindrune": {
+    "sha256": "9ee942bc296e9a52e4f4b759b255fa9612b618c7f0892334dc22d9a65197fa73",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/bitter-capsule": {
+    "sha256": "f9d79774679cc93ea645985ec95c3b1695b3dc28430c0c8f9e6081b190904275",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/bitter-needle": {
+    "sha256": "eb1d2a38e49e706c51b146a5a3b86796a6b11571e4103ce909af352f426dc415",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/blank-monument": {
+    "sha256": "b0fcf60b863d166093444aafd2616461807838dbfded56ebd73f039287c1386a",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/blight-territory": {
+    "sha256": "005eb9b461ff32c8e09c6f1b5056e85ea62349281ef0dd74a16b7c11ee0eaef0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:shadow:blind-contact": {
+    "sha256": "c66686d922f0a3e5da05bc07f0cc1a9ba5e3048ecb7f406396a4625058976689",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/blink": {
+    "sha256": "b7fcc885deda1cc955bb80a8bf6a6b3b300c729a0c9ded6a67afba8e2efcc542",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/eclipse": {
+    "sha256": "684143d66af8e431770ea3d67113debd6aeb5f5bc95090ca0804a07a7f545ca1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-new/bloodroot": {
+    "sha256": "d637cdcdf809dd692fc77bf239f467c73b9badef60b8be0551ac1e15284a21ee",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:poison:bloom-blister": {
+    "sha256": "2f5bbf2abc193f7a7a71870bd5088d0790dde7152f5afb4a4c554cebd7f02a81",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/bloomcrown": {
+    "sha256": "cc557bad566f79fca398a1bb856fc23960f13cb9e1eac28c4cd336a31182aabf",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/blue-caliper": {
+    "sha256": "712b160170967d8cbd9120148253e3c1f6b69cc8622525b8a16cf78c4d081cf3",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "foundry/borrowed-angle": {
+    "sha256": "9f5e46fd7bbf85ac80e7e153c9434cea4eb190f3a02561f4db7fc9a94bd91e99",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/borrowed-faces": {
+    "sha256": "1d4acea91e4cc41b1461e14ebc150706b8f89a91872ad6a78d6d0301f7a47c22",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/borrowed-tomorrow": {
+    "sha256": "ebab38b00d49724e40bfbcc76a43aa31ac16a957dfa6ffe7c12f3bbd4341f40e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:water:brake-basin": {
+    "sha256": "b469aec837b411057eb617a62b1ce6864bfdc5fd1be17d8b3a63bb37fbc2fc37",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/bramble-shuttle": {
+    "sha256": "b6d0ebebf2de5be7a8ade4c56200ea0e33fa3393e9dbc7935d4688d2a0af8b04",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/briar": {
+    "sha256": "268a64ce65166b36ff6589eec3e48b3868e7d2269aa4223b2d8504e3d8ac24f1",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/briar-retribution": {
+    "sha256": "7a505c352126a16a0868c750c86e566b68a2a452d689caab1d05e48fefcc1395",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/brimminggrail": {
+    "sha256": "5cd2ea2fde0d96bf4e17a6b8e5e0f8c47561b6a7358e31bc0d6cb17ffa01354d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/brine": {
+    "sha256": "0f1cdcad9c6c8f1f54ddacbfc41ba815188fa1d8670714fc7b2fc032877cb52d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/brine-stitch": {
+    "sha256": "f857e0e4b01471821d58809af30aa3ed7165f85514004f0f004c2e3e85763a7b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/brinicles": {
+    "sha256": "8b731d86e396785863d2aba640496adc78625fa987a6776ce0556dd6e2983685",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/buried-assembly": {
+    "sha256": "f6efadf467e3efc7533886322946c19b8e0cde4cc9f77b9f883bde8575a03a1f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:nature:burr-line": {
+    "sha256": "6f63419f951c6d86db37d44ec546b62472536daec24bb64dafb2a5e69fcda49f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:tech:bus-coupler": {
+    "sha256": "4f61f3678139a57ba456b100eddaa13223557697a44060d5070586f4e6ef19a7",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/cadence": {
+    "sha256": "409378a85e521dbf0d4109d4a768f7a14a4940ab561902313fac5ba3002049c1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/needlecamera": {
+    "sha256": "ee3ab4d22f3ad9f191c09c91ed6780496a4cfdcba6f8531a956219119a838e7f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/canopy-slip": {
+    "sha256": "0abb446083352f61481020a654222dea38a16c85116a614ed7fa7f05b51db887",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/cairnfall": {
+    "sha256": "e88570ab62756bcae098cfd4bb52622d2c924cf1cc5f2690d3ef7da0888e388d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/beadchain": {
+    "sha256": "a76a1b841dfb453d678021bcca057003b5d43c78665e5fb249e8959881e1ce0d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:water:capillary-stitch": {
+    "sha256": "fa1ddae13a7457a5838ec0ef6bca53b1bfefee6ce95d0a70ab918669ccf19234",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/carmine-pennon": {
+    "sha256": "892abf51d7014fbed507b264a443a26ee8cdd364877b653941db9406dc97e73f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "wind/carrier-current": {
+    "sha256": "ca240734a66c7730f0aa26e441a0096ff5cef264dade6ffa4785962ef89e61af",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/galaxywheel": {
+    "sha256": "a7bb05007f6df97016e01a34d918f14e7b256d4af34f03f3a9fcbe8b56e2a1b4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/casting-bones": {
+    "sha256": "c7dda67bf87aacfb339bbc50470d9a2bbcf4a98e206d98c9ef9c839aa7897976",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/causality-riposte": {
+    "sha256": "8fc1a6367daf8915f8f92c68073ec1e596c79a400c1036e102d0c0715b32e042",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/acid": {
+    "sha256": "01173a7189da330519605e349ec37dd35dc9bde11d01c22606f50d217ff56216",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/caustic-hammer": {
+    "sha256": "d659927f8830bef64ff1c6a8bfda2e7e31de603f3af2601ffb9b77fed7247203",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/caustic": {
+    "sha256": "35686c446456daf46980b6023a1fe2dd6a0dcf95aa53341f87ebbee55ca46f72",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/celestial-cartography": {
+    "sha256": "8efc9d4bb606ce820b1dec4efe20977cdd7bb964246f1073a90c761b81dfd10c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/celestial-fracture": {
+    "sha256": "51496510669c991f1bf0b85405e934e0e95184d713a620842900182706e41101",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-extended/rend": {
+    "sha256": "788e44c698ecefaaa3f797f83207d34f0cc384505940d323e7c5ef356b4eb072",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/cellardoor": {
+    "sha256": "0e068ef4015d9defeb98bcfb40cdfb65095e13dada30779d50853cff28895dd5",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/censer-convocation": {
+    "sha256": "d2f601123f1ff5b5e42e4b9f7367e67bd7165b748db467841befe443899ecf67",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/censers": {
+    "sha256": "ba8baa0e99e08431d62a5f4f58bb16c0bc475c321e423771dfdc95d55c7307ed",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "collective/chain": {
+    "sha256": "78814fae6a9fd968a37aa4dc6a8349cb6805dd9a8c95ab505f2657589aef8e45",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "casting/chains": {
+    "sha256": "d21eb1a087dc1a187a814066deb30e4ffafbc0de87f8df19e6cc86d280fc6519",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/chimneycoil": {
+    "sha256": "ab9a7b1da085555f712395463a98757fe3091126d09b42def7a957a44391b6ef",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:sound:choir-lock": {
+    "sha256": "0015af06e671b510f58152a0b4b44ef68f4ea3eed60bfa1d11d0bbd9033a5b08",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/choir-of-ledges": {
+    "sha256": "2c46ac4d67d035a64c3e1ba6e287ca9863c51cd01a9954f75931e0f0004ecccb",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/chromafold": {
+    "sha256": "86311762ed3810765943525a4cb0b3bec81656e1227aa6f5a7cd11fef676b51d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/chrono-convergence": {
+    "sha256": "79eda5889bc022e34ec10b0770f5ae1cfa125b54b1163f9caff22cb6663a74b0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/chrono": {
+    "sha256": "f75940e4e771564b16a9907a0c2d0c9ff0811aee6a4d78e8485a469f2e502114",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/chrono": {
+    "sha256": "1ba45e865c6bc8488728a35c0133b0d205aa71129bafcb2ba7b8c050266946d0",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "atlas/recall": {
+    "sha256": "1007715a3f4501413dee27b0a044ed7329c9069319ca257076fce5d9d703378e",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/chronowell": {
+    "sha256": "a5c15b2ff12b6c77d6132ab41951d7a275eadc509bc0dfe41fedbaaaf874877f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/chronometric-lattice": {
+    "sha256": "287f98d37f1c468ffd6e7f77d57d47b2ddea2b1b75f64f1fc0da5ee49b3dae68",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/cinder-crown": {
+    "sha256": "95cc8169b43d9e69322333d16edf7d0d635f6eeb9595d28f8e6a1fad093c6056",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear/meteor": {
+    "sha256": "5fae8c1e12c0c110b5ba02ffdb97a82224907cb5cb44b7f78c8ae1f99421f97f",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/cinder-tack": {
+    "sha256": "b891a8f1b90e53866b3339a6d67698c631e06c7ee04d1643b718f55d5adce295",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/clangor": {
+    "sha256": "6de001cf03e64b37028994566a4153daed97bde2ad125dc143795394e062e419",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/cleavage-keel": {
+    "sha256": "c8548b5e15bdbf8daf038db641e12d76cec62c20992b27bda015c72c6e8c9b76",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/clotarmor": {
+    "sha256": "8c1ce891bec5d3fc4c11c044b600ebdec70f65b6d13bca667853448ba9698a88",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:blood:clot-gate": {
+    "sha256": "a44f9b995f8ac9b9025b8ea32dadadf0d473b0366d822b1acf0323b7a165a6a8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:storm:coil-heart": {
+    "sha256": "2f3d33f2b85d7abea70231eb6f209d310c5fb499f07d6001ca8a22bde76f93cd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:frost:cold-bearing": {
+    "sha256": "77683dc134ca7b4c9f22fea77848643b044eab349d0da6331132d99dda2d8757",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/collapsed-exchange": {
+    "sha256": "5a47c047acd2865e167f32cf3cd2fa7ac8e5ae3c9a237a60fc0dd3b836bf2748",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/combustion-debt": {
+    "sha256": "dda16b85a2820abbf57f6f3f6355f733b33a623bf34068e045b044297e4b722e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/cometharpoon": {
+    "sha256": "5648f4a01f997e1f0312d6bcba97bb1eefa99101c73be104fa3fadb855635753",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/coldpleat": {
+    "sha256": "b645622fbf3ff853027e0246209ac4bb198497265ff4f7d9cb5e891e72621e6b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "water/confluence": {
+    "sha256": "101b2cb047cb10d8c3f09013355a63d1733f7c62425ffbc3efc916d1e66018e8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/confluence-house": {
+    "sha256": "00d5aaf6f186e0fe6487c20bdb3dbae817321a047a3cc87455d9bba2c2eff5b3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/consecrated-ground": {
+    "sha256": "ddc19f0a0dee05e758edd930f2f5a945cae0414b2c89b1d27336ed56eadcefbe",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "holy/consecration-chorus": {
+    "sha256": "e203b340a192b91d82ea9b563d1b6296ad3c9db47722de897456d4e489e8126d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/constellation-engine": {
+    "sha256": "794ea69e247848ed4012acb51f43f2333cbd167a875071231eb64320dccf39ae",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/continental-uprising": {
+    "sha256": "8b2b5ea6e44be14fe985425b29d0b49a4fdc7f6ec2f7d1733530bd3c52275ad0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/copper-tap": {
+    "sha256": "23918ded991b67e489e80bbdcc0ca8e0f5ece017bf6130272784cfa06ce269d1",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "poison/corrosive-decay": {
+    "sha256": "baec2325b18ebe892ff23e56e9d4e354a4c7f5cd03d6c8e8518400d0c1f0c34b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/shard": {
+    "sha256": "690f88a410c01703acec2991507b949c8af70c9a36de3864c2513c643d61fe93",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/countermand-sigil": {
+    "sha256": "c925d2853fb7141a3dcacde6dcf09a416d0ea8456cc1f70226cf45d40b1d98aa",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/counterweight-court": {
+    "sha256": "fd1ab30e8b949304e1756ae9a7a9c07325181e35ffb8422eb995a092b85cf5d9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/court-of-eaves": {
+    "sha256": "1a7a97c2a765554452d56bc71d27e7aa884eff1b7c7e7a500e35e0ba16ce062e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/cradle-transfer": {
+    "sha256": "444a7da9b1d6242e96d8cdeb0af0d2d3fc8bdcbbd5549f7f827382e7f749c048",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/crimson-archon": {
+    "sha256": "b52750e4801fa797cdc0075ed5f6c99a7741b515f1605bc6715693f0c9ad9f75",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/baptism": {
+    "sha256": "0be2d568a0ba8251ef42ca947c5c1ed06a93e60f7c321833aaa825496a044bd2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/crimson": {
+    "sha256": "92074236c5077ffd9bd3b208f25434d39bd41309916744e7d00f6bfc6fcdcd81",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/crosscut": {
+    "sha256": "04e0eae28bf9084a1db042e19db19e70ca33f67f99af1e7143208586cb2ad612",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/crown-nursery": {
+    "sha256": "27663c52e852a86d9ede7e746d3ff0de85fb212f658e46ea7f33213b01bda916",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/crown-of-the-first-ember": {
+    "sha256": "9db0ab4d6059399b33dad5e6b708451332c1e6cb58647414d9fb5100e174d43c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/cryo": {
+    "sha256": "a31d8991f1c3ff596b76dadfc2e6026eecb92f8fb76ff9b491b231ddb06dc33b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/cryostasis-mesh": {
+    "sha256": "da06433609dbbcc4821c1457d9a8ebd64af1e6950a4f514c8305209c6a90c61c",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-new/crystallineheart": {
+    "sha256": "b59e328ce56adf86377771527d62b1e7b55aa01c933c52fdc4cb8e8bd9ebdbee",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/cyber": {
+    "sha256": "7f280d901f50c8dc4b4ac94b10bee7ae12ac1dcdd45ca56371a75702ed1bfa9b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/cybernetic-integration": {
+    "sha256": "8141f8f00f5498a68852f2c0284c4d0c118120bed77ad62abb2a4ff3c0eaec9f",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/darkwell": {
+    "sha256": "469ad989baa376682f93b264fc54480f034d69db8e4fb996117251b6de463564",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "atlas/sanctuary": {
+    "sha256": "88763909c49536fce3569bd1907095fc88e2eaa36c038e8f6c6d3b1278b709c0",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/daybreak-exposure": {
+    "sha256": "f3952618f1c32a8653c353439c0029f4a89c84345ad586a2e662a3f15fd1618e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/diadem-quarry": {
+    "sha256": "da86c5e162c288903c6832deaa69a1ea161acf244b1ffa535206cd4b9d003377",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/diamond-remembrance": {
+    "sha256": "4b8947ba3b786cf463b7c55811ea8f4eca9820b267ecc0dcf0937b909f36bc98",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/diamond-sovereign": {
+    "sha256": "232cf605cb311cb332a2e5ae0597de539c6a17fa019b0f6af1e68bef439cc74e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/dissonance-break": {
+    "sha256": "a6a56b9fdb3e3f21c0105d44ec71fb3070d39bf142227c48b2f146c22d9ad391",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/distributed-combat-network": {
+    "sha256": "c29d29a6e5dd424c6de8cc96e344c52b5d753deffa7f5a72e819b9d6c5555483",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/divine-intercession": {
+    "sha256": "26e43dd0eb8829d70d2e06630068d50c58f9f7dd58c8fa3383fb691699a54086",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/donor-knot": {
+    "sha256": "4c0ea95124be060df71af2d0a51c2c0602850a3397cf61593a028c4244724657",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/mercydoors": {
+    "sha256": "763eac470341fb465278b47f7c9aa6e38c186b9a451a3f0bcd8a44135e606b94",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/doppel": {
+    "sha256": "1e42cba05f0416de9f1eb5611c5f66c9ad37317e0b8affe559b65b18d1229e78",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/downburst": {
+    "sha256": "2057bb47cbd0c9d19bc73cf0b7a71146ed0697b2ebd73eff1019ba765f5d604e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:wind:draft-stair": {
+    "sha256": "94582bb36d591bb6c0539be4d2c1f7e36bf8a34e9ea6c7ee5523c3f9d9ef8d4f",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "casting/dragon": {
+    "sha256": "a2e2b3f2a701affd0016d11c27c006101a84491c0897729751909ee304fba1ea",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "tech/drone-fabrication": {
+    "sha256": "be9d81c6ab857a80bbc5b74026775d3ba4b7352d07577a40c5c52d027910afbe",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/dune": {
+    "sha256": "a98447cd1de096c179be35dbddcf28871aeadbb2f1a0a5126f6d229ec7754256",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/duskspire": {
+    "sha256": "5cf7e2809d06489a2dbae7bda6058c2f7b13c229e83638d11221426793fd12af",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/dusk-transit": {
+    "sha256": "e789b23a861b45da41befa0ed83850d44bd01c4c99b0f8da6e11d4665835dcc2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/dustmarch": {
+    "sha256": "6000830740eb3c8d3425d6f46bd7f6a3f37b0063576fa5458cac59b430ca6bff",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/dustwing-migration": {
+    "sha256": "2233b0b31fd8100c026903ca433933c7dead6016d120ada976e237e936c74bf0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:time:dwell-anchor": {
+    "sha256": "fa91f06a1193dc5de6eb16908bbcfedb677bbd59c0570edb059ab9ee278693f4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/earth": {
+    "sha256": "8a2e633bc244432b124d24af519ab8c3715bf97b326ea784b6a75f683aff8e8e",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "catalyst:sound:echo-bridge": {
+    "sha256": "e6f7fcc5e6d087308a7147b47dddd9f4bc68b122fdddb7f6196edb4a918a7767",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "sound/echo-choir": {
+    "sha256": "509d0560490340b6f523410df6fd9ec8c7fc1c6de1ae0e32716c287975107edf",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/eclipseneedle": {
+    "sha256": "dfd6461eaaf31f068e99b002b583054d45e0a08f94162fb837f2072900854b6d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:cosmic:eclipse-shunt": {
+    "sha256": "debbe78f4118d3183032353a46db4f854bd7927453d3fbc182172081eeeb3a00",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/boost": {
+    "sha256": "f009eaa6cf4a821b54d283403d7869515cdf743a9b5ed53e3a0dde7924a9144d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/electrical": {
+    "sha256": "445c2c677e9ff89371b6ccb0761b9116b1be5527ca90d249a7040573f9aafc79",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/elemental-lithification": {
+    "sha256": "59534229f324e097d2e5a747d82a478e9630e92498de2a2ca244912d0e60d439",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-new/emberveil": {
+    "sha256": "e3c179743c1d48230ae0f446062c15393df4fdf7340595a8ca1ad893fa034258",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "void/entropic-sink": {
+    "sha256": "e9eed7f4629b0b0ae5b17d696047f1f7b2af80f25c87b94e21a2dc7daf803a37",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/epoch-overlap": {
+    "sha256": "09485ec4a62657f370ebbce30837e97ab5acf5327c2419cb3bb74f88c53d2aca",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/equivalence-engine": {
+    "sha256": "3e37c9951c7f9c65eadbb675540f3462608f40859c7e36e483aca143db12f805",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/escapement-bite": {
+    "sha256": "a828c9f619af835553d375d95d74d2893fe4853c6918ac3578f85098b7afbf06",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/eternal-second": {
+    "sha256": "c0d302174cb345eeb250b9b66645e24d1dbe5162eb72de6f3514520465b604d7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/eventcage": {
+    "sha256": "9071f3dd567ed92f0321a850eea4c996599bd90a4d44dca31562aa5aa9c42e86",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/horizon": {
+    "sha256": "ef0411efd46c7274fa93e7b61e30313c4ec0b6e72ea52e40cc8851ed15e154f8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/horizon": {
+    "sha256": "81ad9146b30cd8a9fa3f674ba3743edaba297ff925af73a2661294e7a1262659",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/existence-tax": {
+    "sha256": "3d66e96568b64b2c64886952123271b86617bcf9ddf77fc4545bfdeec7749e12",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/eyewall-iris": {
+    "sha256": "3b45a2c330db17d48a4efba95f7a6ad34d292ed72d2c49f8b09c2b544c633215",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:crystal:facet-register": {
+    "sha256": "83cdc1bd1f9bc932956cbe1effcc631d2697226bec8eb6aeaef5d7bd602297f8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/facet-reprisal": {
+    "sha256": "e88363fa8a8caf0ac98a6ea9111a9630ba8786dd15ba60c463176eef802441ed",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "crystal/facet-split": {
+    "sha256": "3b6b7ee53a97aa252c124673b80427f1cf4020be8a4892e98bfa39a77fd05a83",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/facetvolley": {
+    "sha256": "17a57ade59bdb8166c5f70eb90844c1f8a363620ec6fd9464af58b87a239bea9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:illusion:false-bearing": {
+    "sha256": "e98ce344866dd7aa258eed83f2c5ca77decb851b40673a065f6e7ffdf07652d8",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/falsefloor": {
+    "sha256": "512702acf4796f56dabef003f4feb59238aa9024c4d77840a239d62b7269a617",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/false-opening": {
+    "sha256": "70cf78ad8aaac58caca7b67d7e4de3e9a19866afa8387dddfcf263785f08442f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/false-victory": {
+    "sha256": "53d48f3edf0500293ec3cf52b3c2dc2cd62e69af59691b939a6dbae14452d99d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/faultchoir": {
+    "sha256": "1ff63f5d5106cda0b9a0c86df8cd370bb5e9c37a9426ee400107eab312de6d00",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:earth:fault-zipper": {
+    "sha256": "1aae51637ff9ffeaa092e6249468e959ba3010f3d8059e83fa835b551a47f67e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/faultline-retort": {
+    "sha256": "d4a6fb8099dc43dfbc389bc4aa16fd16d667ff375ebb2353f6eb42c1d6dd3906",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/faultwake-bastion": {
+    "sha256": "b12947fcec7d788b4f905c12dbb5dcf204aa442ab66c42235ab0039e91bf030d",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/feedback-execution": {
+    "sha256": "fa1f2ee30483f160686c2dc31d60a32d3553384339ddee29f2eb0dbc6af1307b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/feintcage": {
+    "sha256": "8e0a1462bc7914ecd119a7b383218117feea4e8ff8fe14eabd3e549656d0e10c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/feint-loom": {
+    "sha256": "22ff4d2449827c53e2a4c625aab60b6330d55b8f9ab1315c1a7241bb9d8a1cd3",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/lemniscate-silk": {
+    "sha256": "f34bb64fa7659d499bfe6a32a3a69241c41ae3e7e97d25ac1e38594644a544e1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/filament": {
+    "sha256": "bb88d18ed516e35e24d63e1bd62fd4dc8112fbcd619834398634105bcd16e641",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-ext/fire": {
+    "sha256": "45f874fb85bd1feaeb8e77fe99349a0e27fe07f7421be0a712d3c9ff6241de73",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/firePortal": {
+    "sha256": "cc4b7c3d73863e9a906e1fa0466ee32adb2dc34a05b008074b9546b1e16cc490",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/flashpoint-riposte": {
+    "sha256": "3264190d0b82dbc682c326d4bf82398dbaa4c2477195cba9dd29e0b1f681482d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:motion:flywheel": {
+    "sha256": "d3f971bbf7f178f184e603321571b970f6506c7abddf441440e9270dc86497de",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/folio-falcon": {
+    "sha256": "7fc484dc9df95793edeeb1e8523a308f8107a91b555eda6d7f7d1a8af2d440ca",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/foundry-semaphore": {
+    "sha256": "b7b6a3e591d456b2d6933c4d980e54955bbec5deb086728d2c6a25cd78648cd9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear/ice": {
+    "sha256": "b5092c14643fdbb2001e6840dda25a4dd15f8d464c1bf934ab820a2b5b52081e",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "fire/fuel-draft": {
+    "sha256": "e7df40a05fad316c0d77b6fc9958201d94186f1eba1951256b15e42642191765",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/fulcrum-flip": {
+    "sha256": "2273f0d336788569597f0a9b4642b0f068ec1ea2765f07284fc3cb633ad8dffd",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/fulgur": {
+    "sha256": "3e43d05825588be614ee47fcc1267abd6cfef9c993b8f4563cbe00b35e88518d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/fulgurkite": {
+    "sha256": "628cc53bbf8ab7298f8b993042e47ff245924ec36d47d771da43b96e74134343",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/fulminant-relay": {
+    "sha256": "b297dfeabf54f3a46245058c8f33af317cb8ae2045cc6dbd6af2cb0823251a5c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-new/gale": {
+    "sha256": "e772231b3d0873502a560eb7796dfaba1fbd4afc33e16d0e80c17e55c13bbeed",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/gall-retort": {
+    "sha256": "74530bcbbdc023a8615ac804cd4c8adf96aa05df9ea47a7edd330c05f685a9bd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/geodecage": {
+    "sha256": "293233adf4dba7377a0b3931c69931af11f6b7839d0b9d5873d1f93c0af94278",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-new/geode": {
+    "sha256": "0ecff07c891e5a05ed2c5fedf5ecd0fb9ec74722330166f2e14ef03128935073",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/gimbal": {
+    "sha256": "c9eb33315db65e9f364839bd348bab743902dfdf944132342aec650f9127ec3b",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/iceauger": {
+    "sha256": "4ee3c2fd217f8f798c94d018f076292840ebcf911750c5fe90946b81b3988087",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "linear/glacier": {
+    "sha256": "5c8e9df37b6b8b89ac267070789b4513da8319ab318e81e47477136534746136",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/frost": {
+    "sha256": "5037b229109726dcd407e3a59ce89a041af9037d39cf61c937ede8f80b0c52ef",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/glacial": {
+    "sha256": "e5452974d1167d395dd000d9a3b50dc36b6b95cda9e470f4a2310c448a33acb5",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/glacier-bell": {
+    "sha256": "2e958aa54e05ecbb356e89844e29723c267ed7fbfd0f62930e903fe29785e1c4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/calving": {
+    "sha256": "8c1b4a65ca61ae284d9913209980d37e84c6310e16b71131178810d40c60ee6c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/glaciers-dominion": {
+    "sha256": "8c73aa94594ecc4aed588cb2206506c874f12ae295fe311660bfa9befa5dd94b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/glamour": {
+    "sha256": "9661665c48159db5eb67dc946fdc2e999e4c628e70ddff318efe7226d7d42b0c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:motion:glancing-track": {
+    "sha256": "0902ccdc7b350d3ad76b6225d5559bff58e69a000282b8ca5e2bf08a97c418a0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/glasstide": {
+    "sha256": "e7fa9b0624230681cd577512e042a9b0514b3286200f5bcae86e31070e88dcef",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/glass-wedge": {
+    "sha256": "04ae22eb7de391209f9c177386e23a7a18ed68531a1d87dd65e36f8058d53290",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/glissando": {
+    "sha256": "5997fb4c5224e865987488f789b7296f4c7ad294be87bc5698b929c72872bc22",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/glitch": {
+    "sha256": "a3a3d5c08f6b42578567fa98b3971656c8219ccf518226b7215408ca29c63616",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/gloammoth": {
+    "sha256": "d726b7cd748c59f0322cd618df5e65ea5eb3d6f594abcbfb599ddff885ca799f",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/glyphs": {
+    "sha256": "ac4c7b0b9be5325aef12ad1446bf7c364bee7a0afc61a142d546cb61e59a5e34",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "collective/graviton": {
+    "sha256": "d41700fccee9142cea3674d03acb63781d4e291f63f1f0c917da1637647d658c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:storm:grounding-comb": {
+    "sha256": "30b2d890b083b19e494a109cd2dee37ca324693d8c70eda3303b1690794bd8e2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/hail-parliament": {
+    "sha256": "e3d2fd785fb2cac3ed17e3da0ee95b035aced48aec83dff3c10d1d97cd55711d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/echoes": {
+    "sha256": "3285ecdf786ce0043f17ee2e3fcc802441a006613ad1e334d5dbdd0a4796ac87",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/haloguillotine": {
+    "sha256": "317043c39222d16b405cc953581b4195dd3a0e314234ade9fde1c6b0e0b580da",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/hammered-interval": {
+    "sha256": "a5664dfb3c8bc2dd8014b544568efb2dd72f2c09d0e996d437a57b5546789577",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/hardpoint": {
+    "sha256": "9ba4558f6ded9a447d61887c2b7ece716f9569ab8b7594f402b85394058ec063",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/harmonic-amplification": {
+    "sha256": "feda8db62153b9af9dcbc7371917c0c272f7796c44116c84a4a10f8be7746135",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/harmonic-interference": {
+    "sha256": "a21a0d05d62604137aa40d1f8d48580a084fa0e19f515b711f53c720656a3502",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "crystal/harmonic-lattice": {
+    "sha256": "cad9863547c056ba101d1409c3c7c27783a7966e1f30fde91103213bf4956faa",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/harmonic": {
+    "sha256": "de3431abc945a78bb8f88fd4cada209b4c825b9b46adf054370e182299c56d98",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/heartbeat-reversal": {
+    "sha256": "4b3550e602e494ffe23ff2727464bd0cb19edbfea69720f1e89068700fc739ec",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/heartstake": {
+    "sha256": "d70505a8f162a4b21ccef887d6f93d0edbace78676bf9cc35aa3c752b4a09bd0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/heliograph": {
+    "sha256": "ee817d88f4542367b8ca8c15ea042ff6365566a90527c917c1251cc8425a0279",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/heliopausesail": {
+    "sha256": "68880239693db6ffa9f0684ef8faa0804c25a5fba15a4574d14950d4f66c7ee4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/helios-array": {
+    "sha256": "a5e905f7f116b035db4d39c2aa714a5f35c561395e2241c0d23f7a49633b2c7e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/heliostat-verdict": {
+    "sha256": "b78484e4d930074e4896185cb088748d5d91226ac5e288f100e50b14ce0ab1d1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/hematite-arsenal": {
+    "sha256": "c4549bb5ebbb52d4ba7af8bd61ffeefc97d56ae77375ceac85a6b70975992991",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/hemodynamic-conduit": {
+    "sha256": "47404515e5eaec648e02331fb5878e117e82f6eb0f13f0df6e4fb7845834273b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "blood/hemophage": {
+    "sha256": "6695d068a1abad5656584aec61c68b63ed381c48aac7ac2e5281c88dc5a67eaf",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/hemorrhage": {
+    "sha256": "101eaa475ecb8337eb536ba559ad05c0cc248bffb88ce417c15116607d855798",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:frost:hoar-ladder": {
+    "sha256": "2657e25076472b1ae9b45d62dc90a228df86af6716918b656b2c551f088cb8d4",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/hoarfrost": {
+    "sha256": "95e67bb2a6ae99d7afcf43f0d8e2461bc89db48dfd375a4cb79acedab268686a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "void/hollow-conversion": {
+    "sha256": "b97e821a0ee2297a7346989b3498ec00170a83cbe32c12a9e11e188399632843",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/hollow-inflection": {
+    "sha256": "6ef4945aa2ed7183d4176383460ee605dd9862d900d711f5256eae8426175436",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/hollow-meridian": {
+    "sha256": "be1e116bc18d00fd90f55802a7516e59b2656f81956c494ee7b301afbc7d1378",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:void:hollow-rivet": {
+    "sha256": "6d85bce125e228471ee39b8a69a59811d9ccf1ae1812903d6512f4c4fc6ba8cb",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/hollow-spindle": {
+    "sha256": "4e8209363aa5d556f8789580d090f9b1ee1302cfb663a119b689d08151e7e7ec",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/hollowvolley": {
+    "sha256": "eafc0a8dd684f1c854d8e612b06ca08387176eedd807265de564506eea2f9c99",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/hourglass": {
+    "sha256": "48db053d330e0cd9b2d263d6a6d8482b34714df89802b68fdb3b574dc612e24a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/hydraulic-marionette": {
+    "sha256": "30a8636e1506f9d2159590463eadb1e0b7a3192885f904d856e420593776b903",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/hydrodynamic-synthesis": {
+    "sha256": "51c2d9a1d1f1454692193289ca8592898830ce1733a94801aaf898d61145449a",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/hydrostatic-labyrinth": {
+    "sha256": "1b71d8bea9204407b5318f9181b41199224c0eba3cbde860856c125b6f45ab77",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "frost/hygroscopic-bloom": {
+    "sha256": "88368a9f3b7ec51660bd300b0faf6392b7a3a498e338739ddbc5dcb5d1249fe4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/hymnwell": {
+    "sha256": "ee8f4ccce1b7c4c5b1dd06311e6a04f37b7c8b1c2baffaacf1d3978aa7b342f5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "fire/ignition-front": {
+    "sha256": "752c5795e24f6c0e0b68d24b2ffd56a1cc3a74ebede644b111b1ba07e246e972",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/impact-dividend": {
+    "sha256": "f20fe4c7f4f194fd279481f3a9af87708ed9666d206832b7f216dfb11c155366",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/impact-key": {
+    "sha256": "c01beaf4a833d611c7c48dbce0ffb1c0a757260db7304ab568b26bb1876ec7d8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/impossible-geometry": {
+    "sha256": "4ca81e6c923668aca2f89f7f4a15f4e34000b19db12757165f75057cd5c5a121",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/impossible-stair": {
+    "sha256": "38ec5af08bdafb0c428801e1d432ba6bf69908373f98c96f66b442129108ee32",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:force:impulse-sink": {
+    "sha256": "308c903d5cac087e2c01158c620562bb4e270627ba76b6721ef5c363e2f97a1d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/impulse": {
+    "sha256": "88626fcb51de1a6f9487cebe0d659b3248592d1b7740320da4dabcfdad3c4649",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/inertia-verdict": {
+    "sha256": "f8fd4923c5d4e3bb1aaf37dc70f009fc934d92eff689e373692812e969d0f26e",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/infernal-circuit": {
+    "sha256": "fa3bc62f8ad4e92bad25a4f9c2384fe75a129a39ca7105b71bea9b7c0769851a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/ink": {
+    "sha256": "ff1746a459108c87d781421afefe95f33c2a9b38575fd0fd2ed3d5bce70c000f",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "catalyst:shadow:ink-trellis": {
+    "sha256": "7153d5d055ef2e926e051b74eb576c865faeaa214f2c2a55991cd74202ab1628",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:time:interval-lock": {
+    "sha256": "e0d69c47ac586b77e1229c1eacedf051bb21975648d8a61a2a47e91700be8465",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/inversionrain": {
+    "sha256": "392a777c613a0120fa85f1537624bc5c18d3f5e4680a9587c11ad0cff4951612",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-new/ionstorm": {
+    "sha256": "76cc421a3b6fdfbd2ed4784b50bd748fd5d8344707f9dba14c5cf958a50abede",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/jacobslift": {
+    "sha256": "5b088ed8c78a9c6bc1bd5e5983d860decd85155ac94c1d149da0c3032e000b66",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/perforator-bed": {
+    "sha256": "1a2eb2297b0eaae6395c53e48d67f76293d432dc53c99514df646048e32bbc1f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/jetstream-loom": {
+    "sha256": "bc3adf311133aee5109ee77b0ed2626055e40adfb311e1eb6a9eb6866758e8dd",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/jetstream-province": {
+    "sha256": "f2db808c617d3a8afd7df8f821b2f191f88a8c8797fe726c4459265b2f91e4ba",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/katabatic": {
+    "sha256": "e131b34d2a67a0ca0b843520b5bf6f16292d2145cac9ccc79ed2bfa70d186a0f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/keystone": {
+    "sha256": "8bd3dd4d699d6f455f20de95a6a282d5bce9c178938e8befe6355ea6183a74ac",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:fire:kiln-rib": {
+    "sha256": "33088ece4dd8d33be5399527685cded713d015720cb719daf1dfe3a1b7893b4f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/kilnshutters": {
+    "sha256": "ac564034e5cb6a49c585ac79b5d1acaf0f0096d20c3a4fbd4bcf518954d366c5",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "force/kinetic-bulwark": {
+    "sha256": "180022819fd125c7dec4c00f9bf8520ee4602ba4d42a184ef15d0070d4a78336",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/kinetic-convergence": {
+    "sha256": "ed2993dc6c06a310f567074e46baa5e395ec5992649ab1d9bd80773454b648c6",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/kinethalo": {
+    "sha256": "4590e9f89620efd3599ea22881674bbe0f4107a45f6b1606782ff3b699038d11",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/kinetic-landscape": {
+    "sha256": "c40c8af492e0720a4454810f532f5c7b79fabdfaa3382e962bf17d466c797e71",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/kinetic-truss": {
+    "sha256": "5199058388604c8959e6c27b49f5e351b2ae39242ef39844a9634b3bad9c7df6",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/king-of-the-last-night": {
+    "sha256": "7c202169617964ecee49903f424e525dee84ce6520a2da1509a2b155eed9ad95",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/kraken": {
+    "sha256": "f56fc60451b66736a7074f9bd81750196a2db292a8011537b490864c540d16e5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:void:lacuna-train": {
+    "sha256": "e835dd5fd113e68d210ee0c137989dd55e0c31766cb687768f97bcd57d10afb5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/ladleofstars": {
+    "sha256": "5a0268c237d83fe672865f37aa41a0a9f514308ae05ebed807913a15a681b534",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/lagrange-trap": {
+    "sha256": "83930e4508d62f281bc6de9e74e8951928788c083fbb0d72221c43555405a963",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/lagrangian-architecture": {
+    "sha256": "7e72cc8ecb59794219197231c9959aa6ee40b43e7bf542e11a6945bdb168c5a4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/lanterncrossing": {
+    "sha256": "facfbd23ab5fd2640990efa66a07d8ecc098bf22ca441a637d26f21242895018",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/lantern-husks": {
+    "sha256": "964f86f801bef51d5f139d07810814f4a1fb17c692396d91ee9a6c5bb5eefe8d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/latebolt": {
+    "sha256": "af5091ba98d7018e4e62f3e5074462169af2726629f1fd93d336564ae100f581",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/latticeflare": {
+    "sha256": "d001bb4c77bd31fd89eeef9f7ca80b15c06cdf757a087be7fdacf00c71bf06f6",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "storm/leader-fork": {
+    "sha256": "ed114e43202beb521fa8f1ca1808c7cdd9cbcced6a95fe7e9828312285e97132",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/leap-calendar": {
+    "sha256": "0ef4285f6fbb49048d032b7e5ab4ef76b47fdc31d34cb4972c644d1da811d423",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/leap-second": {
+    "sha256": "e5c92d56a3aac9e4de01db00c1b0cd5b46ca9147b315d92c4e70204ae3acf165",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/lee-notch": {
+    "sha256": "67c17f0e835bba71e5de24107b710ed74e5c775b872bcd82d742b29d4856ea8f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/leeward-ladder": {
+    "sha256": "7df814263039229cf404990853cae8673d32ba9488adafc43206d6e4cd2a5a93",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "light/lens-focus": {
+    "sha256": "7be191eed49aaf2f08442bd602b34c84e4165f2a554c549a66a26d3e0581b338",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/lens-suture": {
+    "sha256": "a0afd04dbb43f7e0cba1aacc34e2750cf3565217bd5b074ec837f033300b6b63",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/lensewell": {
+    "sha256": "958ac9404de77ddb627679ee6dd64505e945755a0a50e184ba2ff343bea74bba",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "gravity/lensing-topology": {
+    "sha256": "2cc7e3b4338b98f34a9120de99366c5e59e6f749e82d8b776e5f0c27e44413bd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/lenticular-fault": {
+    "sha256": "c62595adcc51ccb683357b5498aa1875bcd1d7da3c666aaf7ec824a34b309aed",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/leviathans-mantle": {
+    "sha256": "b02590ca058817e86a1dcec6be5c6f31b30abede72aa75f4c27714b0e450ec4a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/leywhip": {
+    "sha256": "1a2846bd8ec973a43f7606cec9772714d8501d09fa36f45fcbe25f51f0d33890",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/leyline-dominion": {
+    "sha256": "3389039a1306008798e9fbe322c31ae705b64003126efe56b1443613b9a78407",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:wind:lift-pocket": {
+    "sha256": "f013e33b31ca3fa060a65333b1cb99b357fdc892d112a91b0220587632912ea9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/lithic-momentum": {
+    "sha256": "b8d82b96671ed5f84da812ba3890ca575aa3349b837f8e9c77bd33f842aa0f83",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/livingrubric": {
+    "sha256": "7e8de0787ecc8e6d4d351c379f62d0566c65537255e95254dafc0fd69e04e03d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/loess": {
+    "sha256": "4e2413f072984dea1c2c58916f74426fd9626e763f15dc944779037b6d28bf95",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/exposure-strip": {
+    "sha256": "36d3db813795164977b6864db85e39debece98bef6c7eee8f1e9b9d99a8b14a1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/longhound": {
+    "sha256": "040b75d319649aff484b45941532a92b3172dfc73f9b3b699aa0c43c4ee4910f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/luxweaver": {
+    "sha256": "90da6e9a461ed72c828fd29115274b36900632b8e3c639e6294a538d415b6997",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/maelstrom": {
+    "sha256": "acb468303847f46a418f93db1bfef7ed5f45f023d203890328d36ea7842d037d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/maelstrom": {
+    "sha256": "70f9d8d92179b1fe001489e22e04915677e0f468ef429892d06a97acee3a173f",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/maestro-of-ruin": {
+    "sha256": "9bda4cbbd122c4f11ea4df939be6565935c4675a0a950957fb3de3478ee80981",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/magic": {
+    "sha256": "38055ff95996da6cecb6bb84b63e5b544812595d9ec544797018f6c43cfc10fc",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/magnetar": {
+    "sha256": "fecd3320ba5c15c49916bcfaa3987be8ca5ab4aa371831338e9c13867f7fc9f7",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/manawell": {
+    "sha256": "1a699cba8059582a03c2f727a0d53f448a65519d3129f9989e2e1f5238d99af9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/mantle-of-kilns": {
+    "sha256": "9953fb5fdc4ee2c4293fddd551b29be1f96ed4eb24a93d8374bb82ed5020de17",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/march-of-pylons": {
+    "sha256": "8f0bd418a2214175854ec1d9c7c508a7555b1497ca0a88ab9565227d9bc90ecb",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:blood:marrow-braid": {
+    "sha256": "5af75ec41f008a7dce509c22597889dae72212ffd9ed34b7defaebaf1b6ee9d5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/marrow-lamprey": {
+    "sha256": "668bd0108cd1096a8c67d6691c2ad798444804af25f19fd3691786216928175b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/marrow-meter": {
+    "sha256": "8f5cb1b26cea59f69139ba74ddb20a57d5b38e6e9a475d876e57c4de3221d6e6",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/marsh-binding": {
+    "sha256": "b1fa117f04ecccaec2d2b0beca134d4f4e3696ed656e65ed3b366ff7b5026732",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/martyrs-accord": {
+    "sha256": "c61005fd2bddecb4bad4beeb3c6ce0cabc9676a6ebfec33918cf345e9ab5c50c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/masque-of-doors": {
+    "sha256": "d5bb313bd32758cbf9ce6ef2e536dc12f44507cb8a4ebf52c0c0a5bb263b0d1e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/masscalipers": {
+    "sha256": "885e02bf189723fd6e2e0b39e0f97af343c79e7912ee934954ef8ec5ee140265",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:gravity:mass-collar": {
+    "sha256": "cf48323f957fc796bad0c2e969ffe3f2a43e866febb9e5249b784d16b6517577",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/masslance": {
+    "sha256": "30b671573623f5249807ed12558c0bcc57d4b2beb4df390f5a4a6691e11e9b48",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/mass-pin": {
+    "sha256": "38036a042b9540f00ba6a2874146d812641dc7777a1c88696c676a802824d147",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/mass-reversal": {
+    "sha256": "3948572ee7cdceec51cf9be8fd50d576b6e6c0fa96fea035160bba6eb0d0a90b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/mass-weft": {
+    "sha256": "ed6f8d9894806f52db1222af0aaadcf3ac64034c3dc25c678637454fd3f86326",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/matchbook": {
+    "sha256": "432604e85becd9928b822dc00104f9dede9effa324ebdc88bca1810a808798c6",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/mercury": {
+    "sha256": "4665f080a35d613f1580004edffc7242007a8d595874bc18c9a2d53dd1891d2f",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/mercy-seat": {
+    "sha256": "f3641e020201d0d04b398203fddac47f7bd230b9d3ae472995cb79807ace1ba7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/meridian-divider": {
+    "sha256": "ec36483f18d17a1e9d1b7b2cae1eb396d0f648e14d35131ce0013b7d112c57f5",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/meridian-trial": {
+    "sha256": "96bf095e407b33521d125299e1529c255feb69b913fb81b37d9ee3a00fcb665b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:cosmic:meteor-script": {
+    "sha256": "6cd26c129c0c2595356d9407407071a0f7e7b81716fe8b0b51f6aec22987db10",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "collective/swarm": {
+    "sha256": "88606e6f992a062f7cf0812b1e7ed3efd869178cb301d27cf6a5d9edf91ba169",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "poison/miasma": {
+    "sha256": "437142f0e8171f61543121f1e0425f4178703c4b6747ec214322715711e64205",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/miasma": {
+    "sha256": "4b8f42d752f5e888cfa4c50726e56822eb181fde4a66bd1722e246a7a1fb031d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/mindlattice": {
+    "sha256": "abc8f7445f8d57e6b67fa077c267af49a0c4cf20fb31f43faf1bf1eed243c35c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-new/mirage": {
+    "sha256": "51cf886642cdf9cf67addf94ed44b1dc7af463aaece12459696504682c32e6a8",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/mirage-procession": {
+    "sha256": "05b60a0b65e47db772feff4fcc68fb4f313ac6a1d82f7c000aa58f47d193c524",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "illusion/mirror-decoys": {
+    "sha256": "56b8515208613bd213ee3505c69822f653bc76b66df5bfbb52cfa036ef356cbf",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/mirrorhalo": {
+    "sha256": "9b20459050891fe22b61f1091c360db06c7abf063bfb618ab9fec623f7290444",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:light:mirror-relay": {
+    "sha256": "a7151828dd792116ebe92d33b4c1a5c65d36ac6ffe16630e0c9185ea13d5ab06",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "illusion/misdirection": {
+    "sha256": "3af637942b5712b9db11ac3c0106aa452be480d934e87318373f397bcf1ad011",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/missing-carriage": {
+    "sha256": "a7b95ae6b70e52b9962e9da70a6a16581c9d42afb02004275a26a7fb04f73462",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/missing-meridian": {
+    "sha256": "e93b02d5f0d7bd698d5f2d2365e8d8076e866761d05f1b47cf31277e539b2975",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/mnemonic-array": {
+    "sha256": "fd6766faa27b3494b93b99950c7e24460954900e5d42f0f06e379444e4bcdd76",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/moment": {
+    "sha256": "cd3c61db151c672d088dcd5ee39574c26131ff3758344d212296cf119a398a60",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/momentum-ledger": {
+    "sha256": "94910f87ec0226347eaf89f1d297df5bfcbd84b888e2f96e4b4712a01b497b46",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/monolithcascade": {
+    "sha256": "20b71e67c2c9e57f060f1c5bde8433020f67795ee1b9874b90b20d5739dd8952",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/quake": {
+    "sha256": "9e508eaf718582231e357ab1ce2743df5f4b495aa3c3862ea298421b8e2e52ec",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "handcast/monowheel": {
+    "sha256": "94f6cf5af4a1df818ac722b77de100d6271f2a026b4438ce969df1ca031a3da6",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/mournhalo": {
+    "sha256": "001337fb3b922c49f59b37747653ced54944280bea6d732c5fbd8e8860ca0aaf",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "earth/mudslide": {
+    "sha256": "53fb8de78ac2cbb19d10d3917f34e54e6781e00e104a2d3e65fa6b80e1002997",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/mutagenic-confluence": {
+    "sha256": "c5964b4d1ace36d0e3f5f5e5ca23569ae61ad759d6682cf35b878bdbc8e32b6a",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/mycelium": {
+    "sha256": "290d0a5f4abd9beec72f39feb961262e8a55a65cba9672249f88664a447b08d0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/nanoforge-territory": {
+    "sha256": "df5dd56a5befc395bd13ecd48e07932649d379b87d248ef94fc8391a03454e93",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/nautiluswake": {
+    "sha256": "c76f1e887c52e2f9cdf85646d7c7f20a4c2ef10e0526fb86a35c00cf8e2e7183",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/nebula": {
+    "sha256": "6a03d916a720ad47cc8db3b36355b32dfa054e0b56b4fe01c3976de31d3f9d1b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/needleglass": {
+    "sha256": "823ee455ee61c22a83a1118eb45274282e8b54374b1f990150e3d9a46d9d998b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:frost:needle-seam": {
+    "sha256": "99f75c6a3c37fb0338a1e7a9aa47d3e2cc518fe31a05efdf5b8e4d9d65dcd201",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/negative-keel": {
+    "sha256": "49dc4492a0894dd9c244f9c05787d2ba2b21bab593defedb93c2d88d2218e108",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:poison:nerve-latch": {
+    "sha256": "cf63d59cf831f6609c72cd28c91969254868746a5854926dbfe8c5975ca5ee76",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/neural-thunder-grid": {
+    "sha256": "c288bb458f476485593ab8cad86d63bea518cde7f6336aa13e318fcb30922694",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/newtonian-judgment": {
+    "sha256": "ba26af3272668a82d162b750831335e3ddead623c8a5cca3ee6e76a3a512449f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/nightgnomon": {
+    "sha256": "54b575115be259058a2213f25ec2fdcef6fa75a1cb95ccecfb64e1c96f5b00d1",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/nightfall": {
+    "sha256": "6f758ed370f20260fb7a3af1a4239f4164f29f8d515a96c0dd6513965ca31887",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/nightshade-inheritance": {
+    "sha256": "f61164d7fa051ea49e3eed023fdc9466a28cc43be70cc8aa868df10aeb4b3106",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/nocturne-riposte": {
+    "sha256": "4fb175648581ef4a5733ecb1cf06a08d53800bce445d4dc3cc4819ea2f0553f3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/noonblade": {
+    "sha256": "0b483ca5ec8b81994dbf4f4958e2fed9107325223046221e31854770543fc716",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/noon-orrery": {
+    "sha256": "d46df296b73043fe65fb68b0483729bcc9e120d4c3ccbd8ae5d60654249779d2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear/beam": {
+    "sha256": "8ecd3504e59032097d200902905c540bec0f99953bcdea547f9b0233c7274d6c",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/noxioushalo": {
+    "sha256": "9b97c8f771e4f7d9d2afdef464573f74bc678c39cc29055cc3bc6b535f91fc38",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:sound:null-beat": {
+    "sha256": "6843e8399eeebffcf261f07350ca9c021b58adc854a9fca339329be623aaac78",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/null-pupil": {
+    "sha256": "495562a86950fa556fb661549b36430fc307cb0c8379d0c3b0d0d32b4412c960",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/null-verdict": {
+    "sha256": "01ce90a1fe7796f4b3a6d016658077677af0a1cf2483282a369b67917b483bfe",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/nullwell": {
+    "sha256": "52bf498883aba903ca0fdc22c0e25855a3c645c627261a9a0272bf1807045675",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/nullspace-topology": {
+    "sha256": "470eeb1cc2c371072833ece310586613d2a69ad036d0a250e9387e413bb44577",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/oakfall-cache": {
+    "sha256": "821321c28919764202eac599c4c0f5f5a046b2ee2e5ff58e762f63d12bc6cd25",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:holy:oath-stitch": {
+    "sha256": "db33027d19d58173b6398d0edfe3ae95065a230f74fe228983a9d67e36afa969",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-new/obsidianwall": {
+    "sha256": "13860f7c8790d304257d86f57449935bb9f7808ee9ed12d6dae60f4a7d30b4b6",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/opal-stairwell": {
+    "sha256": "dd1d7751a6483a893d3b944b958c3c44474b3d20556ea6745fa1f83695159f98",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/optical-checksum": {
+    "sha256": "48a6240caf33c091bed4eb74b4f7b37bcfa01987adce5f04b146d7c4701d09bb",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/orbitlock": {
+    "sha256": "5f5ab8945055f0ffe357441dbd1e7f4c86851eac3fdd3e16c0d3645946a6c2fc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/orbitpendulum": {
+    "sha256": "4a0c2d890749f3a53bb59ebd68183dc6cc96bc1b0348b05039816cec2f426ac6",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "cosmic/orbital-capture": {
+    "sha256": "58c1b72d8167832e925e1f3176e25695b30f89d4c4d46ad57e9b4070753d4e1a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots/orbital": {
+    "sha256": "85adcd1199c27879c1924409e2ddbac055a83ed401c0f197c63e72ebbc0d8e82",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/orbital": {
+    "sha256": "e5f255b04ca0ee2c5d70a80fa53c3a628a3b4b9bd85003d2dc1687359ecdebd0",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/orchard-kiln": {
+    "sha256": "69c2ba3b196fdc59ac93a8475407d019b983f8c09a3a24aa0797980bb9cb3a07",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/oubliette-reel": {
+    "sha256": "4b129d85e5df7a7f11997c13fb3080eaf8036d9174e59b98849f9d17ef4b1191",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "force/overpressure": {
+    "sha256": "6b3d4c016621052bc343f62bedd17037d73d974d5802898bd9596e4abcc5b9c3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/overtone": {
+    "sha256": "e25e42a2e150ce0c66220fa3057c22655fe5516e121b2d816eab66bb017b9d10",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/overtone-spiral": {
+    "sha256": "f73ce96ecc459798babde97a65927690c1a0935df3931bdadf00f5198abc7b43",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/packet-switch": {
+    "sha256": "478632406edc3a203f7e695650a589b2cdae12fccfe46d17e6fe7ae306fa9413",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/painted-ladies": {
+    "sha256": "88cbd35fc4cebc1f181385c788933a22f558ccb87a5bb32f2d322d4c7c56937f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/paper": {
+    "sha256": "054fab71c10f1d71f8faf3c57f71a4abb9f988d8ca2c343c003a40c7166e68fc",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/paradox-audience": {
+    "sha256": "dcdab11d2b4a1d9dc7a00ee350e7db14493a754d120105b18e39ce7e50d85bcc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/parallax": {
+    "sha256": "e21ffc0ddf8267bf9996c554fdd0d6dbc30e3baddb6b474fa6c4181b9c16f372",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/pearltempest": {
+    "sha256": "3c4b1e94743e5943efd2935f3026d277573993639d943d5ccc494e46c378f1d1",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/pedal-reeds": {
+    "sha256": "aaae8fe6d109560a32c0967e562bc1a7e559d08a784d354bb3d31ed8b6347d78",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/pen-plotter": {
+    "sha256": "46228a39700b9955f44b84323f06cb0e674cbd8faa7019f9a6ee5937ca5d4e26",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/pendulum": {
+    "sha256": "ad71056a50a6d4fac680e2ca1c20fcdff2b3846f7f636078e8bdbe0e50b45386",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:shadow:penumbra-fold": {
+    "sha256": "970765bb502aa7296c3c585bf48a58b087cb2165790b1c805a55af06b8c6a862",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/penumbra": {
+    "sha256": "fff1c03d212ba3962e94c018cba00b6ad89ff0a2c04ea1b1625f87d160786d45",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/penumbra-web": {
+    "sha256": "4f696242f0458fc47990df131c6e71f36745ba36f4cf25963b86d7df97ab63df",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/perigee": {
+    "sha256": "a07a792f7a3050cfbbb3941ecb46bebc663f6eae03f68bf017dde0c0ebcd866f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/permafrost": {
+    "sha256": "3171f792696551cf8f3d3452a5e8950d83d9cf3f0e470a5693836cbf695f0504",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/phantasmal-synthesis": {
+    "sha256": "033111b31bbc821dc6b92669c1d5f031b7ca2415683835f17dfd016da1166ba4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:tech:phase-scrambler": {
+    "sha256": "eb220a2dfce0fed127695a011be0cd76f61f7460a389b74077269b7ded3db575",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/photon-doppel": {
+    "sha256": "d5bfded4495580cf93489f22cb9ea22f7624fd37f55d419724bac17f607ff328",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/photonwell": {
+    "sha256": "1832574e62e7cbb3ea3e577ab77ea06d1b0b7fb70983f3670295dc741eef76c9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/photonic-transmutation": {
+    "sha256": "1b584420c8f4836770bf7b8412a0ab020686eb303602f0ad02b31913197a5735",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/pick-and-place": {
+    "sha256": "508edd86011685cad0454ddf58c057c9afaf37a5036813800da4258a3217aa7b",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/pilgrim-loom": {
+    "sha256": "c6f9475504b0e34755c9fa79cf879bac2ae932c514d67382e8b011a9ec261d87",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/pilgrimstairs": {
+    "sha256": "e4b26535a19a8491a2f9da54f69315b5a9d5bdd53d9e96c0c90e5d48d8c9d041",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/plague-circuit": {
+    "sha256": "b98ba839e8fbe1ea0654a9aba9294f03ada82ffceb18fa05e220141deac48721",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/plague": {
+    "sha256": "c001a79cacc4b133bed098afa27febf647f1f4e92cca4c55861898c9f105417a",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/plumbswing": {
+    "sha256": "aa09e30b921a226e3e3a3eea6930a4517b0795b5a630cfed0401e59532bb92d4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/polarity": {
+    "sha256": "73629626628d235bf99ed54e1fe22345bfb1a022a5cabbe2c6e7cb30965f6919",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/pollen": {
+    "sha256": "d1a2b990383a67bc008c001f9b8694e4c9fdcd999a44d800b63c56f4dad631ae",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/predatory-canopy": {
+    "sha256": "574d62762143c1e393fc2deaa8b25fa9f962e0e4a2f3d89ab86a7dcffb438bdb",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/presscage": {
+    "sha256": "c0b825a7d7c3a931c3d946d964cc015e8f1fdd5a8c3f5ff9d3ea66bdcf066ec1",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/presslance": {
+    "sha256": "a055e1ad01f29e667ac3cbdd273eb8ff3685e79b42a92ced43289102ec2b5424",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/pressure-door": {
+    "sha256": "a3ab18e7c5cc4a40154ea5d6729fd70ab780ce7b37eb207cbea64cac4abe07a2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/pressure-inversion": {
+    "sha256": "a850391cafae24d29ab3ab0dd49715d7ec45b9860c92103528339cef92b90375",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:force:pressure-key": {
+    "sha256": "0e2860e222b73510647c520a12fc55d55a8169c55adc6f9b03f6507be989a085",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/primeval-reclamation": {
+    "sha256": "77a314c78fd248b06dd7072e3219ef75a14fa5bc5baedcdddda7914e4175bacd",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "vfx-shots/prism": {
+    "sha256": "d2b9356476e9c9f7e6209d17765c7101a2d8203bbe27ca90361ae5dbcd7bde44",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/prism-choir": {
+    "sha256": "7b5e723c089fc57c2155aaa4fe93a688cdcef06a351e9ddc82920b1b1ec68b7d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/prism-compass": {
+    "sha256": "ab9bd39c39fb4615a0d7d90937de60ee93e6fbe6d805246221ff664011f3745a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/prismfault": {
+    "sha256": "a2bbecf53a7973a7db18302b6c42271f928069c0b40495c0f3c22899511b81cb",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/prismlie": {
+    "sha256": "1745cbb93683adf3f5fc33ba313e245abb156f3b81bf24d167d8724eebe703aa",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "atlas/refractor": {
+    "sha256": "9a898bf08d45b482f005e056f5e53bb6c6cdf4c8a7de8585b25c88c22790005c",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/prismatic-cathedral": {
+    "sha256": "f3ad0005d1dc885c8960cf0c575dfc832590a7292b0ee8f4dc28b496d2d5adbf",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/prismatic-multiplication": {
+    "sha256": "68acf66e3918ecb24b2ae5450afdc48d09a15c220ec214f3b733eb050e578a5f",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/promethean-ignition": {
+    "sha256": "b49d4c781f041b74129a6dd6c98a69c2b8915706d6bf2e0e1833bc24c0871704",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/proof-mark": {
+    "sha256": "8cd01a2275e13e0128f8b98b7d21538fbcc65e38cb6c4b16343442500e90fdfe",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/pulsar": {
+    "sha256": "bd57a33897beadbc07c0104aaf7828569604d8051a49be1b2fe6cee3535a7614",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/pulse-covenant": {
+    "sha256": "4dfca85adc28801e6ba1fb141988362bb29a5de4c2cd7a565d46b9a39a6a117f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:blood:pulse-suture": {
+    "sha256": "40ddb2f4f5486e9274a63818abf059dbd868e687e308c0a615ca921eeae81453",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-ext/pyre": {
+    "sha256": "464f41d14f2ca24e7bacced48432f3cc0fcc4c59c0c808af83d2bb84905f726a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/quarkspire": {
+    "sha256": "b484292a97e8f91c2cc3e41edd6aa3db160e73e6e838d86d0a85e657e09093e0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/quarter-rest": {
+    "sha256": "c33b664252f7a60f2b4e0c4505385270509a3cb572e7d96d000200c5aa2138d4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/quartzspire": {
+    "sha256": "a115462f9e6445914d87e96b6c3a62b388e3a64192178b4ef6404ca342c85959",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/mortarwheel": {
+    "sha256": "0615237582a2dbac5ed798d19eda5da290279e26635cb5cb663928e3a5d1a887",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/quietus": {
+    "sha256": "333d2c12aa98e662faab003f9a7e99f9b6102c94661b9fce2c081dcfa1e668be",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/quill-of-erasure": {
+    "sha256": "178b2064b445bb1f313af61afa86c40f0712bb210504ef518a9f81ac96312e87",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/railgun": {
+    "sha256": "ab427186c992548976f844fa9db4730fc82baf4f48f3c2709073586cdc2e3c61",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/raincomb": {
+    "sha256": "76fdfb3847fa8c62a27566c9e01e6d42b0cdbca02ec8b3b283364642fe9af639",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/raster": {
+    "sha256": "a063e1f6b1ec2c242bcee5cdf0c28e7d9097420690d23dd183d111eff57486cc",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/rattle-moraine": {
+    "sha256": "3970ad12d9a745d1ccf93d43d2fdff7e18535ac199f88ff1f36d76e716a79e22",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/recoil-brake": {
+    "sha256": "3f182838909582f5e11914194a5f99a01baa48ff23892767113e97d98b5e32c8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/red-seamstress": {
+    "sha256": "8be0e181eecc5db0c773abd84dce016d1d2a3fba880e6c3e21666fc0929bf322",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/red-survey": {
+    "sha256": "78367f5d83e4aa699dbb9553d4b2794e0f61e1068d4f12c24923541a84863fc8",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/redshift": {
+    "sha256": "8763abee9f9410944a33a19300749897cc4626b370c879d643d1fdebcbadb853",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/refraction-tribunal": {
+    "sha256": "4a150b84528497e16786828c51cbea6531e0daf58ebeaa8e983d581b6211347c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/relay-handoff": {
+    "sha256": "ec4185c657b2e2120e19b9652866e61d6e610a3b13e7c14c604cb97e3a79b388",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/relay-of-arches": {
+    "sha256": "46a464395603dfa1f027fea7e5ef884fc223a62d959e7b6e2bdb1d6a1d4e8a30",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:arcane:relay-script": {
+    "sha256": "fbc11f893611df83f0a231a76410119a32319b13845aacaa4fad10b32f452564",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/reliclash": {
+    "sha256": "72ae30a3608ba03eec889f727909944a0badaa4da26950bbf2bcbbc0897e889b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/reliquarydawn": {
+    "sha256": "5f68006f29bab98a4863045ec5cc82242a7b156a7e3235eecb89444acf8230d6",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "collective/sonic": {
+    "sha256": "054b77a61d5c694ae8b8df19d21aaaa76010c0a5b5e8f0485b990afab991a829",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/resonance-theft": {
+    "sha256": "9b908292e93534b4c163369113ec777558be5ab5c338dbc8bdb1f71f40a99a05",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/resonant-amphitheater": {
+    "sha256": "67a9727a423cb00d3136fe71456b56f52542221386fbce73e35f69bfcecdd5a4",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/rest-scissors": {
+    "sha256": "6cbd4c4ec93c630468ddf784fc33e5bd1bc59e20e7ba7fc41bb799c9b2f678f0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "time/rewind-loop": {
+    "sha256": "3aee751d0b39de02ccf76dc9225b36143711348f0d8288d09500379188b25bd7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/rewindsnare": {
+    "sha256": "71121d51f93496b1530be16f42493139a3fa42c13b21353f13aeaeff265db5dd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "motion/ricochet": {
+    "sha256": "d0bc578775de2718de437175f4193496ffc72154544c3991e7e01aabd83844a5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/riftpendulum": {
+    "sha256": "896753bb126e011822483645611f4c7b2f476c2bce742eef934f33eda85dcd1e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "frost/rime-dendrite": {
+    "sha256": "427961f36d4aaeca5821996ba8891eba95cc9787e837476acc2a8d4934429aa6",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/rimehalo": {
+    "sha256": "bf0ec76d73e653bd0a36ec861a3331db6d5c3f5e7f180fb8894d8d7147d2f5d0",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/rimedial": {
+    "sha256": "32601ea222ba5a3838ea0822ad07849e7ee9d1400d807882b2b8227c7b10000f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/riptide": {
+    "sha256": "fe761f399e0559c3b2ab27132f6068563916f11ae54005fa1025a6e91f4a98b5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:force:rivet-plane": {
+    "sha256": "f6834677e73ba2940bdc9b4e5967eb33f8d3f2e23be72387b6da146b54bc7bba",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/rochelimit": {
+    "sha256": "ca6f56712ff90a03054db717740f2abcdea9719c6e6bf96c524652bc1227742f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:nature:root-sieve": {
+    "sha256": "21059b0d8b6d290203a22e0b596c3921aaefbcc8acc58bafacb89e199ec67150",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "nature/rootbound-anchor": {
+    "sha256": "4b9edeb74d05023171d6f605875599414215632d71d18881de7510302a8e76c5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/rotarygap": {
+    "sha256": "3f20845d71285a72e46227dc67fd8b44442eac214a9c5daaf9bff65c19d2cfa8",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/rotor": {
+    "sha256": "ca0ca4af333d7850924d7bcbbee1edbd09994bd17bbed124ecef86e95061f2bc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/royal-imprimatur": {
+    "sha256": "454a6dec7f171b126cffb8d4067c79fd282074d97cd82b3b8cd86609274a95fb",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/ruby-diving-bell": {
+    "sha256": "4a1b317fb2e14ec1c02d6178c2dd0594ad2405e0937bc984eafc138bb15b0438",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "arcane/rune-amplifier": {
+    "sha256": "b75f5b1344b28561c0a509955288bfc5724bb177e685a24246317ed9c69e0516",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:arcane:rune-doubler": {
+    "sha256": "e43132d18cb6edf07d4272fa53ed132c35dc2b14cb18f1853db250de34751478",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "catalyst:void:rune-erasure": {
+    "sha256": "cc6b9cf5766ea32871abc3a8453482da2c5e92fc3706480721a944f0814a1eee",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/runemeteor": {
+    "sha256": "2d468a5a150a36e0411340692e57ebb51673e43f0e28bd398e0e7f56339209f4",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/runic-compiler": {
+    "sha256": "de6bb48dc70ec7cf0c71645c3780b8c3168fdcb07944b73e26f149203fff9550",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/sacred-concordance": {
+    "sha256": "75d9196e116482017a0f204e42dacc4e79826fe762de5373d5c3660d417d22f6",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "foundry/sailing-cathedral": {
+    "sha256": "8fa6da0b65d2416b6ccb90c7dab1e440b266c996fc3362cec2ba402c8d7f0acf",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/sakura": {
+    "sha256": "65eff90e634f8d08e5bfc29f3f958fe34d44309866aa5590188ac887e21e9997",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/samara-return": {
+    "sha256": "31257bf42be21ef480c59c1bcb5ec9f52058f9a189431e1fcf411b9b45210dbd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/sanctum-concord": {
+    "sha256": "a9d237e7e74d4b9b762d933776005ba15b2b963ae6f5aef2f50a66e11b5b98d5",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "vfx-shots/djinn": {
+    "sha256": "31f2c8462e0e8105e9b35b2e3451e6b93a91a90c8f47743ba7a152775a84cea0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "blood/sanguine-apotheosis": {
+    "sha256": "819117a96d93c0a4b9de1af95abb7fdebe644d16b405e7b4186958f44f51af9d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/sanguine": {
+    "sha256": "11bbdd9e1045de23c25993f58b5ed7f5a4ec8cf7ae1f296cb61cd6fac05e4679",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:nature:sap-splint": {
+    "sha256": "5b3068cbf0321eb1fbba8cd872c3ff16ffae9a87965aad82eb4a85b2728f747e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/satellite-choir": {
+    "sha256": "d8273abb60ed88aa8c797e21749487f2e6992741c37248f9c28412089926b173",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/scarlet-consort": {
+    "sha256": "7ef2406f3232534b7d1ba0e6015d05a78ddb01d88ca013da990be0a860d06244",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/scarp": {
+    "sha256": "dc5e146bf8f1dbfba7d75ab4d64590ab20b5e2af71a0b06d67d6021517ac6eab",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:wind:scent-shear": {
+    "sha256": "ca8e8cfcfca05287287843a4a2c3d7802f1c95e05759b6a9b965ee83a5289c1d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/screeabacus": {
+    "sha256": "fa8c54fd149d3ccabf64b8d6215406eac36590591639b8e364d879d557890518",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:earth:scree-brake": {
+    "sha256": "3c06ae8b3c6ce976a57dee974f1f5d11907e60114139ddc368367008493c3280",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/second-lien": {
+    "sha256": "a07f54ed896baaa9fd9aed07e6b50ef8962e5ca134e5fee89485273497dd94c7",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/secondself": {
+    "sha256": "1d46886eb5380f325803e19a5ca5c6949afb36efba5266e9409b8203cc050590",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:time:seconds-hand": {
+    "sha256": "9f672e88fa04a36616397c20658a358d63e8828f1e2584b86c45834e22b9f855",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:crystal:seed-lattice": {
+    "sha256": "7d72a120bfcd48b92cf3e9ee2270a6fef77a3d66b412f60a482f5e64bdcc3fcc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/seedstorm": {
+    "sha256": "0c31dee5d6ac505bf5f8bfc611931e5c46b08216def33e1b0b02642e091ed10c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "handcast/drone": {
+    "sha256": "7be9290d9cf7ef83b089e3aecc12d93a1ae5500ad32b19e4330236c1c9651dd3",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/seraph": {
+    "sha256": "ee17f751f1b8751a3643ac883091419052ee87da84cf1e8fb5ffffe5dec88936",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/seraphic-judgment": {
+    "sha256": "22bc138ec4ec0ea12a2a19a1628470219e18d0389ed9bf5d4e2335b71c60520a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/phoenix": {
+    "sha256": "dfb973e8e9d9a224faad08464b6c5740e1aab90f13001ebe7172abe110ab19cc",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/service-swarm": {
+    "sha256": "425fc72dd4e253e2e64e8386d97e5a9d07533b9bb0b77f983c9571c0c9777177",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/servopylon": {
+    "sha256": "ef00a6f7cebbfe05c5db2837ab44cdef04250fb0002a8fc38510c6ae121b864c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/shadepuppet": {
+    "sha256": "e257d30f7c08ec5b345889a7ce45970a583bbbb17f057ddd77237a95b1e15c5b",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "foundry/shade-staple": {
+    "sha256": "b4f190d3d66374b50b210767efb045bbacefb6c4ac27a003768a8e1ff0c6fbc0",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/shardchoir": {
+    "sha256": "1d9a30b59652656fa532b0bb141436e00b4eab05ea56f80a6f3138606554d5ce",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/shatterpoint-reversal": {
+    "sha256": "7255dfcb8cf36f37e6066d8fd5c620d3809f09cce290d28e905ba1a568beef76",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/shearforce": {
+    "sha256": "907ec49a0f77a27a8a46a3ee03a54e109b33a229ab85a2ba267cde95823056ba",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/shearorbit": {
+    "sha256": "3b2823b4e39170238729acb218f3f9a321f624662e61b509f7a49f6ace53d86c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/shearstep": {
+    "sha256": "e6233ade85842ef389352fbe3b6d032b0907a6921094e58a85bcc2a6b347d343",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "wind/shear-vortex": {
+    "sha256": "4923d54b4b449b45e1896358ab59598b863d7a9a184e356477aa513fe0a8f2b3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/shearwall": {
+    "sha256": "c15b74ad2b51bb0488552dfd8636a455398b0a21d5971eb16dde920cde783a8f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/flux": {
+    "sha256": "e9837f50970683b345ebe640e0d9ffd39e977aadcf4dd2b8930109e1075bcf5e",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:light:sightline": {
+    "sha256": "458e5f14edf13fd44809e27f50b0191f18c08f0f6ec310c02dbe384695f077ed",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "light/sightline-lock": {
+    "sha256": "8491c63f1c9dc4bdb124e67d662b8d73c3f2ed347f5f83e40206c4d7441db964",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/sigilgate": {
+    "sha256": "c27381d2a33b395265f04565ae72a9c104ada14f4693ed19f5f9e93f52a94274",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/sigil-interception": {
+    "sha256": "40239a50257458adf2171449ebc2dd3ab551938172727a7bc91b94bd6b6c7e63",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/sigilvolley": {
+    "sha256": "08160418e78d911e24690846e10d3492b5f63b1b0a675e4114801582bf20f207",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/signal-jack": {
+    "sha256": "bcc6e371e7242cae2c7140a2e650b8a84e3f8cb0821149f536f9dd7c1d38c2c7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/singularity-infusion": {
+    "sha256": "b555988707df37271080d86ac4df7f987222a177d44e4463cb6e5252ae9ec025",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/singularity-sovereign": {
+    "sha256": "a774df30d77feac10ae53457949b7c7f38c095647687fb03e697e3c1971264e3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/sinter": {
+    "sha256": "fc4f28b8c953f59a63313e996138619acd8dcdd89255aec035d946559114d9ce",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/sirennote": {
+    "sha256": "aafbacdd475f84aac0f680c3154aa212294f8e3511f0fc04af845fae501f6e6c",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/sirocco-bellows": {
+    "sha256": "adc59dac318a9f29f31743266871912b31af4c73321731295fba5e149f54cb82",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/skin-and-rim": {
+    "sha256": "378ce9939660e611396d5df8c6583bd6b5a93c7d2d8640ed579469a26c98a9de",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/skipjack-trio": {
+    "sha256": "3f99db99672d4ce285119b8a5bbfc1fa4dc5bd4b648f2c16e14308b169fdc8ea",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/brandskipper": {
+    "sha256": "bce5bcba9a763b5a3d48ca1bd62d21b6ac22c3c16b549440d5c92bdf842ebb3f",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/skybreaker-form": {
+    "sha256": "89e68549ffaf55adcef83254ef323d857a9642e22cae468360ed75c064a55916",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/skyhook-draft": {
+    "sha256": "591ae40fde323cde47a92b01158bf40cbbc4cc95b3884df60a9885b57dcd67f0",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/slagladle": {
+    "sha256": "e89c3d4ec8d6d995769be747a251c3f2c69e9a47ed6829e9f09f1bdd8d4dea19",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/slingvolley": {
+    "sha256": "75b29e234eb8766468b6af6b8288d1033e2dcc1ffdde809413035e799fbccc0b",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/slingwell": {
+    "sha256": "96f0f4e642a94e1fb0dfd7553798e0a54cf5e7c4696967ae76c6bcd5be3fbe8a",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:motion:slipstream": {
+    "sha256": "e7bf8ed9166cb1dae13db7f7be9c04400fba73421092ba857a1616c3d41f8a26",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/slug-script": {
+    "sha256": "79ad7908e6dae4dafb904d7c998ec3e844356306c8bca60adb815b4a993894cd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/sluice-return": {
+    "sha256": "a4361bba8112ac0db87d7f66d12a896602b755f21db4ef7261ab8e95b0b97305",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "tech/smart-seeker": {
+    "sha256": "d5f2307e7cd831b11c84e1e033c7be3a23ed8dfb548eb821b22569a9de502b4c",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/snowshoeprints": {
+    "sha256": "44d74a7b839cc02e001038bfb083e1dd06f54fd8d25dfb94ca8a334b4aa4e066",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/solar-ascendant": {
+    "sha256": "99a5ba24f599b6fc4888e36efb6fe01160735b997ccf1084aab1fecd5a0bbc83",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/solarlash": {
+    "sha256": "1d18e851221dc47050e854beb709bac71b7e4d090add6e33d528481f41870a07",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "vfx-shots/solar": {
+    "sha256": "2fdd8e85f3e08381ed1ba69711fc5349adff2d5b4267bf24ca5a2753611dd954",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/solar-meridian": {
+    "sha256": "1dd7771c3f740dd38632362595761ddf12ccb2da08c29c9ec00e451436dd1636",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/spatial-excision": {
+    "sha256": "65d0250824d4f64e0ed43e34b0ed24290a1a7124b701b2697b35f096ed0306e6",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/spectralbinary": {
+    "sha256": "91b0893e0fc90cbc1e99ef5ed0d1294ba1fc1fa6a5412bd2cd8f6e3afa2ddfc4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "arcane/spell-weave": {
+    "sha256": "cd1f0c1029941b2fc074d820ea6166a90a25e286337bbcb009a67dac7a7ae681",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/spellwrights-gambit": {
+    "sha256": "22a0ba01507c3eec6aa6057b30ba97c6d4ab121203fa1885f5156528e14f1061",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/spindle-rime": {
+    "sha256": "fcdc1ab43b1eb18cb44891b693ae8fd82838c6624a04e4deef02b9ed8ba0ff2f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/spindle-rush": {
+    "sha256": "259aa8aa2face31f8027f9366b65ab22b7eea9d76bfbbba92b99368cc4555b56",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:crystal:split-prism": {
+    "sha256": "72d87d3dfb2e273dadff3367389f0ca69dff6e13ea409314e6499ee701ede743",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "collective/spore": {
+    "sha256": "82e4be656e18415e6ae0a02eed6d68a3a7f29eba139c53afd599ea31565e0185",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/sporecoffin": {
+    "sha256": "ea22bae2f380a59d58fe1c3e246e830368780fbbeab15a1ca3610b63b242d6ce",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "sound/standing-wave": {
+    "sha256": "84cb0516635ca722b7825dbc219a15931e59f0ee92a5f3f41a81c0b1b0c9dd7a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "casting/lance": {
+    "sha256": "2bdc5dd5cf20451b3c564274bda1ad92a41c34b8cca3d189a5c66f7059a8128b",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/starfall": {
+    "sha256": "cee961b5ad67e8159b6d96684101bfaef09a8ad402524c85d7fa1f268e29f909",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-new/starfall": {
+    "sha256": "b5f9f645ad6570ab6f8af609f7441672f3f3902470bb1cbf3c2f68828fe5fbce",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/stasisbell": {
+    "sha256": "2352808f2da849eed3dee37626cad3249c3a6ef04825967c24afb79bd3e8c9c7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "cosmic/stellar-ignition": {
+    "sha256": "43ae2dfdbf26cc293854cb20b8e23d879fe0ef5e36362fee7cafca3520c14259",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/stellar-return": {
+    "sha256": "1a8bb7eedcb5265f2e92dbf609c8e469f6678b7506e83278cf880f90ffbf9b4b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/stellar-synthesis": {
+    "sha256": "db6d288ee53754a23c05e42586b67490f4b007b8d458c076ecc3b17c69f7428a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:storm:stepping-arc": {
+    "sha256": "d8d3d4d469f6c5b3bfdf22ea5e585f25bf72bceed64c5827f3d7b900d6b9cc1f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/stillpoint": {
+    "sha256": "97bba75853f2f79ba1759b9708d5b4f0dbb1452423413cc75038784381565126",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/storm-catalyst": {
+    "sha256": "92463a8f0c29b953c509872aa38bbf4a7b0dd9cff229c53d41ef85c6ce0b1cd3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear/thunder": {
+    "sha256": "5c5d2ca2bb3ebc818374839c1a3429ebe124f20b3a1c6159df7d7de204296763",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/stormground": {
+    "sha256": "32825bec877b8f81d44a4a04c78cb85cbab1ad59863c227de39dba13fb7d213d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "casting/gyro": {
+    "sha256": "e32fabfe3a8f34f6318aa9e3faef4d5090dc3a44b7abfbd17dc62e44badcf76e",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/stormstitch": {
+    "sha256": "8e96ac2ce19bd6c1f819386930a54b2b5cfc5a2b8711c21bb56a0b92afe691a8",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/strata-exchange": {
+    "sha256": "5141fb391f5a105ca1ef988902f2744f3a63fdfc69d1bed78c8df45f9277a496",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/subtone": {
+    "sha256": "60b0b69950ceabbfe31bbdeecd22f1f3292066eae4502903da9a2f1fac000ee8",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-extended/ink": {
+    "sha256": "cb0880ce4e3948e51abc9a7c8e551ac33fd483c329709835d580c3cf9762fd8f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/sundew-palms": {
+    "sha256": "4f735ad1dbdba113eb94bce5d3a50c0df747315c07ec64a8aa4a1998d72681ef",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/prism": {
+    "sha256": "e9d8af0ae35f391cca2aa969314e815af7b199432147803f201fe9e3b142b252",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/sunken-clock": {
+    "sha256": "12466bcf2555466bb002a4819436bf9228d65416b37b13973237cee838fdfe34",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/surgewell": {
+    "sha256": "3bdf69db40109eef600cf5a65d35d6161387a1306c286ad95a93be28506cc427",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/swallowtail-tack": {
+    "sha256": "eb35721b906d55b7dc92fe10334304f8eb54be796ee5b347073203e671807e8a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/switchback-bus": {
+    "sha256": "5c687d3e0523d49ebd556aca18cac0a449fcf4df29df7748e9d69846afc82388",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "foundry/switchyard-rain": {
+    "sha256": "3a28f5766a716489b00b9968c04b982d828639e2610da9828835b03082fd8aaa",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "nature/symbiosis": {
+    "sha256": "53709626104ca76463aba25eadcf6e18be0040b89ed18d7633f23b17cadcb49b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/symbiotic-bloom": {
+    "sha256": "6b27f4d74013b35d7071e63ada77a6d0faffd887f7bbe3b4431a522471d30421",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/symbiotic-exchange": {
+    "sha256": "f40064526e52c42990d525e0a5a2205cdcb29903a71b62d0171e55cbcec97f72",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/synaptic-override": {
+    "sha256": "2fd0e10753d1132743aaa0e8418920be7bb1a68879b08fdc3fcd6a099272272d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/taluszipper": {
+    "sha256": "093f519fe4de6698cf0a31b3f738392599bf902c4874ed0825dceebadaa92796",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/tectonic-triangulation": {
+    "sha256": "e1cf44603663086ea6b80565515e692fbbaed6bc001991e1beb349d051eae70a",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/tempest": {
+    "sha256": "303ec5bd07b2fc36ed6fd93624f57e318d776bca6343645ed91ad7ec7d9cbf73",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "collective/tempest": {
+    "sha256": "653f43b381c5337fb57fd285621d7d5095f126dc577c2f56b34deff8cd69f1db",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "time/temporal-decay": {
+    "sha256": "1bdc795207a717d43f57b5741427ef5f337749bad02651dab83f29806c1ccd32",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/temporal-mortgage": {
+    "sha256": "7b7d5f865998d4a40a5e2ef8e75e5ffa05ca4f540d33cdfcee06ca94438e7c3d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/tensor": {
+    "sha256": "afcdbe01c63fc4318c1261662d470b24f8817fccecde3fa228aefdcd5734bce2",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "motion/terminal-velocity": {
+    "sha256": "a61764ab722f3890c9b09dedea78ccbf4d88e2255c6a0ef8057f12640bc55558",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-crimson-biome": {
+    "sha256": "9fdc12d4c3fd2a314b2fa6b2f45c873caf0e10e74265fb862c5f8e172a444800",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/the-elderwild-avatar": {
+    "sha256": "089d7f565125dc46a2067d3859745d3abadb86c6ebbd1b14856f978296c65e3b",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-endless-dusk": {
+    "sha256": "37e3ad8b63caaf5aa1ce3755d220b001c1f32ae787a205c48e28aedeb5916ec3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-glass-labyrinth": {
+    "sha256": "9b5a5120cc2c380da07850475a93cc8dfaa445138cebf3257a450640a93a8274",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-hollow-frontier": {
+    "sha256": "856713c6542297d70e2129ea3a12fb6591b94580b9279493a35d557515969066",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-inverted-expanse": {
+    "sha256": "05440c3d78ff8487bd6e2519bbf8195ab0507460fc5b44b55e9d5286b3483f64",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-living-floodplain": {
+    "sha256": "38d8f2cfaf2b9096e2adee369e92581d7f2d509a8e18bff411cc4ede03b32f24",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/the-pale-monarch": {
+    "sha256": "8731297eff48e982240568a52897cd2d9cc9eace5ddf16c9ebfeed2a91a7e050",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/the-scorched-kingdom": {
+    "sha256": "3fd4bedc466bbb59896adf101dfb28f2207e7f43b58342c71656260bee2c3ddf",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/the-thousand-faced-sovereign": {
+    "sha256": "8751090333191e492dc72302033058c4fb53e265b552692363416cfceae12f6d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/the-unwritten-form": {
+    "sha256": "3f5a9980e9c3c0c9695c69bfb54e90b1155184c25a932611f6f11be91f3da698",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/thornvolley": {
+    "sha256": "e504753c36c10177d3e1a1e9f62ce89f3aa219830d80a938280c03e408b34cc3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/thornstitch": {
+    "sha256": "b005e8352d63fa2c0e2ef6a72b128a46a09ac74b2fc19f19cba86fa5d2d1bc73",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "vfx-shots-2/blades": {
+    "sha256": "ec1bc36f5e440ec2064d0e43ea7b7b0aabf8cabdcf58697737910ad31797a667",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/three-card-omen": {
+    "sha256": "da29629dc1a38be72b926bd8995b0f9839f0bedfaa7f6016df7d3090fb718a09",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/thunderstylus": {
+    "sha256": "f941783710e1b7059f38d0163afdf78c2fd0e90562e013c802dc9128eb253026",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/thundergod-conduction": {
+    "sha256": "3ee67a3da0a93ac8631391261c480a32743fba71adf6fab76358306d500231df",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/thunderhead-parasite": {
+    "sha256": "74e93ee2ba3f582693ff0c976e2e282bf172da05ecb37c685de7d62d5f885bf4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/tickcage": {
+    "sha256": "3470eeb60966169c427885ccce57ce14b05735fa93353ae3d1ac953f170234e5",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/tidal-memory": {
+    "sha256": "beb8ba3efb0394f4a2fe8ac0cc349cdaeb11434eea962385f0dbae5ab73908ed",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:gravity:tidal-pinion": {
+    "sha256": "37e2e52570d395d136dd669cf5c379300ae1a2cdbc328c5fa6572bb7213dc754",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/tidalterrace": {
+    "sha256": "a31fdd674b9efa99bd83d22b28300cef17662d45f50d050fc6cd23fac7d32b4d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/tidebar": {
+    "sha256": "b964477614898f1856609f419a6047e7c55b3fd205a618d77abd5812045b6727",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/scooptide": {
+    "sha256": "083098ce6258e9c31477e078e5a6e65b0b99398d3e2a4af1c84535e785b0120b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:water:tide-lens": {
+    "sha256": "2a0504e62ccda4b9c52d46d6af78ff1157f74bbb05a06bfff93c2d0bbddf71ca",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-ext/aether": {
+    "sha256": "0e06ef7c50385b61eb034aaa76ba11211873a8c6497ed8de452d6807473f42ec",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/titan-of-the-deep-strata": {
+    "sha256": "d4d891c3d62ecf5111033f4f01cedd7d263d01cca209b8e7efda3f965442b166",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/torsion-release": {
+    "sha256": "ae9d8b9123f52fba12d06210f1d5586434195ea9f3ce28f342cfe46348745171",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/tourmaline-suture": {
+    "sha256": "9f4f0596fc72d7efc4fa25d2e6571b8257d865974b08023fc42e0b98090f26ad",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "handcast/toxic": {
+    "sha256": "950cb17aabd25b2483cfa291b5cf5828239262cf849d9152f5055f7eef5731d7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/toxin-evolution": {
+    "sha256": "d8bdccaa6e96dc8b0b986197d1ceabd513c32ff09845650ec895d1bbc9e379e2",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:tech:trace-via": {
+    "sha256": "83ab984d93291175e3bc5dc67a13c647fd512b183d576644d39ff1b5f5796989",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/trajectory-hijack": {
+    "sha256": "bb87c8a6e7853b90ee69547788c612b301f3ff6e1e24a1ae18f86a34098ee587",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/trajectory-reversal": {
+    "sha256": "c36265bd0095af14ea7e3673cf5bba184daf98d823ce4e1f3256d704e5994b7f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/triage-moss": {
+    "sha256": "ec1aa8db1b996f5a692a0b0552ae35a5c3c0e09324578bfe5ed336061b36d730",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:light:truth-seam": {
+    "sha256": "5833a370297af54871bd995ab0a21202e2880e4a2cc1c4b52df327a945c3bbcf",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "foundry/twelvefold-blight": {
+    "sha256": "66add2fb47109d1efcf7ff84c8fb46610f88920785ffc218abb8f8c83a13940a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/umbra-convergence": {
+    "sha256": "0f7ce21f8a3546504fa93ae7432708e147a56d77349f41d800a054f75adace5b",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/umbra-exchange": {
+    "sha256": "692ea75aa26817673e732d611158bbd14916b6731191854c00f9a941d4c4d8f4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-new/umbra": {
+    "sha256": "f6220aade2c44f5cadf601d5a52f07e68b1706557b9f5e5e1db89bb9247b66a3",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/umbral": {
+    "sha256": "394c545227d812b7d7e31a2d52aa3a7964b82bf2852a688612d4bfeb18a440b7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "shadow/umbral-siphon": {
+    "sha256": "da8de104cf5d69714034c0b989a127633b141863d59eb71b45f6ed640eeed357",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "shadow/umbral-slip": {
+    "sha256": "81610125e8dc4826e6a68487f4dce5d1c94051c062bfc704fd9caa9ea9ad60e3",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:arcane:unbinding": {
+    "sha256": "53ffdddeabe2cc4e374f412d96d677a7ad7b0230f3d31cdc2fa9f588ee58ab71",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/undertow": {
+    "sha256": "2576d8fa11158f57f8b7b6ff39962f89a82f7d15897e2a302f59a13bd5368619",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "water/undertow-recall": {
+    "sha256": "24e62283659d2bf6e29ccb86f91a8c275adc72263cd99b561ff72c034c69c055",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/undertow-reversal": {
+    "sha256": "13ee9887ffba17a6dacdef452d4adf40541b02953407bfb5e89f494ea6aa420d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/unfinished-canon": {
+    "sha256": "a7e0f28770de8a579e59b291d1a06714214c593b44d279b036a5d688a99ccccb",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/universal-spellforge": {
+    "sha256": "31193cff5c268ecf346a8036e87fc1ca0665992672c4b845095f9fc68c1788ca",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/worldshape/unreliable-reality": {
+    "sha256": "6703090b929394f188b221dc7c63b1bd9a837bd68b271507897687ce92252f8f",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/unspire": {
+    "sha256": "80a64d608d3fc279d385f83a633beb4c7fc0e5f2101e9e04a0e488995c770650",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/upwellingsteps": {
+    "sha256": "088e4f31b126d1999695003a0dc4286ccc4941919a62c5332e79e01993abf775",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/vacuum-genesis": {
+    "sha256": "ba23d3d5002d2b86963c5a80fa780827ef6b74e7d0e22fe5446547bed98ebc81",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/counter/vacuum-riposte": {
+    "sha256": "e7131e09e4888085e0ef2b6a2a08faa2e5be66af8f763b1415093e2200c375d7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "foundry/vane-ladder": {
+    "sha256": "fa5409ba5e39e00e46e4a2e66332fea5f3a9950b7e878f4a258348de95d43a26",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "foundry/vapor-tithe": {
+    "sha256": "e3aed24f3bdb94766420d112b7acdfdb9aaa21dd468c7c2e31a5a2bfe5beedeb",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:earth:vault-keystone": {
+    "sha256": "dff687a46e9bf2b39ef334048540939e2b464949f1792259d00d94e60833a4f0",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/vaulting-spar": {
+    "sha256": "53b5dcd89b46563ba0dbec7b2b4cf6811e9655a6dc2d8fbd033558ecbfe244f9",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/vector-ascendant": {
+    "sha256": "0f1639d8422032466668af6c6751219683efba852a291113648ab41881b8d2ec",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/vector-breakwater": {
+    "sha256": "f55ee477b2932f68ce9bcc07b9d50e04a197f129572750e5f7c0f14bdf8bac07",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "atlas/chakram": {
+    "sha256": "b50fa827f175cae026089026e1be191069d968193156a28f12589a16a95122d2",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/vector-fusion": {
+    "sha256": "8b93605a7cfade78b4a07b4d507e0b559aeb9fead28b451fc9f3323fcf4e1564",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/vectorhalo": {
+    "sha256": "f3f9915353daee0f47fdeb7829d9b642a682cc79b59ea092f6286fa09821d35b",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/vectorlance": {
+    "sha256": "277127223bdc24782cd9059c69e5785b87c1a9d194f1da4075d8d8b7b68de8ad",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/vector-rail": {
+    "sha256": "12e5dcf797c334465553fac22c49f474e0150715a1d9af36f76d8bbf3a631c50",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "foundry/vector-slip": {
+    "sha256": "1b26a053d689f32f249879dd5eedbda9d99d2210f5024eada38e2a234d2e5e4a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:gravity:vector-well": {
+    "sha256": "bd83c5f16f459e50bdf8f060dd3f3960de8d4a0d5ce91c4aa15ebcdab3ca64fa",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/veinlattice": {
+    "sha256": "cc6fab4eb42f7967e1706396c164ffa7e42fa42059c1846095193d52018a3d08",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/venetian-wink": {
+    "sha256": "2f4bcbec48744fb96a6529475e1a45d82aa4345f74351207889bfff3a03da0ad",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:poison:venom-ink": {
+    "sha256": "13971cce34f0c5fa05d764589921847edc331887cd3450ac362e29fca4122b7a",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/venom-mimicry": {
+    "sha256": "453b3866dd156989ddf313271a619ef4a9c0541d516d214640efb9a02cc233db",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/venom-regent": {
+    "sha256": "e0578b6a9e1759dd14f4fac7b353b5e20a15d60ee47150930e0cf83ae6121d3a",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-extended/venom": {
+    "sha256": "986526113d7cc8ab65c3fcf45d87ba063dbb2da086eb0345753ace342fb93977",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/ventricle-bellows": {
+    "sha256": "ee37312a4c86fd4ba0f10f7b9c0fcacf46d7bfd6a4b17bfadbfeaa7820ae2bcd",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/venturi": {
+    "sha256": "739f7bef64276dcac9fba8036a90a377b0ae93f93acce4ef1910f38970e7ab6d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "linear-ext/portal": {
+    "sha256": "5579d73194b0d2bb6ce0060695dc0beb8782da15aa5fd16bde430dc97c6898d1",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/vesper-pomander": {
+    "sha256": "20027a24fdad1a8199d5a53da423d3e5afe461a237bf9216374f66617aae8b87",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/vesperscales": {
+    "sha256": "f6804fbbaa6836201537d637bc3d3d44dca879c18b93592ed2ca6551cebc8455",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/vigil-of-embers": {
+    "sha256": "c346d70b21c4c6020ac002cc44a8e5e98c6606edfaa399256c26b6f336cfcd88",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/violettransit": {
+    "sha256": "308a9ec66cf9a2c038d3b89fd83c295f37d6e9aeb71393a56ea3a36e56574285",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/convergence/vital-covenant": {
+    "sha256": "4024f5a85a679db7e27e2fd51ad4f0c2764b4466aba1aea8169e3925b93575a0",
+    "initial": "OVERLAP",
+    "result": "CLEAR"
+  },
+  "codex/vitriol": {
+    "sha256": "60f2bb392f7d778afd8ab6a5b3760c56b88f5cb9031956fb5d6e0c4866e2449d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/voidbloom": {
+    "sha256": "bcf3772a6766912f45a683b8bbd1a18526b3f28f5b8253d642dba2d4f011925b",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "handcast/voidslash": {
+    "sha256": "8e3e23881c24ae2a6cc8900ee525f5a1562432333e6650ea2fab765f939b8eb8",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "matrix-new/voidstep": {
+    "sha256": "36c06771054db75618b52a5bb52b2f2083404e15f4c33477c9db740886f611be",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear-extended/ward": {
+    "sha256": "2f8260d3793dd374587d4cc6a8807a98319d82bb143889f82e23973daed62f9f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "linear/snare": {
+    "sha256": "821fe20f94aa73cb08d545d4435d3a7e6c7b081ec32f9d6f26c19841defad791",
+    "initial": "WEAK",
+    "result": "CLEAR"
+  },
+  "codex/vortexbell": {
+    "sha256": "4d94fb0441f48e9ab21db20210ce0e5a125df9e85dabe0bc277e6a744b32ce8d",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:holy:votive-chain": {
+    "sha256": "dfe152c88886f5d556e1072dd73d194613b407079cb4e31905c6414e2c249102",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/vowcage": {
+    "sha256": "2476c36e08c40bdac4396fb3cb25f7c2f506caa605bf35b552e419057e48bdb5",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-atelier/trilithon": {
+    "sha256": "aac9afe9d0d1256bb1cf4e96ceb6b67e7eb78772082548d8e024661c5427e718",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "mechanics/stance/warframe-overdrive": {
+    "sha256": "83209e925f531e762f9723c21a737527cda669fb8a9357071e586e2db127e6b1",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "catalyst:illusion:whisper-copy": {
+    "sha256": "90de6440596fb4c334550f2b790f3d2569a5e634272f872335e9b77025761d7a",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "codex/whisperwell": {
+    "sha256": "730c8852276077eb2eee89960ae0e8720f95660cf67a7097f0ca77f2f37fff2d",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/whiteout": {
+    "sha256": "32d6d506c6511ad05db9794f2f3fbddb36593e95ed95c5ca78303473474ff61f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "catalyst:fire:wick-bridge": {
+    "sha256": "04bde84419ce3c8267a1a6cc9648e3076f0a6ced8a4febde71aa9d2fdecae325",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "casting/reliquary": {
+    "sha256": "3c37c0597d978b0bf02457ec202a53e74ba5cd9afc4528ad2d51d4c50e6f39f7",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  },
+  "matrix-expansion/winters-borrowed-breath": {
+    "sha256": "a92716fd33a3e41132e240ceba30d50f80f565f9a52fc8ab06c6d6b7d402d88c",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "mechanics/weave/worldroot-network": {
+    "sha256": "f2259b64223c4051942d1c855c388b9754235aa2ef00f631f57c34223f2c65f4",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/wraiths": {
+    "sha256": "837a29560e4cdc1f3f0b314860271e9f964c54072386ef4c5942f35d41be7a3f",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/zephyr": {
+    "sha256": "7983e782356456f37c2ee36d3d77f03e551f546c62986f5d73f09ec7e497e89e",
+    "initial": "REPEATED",
+    "result": "CLEAR"
+  },
+  "codex/zodiac": {
+    "sha256": "0d7f7f3cf74474508dcdb668a0022e2a9d421d95f5cba7258eaf37bd38965c3f",
+    "initial": "CLEAR",
+    "result": "CLEAR"
+  }
+}

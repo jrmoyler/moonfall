@@ -16,7 +16,7 @@ export function optionName(e) {
     ? key + " · " + (e.family === "shipped" ? e.uid.split("/")[0] : e.family)
     : key;
 }
-export function grimoire() {
+export function grimoire(portrait) {
   const by = (id) => document.getElementById(id);
   const dialog = by("book"),
     query = by("query"),
@@ -29,6 +29,32 @@ export function grimoire() {
       new Option(String(i + 1).padStart(2, "0") + " · " + actor.name, i),
     ),
   );
+  const model = by("portrait");
+  let angle = -0.33,
+    drag,
+    scheduled;
+  function draw() {
+    if (scheduled) return;
+    scheduled = requestAnimationFrame(() => {
+      scheduled = null;
+      if (dialog.open) portrait(model, Number(body.value), angle);
+    });
+  }
+  body.onchange = draw;
+  model.onpointerdown = (e) => {
+    model.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, angle };
+  };
+  model.onpointermove = (e) => {
+    if (!drag) return;
+    angle = drag.angle + ((drag.x - e.clientX) * 5) / model.clientWidth;
+    draw();
+  };
+  model.onlostpointercapture = () => (drag = null);
+  by("rotate").onclick = () => {
+    angle += Math.PI / 2;
+    draw();
+  };
   let rig = -1;
   let chosen = null,
     filtered = [];
@@ -80,6 +106,8 @@ export function grimoire() {
     query.value = "";
     refresh();
     dialog.showModal();
+    angle = -0.33;
+    draw();
     query.focus();
   };
   query.oninput = refresh;
@@ -88,6 +116,7 @@ export function grimoire() {
   by("clearRune").onclick = () => equip(null);
   by("cancelRune").onclick = () => dialog.close();
   return {
+    draw,
     get rig() {
       return rig;
     },
@@ -102,9 +131,10 @@ export function grimoire() {
         if (hit(10)) button.click();
         return;
       }
-      if (hit(14) || hit(15))
+      if (hit(14) || hit(15)) {
         body.selectedIndex = (body.selectedIndex + (hit(14) ? 15 : 1)) % 16;
-      else if (hit(1)) dialog.close();
+        draw();
+      } else if (hit(1)) dialog.close();
       else if (hit(0)) by("equip").click();
       else if (hit(2)) equip(null);
       else if (filtered.length) {

@@ -21,7 +21,9 @@ const book = manifests.map(({ contentId: uid, element, contentFamily }) => {
       .replace(/-/g, " ")
       .replace(/\b\w/g, (c) => c.toUpperCase());
   const family = entry?.family || contentFamily.split("-")[0];
+  // Separate the extra shot from an opposing Solar Lash at crossing time.
   const accent =
+    ({"earth/ballast-roll":"#c2ee92", "linear/meteor":"#ff456b"})[uid] ||
     entry?.accent || base.elements.find((e) => e.id === element).accent;
   return {
     uid,

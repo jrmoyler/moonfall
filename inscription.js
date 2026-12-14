@@ -1,3 +1,5 @@
+import { sealDesign } from "./seal-designs.js";
+import { boltDesign } from "./bolt-designs.js";
 // A solo augmentation. Never installed on server or daily actors.
 const schools = [
   ["frost", "water", "crystal", "earth", "nature", "time", "gravity", "holy"],
@@ -283,7 +285,7 @@ export function profile(e) {
       ? 1
       : 2;
   return {
-    engraving: engraving(e, shape),
+    engraving: sealDesign(e.uid) || boltDesign(e.uid) || engraving(e, shape),
     uid: e.uid,
     shape,
     element: e.element,
@@ -410,7 +412,7 @@ export function inscribe(game, m, ax, az, d) {
         Object.assign(m.echo, { x, z });
         break;
       }
-      game.effect(m.echo.x, m.echo.z, type, "nova", 1.5, m.rune);
+      game.effect(m.echo.x, m.echo.z, type, "nova", m.rune.uid === "catalyst:shadow:penumbra-fold" ? .88 : 1.5, m.rune);
       break;
     case "ring":
       for (let i = 0; i < 8; i++) shot((i * Math.PI) / 4, 8);

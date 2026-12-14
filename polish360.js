@@ -1,0 +1,104 @@
+// Arena cast study, 360–479. The telegraph rim and collision tip remain fixed.
+export const fields = {
+  "codex/mindlattice":
+    "wire(abs(fract((x+y)*2.5)-.5),.065)+wire(fract((x-y)*2.5+.15*u)-.5,.041)",
+  "matrix-new/mirage":
+    "wire(boxSeal(rotSeal(p,t*.6),vec2(.49)),.037)+wire(x+.58*y-.37,.021)",
+  "illusion/mirror-decoys":
+    "wire(length(vec2(x-.41,y))-.235-.04*u,.052)+wire(x-.41,.044)*step(y,.26)",
+  "codex/mirrorhalo":
+    "wire(r-.58,.046)*step(.17,fold(a+t,6.))+wire(length(sectorSeal(r,a+t,6.)-vec2(.58,0.))-.111,.033)",
+  "catalyst:light:mirror-relay":
+    "wire(fold(a-t,5.)*r,.041)*step(.31,r)+wire(r-.35,.037)",
+  "illusion/misdirection":
+    "wire(abs(p.x-.24*sin(6.*p.y+2.*t))-.32,.045)+wire(y-.42,.029)*step(.33,x)",
+  "matrix-expansion/momentum-ledger":
+    "wire(fract(y*3.-.36*t)-.5,.073)*step(x,.59)+wire(x-.41,.023)*step(y,.62)",
+  "handcast/monowheel":
+    "wire(r-.57,.087)+wire(fold(a+t*2.,3.)*r,.043)*step(r,.53)",
+  "codex/mournhalo":
+    "wire(length(p-vec2(.22,.15*u))-.47,.044)+wire(r-.61,.029)*step(p.x,.3)",
+  "matrix-atelier/nightgnomon":
+    "wire(x-.48*p.y-.25,.03)*step(-.53,p.y)+wire(p.y+.52,.029)*step(x,.49)+wire(fold(a-.75*t,2.)*r,.018)",
+  "codex/noxioushalo":
+    "wire(length(sectorSeal(r,a+.3*t,3.)-vec2(.34,0.))-.307,.05)+wire(r-.216,.024)",
+  "vfx-shots/orbital":
+    "wire(p.x+.47*p.y,.052)+wire(r-.49,.033)*step(.14,fold(a+t,4.))+wire(r-.19,.02)",
+  "codex/orbital": "wire(abs(x-y)-.12,.035)*step(.23,r)+wire(r-.28-.08*u,.044)",
+  "matrix-atelier/oubliette-reel":
+    "wire(r-.39,.048)+wire(length(sectorSeal(r,a-t,5.)-vec2(.58,0.))-.102,.037)+wire(r-.74,.014)",
+  "codex/overtone":
+    "wire(y-.41-.13*sin(11.*p.x+t*3.),.04)+wire(y-.22-.1*cos(9.*p.x+t*4.),.02)",
+  "matrix-expansion/overtone-spiral":
+    "wire(sin(2.*a+11.*r-2.*t),.124)*step(.2,r)+wire(r-.19,.023)",
+  "vfx-shots-2/paper":
+    "wire(y-.55+.48*x+.16*cos(9.*x+t),.04)+wire(abs(y-.23)-.43*x,.026)*step(x,.51)",
+  "matrix-atelier/pen-plotter":
+    "wire(y-.64*x-.13,.034)+wire(y-.31*x-.43,.026)*step(x,.5)+wire(length(rotSeal(p,t)-vec2(.52,0.))-.083,.035)",
+  "catalyst:shadow:penumbra-fold":
+    "wire(length(vec2(x-.66,y))-.24,.063)+wire(x-.67+.24*y,.043)*step(.31,abs(y))",
+  "matrix-atelier/pick-and-place":
+    "wire(boxSeal(abs(p)-vec2(.35),vec2(.19)),.035)+wire(boxSeal(rotSeal(p,t),vec2(.123)),.043)",
+  "codex/plague":
+    "wire(length(sectorSeal(r,a-2.*r+t,7.)-vec2(.56,0.))-.105,.042)+wire(r-.26-.091*cos(5.*a-t),.039)",
+  "matrix-expansion/predatory-canopy":
+    "wire(r-.54-.19*cos(5.*a+t),.036)+wire(fold(a+.2*t,5.)*r,.026)*step(r,.54)",
+  "codex/presscage":
+    "wire(fract(3.5*p.x)-.5,.074)*step(y,.45)+wire(y-.48-.03*u,.038)*step(x,.61)",
+  "mechanics/worldshape/primeval-reclamation":
+    "wire(x-.079-.35*y-.09*sin(p.y*8.+t),.033)+wire(abs(y-.22)-.58*x,.032)*step(x,.57)",
+  "codex/quietus":
+    "wire(length(p*vec2(1.,1.82))-.67,.043)+wire(r-.22,.05)+wire(y-.57,.021)*step(x,.21)",
+};
+export const bolts = {
+  "linear-extended/quake":
+    "wire(x-.49*sign(sin(14.*u+t))-.16*w,.124)+wire(a-.73,.084)*step(abs(h),.72)",
+  "mechanics/convergence/mutagenic-confluence":
+    ".66*disc(vec2(x-.33*w,d),.162)+.51*wire(x-.33*w,.044)",
+  "codex/nightfall":
+    "wire(length(vec2(x-.32,h))-.83,.159)*step(x,.34)+disc(vec2(x-.52,h),.32)",
+  "codex/noonblade":
+    "wire(a+.26*h-.26,.055)*step(-.55,h)+ribbon(h+.52,.055,.66,a)",
+  "linear/beam": "wire(a-.36-.095*w,.058)+wire(a-.62,.029)*step(.05,d)",
+  "mechanics/weave/nullspace-topology":
+    ".75*wire(r-.56,.064)+.47*wire(r-.32,.024)",
+  "matrix-new/obsidianwall":
+    "wire(max(a-.67,abs(h)-.47),.062)+ribbon(a-.23,.036,.48,abs(h))",
+  "matrix-atelier/optical-checksum":
+    "wire(fract((u+.13*x)*5.-.7*t)-.5,.083)*step(a,.55)+wire(a-.54,.029)",
+  "codex/orbitpendulum":
+    "wire(length(vec2(x-.37*sin(t*4.),h+.31))-.291,.06)+wire(x+.33*(h-.71)*sin(t*4.),.042)*step(-.24,h)",
+  "matrix-atelier/packet-switch":
+    "wire(max(abs(x-.32*sign(h))-.31,abs(abs(h)-.41)-.245),.047)",
+  "atlas/parallax":
+    "wire(a-.56+.41*abs(h),.068)*step(.08,abs(h))+ribbon(d,.043,.31,a)",
+  "codex/pearltempest": "disc(vec2(x-.36*w,d),.231)+wire(x+.39*w,.04)",
+  "codex/pendulum":
+    "wire(h+.53*a*a-.49,.071)+wire(h+.53*a*a-.31,.025)+ribbon(x,.037,.35,h)",
+  "mechanics/weave/penumbra-web":
+    ".67*wire(a-.56*abs(h),.049)+.49*wire(h+.52,.037)*step(a,.51)",
+  "foundry/pilgrim-loom":
+    ".6*wire(a-.49,.04)*step(abs(h),.66)+.53*ribbon(d+.31*x,.047,.49,a)",
+  "mechanics/weave/plague-circuit":
+    ".61*wire(x-.36*sign(w),.051)+.53*disc(vec2(x-.36*sign(w),d),.157)",
+  "codex/presslance":
+    "wire(a+.51*h-.41,.051)*step(-.28,h)+wire(a-.19,.037)*step(h,-.23)",
+  "codex/prismfault": "wire(a-.31-.23*abs(w),.049)+wire(a-.62,.031)*step(d,.0)",
+  "codex/prismlie":
+    "wire(length(vec2(a-.349,h*.7))-.29,.054)+wire(h+.55,.023)*step(a,.61)",
+  "atlas/refractor":
+    "wire(a-.34+.44*h,.044)*step(-.58,h)+wire(x+.42*sin(9.*u+t*4.),.054)",
+  "mechanics/weave/prismatic-cathedral":
+    ".67*wire(length(vec2(a+.41,h+.19))-.94,.042)*step(-.19,h)+.49*wire(a-.53,.036)*step(h,-.19)",
+  "mechanics/convergence/prismatic-multiplication":
+    "wire(a+.37*abs(h)-.83,.088)*step(.42,a)+disc(vec2(a-.69,h+.58),.16)",
+  "foundry/proof-mark":
+    "wire(max(a,abs(h))-.74,.119)+wire(abs(x-h)-.24,.074)*step(r,.68)",
+  "matrix-atelier/quill-of-erasure":
+    "wire(a-.46+.61*h*h,.055)+ribbon(fract(5.*u+.65*a)-.5,.043,.44,a)",
+  "codex/railgun":
+    "wire(a-.47,.059)+ribbon(h+.63,.049,.59,a)+disc(vec2(x,h-.22),.197)",
+  "codex/raster": "ribbon(d,.069,.61,a)+wire(x-.5*w,.055)",
+  "foundry/red-survey":
+    "wire(r-.53,.054)+ribbon(h,.055,.71,a)+wire(a-.19,.03)*step(abs(h),.42)",
+};

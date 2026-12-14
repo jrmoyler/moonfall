@@ -1,3 +1,5 @@
+import { sealGLSL } from "./seal-designs.js";
+import { boltGLSL } from "./bolt-designs.js";
 import * as T from "three";
 
 // XZ planes face the arena camera. The origin tracks the simulation's collision point.
@@ -101,6 +103,7 @@ float engraving(vec2 p,float r,float a,float t){
 const flight =
   common +
   etching +
+  boltGLSL +
   `
 void main(){
  float x=st.x,u=.5-.5*st.y,t=clock;
@@ -154,11 +157,13 @@ void main(){
    v+=wire(fract(5.*u+t*3.+x*x)-.5,.04)*trail*(1.-smoothstep(.2,.74,abs(x)));
  }
  v+=.57*engraving(p*1.69,r*1.69,a,t)*(1.-smoothstep(.42,.59,r));
+ if((mark>=100 && mark<200)||mark>=600)v=1.25*exp(-r*6.)+.24*v+boltDesignInk(mark,x,u,t);
  radiance(v*smoothstep(0.,.27,u)*(1.-smoothstep(.89,1.,u))*(1.-smoothstep(.81,1.,abs(x))));
 }`;
 const circle =
   common +
   etching +
+  sealGLSL +
   `
 void main(){
  float r=length(st),a=atan(st.y,st.x+.00001),t=clock;
@@ -177,7 +182,8 @@ void main(){
  if(mark==6) accent=wire(abs(st.x)+abs(st.y)-.79,.015)+wire(max(abs(st.x),abs(st.y))-.56,.016);
  if(mark==7) accent=wire(r-.35-.28*sin(4.*a+t),.02);
  if(mark==8) accent=wire(r-.51-.29*cos(3.*a-2.*t),.025);
- s+=((mark==0?1.:.58)*inner+.9*accent)*(1.-smoothstep(.77,.85,r));
+ if((mark>=10 && mark<100)||(mark>=200 && mark<600))accent=sealDesignInk(mark,st,r,a,t);
+ s+=((mark==0?1.:mark>=10?.25:.58)*inner+.9*accent)*(1.-smoothstep(.77,.85,r));
  s+=.18*exp(-abs(r-fract(t/.6))*18.);
  radiance(s*(1.-smoothstep(.97,1.,r)));
 }`;

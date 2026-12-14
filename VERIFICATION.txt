@@ -1,7 +1,12 @@
-Moonfall • Eclipse Hunt | Visual review
-Node 24.24.0, Linux x64, Chromium software WebGL
+Moonfall • Eclipse Hunt | Combat readability review
+Node v24.24.0, Linux x64, Chromium software WebGL
 
 15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
+405 armor attachments and animated bounds checked on all 15 rigs and 3 orders
+Tailoring verified across 675 sampled poses, 147720 replacement triangles and 135 clips.
+drake-oath-01 4 attachments 7 clips passed
+spider 10 attachments 7 clips passed
+wraith-oath-09 4 attachments 7 clips passed
 0 rank 1 kills 7 seconds 36.7
 1 rank 1 kills 7 seconds 39.2
 2 rank 1 kills 5 seconds 46.3
@@ -16,26 +21,24 @@ round 3 rank 1 kills 11 time 32.2
 722 inscription triggers and elemental payload checks passed
 722 unambiguous options and cast patterns verified across all 69 adapted family/element groups
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-23 fields and 23 bolts rendered in Chromium
-Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
 Hunt victory screens, relic selection, carryover and completion passed
 Touch cast, keyboard motion and no browser exceptions passed
-Release HTML offline launch, storm selection, play, pause, resume and quit passed
-Two browsers joined, switched school, cast Crown and displayed separate results
+Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
+All 15 character previews, manual rotation and 3 viewport widths passed
+23 fields and 23 bolts rendered in Chromium
 16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
-24 rendered, minimum changed pixels 1114
+Two browsers joined, switched school, cast Crown and displayed separate results
+Release HTML offline launch, storm selection, play, pause, resume and quit passed
+Verified 722 solo runs with a repeatable no-rune control
+All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
+Three sampled frames per entry. AAA art approval and hardware certification remain open.
 
-The last 24 are the isolated summon and gate retest after flank placement changed.
-The camera and HUD browser checks include controlled results and a simulated gamepad.
-The Deck preset in a desktop browser does not measure physical hardware performance.
-AAA approval withheld. See docs/review for the rendered evidence and limitations.
-
-1f34078f5b1cefc9b005afe1e930eed6676f7e4e570c8c3294b1d59093e00b8f  Moonfall-Eclipse.html
-bac41e4127f69b6bddea10498b2cac1a2749a742b2ee8e32734e120d1028f1af  Moonfall.html
-bac41e4127f69b6bddea10498b2cac1a2749a742b2ee8e32734e120d1028f1af  index.html
-77eda6c8f25398a22a23d5af4ee9bcd25792be1f15c1f0baf1f2e4903de04210  models-1.js
-10508e7c6d865af526ad62e540d78df68fc1379a19370dd4af0bc33bdccb432f  models-2.js
-457d7b7c4d56eeac67ed971bd2eed1192a77468006bfbbce8313bbcc0c5c77d6  models-3.js
-ea50eccc31e830d1171acc7c1d64ad5be762d7f27a029246964d64ee7f170f14  models-4.js
+79b80a95b67a1cf8cbe87c13796a710f8838106fd3df75bcce7842f0705b1ade  Moonfall-Eclipse.html
+7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  Moonfall.html
+7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  index.html
+64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
+eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
+339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js
+f6a2cb29aeea6fa6bfecdcb25ad54c50e89e9f33bcefbe366d3656bab87bf5ff  models-4.js

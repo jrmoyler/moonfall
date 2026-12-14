@@ -1,7 +1,9 @@
+import { atelier } from "./atelier.js";
+import { dressWarden } from "./wardens.js";
+import { equipArmor } from "./armor.js";
 import { embroideredMantle } from "./regalia.js";
 import { observatoryLight } from "./lighting.js";
 import { magic, mantle, wardGlass } from "./arcana.js";
-import { sampleKeys } from "./combat.js";
 import { variation, pose, spring, union } from "./adapt.js";
 import brick from "./bricks.json" with { type: "json" };
 import * as T from "three";
@@ -444,7 +446,7 @@ function vestments(body, rig, scale, m, local, hat) {
     },
   };
 }
-function wizard(root, m, source, local, staff, hat) {
+function wizard(root, m, source, local, hat, raiment) {
   const base = group(root),
     body = group(base),
     rig = clone(source.scene);
@@ -479,6 +481,7 @@ function wizard(root, m, source, local, staff, hat) {
   play("idle_combat");
   mixer.update(0);
   rig.updateMatrixWorld(true);
+  if (m.warden) dressWarden(rig, m.warden);
   const charge = { value: 0 },
     skins = new Map();
   rig.traverse((o) => {
@@ -498,24 +501,8 @@ function wizard(root, m, source, local, staff, hat) {
     : (local ? 3.15 : 2.74) / (box.max.y - box.min.y);
   body.scale.setScalar(scale);
   rig.position.y -= box.min.y;
+  if (!m.warden) equipArmor(rig, raiment, m.baseType);
   const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat);
-  const hand =
-    rig.getObjectByName("sockethandR") || rig.getObjectByName("handR");
-  const grip = group(body);
-  grip.scale.setScalar(1 / scale);
-  const wand = staff.clone();
-  // Use the imported socket instead of assuming all grips are centred.
-  const socket = wand.getObjectByName("gripprimary");
-  if (socket) wand.position.sub(socket.getWorldPosition(new V()));
-  else wand.position.y = -0.94;
-  const crystal = wand.getObjectByName("crystal__faceted_crystal");
-  if (crystal) crystal.material = crystal.material.clone();
-  if (!m.warden) grip.add(wand);
-  const castKeys = [
-    [0, [0]],
-    [0.075, [1.1]],
-    [0.21, [-0.24]],
-  ];
   const shadow = mesh(
     base,
     geo("shadow", () => new T.PlaneGeometry(2.15, 1.75)),
@@ -590,18 +577,7 @@ function wizard(root, m, source, local, staff, hat) {
     mixer.update(dt);
     body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
     outfit?.update(a, t, dt);
-    if (hand) {
-      hand.getWorldPosition(grip.position);
-      body.worldToLocal(grip.position);
-    } else grip.position.set(-0.67 / scale, 1.35 / scale, 0.25 / scale);
-    grip.rotation.x = sampleKeys(castKeys, a.cast)[0] + 0.14;
-    grip.rotation.z = 0.23 + 0.055 * sin(4 * t + a.i);
-    const ink = ward.material.uniforms.ink.value.set(colors[a.type]);
-    if (crystal) {
-      crystal.material.emissive.copy(ink);
-      crystal.material.emissiveIntensity =
-        0.64 + 0.16 * sin(t * 3) + 12 * a.cast;
-    }
+    ward.material.uniforms.ink.value.set(colors[a.type]);
     charge.value = a.windup ? Math.max(0, 1 - (a.windup - t)) : 0;
 
     ward.material.uniforms.clock.value = t;
@@ -621,7 +597,6 @@ function wizard(root, m, source, local, staff, hat) {
       for (const mesh of [ward, shadow]) mesh.material.dispose();
       for (const mat of skins.values()) mat.dispose();
       outfit?.dispose();
-      crystal?.material.dispose();
     },
   };
 }
@@ -717,6 +692,7 @@ export async function makeWorld(canvas) {
       "cowl0",
       "cowl1",
       "cowl2",
+      "raiment",
     ].map((id) =>
       loader.parseAsync(
         Uint8Array.from(atob(files[id]), (c) => c.charCodeAt(0)).buffer,
@@ -743,9 +719,8 @@ export async function makeWorld(canvas) {
   let atlas = new Image();
   atlas.src = "data:image/jpeg;base64," + files.astrolabe;
   await Promise.all([atlas.decode(), cliff.decode()]);
-  let [staff, seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
+  let [seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
-      model("staff", 2.48),
       model("seal", 1.19),
       model("tree", 6),
       model("light", 1.04),
@@ -1075,8 +1050,8 @@ export async function makeWorld(canvas) {
                 : Math.max(0, a.i - 1)
           ],
           a.i === m.i,
-          staff,
           rigs[18 + a.baseType].scene,
+          rigs[21],
         ),
       );
       if (double) {
@@ -1223,7 +1198,7 @@ export async function makeWorld(canvas) {
           e.x,
           e.z,
           e.type,
-          e.size * Math.min(1, e.age * 3),
+          e.size * Math.min(1, e.age * (e.engraving >= 10 ? 5 : 3)),
           e.tint,
           e.element,
           e.engraving,
@@ -1327,6 +1302,29 @@ export async function makeWorld(canvas) {
   }
   return {
     render,
+    portrait: atelier(renderer, scene.environment, (stage, index, type) => {
+      const mage = {
+        i: 0,
+        x: 0,
+        z: 0,
+        yaw: 0,
+        type,
+        baseType: type,
+        hp: 110,
+        cast: 0,
+        moving: false,
+      };
+      const actor = wizard(
+        stage,
+        mage,
+        rigs[index < 0 ? [1, 0, 2][type] : index],
+        true,
+        rigs[18 + type].scene,
+        rigs[21],
+      );
+      actor.animate(mage, 0.5, 0.35);
+      return actor;
+    }),
     async warm(match, compact) {
       // Force the first shader and texture work before the room clock starts.
       render(match, 320, 180, 0, compact);

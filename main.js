@@ -1,7 +1,8 @@
-import { profile } from "./inscription.js";
-import entries from "./grimoire.json" with { type: "json" };
+import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
-const book = grimoire();
+const book = grimoire((canvas, rig, angle) =>
+  view?.portrait(canvas, rig, school, angle),
+);
 import { Hunt } from "./hunt.js";
 let hunt,
   selection = 0;
@@ -797,6 +798,7 @@ function frame(now) {
 makeWorld($("world"))
   .then((v) => {
     view = v;
+    if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
     $("start").disabled = $("hunt").disabled = false;
     $("start").textContent = "Enter the arena";
@@ -809,33 +811,8 @@ makeWorld($("world"))
   });
 if (__TEST__)
   window.qa = {
-    sample(index, width = 384, ticks = 14) {
-      const arena = new Match(0, () => 0.5);
-      Object.assign(arena.me, { x: -3, z: 1, yaw: Math.PI / 2 });
-      Object.assign(arena.mages[8], { x: 3.25, z: 1, stun: 1 });
-      if (index >= 0) {
-        arena.me.rune = profile(entries[index]);
-        arena.me.remaining = 1;
-      }
-      for (let i = 0; i < ticks; i++)
-        arena.tick(1 / 60, { ax: 1, az: 0, fire: i === 0 });
-      if (
-        index >= 0 &&
-        !arena.events.some((e) => e.text === entries[index].label)
-      )
-        throw Error(entries[index].uid);
-      // Keep the same rig bindings while resetting the simulation for every take.
-      this.take ??= arena;
-      Object.assign(this.take, { echo: null }, arena);
-      // Settle the camera and rig at the controlled cast angle before taking the baseline.
-      view.render(
-        this.take,
-        width,
-        Math.round((width * 9) / 16),
-        index < 0 ? 0.8 : 0,
-        true,
-      );
-      return $("world").toDataURL("image/png");
+    review(index, width) {
+      return reviewRun(view, index, width);
     },
     stage(round) {
       const run = new Hunt(0, round - 1);
