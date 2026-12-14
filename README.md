@@ -6,15 +6,88 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Convergence and Echo Nova
+
+- Land all three schools on the same rival. Each new school gives you three seconds to land the next. Repeating one does not reset the timer. Convergence adds 18 damage, deals 12 to other rivals within four metres and refunds 1.5 seconds of Blink cooldown.
+- Blink, then use Nova within 2.1 seconds to spend the echo. Its mint footprint covers 3.5 metres and deals 22 base damage. The main Nova takes priority in the overlap. Keep the echo instead if you want more mirrored shots.
+- Three gold pips mean the next primary cast is empowered. Watch incoming arcs for a gold Nova return window or a mint perfect Blink window. Mint takes priority when both are available.
+- Run `node build.js test && node vfx-browser.js /tmp/weave --weave` for the controlled gameplay captures. Run `npm run build` afterward to restore the production bundle.
+
+## Feel pass: VFX, gameplay and impact
+
+![A kill streak: soul pillars, shockwaves and scorch marks](docs/vfx-streak.jpg)
+
+Every fight now reads louder without changing how the arena looks at rest.
+
+**New VFX (render-only, `vfx.js`).** GPU particles solved in the vertex shader (14,000 light sparks and 3,000 smoke puffs, two draw calls). Bolt trails and muzzle flashes, impact sparks, Nova and meteor shockwaves, soul pillars on every death, scorch marks that glow and cool, chain lightning ribbons, burning meteors over pulsing telegraph discs, Crown openings, Warden wind-up implosions, Crown-ready and guard auras, low-vitality embers and a pool of flash lights. A post pass adds bloom, shockwave distortion, a light chromatic hit, school-coloured flashes, a hurt vignette and grain. The frame underneath is rendered exactly as before, so the authored colours stay intact.
+
+**Impact.** Camera trauma shake and a zoom punch scale with distance to the hit. Solo play adds hitstop on your kills and slow motion on a perfect blink, second wind, a Warden kill and the final kill. Rooms never stretch the clock. _Reduce motion_ turns off shake, distortion and slow motion and softens flashes. Performance mode keeps particles at half rate and skips the post pass.
+
+| Mechanic       | How it works                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Empowered cast | Every fourth primary cast is 50% stronger, 15% faster and pierces one rival                                              |
+| Perfect blink  | Blink while an enemy bolt is closing within 2.1 m: 60% of the cooldown back, +20 Crown charge, a longer guard            |
+| Clash          | Your bolts shoot rival bolts out of the air, +3 charge each. Empowered bolts keep going. Warden barrages can be cut open |
+| Kill streak    | Kills within 5 s chain into Double eclipse, Triple eclipse, Moonfall and Godslayer, +10 charge per step                  |
+| Second wind    | Once per match, dropping through 22% vitality grants 1.1 s of guard and clears slow and burn                             |
+
+These apply to human mages only, so bots fight exactly as before. Like the rest of the simulation they run on the server in private rooms, and every effect has an id so solo and rooms draw the same moments.
+
+![Perfect blink through an incoming bolt](docs/vfx-perfect-blink.jpg)
+![Caldera meteors over their telegraphs](docs/vfx-meteors.jpg)
+
+## Forty Nights
+
+![Choosing a path on night one](docs/nights-map.jpg)
+
+Choose **Forty Nights** on the title screen, or press N (Menu on a controller), to start a five-act odyssey. Each act ends with its Warden. Before every night, choose one of two or three paths:
+
+| Path     | What happens                                                                                                            | Reward                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Skirmish | A full royale with one goal: reach the final few, defeat rivals, trigger reactions, claim seals, survive or deal damage | Embers                               |
+| Trial    | The same, with two mutators                                                                                             | Embers and a relic from two          |
+| Elite    | Two lesser Wardens share the arena. Slay both                                                                           | Embers and a relic from three        |
+| Shrine   | No fight. Mend a moon, take a random relic, gain embers or trade a moon for a legendary choice                          | One gift                             |
+| Vault    | No fight. Spend embers on relics, a spare moon or a new stock                                                           | Purchases                            |
+| Warden   | The act's Warden, with four to seven techniques                                                                         | Embers and a rare or legendary relic |
+
+The night ends as soon as you finish its goal. Falling before then costs a moon, and the same night returns with the same paths. Losing every moon ends the odyssey. Each new act restores one moon. The run is saved after every night, so **Continue** resumes it later.
+
+![The Ashkeeper winding up at night eight](docs/nights-warden.jpg)
+
+- **8 Wardens.** Ashkeeper, Hoarfrost Oracle, Cinder Matriarch, Gloam Sovereign and Selene Unbound guard the five acts. Nightweaver, Eclipse Regent and The Hollow Moon join them as Elites. Their techniques are radial volleys, spirals, barrages, fans, starbursts, meteor rings, eclipse rings, Crown fields and lunges. The HUD names each one during its wind-up.
+- **40 relics.** 18 common, 14 rare and 8 legendary. They cover damage, cast speed, vitality, criticals, piercing bolts, lifesteal, thorns, extra Storm chains, longer Crowns, a bigger Nova, dodging, eclipse resistance and the four Eclipse Hunt relics.
+- **20 mutators.** Glass Moon, Starfall, Stormfront, Drought, Bloodlust, Meteor Tempest, rival buffs and handicaps. Act four always adds Starfall. Act five adds Stormfront and one more.
+- **Ascension 0 to 10.** Finishing Forty Nights unlocks the next level. Each one adds a rule, such as tougher rivals, one fewer moon, a faster circle or a mutator on every fight. At Ascension 10, Selene calls lightning.
+
+## Observatory and feats
+
+![Observatory talents](docs/nights-observatory.jpg)
+
+Every solo match earns **moonstones** for kills, reactions, placement, wins and cleared goals. Wardens, acts and feats pay more. Spend them in the **Observatory** (O) across 12 talents with 41 ranks. Eight change combat in quick play, Eclipse Hunt and Forty Nights. Four improve Forty Nights runs only. Daily trials and private rooms ignore talents, so scores stay comparable.
+
+**Feats** (K) lists 40 achievements with lifetime totals for matches, kills, reactions, damage, nights and Wardens slain.
+
 ## Grimoire
+
+[Browse all 722 spell icons by element](docs/icons/README.md)
+
+Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move between tiles or Page Up and Page Down to turn pages. Bumpers move a page on a controller. The name selector jumps directly to any entry in the current filter. A corner badge shows the rank of each unlocked inscription.
 
 ![Fifteen sorcerers in the three school outfits](docs/roster.webp)
 
 Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
 
-Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
+Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
-On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
+1. Start with three keys. **Unlock** spends one key, or four moonstones when out of keys. Each completed solo fight grants another key, including losses and individual Hunt or Forty Nights fights.
+2. Pick Frost, Ember or Storm and select **Equip**. Each school can hold any entry. **Clear slot** restores its standard kit. Your sorcerer, bindings and collection save in this browser with your existing Observatory progress.
+3. Switch schools with Q, RB or Switch. Each slot retains its own primary cast countdown. Press **G**, **Y** or **Rune** to cast immediately for 25 Crown charge, resetting that countdown. Manual casts share a two-second cooldown.
+4. Finish a solo fight to bank activations. Ranks 2 through 5 require 4, 12, 24 and 40 cumulative activations. Alternatively spend 4, 8, 12 or 16 moonstones to reach the next threshold. Each rank adds eight percentage points to base damage, healing, guard or echo duration as applicable. Rank 5 also removes one cast from the trigger interval.
+
+**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their schools. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
+
+**Controller** Click the left stick to open the Grimoire. Change sorcerer with left or right, entries with up or down, pages with bumpers and slots with triggers. Y unlocks or upgrades, A equips, X clears, Menu starts practice and B closes.
 
 The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
 
@@ -22,8 +95,8 @@ The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 
 
 These staged close-ups use the game renderer with a perspective camera. The normal camera and HUD are shown above.
 
-| Ashkeeper | Nightweaver | Eclipse Regent |
-|---|---|---|
+| Ashkeeper                  | Nightweaver                 | Eclipse Regent              |
+| -------------------------- | --------------------------- | --------------------------- |
 | ![Drake](docs/warden1.jpg) | ![Spider](docs/warden2.jpg) | ![Wraith](docs/warden3.jpg) |
 
 ## Eclipse Hunt
@@ -32,12 +105,12 @@ Choose **Eclipse Hunt** on the title screen to take your mage through all three 
 
 After each of the first two wins, select a relic and confirm the next round. Both choices stay active in the final fight. Rivals start fresh each round.
 
-| Relic | Effect |
-|---|---|
-| Mirror choir | Two side bolts at 48% damage |
-| Blood moon | Restore 12 health on a combo and 20 on a kill |
-| Afterimage | Two-second Blink cooldown and double echo damage |
-| Star eater | Start with a full Crown and earn 35 charge per combo |
+| Relic        | Effect                                               |
+| ------------ | ---------------------------------------------------- |
+| Mirror choir | Two side bolts at 48% damage                         |
+| Blood moon   | Restore 12 health on a combo and 20 on a kill        |
+| Afterimage   | Two-second Blink cooldown and double echo damage     |
+| Star eater   | Start with a full Crown and earn 35 charge per combo |
 
 ## Play
 
@@ -60,21 +133,21 @@ A Dockerfile is also included. Build with `docker build -t moonfall .` and run w
 
 Hold fire for repeated casts. Each primary hit marks an opponent for three seconds. Hit that target with another element before the mark fades. The order is up to you.
 
-| Pair | Reaction | Effect |
-|---|---|---|
-| Frost + Ember | Thermal shock | 14 extra damage |
-| Frost + Storm | Conductive ice | Brief stun and 6 extra damage |
-| Ember + Storm | Plasma flare | 8 extra damage and a blast that hits nearby rivals |
+| Pair          | Reaction       | Effect                                             |
+| ------------- | -------------- | -------------------------------------------------- |
+| Frost + Ember | Thermal shock  | 14 extra damage                                    |
+| Frost + Storm | Conductive ice | Brief stun and 6 extra damage                      |
+| Ember + Storm | Plasma flare   | 8 extra damage and a blast that hits nearby rivals |
 
 Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away and grants a brief shield. Within five metres it clears hostile bolts. Incoming bolts within 2.8 metres are sent back toward the original caster for 26 damage in your current school. It deals extra damage against burning, slowed or electrically charged-ground targets.
 
 Gold shards increase damage up to rank five. Green shards restore 34 health. Deal damage or hold a gold seal uncontested for 1.25 seconds to fill your Crown meter. Your current school determines which three-second field you unleash.
 
-| School | Primary | Crown |
-|---|---|---|
-| Frost | Frost Lance slows movement | Glacial Crown slows and intercepts incoming bolts |
-| Ember | Solar Lash burns | Pyre Crown deals intense repeated damage |
-| Storm | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups |
+| School | Primary                            | Crown                                             |
+| ------ | ---------------------------------- | ------------------------------------------------- |
+| Frost  | Frost Lance slows movement         | Glacial Crown slows and intercepts incoming bolts |
+| Ember  | Solar Lash burns                   | Pyre Crown deals intense repeated damage          |
+| Storm  | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups     |
 
 ## Arenas and modes
 
@@ -85,26 +158,28 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 
 ## Controls
 
-| Action | Keyboard and mouse | Standard gamepad |
-|---|---|---|
-| Choose school | Left / right | LB / RB or D-pad left / right |
-| Choose arena | Up / down | D-pad up / down |
-| Play / confirm | Enter | A |
-| Eclipse Hunt | H | RT on title |
-| Choose relic | Up/down then Enter | D-pad up/down then A |
-| Daily trial | T | X on title |
-| Private room on server | P | LT on title |
-| Guide | How to play | Y on title |
-| Move | WASD | Left stick |
-| Aim and cast | Mouse and left click | Right stick and RT |
-| Auto-target | Hold F | Hold RT with centered right stick |
-| Switch school | Q / Shift+Q | RB / LB |
-| Blink | Space | B |
-| Nova | E | X |
-| Crown | R | LT |
-| Pause solo / leave online | Esc | Menu |
-| Change quality | Title button | View on title |
-| Toggle sound | M | Title button with pointer |
+| Action                    | Keyboard and mouse   | Standard gamepad                  |
+| ------------------------- | -------------------- | --------------------------------- |
+| Choose school             | Left / right         | LB / RB or D-pad left / right     |
+| Choose arena              | Up / down            | D-pad up / down                   |
+| Play / confirm            | Enter                | A                                 |
+| Eclipse Hunt              | H                    | RT on title                       |
+| Choose relic              | Up/down then Enter   | D-pad up/down then A              |
+| Forty Nights              | N                    | Menu on title                     |
+| Observatory / Feats       | O / K                | Pointer                           |
+| Daily trial               | T                    | X on title                        |
+| Private room on server    | P                    | LT on title                       |
+| Guide                     | How to play          | Y on title                        |
+| Move                      | WASD                 | Left stick                        |
+| Aim and cast              | Mouse and left click | Right stick and RT                |
+| Auto-target               | Hold F               | Hold RT with centered right stick |
+| Switch school             | Q / Shift+Q          | RB / LB                           |
+| Blink                     | Space                | B                                 |
+| Nova                      | E                    | X                                 |
+| Crown                     | R                    | LT                                |
+| Pause solo / leave online | Esc                  | Menu                              |
+| Change quality            | Title button         | View on title                     |
+| Toggle sound              | M                    | Title button with pointer         |
 
 On touch, drag on the left and hold Cast to auto-target. Landscape is recommended. In the lobby, X adds a digit, up/down changes it and Y removes it. A confirms. In a live room the match continues while the leave prompt is open. A disconnected mage passes to AI control. Before a match, hosting transfers to the next connected player.
 

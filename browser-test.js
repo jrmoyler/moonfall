@@ -114,7 +114,7 @@ try {
   await p.keyboard.down("KeyW");
   await p.waitForFunction(() => qa.match.time > 0.5);
   await p.keyboard.up("KeyW");
-  await p.screenshot({ path: "/tmp/final.jpg" });
+  await p.screenshot({ path: "/tmp/final.jpg", timeout: 240000 });
   assert(await p.evaluate(() => qa.match.me.z < 24));
   assert.deepEqual(errors, []);
   console.log("Touch cast, keyboard motion and no browser exceptions passed");

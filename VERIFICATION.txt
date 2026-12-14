@@ -35,10 +35,30 @@ Verified 722 solo runs with a repeatable no-rune control
 All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
 Three sampled frames per entry. AAA art approval and hardware certification remain open.
 
-79b80a95b67a1cf8cbe87c13796a710f8838106fd3df75bcce7842f0705b1ade  Moonfall-Eclipse.html
-7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  Moonfall.html
-7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  index.html
 64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
 eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
 339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js
 f6a2cb29aeea6fa6bfecdcb25ad54c50e89e9f33bcefbe366d3656bab87bf5ff  models-4.js
+
+Forty Nights expansion | Node v22.23.5, Linux x64, Chromium software WebGL
+22 seeded Forty Nights fights across all five acts, including Elites and two Wardens. Scripted mage cleared 18.
+All 9 Warden techniques, all 20 mutators and pierce, thorns, armor and chain relics verified in the simulation
+A neutral modifier sheet reproduced an unmodified 20-second match exactly. Existing test output above is unchanged.
+A scripted 40-night run passed through every path type, saved and restored after each night and finished with 40 relics
+All 12 talents bought to 41 ranks. 40 feats unlocked through the ledger.
+Chromium: title, path choice, live night with objective HUD, cleared result, vault purchase, Observatory purchase, Codex and night-eight Warden. No page errors.
+Existing browser, release smoke and two-browser room tests passed. On this two-core runner, smoke and room screenshots needed a longer timeout.
+Remaining: Forty Nights balance from human play, and physical Steam Deck and mobile performance.
+
+b432fe6f3e071f4124254c8fca273ececdc4ff2e8cc81e5353b55556faefbeeb  Moonfall-Eclipse.html
+1ba66931e2c236d04eb5634166f386483bd2483cfdba370ca5dfdcfe1f166bf1  Moonfall.html
+1ba66931e2c236d04eb5634166f386483bd2483cfdba370ca5dfdcfe1f166bf1  index.html
+
+Feel pass: VFX, gameplay and impact | Node v22.23.5, Linux x64, Chromium software WebGL
+npm test passes, including the new feel-test.js: empowered fourth cast, perfect blink (and a receding bolt that does not count), kill streak window and expiry, bots never streak, human/rival clashes, empowered bolts surviving a clash, bot bolts passing through each other, second wind once per match, unique fx ids over a 20-second match.
+The new human-only mechanics change the scripted test output above: quick-play trials now read 8/2/5 kills (were 7/7/5), the idle trials survive 11.1 s (second wind; was 10.5 s), Hunt rounds read 10/10/7 kills, and the scripted Forty Nights mage clears 21 of 22 fights (was 18). Every assertion still passes. Bots fight exactly as before.
+vfx-browser.js holds the loop in Chromium and steps a Caldera match with its renderer: trails, empowered cast, Nova, a three-kill streak, Crown, meteors and their impact, perfect blink, a clash and second wind, with no page errors. The frames are in docs/vfx-*.jpg.
+browser-test.js, nights-browser.js and the release smoke test pass. The bloom pass makes software-WebGL page screenshots slower on this two-core runner, so the final browser-test screenshot timeout was raised to 240 s.
+Remaining: tuning the new mechanics from human play, and GPU timing of the post pass on Steam Deck and mid-range phones (performance mode skips it).
+10b68b26b632d4d4a276306150c31f585a647d4cfc8747b73df2b116b23d490e  Moonfall.html
+10b68b26b632d4d4a276306150c31f585a647d4cfc8747b73df2b116b23d490e  index.html

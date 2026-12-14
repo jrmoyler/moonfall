@@ -1,3 +1,4 @@
+import { icon } from "./icons.js";
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
 const { PI, sin, cos } = Math,
@@ -211,6 +212,28 @@ export function paint(c, M, project, pad, mouse) {
     let [x, y] = P(s, 1.12),
       col = s.tint || colors[s.type];
     glow(x, y, scale * 0.48, col);
+    // Project the approach onto the player's plane. Suppress near misses,
+    // outgoing shots and the player's own shots in both snapshot formats.
+    if ((s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
+      continue;
+    const dx = s.x - m.x,
+      dz = s.z - m.z,
+      d = Math.hypot(dx, dz);
+    if (
+      d > 6 ||
+      dx * s.ax + dz * s.az >= 0 ||
+      Math.abs(dx * s.az - dz * s.ax) > 0.85
+    )
+      continue;
+    const [px, py] = P(m, 1.12),
+      angle = Math.atan2(y - py, x - px);
+    const perfect = !m.blink && d < 2.1,
+      reflect = !m.nova && d <= 2.8;
+    c.beginPath();
+    c.arc(px, py, scale * 1.12, angle - 0.31, angle + 0.31);
+    c.lineWidth = U * (perfect || reflect ? 3.2 : 1.6);
+    c.strokeStyle = perfect ? "#86ffe2" : reflect ? "#ffda81" : "#ff775cbb";
+    c.stroke();
   }
   for (let e of M.fx) {
     let p = e.age / e.life,
@@ -276,7 +299,22 @@ export function paint(c, M, project, pad, mouse) {
           3 * U,
           0.668,
         );
-        txt("VOLLEY", x, y - 26 * U, 15 * U, "#ffac87");
+        txt(
+          {
+            spiral: "SPIRAL",
+            stream: "BARRAGE",
+            fan: "FAN",
+            cross: "STARBURST",
+            meteors: "METEORS",
+            ring: "ECLIPSE RING",
+            field: "CROWN",
+            blink: "LUNGE",
+          }[a.pattern] || "VOLLEY",
+          x,
+          y - 26 * U,
+          15 * U,
+          "#ffac87",
+        );
       }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
@@ -293,6 +331,23 @@ export function paint(c, M, project, pad, mouse) {
         circle(u, v, 7 * U, "#160d1adc");
         circle(u, v, 5 * U, "#ff7a64", 2 * U);
         continue;
+      }
+      if (m.weave?.target === a.i && m.weave.until > M.time) {
+        const { mask, until } = m.weave;
+        for (let j = 0; j < 3; j++) {
+          const active = mask & (1 << j),
+            px = x + (j - 1) * 12 * U;
+          circle(px, y + 12 * U, 5 * U, "#071322");
+          circle(px, y + 12 * U, 3.6 * U, colors[j], active ? 0 : 1.2 * U);
+        }
+        line(
+          x - 18 * U,
+          y + 19 * U,
+          x + (-18 + 12 * (until - M.time)) * U,
+          y + 19 * U,
+          1.5 * U,
+          "#fff1bc",
+        );
       }
       if (a.marked > 0)
         circle(x - w / 2 - 7 * U, y + 2 * U, 4 * U, colors[a.mark]);
@@ -371,7 +426,29 @@ export function paint(c, M, project, pad, mouse) {
   const clock = portrait ? 162 : 0;
   if (M.round)
     txt("HUNT  " + M.round + " / 3", w / 2, clock + 87, 14, "#ffe2a3");
-  panel(23, 23, 222, 86);
+  else if (M.banner) {
+    txt(M.banner, w / 2, clock + 87, 14, "#ffe2a3");
+    if (M.objective && M.progress) {
+      const done = Math.min(1, M.progress());
+      txt(
+        M.objective.label.toUpperCase() + "   " + Math.floor(done * 100) + "%",
+        w / 2,
+        clock + 109,
+        12,
+        done >= 1 ? "#9dffb8" : "#b9f3ff",
+        "J",
+      );
+      line(
+        w / 2 - 90,
+        clock + 118,
+        w / 2 - 90 + 180 * done,
+        clock + 118,
+        2,
+        "#9ef4ffcc",
+      );
+    }
+  }
+  panel(23, 23, 222, m.rune ? 112 : 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
@@ -436,20 +513,37 @@ export function paint(c, M, project, pad, mouse) {
       w - 40,
       Math.max(140, newest.text.length * 8.8 + 24),
     );
-    const eventY = m.rune && (m.echo || m.rune.shape==="rain") ? clock + 102 : h - 185;
+    const eventY =
+      m.rune && (m.echo || m.rune.shape === "rain") ? clock + 102 : h - 185;
     panel(w / 2 - width / 2, eventY, width, 26);
-    txt(newest.text, w / 2, eventY+18, 14, "#ffe6a8", "S");
+    txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
-  if (m.rune)
+  if (m.rune) {
+    c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
+    const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
-      "RUNE " + (m.remaining ?? m.rune.period),
+      key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
       226,
       101,
       11,
+      m.charge >= 25 && !m.invokeCd ? "#78ffe3" : "#c2bfd2",
+      "J",
+      "right",
+    );
+    txt(
+      m.rune.label +
+        " · R" +
+        (m.rune.rank ?? 1) +
+        " · " +
+        (m.remaining ?? m.rune.period),
+      226,
+      123,
+      Math.min(11, 309 / (m.rune.label.length + 9)),
       m.rune.tint,
       "J",
       "right",
     );
+  }
   const col = colors[m.type],
     cx = w / 2,
     cy = h - 52;
@@ -462,6 +556,7 @@ export function paint(c, M, project, pad, mouse) {
   for (const sign of [-1, 1]) {
     line(cx, h - 103, cx + sign * 198, h - 103, 1, "#ebb97095");
   }
+  c.drawImage(icon(crowns[m.type].uid), cx - 234, h - 74, 46, 46);
   txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, "#fff9e8");
   for (const [y, f, color] of [
     [h - 56, m.hp / m.max, "#48f5cb"],
@@ -512,16 +607,48 @@ export function paint(c, M, project, pad, mouse) {
     c.strokeStyle = ink;
     c.lineWidth = 2;
     c.stroke();
-    txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
+    if (i === 0) {
+      const count = (m.casts || 0) % 4;
+      for (let j = 0; j < 3; j++)
+        circle(
+          x + (j - 1) * 10,
+          cy + 7,
+          2.6,
+          j < count ? "#ffdf91" : "#46556b",
+        );
+      if (count === 3) {
+        label = "SURGE";
+        circle(x, cy - 7, 29, "#ffdf91", 1.5);
+      }
+    }
+    if (i === 2 && m.echo?.until > M.time && k < m.echo.until - M.time) {
+      label = "ECHO";
+      c.beginPath();
+      c.arc(
+        x,
+        cy - 7,
+        29,
+        -PI / 2,
+        -PI / 2 + (tau * (m.echo.until - M.time)) / 2.1,
+      );
+      c.strokeStyle = col;
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    const artId =
+      i === 0 ? spells[m.type].uid : i === 1 ? "collective/blink" : "core/nova";
+    c.save();
+    c.globalAlpha = k > 0 ? 0.33 : 1;
+    c.drawImage(icon(artId), x - 18, cy - (i === 0 ? 28 : 25), 36, 36);
+    c.restore();
+    if (k > 0) txt(k.toFixed(1), x, cy - 3, 14, "#fff8e5");
     txt(
       tactile
-        ? k > 0
-          ? label
-          : ""
-        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
+        ? label
+        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i] + " " + label,
       x,
       h - 13,
-      11,
+      9.5,
       "#f7f2dd",
     );
   });
@@ -553,11 +680,14 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
+  if (
+    t < 5 &&
+    !(m.rune && M.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
+  )
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"
-        : "Hold gold seals for a Crown   •   Switch schools to combine strikes",
+        : "Hold seals for a Crown   •   Hit one rival with all 3 schools for Convergence",
       w / 2,
       h - 121,
       17,

@@ -16,7 +16,13 @@ function join(code = "", school = 0) {
   const inbox = [];
   socket.sendJSON = (o) => socket.send(JSON.stringify(o));
   socket.on("open", () =>
-    socket.sendJSON({ type: "join", school, arena: 2, code }),
+    socket.sendJSON({
+      type: "join",
+      school,
+      arena: 2,
+      code,
+      runes: ["invalid", { rank: 5 }, "codex/absence"],
+    }),
   );
   socket.on("message", (bytes) => inbox.push(JSON.parse(bytes)));
   socket.next = async (type) => {
@@ -48,10 +54,14 @@ try {
   const x = await a.next("state"),
     y = await b.next("state");
   assert.deepEqual(x, y);
+  assert.equal(x.mages[0].rune, null);
+  assert.equal(x.mages[8].rune, null);
+  room.match.mages[8].charge = 25;
   assert.equal(x.mages.filter((m) => m.human).length, 2);
   b.sendJSON({
     type: "input",
     fire: true,
+    invoke: true,
     swap: 1,
     z: 1,
     hp: 9999,
@@ -61,6 +71,11 @@ try {
   do {
     state = await a.next("state");
   } while (state.mages[8].type !== 2);
+  assert.equal(state.mages[8].rune.rank, 1);
+  assert.equal(state.mages[8].rune.uid, "codex/absence");
+  assert(
+    state.shots.some((s) => s.owner === 8 && s.element === "void" && s.tint),
+  );
   assert(state.mages[8].hp <= 110);
   assert(state.mages[8].z > -25);
   assert(state.shots.some((s) => s.owner === 8));
