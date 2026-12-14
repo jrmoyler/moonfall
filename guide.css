@@ -18,9 +18,19 @@
   font: 15px S;
 }
 #fieldGuide[open] {
-  display: grid;
-  grid-template-columns: clamp(180px, 22vw, 340px) 1fr;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
+}
+#fieldGuide .fgBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+#fieldGuide .fgList {
+  flex: 0 0 clamp(180px, 22vw, 340px);
+}
+#fieldGuide .fgList button[aria-current="true"] {
+  box-shadow: inset 3px 0 #e5be76;
 }
 #fieldGuide::backdrop {
   background: #030812eb;
@@ -32,7 +42,7 @@
 }
 #fieldGuide .fgBar {
   display: flex;
-  grid-column: 1/-1;
+
   padding: 6px;
   gap: 6px;
   background: #101c30;
@@ -80,28 +90,32 @@
   margin-bottom: 5px;
 }
 #fieldGuide .fgPaper {
-  background: #030812;
+  flex: 1;
+  min-height: 0;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #143043, #07101f 80%);
 }
-#fieldGuide .fgPaper img {
+#fieldGuide .fgPaper canvas {
+  position: static;
+  pointer-events: none;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-#fieldGuide .magnify img {
-  width: auto;
-  height: auto;
-  min-width: 175%;
-  min-height: 175%;
-  max-width: none;
+#fieldGuide .fgPaper.magnify canvas {
+  width: 175%;
+  height: 175%;
 }
 @media (max-width: 700px) {
   #fieldGuide[open] {
-    grid-template-columns: 100%;
-    grid-template-rows: auto 92px minmax(0, 1fr) auto;
     font-size: 13px;
   }
+  #fieldGuide .fgBody {
+    flex-direction: column;
+  }
   #fieldGuide .fgList {
+    flex: 0 0 95px;
     display: flex;
   }
   #fieldGuide .fgList button {
@@ -147,32 +161,107 @@
   height: 3em;
   object-fit: contain;
 }
-#fieldGuide .fgPaper canvas {position:static;pointer-events:none;display:block; width:100%; height:100%; object-fit:contain}
-@media(max-width:580px){
- #fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
- #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
- #fieldGuide .fgBar:last-child button{padding:6px;font-size:13px}
-}
-#fieldGuide [data-deploy] {background:#e6bd72;color:#101827;font-weight:bold}
-#fieldGuide [data-form] {color:#8affdf;border-color:#479981}
-#fieldGuide button[hidden]{display:none}
-@media(max-width:850px){
- #fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
- #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
- #fieldGuide .fgBar:last-child button{padding:4px;font-size:12px}
-}
-#fieldGuide [data-bind]{border-color:#cda75e;color:#ffe2a1}
-#fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
 
-#fieldGuide [data-kit]{max-width:14em;color:#98e6d7}
-@media(max-width:700px){
- #fieldGuide .fgBar:first-child{flex-wrap:wrap}
- #fieldGuide [data-kit]{max-width:31%}
- #fieldGuide .fgBar:first-child input{width:100%;order:-1}
- #fieldGuide .fgBar:first-child select:not([data-kit]){flex:1}
+@media (max-width: 580px) {
+  #fieldGuide .fgBar:last-child {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #fieldGuide .fgBar output {
+    order: -1;
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  #fieldGuide .fgBar:last-child button {
+    padding: 6px;
+    font-size: 13px;
+  }
 }
-@media(max-width:580px){
- #fieldGuide .fgBar:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- #fieldGuide .fgBar output{grid-column:1/-1}
- #fieldGuide .fgBar:last-child button{padding:3px;font-size:12px}
+#fieldGuide [data-deploy] {
+  background: #e6bd72;
+  color: #101827;
+  font-weight: bold;
+}
+#fieldGuide [data-form] {
+  color: #8affdf;
+  border-color: #479981;
+}
+#fieldGuide button[hidden] {
+  display: none;
+}
+@media (max-width: 850px) {
+  #fieldGuide .fgBar:last-child {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #fieldGuide .fgBar output {
+    order: -1;
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  #fieldGuide .fgBar:last-child button {
+    padding: 4px;
+    font-size: 12px;
+  }
+}
+#fieldGuide [data-bind] {
+  border-color: #cda75e;
+  color: #ffe2a1;
+}
+#fieldGuide .fgBar:last-child {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#fieldGuide [data-kit] {
+  max-width: 14em;
+  color: #98e6d7;
+}
+@media (max-width: 700px) {
+  #fieldGuide .fgBar:first-child {
+    flex-wrap: wrap;
+  }
+  #fieldGuide [data-kit] {
+    max-width: 31%;
+  }
+  #fieldGuide .fgBar:first-child input {
+    width: 100%;
+    order: -1;
+  }
+  #fieldGuide .fgBar:first-child select:not([data-kit]) {
+    flex: 1;
+  }
+}
+@media (max-width: 580px) {
+  #fieldGuide .fgBar:last-child button {
+    flex: 1 0 26%;
+  }
+  #fieldGuide .fgBar:last-child button {
+    padding: 3px;
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 470px) {
+  #fieldGuide .fgBody {
+    flex-direction: row;
+  }
+  #fieldGuide .fgList {
+    display: block;
+    flex: 0 0 24%;
+  }
+  #fieldGuide .fgBar {
+    font-size: 12px;
+    padding: 3px;
+  }
+  #fieldGuide .fgBar:first-child input {
+    width: 22%;
+    order: 0;
+  }
+  #fieldGuide :is(button, select, input) {
+    min-height: 34px;
+  }
+  #fieldGuide strong {
+    display: none;
+  }
 }

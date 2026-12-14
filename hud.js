@@ -1,3 +1,4 @@
+import {emblem} from "./emblems.js";
 import {lesson,titleOf} from "./field-kit.js";
 import { invocationFrame,fieldFrame } from "./plates.js";
 import { icon } from "./icons.js";
@@ -528,7 +529,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune) {
-    if (!invocationFrame(c, m)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
+    if (!invocationFrame(c, m, M.time)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
     const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
       key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
@@ -699,8 +700,12 @@ export function paint(c, M, project, pad, mouse) {
     txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");
   }
   if(task && (M.learning||M.lessons.complete||t<12)){
-    panel(w/2-172,h-146,344,36);
-    txt(task,w/2,h-122,16,"#ffecbf","S");
+    const next = ["move","cast","blink","nova","switch"].find((_,i)=>!(M.lessons.steps & (1 << i)));
+    panel(w/2-193,h-149,386,39);
+    c.drawImage(emblem(next || "crown"),w/2-185,h-144,28,28);
+    c.font="16px S";
+    const size = Math.min(16, 16 * 334 / c.measureText(task).width);
+    txt(task,w/2+15,h-124,size,"#ffecbf","S");
     for(let i=0;i<5;i++)line(w/2-156+i*63,h-111,w/2-96+i*63,h-111,2,M.lessons.steps&(1<<i)?"#64ffd4":"#786746");
     c.restore();
     c.restore();

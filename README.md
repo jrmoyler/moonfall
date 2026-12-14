@@ -6,11 +6,23 @@ A browser battle royale by Collective AI Inc. Sixteen combatants enter a collaps
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Choose a hero and travel
+
+![Hero selection and equipment](docs/hero-selection.jpg)
+
+Drag the hero to rotate, select a name or step through unlocked mages. Three schools are open initially. Five more unlock by finishing solo matches. **Creatures** opens all 24 playable forms. **Equipment** has 63 items across seven slots. **How to play** opens illustrated shortcuts and the complete controls.
+
+**Grimoire** starts in catalog order. Search by number (for example, #722) or change sorting. Each inscription drives a timed arm gesture on the mage and a linked arena effect. These procedural motions combine 12 paths, six gestures, stroke counts and cadence with the existing combat shapes. The illustrated previews play one frame at a time in row order.
+
+After a solo match, travel from Mooncourt through Rime Gardens and Caldera or replay the current realm. Your selected hero, bound inscriptions, saved gear and any explicit field encounter carry forward. Health and opponents reset each round. Hunt, Forty Nights, daily trials and private rooms keep their own rules.
+
+On a controller, use LB/RB for heroes, left stick click for Grimoire and right stick click for equipment. Use the D-pad to select a slot and item, A to equip, Y to inspect and B to close. In the field guide use left/right to browse, A to enter solo, X to bind and Y to take a playable form.
+
 ## Field Guide encounters
 
 Open **Field kit** and select **Enter solo** to bring a specific subject into the arena. Search by name or sheet ID. A chosen boss or wild rival starts ahead of you. A selected site or pickup appears a few steps forward. Walk into range to use it. Familiar, glider and focus selections take effect on entry. Blink deploys the glider again. Focus items float beside the caster and modify combat stats.
 
-**Play as** gives direct control of any of the 24 living forms in scored solo matches. Move, aim and cast as usual. Nova alternates between the two techniques of your chosen boss. Escape or the pause control suspends combat. Play again keeps the same form. A finish records placement, mastery and earned moonstones.
+**Play as** gives direct control of any of the 24 living forms in scored solo matches. Move, aim and cast as usual. Nova alternates between the two techniques of your chosen boss. Escape or the pause control suspends combat. Replay and travel keep the same form. A finish records placement, mastery and earned moonstones.
 
 | Sheet groups | Independent models | Function |
 | --- | ---: | --- |

@@ -422,7 +422,8 @@ export function inscribe(game, m, ax, az, d) {
   const { shape, type, tint, label, range, radius, period } = m.rune;
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
-  m.gesture = { at: game.time, shape, type };
+  m.gesture = { at: game.time, shape, type, sigil: m.rune.sigil };
+  m.lastInscription = { at: game.time, sigil: m.rune.sigil };
   game.event(label, m);
   const power = (m.rune.power ?? 1) * resonance(game, m);
   if (m.runeUses) m.runeUses[m.rune.uid] = (m.runeUses[m.rune.uid] ?? 0) + 1;

@@ -4,6 +4,8 @@ import * as T from "three";
 import { profile } from "./inscription.js";
 import entries from "./grimoire.json" with { type: "json" };
 
+import { motionScores, penMotion } from "./rune-motion.js";
+const scores = motionScores(entries);
 const forms = [
   "line",
   "fan",
@@ -46,6 +48,7 @@ function signature(id) {
     const ink = new T.Color(e.accent);
     ink.multiplyScalar(0.87 / Math.max(0.01, ink.r, ink.g, ink.b));
     signatures[id] = {
+      score: scores.get(e.uid),
       ink,
       phase: (h & 65535) / 65536,
       tempo: (h >>> 16) / 65536,
@@ -57,7 +60,7 @@ function signature(id) {
 }
 
 const vertexShader = `
-attribute vec4 anchor, design, motion;
+attribute vec4 anchor, design, motion, score;
 attribute vec3 dye;
 varying vec4 enamel;
 const float PI=3.14159265;
@@ -100,6 +103,7 @@ void main(){
     curl=.45*sin(t+u*PI+i);
     lift=.35*env;
   }
+  ${penMotion}
   vec2 p;
   if(r<0.){ // In flight, every strand terminates on the collision axis.
     vec2 forward=motion.xy;
@@ -114,6 +118,7 @@ void main(){
     if(form==6){a-=2.*clockTime;span*=u*1.4;}
     if(form==7){a+=signum*(clockTime+4.*u);}
     if(form==8){a+=floor(i*.5)*TAU/3.;span*=1.25;}
+    a+=sweep; span*=spanScale; lengthAlong*=reach;
     vec2 section=angle(a)*(span+w*edge)+vec2(0.,lift*env*.33);
     y=1.12+section.y;
     p=vec2(-forward.y,forward.x)*section.x-forward*lengthAlong;
@@ -170,7 +175,9 @@ void main(){
       y+=u*2.4;
       a+=2.*u-t;
     }
-    a+=curl;
+    a+=curl+sweep;
+    d*=clamp(.46+.31*reach+.23*spanScale,.48,1.08);
+    y*=reach;
     y+=.54*lift;
     vec2 axis=angle(a);
     p=axis*(d+w*ridge*.58)+vec2(-axis.y,axis.x)*edge*w;
@@ -207,6 +214,7 @@ export function castRibbons(scene) {
   }
   const anchor = stream("anchor"),
     design = stream("design"),
+    score = stream("score"),
     motion = stream("motion"),
     dye = stream("dye", 3);
   const mesh = new T.Mesh(
@@ -225,7 +233,15 @@ export function castRibbons(scene) {
   mesh.frustumCulled = false;
   mesh.renderOrder = 25;
   scene.add(mesh);
+  // Room snapshots replace projectile objects but preserve their IDs.
+  const launched = new Map();
+  let priorTime = -1;
   return (match, compact, reduced) => {
+    if (match.time < priorTime) launched.clear();
+    priorTime = match.time;
+    for (const [id, launch] of launched) {
+      if (launch.seen < match.time - 0.25) launched.delete(id);
+    }
     let n = 0;
     const limit = compact ? 24 : capacity;
     const put = (e, r, age, x, z, alpha) => {
@@ -234,13 +250,24 @@ export function castRibbons(scene) {
       if (!s) return;
       anchor.setXYZW(n, e.x, e.z, r, Math.min(1, Math.max(0, age)));
       design.setXYZW(n, s.form, s.family, s.phase, s.tempo);
+      score.setXYZW(n, ...s.score);
       dye.setXYZ(n, s.ink.r, s.ink.g, s.ink.b);
+      let elapsed = e.age;
+      if (r < 0) {
+        let launch = launched.get(e.id);
+        if (!launch || launch.sigil !== e.sigil) {
+          launch = { at: match.time, sigil: e.sigil };
+          launched.set(e.id, launch);
+        }
+        launch.seen = match.time;
+        elapsed = match.time - launch.at;
+      }
       motion.setXYZW(
         n++,
         x,
         z,
         reduced ? alpha * 0.62 : alpha,
-        reduced ? 0 : match.time,
+        reduced ? 0 : elapsed,
       );
     };
     for (const f of match.fields) {
@@ -265,6 +292,7 @@ export function castRibbons(scene) {
     if (n)
       anchor.needsUpdate =
         design.needsUpdate =
+        score.needsUpdate =
         motion.needsUpdate =
         dye.needsUpdate =
           true;

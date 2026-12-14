@@ -1,3 +1,48 @@
+import entries from "./grimoire.json" with { type: "json" };
+import { motionScores } from "./rune-motion.js";
+const scores = motionScores(entries);
+const gestures = [null, ...entries.map((entry) => scores.get(entry.uid))];
+
+// Offset the shape's IK target in shoulder space. Keep the original contact
+// direction and let the existing elbow solver enforce the actual arm span.
+function articulate(goal, score, p, side) {
+  const [path, gesture, strokes, cadence] = score;
+  const arc = Math.sin(Math.PI * p);
+  const phase =
+    Math.PI *
+    (p * (1 + Math.floor(cadence / 3) * 0.35) +
+      side * ((cadence % 3) - 1) * 0.19);
+  const width = 0.085 + strokes * 0.029;
+  const axis = (path * Math.PI) / 6;
+  const sweep = width * Math.sin(phase);
+  goal.x += sweep * Math.cos(axis);
+  goal.y += sweep * Math.sin(axis);
+  switch (gesture) {
+    case 0:
+      goal.z += 0.27 * Math.tanh(8 * (p - 0.36));
+      break;
+    case 1:
+      goal.x += 0.21 * Math.cos(phase * 2);
+      goal.y += 0.23 * side * Math.sin(phase * 2);
+      break;
+    case 2:
+      goal.x += 0.28 * Math.cos(phase);
+      goal.z -= 0.16 * arc;
+      break;
+    case 3:
+      goal.y += 0.31 * arc;
+      goal.z += 0.17 * p;
+      break;
+    case 4:
+      goal.z += 0.22 * side * Math.sin(phase * 2);
+      goal.y += 0.1 * side;
+      break;
+    case 5:
+      goal.x -= 0.22 * arc;
+      goal.y += 0.29 * side * Math.cos(phase);
+      break;
+  }
+}
 import { Quaternion, Vector3, MathUtils } from "three";
 
 // Targets in shoulder-relative units of arm length. Positive x opens each
@@ -94,6 +139,8 @@ function arm(rig, left, joints) {
   }
   return (g, p, w) => {
     reach(goal, g.shape, left, p, g.type);
+    const score = gestures[g.sigil];
+    if (score) articulate(goal, score, p, sign);
     const distance = MathUtils.clamp(
       goal.length() * span,
       Math.max(Math.abs(a - b) + 0.002, span * 0.3),

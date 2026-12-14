@@ -56,6 +56,21 @@ for (let i = 1; i <= 15; i++) {
       ].map((name) => name + side),
     ),
   ].map(bone);
+  const casts = new Set();
+  for (const entry of entries) {
+    const { sigil, shape, type } = profile(entry);
+    const trace = [];
+    for (const t of [0.09, 0.16, 0.25, 0.31]) {
+      mixer.setTime(t);
+      layer.apply({ hp: 100, gesture: { at: 0, shape, type, sigil } }, t, 0);
+      for (const arm of arms)
+        trace.push(...arm.quaternion.toArray().map((n) => n.toFixed(3)));
+      layer.reset();
+    }
+    assert(!casts.has(trace.join()), entry.uid);
+    casts.add(trace.join());
+  }
+  assert.equal(casts.size, 722);
   for (const shape of shapes) {
     // Check for pole flips during transitions and ensure all additive
     // channels restore the underlying mixer pose at a frozen timestamp.
@@ -102,7 +117,7 @@ for (let i = 1; i <= 15; i++) {
   }
 }
 console.log(
-  "15 GLB rigs • " +
+  "15 GLB rigs × 722 distinct arm motions • " +
     shapes.size +
     " distinct cast trajectories • stable moving lower body",
 );

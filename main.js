@@ -1,3 +1,6 @@
+import "./emblems.js";
+import { destination, remember, crossing, arrival } from "./journey.js";
+let travel;
 import { fieldGuide } from "./guide.js";
 import {deploy} from "./expedition.js";
 const plates = fieldGuide((id,form)=>{
@@ -9,6 +12,7 @@ const plates = fieldGuide((id,form)=>{
 import { icon } from "./icons.js";
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
+import { heroStage } from "./hero-stage.js";
 import { schools, enroll, unlocked, schoolForRig } from "./schools.js";
 import { combination, passives } from "./inscription.js";
 import { install, dailySlots, catalog } from "./mastery.js";
@@ -106,8 +110,9 @@ function tone(f, end, d = 0.22, v = 0.07, wave = "sine") {
   o.start();
   o.stop(t + d);
 }
-function select(i) {
-  if (!enroll(student, i)) return;
+function select(i, rig) {
+  if (!enroll(student, i, rig)) return;
+  heroes.sync();
   school = schools[i].channel;
   ledger.save();
   book.summary();
@@ -157,6 +162,10 @@ function select(i) {
     student.slots.map((id) => catalog.get(id)),
   );
 }
+const heroes = heroStage(student, roster, select, (canvas, rig, angle) =>
+  view?.portrait(canvas, rig, schools[student.school].channel, angle, student.school),
+  plates.forms,
+);
 function cycle(delta) {
   const n = schools.filter((_, i) => unlocked(student, i)).length;
   select((student.school + delta + n) % n);
@@ -185,6 +194,7 @@ let arena = 0,
   netPrev = null;
 function choose(n) {
   arena = (n + 3) % 3;
+  $("realm").style.setProperty("--sky", arenas[arena].sky);
   $("realm").textContent = arenas[arena].name;
   $("detail").textContent = arenas[arena].detail;
 }
@@ -201,7 +211,7 @@ $("options").onclick = () => quality(!compact);
 try {
   quality(localStorage.getItem("moonfall.low") === "true");
 } catch {}
-choose(0);
+choose(destination());
 function disconnect() {
   const old = ws;
   ws = null;
@@ -227,6 +237,10 @@ function home() {
 }
 home();
 function overlay(type, sub, title, copy, action) {
+  $("crossing")?.remove();
+  $("retryRealm")?.remove();
+  travel = null;
+  $("overlay").querySelector("article").scrollTop = 0;
   if (online && type === "leave" && ws.readyState === 1)
     ws.send(JSON.stringify({ type: "input" }));
   mode = type;
@@ -253,9 +267,30 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Equip a field kit in the Field guide. Your picks carry into solo, Hunt and Forty Nights. Move, cast, blink, use Nova and switch channels in any order for 25 Crown and a second of guard.<br><br>Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Pick a wizard school. Every inscription triggers its passive. Finish 1, 3, 5, 8 and 12 solo battles to unlock more schools. The Grimoire binds one inscription to each channel. Hold Cast until the counter reaches zero. Press G / Y or tap Rune to cast early for 25 Crown charge. Daily trials lend three at rank 1. Trigger them to keep them. Q / RB switches spells. Hit a marked rival with another channel within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three channel dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your channel’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
-    "Return",
+    "",
+    "Back to heroes",
   );
+  const chapters = [
+    ["hero","B14_03","Choose your hero","Pick a school to change your mage, passive and starting spells.","schools"],
+    ["equip","B13_01","Pack your kit","Equip a focus, glider and familiar. Try a creature form in the field guide.","armoryOpen"],
+    ["book","B09_02","Bind inscriptions","Choose a channel, then bind a rune. Cast to charge it or spend 25 Crown to invoke early.","library"],
+    ["play","B12_04","Enter " + arenas[arena].name,"Stay inside the circle. Move, cast, blink, use Nova and switch to earn guard and 25 Crown.","start"],
+  ];
+  for (const [icon,id,title,text,target] of chapters) {
+    const button=document.createElement("button");
+    button.className="chapter";
+    button.dataset.emblem=icon;
+    button.innerHTML=`<img alt="" src="plates/${id}-t.webp"><span><strong>${title}</strong>${text}</span>`;
+    button.onclick=()=>{
+      home();
+      if(target==="schools") $("schools").querySelector(".selected").focus();
+      else $(target).click();
+    };
+    $("copy").append(button);
+  }
+  const manual = document.createElement("details");
+  manual.innerHTML = "<summary>Controls, combos and game modes</summary>" + "Equip a field kit in the Field guide. Your picks carry into solo, Hunt and Forty Nights. Move, cast, blink, use Nova and switch channels in any order for 25 Crown and a second of guard.<br><br>Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Pick a wizard school. Every inscription triggers its passive. Finish 1, 3, 5, 8 and 12 solo battles to unlock more schools. The Grimoire binds one inscription to each channel. Hold Cast until the counter reaches zero. Press G / Y or tap Rune to cast early for 25 Crown charge. Daily trials lend three at rank 1. Trigger them to keep them. Q / RB switches spells. Hit a marked rival with another channel within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three channel dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your channel’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.";
+  $("copy").append(manual);
 }
 function resume() {
   pending = {};
@@ -304,13 +339,14 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
 
   if(expedition && !daily){
     match.expedition=expedition;
-    deploy(match,expedition.id,expedition.form,plates.kit);
+    deploy(match,expedition.id || expedition.guardian,expedition.form,plates.kit);
     if(match.me.form){
       match.banner=match.me.name;
       if(match.me.patterns)match.event("Nova triggers your boss technique");
     }
   }
   resume();
+  arrival(match.arena);
   tone(147, 294, 0.9);
   tone(220, 440, 0.86);
 }
@@ -445,11 +481,19 @@ function end() {
       match.me.combo +
       " combos" + (match.lessons?.complete?"<br>Field oath fulfilled":"") +
       extra,
-    wasOnline ? "Return to title" : hunt ? "New hunt" : "Play again",
+    wasOnline ? "Find another room" : hunt ? "New hunt" : trial ? "Retry trial" :
+      "Travel to " + arenas[(match.arena + 1) % arenas.length].name,
   );
+  if (!wasOnline && !hunt && !trial) {
+    travel = crossing(match, (index, expedition) => {
+      choose(index);
+      remember(index);
+      start(false, null, null, expedition);
+    });
+    choose(destination());
+  }
   if (wasOnline) {
     mode = "finished";
-    $("back").hidden = true;
   }
   tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
 }
@@ -526,7 +570,7 @@ function rewards(p) {
     out +=
       "<br><span class=toast>" +
       earned.name +
-      " unlocked · Choose on the title screen</span>";
+      " unlocked · Choose in hero selection</span>";
   if (p.mastery)
     out +=
       "<br>+1 Grimoire key" + p.mastery.map((s) => "<br>" + esc(s)).join("");
@@ -925,9 +969,8 @@ function fail(reason) {
     "Private royale",
     "Room closed",
     reason,
-    "Return to title",
+    "Find another room",
   );
-  $("back").hidden = true;
 }
 let warmToken = 0,
   warmed;
@@ -1077,9 +1120,11 @@ $("again").onclick = () => {
     return start(false, hunt);
   }
   if (nightAction()) return;
+  if (mode === "end" && travel) return travel();
   if (mode === "end")
     return hunt ? start(false, new Hunt(arena, school)) : start(!!trial,null,null,match.expedition);
-  if (mode === "guide" || mode === "finished") home();
+  if (mode === "finished") return $("online").click();
+  if (mode === "guide") home();
 };
 $("audio").onclick = () => {
   $("audio").textContent = (sound = !sound) ? "Sound on" : "Sound off";
@@ -1251,6 +1296,7 @@ function frame(now) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
     if (plates.open) {
       if (hit(1)) plates.close();
+      else plates.pad(hit);
       previous = pad.buttons.map((a) => a.pressed);
       requestAnimationFrame(frame);
       return;
@@ -1261,10 +1307,18 @@ function frame(now) {
       return;
     }
     if (mode === "home") {
-      if (hit(14) || hit(4)) cycle(-1);
-      if (hit(15) || hit(5)) cycle(1);
+      if (hit(4)) heroes.step(-1);
+      if (hit(14)) cycle(-1);
+      if (hit(5)) heroes.step(1);
+      if (hit(15)) cycle(1);
       if (hit(12)) choose(arena - 1);
       if (hit(13)) choose(arena + 1);
+      if (hit(11)) {
+        $("armoryOpen").click();
+        previous = pad.buttons.map((a) => a.pressed);
+        requestAnimationFrame(frame);
+        return;
+      }
       if (hit(6) && !$("online").hidden) $("online").click();
       else if (hit(7)) $("hunt").click();
       else if (hit(3)) help();
@@ -1303,7 +1357,7 @@ function frame(now) {
       $("online").textContent = "LT · Room";
     }
     if (mode === "home" && !$("guide").textContent.startsWith("LB/"))
-      $("guide").textContent = "LB/RB School · A Play · Menu Nights · Y Guide";
+      $("guide").textContent = "LB/RB Hero · RS Kit · A Play · Y Guide";
   }
   if (mode === "live") {
     let W = Math.round(
@@ -1440,6 +1494,7 @@ function frame(now) {
 makeWorld($("world"))
   .then((v) => {
     view = v;
+    heroes.sync();
     if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
     $("start").disabled = $("hunt").disabled = $("nights").disabled = false;

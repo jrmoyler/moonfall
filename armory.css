@@ -1,0 +1,199 @@
+#home #armoryOpen {
+  color: #a3f6ea;
+  font: 0.9em S;
+  border-bottom: 1px solid #8ecdc8;
+  padding: 0.4em 0.6em;
+}
+#armory {
+  background: #080f1b;
+  color: #fff0c7;
+  width: min(94vw, 880px);
+  max-height: 94dvh;
+  max-width: none;
+  padding: 0;
+  border: 1px solid #866d49;
+  font: clamp(14px, 1.2vw, 17px) S;
+  overflow: auto;
+}
+#armory,
+#armory * {
+  touch-action: pan-x pan-y;
+}
+#armory::backdrop {
+  background: #010714d9;
+  backdrop-filter: blur(8px);
+}
+#armory .armTop,
+#armory .armBody,
+#armory .armStage,
+#armory .armActions {
+  display: flex;
+  align-items: center;
+}
+#armory .armTop {
+  padding: 0.4em 1em;
+  border-bottom: 1px solid #573f2b;
+  gap: 1em;
+}
+#armory strong {
+  font: 1.35em C;
+}
+#armory .armTop button {
+  margin-left: auto;
+  color: #98efe1;
+  padding: 0.6em;
+}
+#armory nav {
+  width: 29%;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  background: #0d1827;
+}
+#armory nav button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0.7em 1em;
+  color: #dbe1e6;
+  text-align: left;
+  border-left: 2px solid transparent;
+}
+#armory nav button[aria-pressed="true"] {
+  border-color: #e7ca8b;
+  background: linear-gradient(90deg, #59412599, #221b10aa);
+  color: #ffdf9a;
+}
+#armory nav span {
+  min-width: 0;
+}
+#armory nav em {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #b7c6d8;
+  font: normal 0.8em S;
+  letter-spacing: 0;
+  margin-top: 0.2em;
+}
+#armory section {
+  text-align: center;
+  width: 71%;
+  padding: 1em 0;
+}
+#armory .armStage {
+  justify-content: center;
+  margin-bottom: 1em;
+}
+#armory .armStage button {
+  color: #ffdc99;
+  padding: 0;
+  width: 12%;
+  min-height: 66px;
+  font-size: 1.4em;
+}
+#armory .armStage button::before {
+  margin: 0;
+}
+#armory canvas {
+  position: static;
+  width: 76%;
+  height: min(35vh, 260px);
+  object-fit: contain;
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    black 78%,
+    transparent 141%
+  );
+}
+#armory h2 {
+  font: clamp(19px, 2vw, 26px) C;
+  margin: 0.3em 0.5em;
+}
+#armory p {
+  color: #a6f6ed;
+}
+#armory output {
+  display: block;
+  min-height: 1.5em;
+  margin: 0.4em auto;
+  color: #b9c8d6;
+  font: 0.88em S;
+}
+#armory .armActions {
+  justify-content: center;
+}
+#armory [data-equip] {
+  background: #f3d292;
+  color: #16111b;
+  letter-spacing: 0;
+}
+#armory .armNote {
+  border-top: 1px solid #483921;
+  padding: 1em;
+  text-align: center;
+  color: #b9c8d6;
+  font: 0.84em S;
+}
+#armory button:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 640px) {
+  #armory .armBody {
+    flex-direction: column;
+  }
+  #armory section {
+    width: 100%;
+  }
+  #armory nav {
+    width: 100%;
+    flex-direction: row;
+    overflow: auto;
+  }
+  #armory nav button {
+    flex: 0 0 10em;
+    padding: 0.8em 0.55em;
+  }
+  #armory .armActions button {
+    padding: 0.88em 0.7em;
+  }
+  #armory .armTop {
+    gap: 0.5em;
+  }
+  #armory canvas {
+    height: 26vh;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #armory nav {
+    height: 65vh;
+    overflow: auto;
+  }
+  #armory section {
+    padding: 0.3em 0;
+  }
+  #armory canvas {
+    height: 24vh;
+  }
+  #armory .armStage {
+    margin-bottom: 0.2em;
+  }
+  #armory .armNote {
+    padding: 0.5em;
+  }
+}
+#home #library {
+  width: 38%;
+}
+#home #armoryOpen,
+#home #openFieldGuide {
+  display: inline-block;
+  vertical-align: middle;
+  width: 30%;
+  margin: 0.6em 0 0 1%;
+  padding: 0.55em 0;
+  letter-spacing: 0;
+  font: 0.84em S;
+  white-space: nowrap;
+}

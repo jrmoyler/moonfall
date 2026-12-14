@@ -129,6 +129,35 @@ export function grimoire(portrait, ledger, guide) {
   const folio = by("folio"),
     large = by("insignia");
   const pageSize = 12;
+  // Keep each inscription's source number stable through filtering and sorting.
+  const numbers = new Map(
+    entries.map((e, i) => [e.uid, String(i + 1).padStart(3, "0")]),
+  );
+  const search = document.createElement("div");
+  search.id = "runeSearch";
+  query.before(search);
+  query.placeholder = "Search spells or #001";
+  query.setAttribute("aria-label", "Search by name, element, family or number");
+  const sort = document.createElement("select");
+  sort.id = "runeOrder";
+  sort.setAttribute("aria-label", "Sort inscriptions");
+  for (const [name, key] of [
+    ["Book order", "book"],
+    ["By element", "element"],
+    ["By family", "family"],
+    ["By rank", "rank"],
+  ]) {
+    sort.add(new Option(name, key));
+  }
+  search.append(query, sort);
+  sort.onchange = () => refresh(list.value);
+  function centerSelection() {
+    const selected = folio.querySelector('[aria-pressed="true"]');
+    if (selected && dialog.open)
+      folio.scrollLeft =
+        selected.offsetLeft - (folio.clientWidth - selected.offsetWidth) / 2;
+  }
+  new ResizeObserver(centerSelection).observe(folio);
   function stamp(canvas, id, size) {
     canvas.width = canvas.height = size;
     canvas.getContext("2d").drawImage(icon(id, size), 0, 0);
@@ -139,18 +168,25 @@ export function grimoire(portrait, ledger, guide) {
     const buttons = filtered.slice(first, first + pageSize).map((e, j) => {
       const tile = document.createElement("button"),
         art = document.createElement("canvas");
-      tile.title = optionName(e);
+      const num = numbers.get(e.uid);
+      const level = rank(data, e.uid);
+      const status = level ? "Rank " + level : "Locked";
+      tile.title = "#" + num + " · " + optionName(e) + " · " + status;
+      tile.tabIndex = current === first + j ? 0 : -1;
+      tile.style.setProperty(
+        "--ink",
+        e.accent || schools[schoolForElement(e.element)].color,
+      );
+      art.setAttribute("aria-hidden", "true");
       tile.setAttribute("aria-label", tile.title);
       tile.setAttribute("aria-pressed", String(current === first + j));
       tile.dataset.uid = e.uid;
       stamp(art, e.uid, 160);
-      tile.append(art);
-      const level = rank(data, e.uid);
-      if (level) {
-        const badge = document.createElement("i");
-        badge.textContent = "R" + level;
-        tile.append(badge);
-      }
+      const caption = document.createElement("span");
+      const line = document.createElement("strong");
+      line.textContent = "#" + num + " · " + status;
+      caption.append(line, e.label);
+      tile.append(art, caption);
       tile.onclick = () => {
         list.selectedIndex = first + j;
         show();
@@ -166,6 +202,7 @@ export function grimoire(portrait, ledger, guide) {
       return tile;
     });
     folio.replaceChildren(...buttons);
+    centerSelection();
     by("leaf").textContent = filtered.length
       ? 1 + first / pageSize + " / " + Math.ceil(filtered.length / pageSize)
       : "0 / 0";
@@ -189,13 +226,13 @@ export function grimoire(portrait, ledger, guide) {
     shift(-pageSize - (list.selectedIndex % pageSize));
   by("later").onclick = () => shift(pageSize - (list.selectedIndex % pageSize));
   folio.onkeydown = (event) => {
-    const columns =
-      getComputedStyle(folio).gridTemplateColumns.split(" ").length;
     const delta = {
       ArrowRight: 1,
       ArrowLeft: -1,
-      ArrowUp: -columns,
-      ArrowDown: columns,
+      ArrowUp: -1,
+      ArrowDown: 1,
+      Home: -filtered.length,
+      End: filtered.length,
       PageDown: pageSize,
       PageUp: -pageSize,
     }[event.key];
@@ -232,7 +269,8 @@ export function grimoire(portrait, ledger, guide) {
     synergy.textContent =
       "Equipped · " + combination(data.slots.map((id) => catalog.get(id)));
     const count = Object.keys(data.xp).length;
-    button.textContent =
+    button.textContent = "Grimoire";
+    button.title =
       "Grimoire · " +
       count +
       " / " +
@@ -240,6 +278,7 @@ export function grimoire(portrait, ledger, guide) {
       "   ·   " +
       data.slots.filter(Boolean).length +
       "/3 bound";
+    button.setAttribute("aria-label", button.title);
     by("balance").textContent =
       count +
       "/" +
@@ -289,7 +328,7 @@ export function grimoire(portrait, ledger, guide) {
     if (plate) {
       const thumb = new Image();
       thumb.alt = "";
-      thumb.src = plate.thumb || plate.src;
+      thumb.src = plate.thumb;
       related.replaceChildren(thumb, "Field guide · " + plate.title);
       related.hidden = false;
       related.onclick = () => guide.inspect(plate);
@@ -381,18 +420,28 @@ export function grimoire(portrait, ledger, guide) {
           max: level === 5,
         }[scope.value] &&
         words.every((word) =>
-          [e.uid, e.label, e.element, e.family, e.cast]
-            .join(" ")
-            .toLowerCase()
-            .includes(word),
+          /^#?\d{1,3}$/.test(word)
+            ? Number(numbers.get(e.uid)) === Number(word.replace("#", ""))
+            : [e.uid, e.label, e.element, e.family, e.cast]
+                .join(" ")
+                .toLowerCase()
+                .includes(word),
         )
       );
     });
+    if (sort.value === "rank") {
+      filtered.sort((a, b) => rank(data, b.uid) - rank(data, a.uid));
+    } else if (sort.value !== "book") {
+      filtered.sort((a, b) => a[sort.value].localeCompare(b[sort.value], "en"));
+    }
     list.replaceChildren(
       ...filtered.map(
         (e) =>
           new Option(
-            (rank(data, e.uid) ? "R" + rank(data, e.uid) : "—") +
+            "#" +
+              numbers.get(e.uid) +
+              " · " +
+              (rank(data, e.uid) ? "R" + rank(data, e.uid) : "—") +
               " · " +
               (scope.value === "daily"
                 ? names[daily.indexOf(e.uid)] + " / "
@@ -429,6 +478,7 @@ export function grimoire(portrait, ledger, guide) {
     body.value = String(data.rig);
     selectSlot(schools[data.school].channel);
     dialog.showModal();
+    centerSelection();
     angle = 0;
     draw();
     dialog.scrollTop = 0;

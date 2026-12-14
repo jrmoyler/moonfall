@@ -98,3 +98,184 @@
     transparent
   );
 }
+
+/* The chosen mage is the same assembled rig that enters the arena. */
+#heroStage {
+  position: absolute;
+  right: 5vw;
+  top: 12%;
+  width: 43vw;
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse closest-side, #040b17de, transparent);
+}
+#heroStage canvas {
+  position: static;
+  width: auto;
+  height: auto;
+  max-height: calc(100% - 9em);
+  max-width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse 54% 58%, black 69%, transparent);
+  cursor: grab;
+}
+#heroStage canvas:active {
+  cursor: grabbing;
+}
+.heroDetails {
+  width: min(100%, 28em);
+  padding: 0.8em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #05101ef5 14% 86%,
+    transparent
+  );
+}
+.heroDetails small {
+  color: var(--hero);
+  letter-spacing: 0.12em;
+  font-size: 0.8em;
+}
+.heroPicker,
+.heroTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+.heroPicker {
+  margin: 0.25em 0;
+}
+#heroRig {
+  color: #fff1c8;
+  background: transparent;
+  font: 1.46em C;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+  width: 72%;
+  touch-action: auto;
+}
+#heroRig :is(option, optgroup) {
+  background: #08172b;
+  color: #fff1c8;
+  font: 16px S;
+}
+#heroRig optgroup:disabled,
+#heroRig optgroup:disabled option {
+  color: #8694a3;
+}
+#heroStage button {
+  padding: 0.45em 0.75em;
+  font-size: 0.88em;
+  border: 1px solid color-mix(in srgb, var(--hero) 35%, transparent);
+  color: var(--hero);
+}
+#heroStage .heroPicker button {
+  width: 2.5em;
+  height: 2.5em;
+  padding: 0;
+  border-radius: 50%;
+}
+#heroStage .heroPicker button::before {
+  margin: 0;
+}
+#heroStage button:hover {
+  background: #afd8ff22;
+}
+#menu #modes button {
+  padding-inline: 0.48em;
+}
+#menu header button {
+  padding-inline: 0.5em;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #menu {
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+  #menu,
+  #menu #home,
+  #menu #home * {
+    touch-action: pan-y;
+  }
+  #menu #heroStage canvas {
+    touch-action: none;
+  }
+  #menu #home {
+    margin: auto 0;
+    padding: 9vh 0 7vh;
+    font-size: min(3.65vw, 1.9vh);
+  }
+  #menu #home h1 {
+    font-size: min(11vw, 6vh);
+  }
+  #menu .tag {
+    display: none;
+  }
+  #heroStage {
+    position: static;
+    width: 100%;
+    height: 18vh;
+    flex-direction: row;
+    margin: 0 auto;
+  }
+  #heroStage canvas {
+    max-height: 100%;
+    max-width: 38%;
+  }
+  .heroDetails {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+  #heroStage small {
+    letter-spacing: 0.04em;
+  }
+  #heroRig {
+    font-size: 1.06em;
+    min-width: 0;
+  }
+  #heroStage .heroPicker button {
+    flex: none;
+  }
+  #heroStage .heroTools button {
+    padding: 0.45em;
+    font-size: 0.8em;
+  }
+  #home #path {
+    margin-top: 0.35em;
+  }
+  #home #choice {
+    margin-top: 0.6em;
+  }
+  #home #start {
+    margin-top: 0.6em;
+  }
+  #menu footer {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+  #home #path {
+    margin-top: 0.2em;
+  }
+  #menu #home {
+    font-size: min(2.65vh, 1.55vw);
+  }
+  #menu #home h1 {
+    font-size: 8vh;
+  }
+  #menu #home .tag {
+    display: none;
+  }
+  #heroStage {
+    right: 2vw;
+  }
+}

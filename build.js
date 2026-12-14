@@ -28,7 +28,7 @@ fs.writeFileSync(
 );
 let html = read("template.html").replace(
   "/*ACADEMY*/",
-  read("schools.css") + read("book.css") + read("guide.css"),
+  read("schools.css") + read("book.css") + read("guide.css") + read("armory.css") + read("journey.css"),
 );
 for (let [key, prefix] of Object.entries({
   cinzelFont: "cinzel",

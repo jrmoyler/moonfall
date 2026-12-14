@@ -131,3 +131,83 @@
 #book :is(#filters, #bindings, #focusArt, #folioNav, button) {
   touch-action: pan-y;
 }
+#runeSearch {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+#book #runeSearch :is(input, select) {
+  height: 2.7em;
+  margin: 0.45em 0;
+  font-size: 0.9em;
+  min-width: 0;
+}
+#book #runeOrder {
+  flex: 0 0 36%;
+  max-width: 10em;
+}
+#book #folio {
+  display: flex;
+  position: relative;
+  gap: 0.45em;
+  padding: 0.5em 0.2em;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #8a7557 #091324;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+#book #folio,
+#book #folio * {
+  touch-action: pan-x pan-y;
+}
+#book #folio button {
+  display: flex;
+  flex: 0 0 clamp(154px, 37%, 216px);
+  align-items: center;
+  gap: 0.5em;
+  text-align: left;
+  letter-spacing: 0;
+  font: 0.9em/1.26 S;
+  padding: 0.5em;
+  scroll-snap-align: center;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--ink) 13%, #061020),
+    #0c1627
+  );
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 45%, #081226);
+}
+#book #folio button:is(:hover, [aria-pressed="true"]) {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--ink) 33%, #09111d),
+    #121e30
+  );
+  border-color: var(--ink);
+}
+#book #folio button:focus-visible {
+  outline-offset: -3px;
+}
+#book #folio span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#book #folio strong {
+  display: block;
+  font: 0.8em J;
+  color: var(--ink);
+  margin-bottom: 0.33em;
+}
+#book #folio canvas {
+  width: 3.3em;
+  max-width: none;
+  flex: none;
+}
+#book #folio:empty {
+  display: none;
+}
+#book #folioNav button {
+  min-height: 44px;
+  min-width: 40px;
+}
