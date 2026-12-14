@@ -226,7 +226,7 @@ if (typeof document !== "undefined" && typeof Path2D !== "undefined") {
   :is(#prev,#next,#earlier,#later){color:transparent!important;position:relative}
   :is(#prev,#next,#earlier,#later)::before{position:absolute;inset:0;margin:auto;width:.95em;height:.95em}
   #menu button:empty::before{margin:0}
-  #realm{width:12em}
+  #realm{width:min(20em,65%)}
   #touch button:not(#ti)::before{display:block;margin:0 auto;width:1.8em;height:1.8em}
   #touch #tp{color:transparent;font-size:0}
   #touch button#tp:not(#ti)::before{width:22px;height:22px}

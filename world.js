@@ -746,7 +746,7 @@ export async function makeWorld(canvas) {
   await Promise.all([prepareFaces(files),atlas.decode(), cliff.decode()]);
   let [seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
-      model("seal", 1.19),
+      model("luna", 1.65),
       model("tree", 6),
       model("light", 1.04),
       model("phoenix", 4.5),
@@ -957,9 +957,8 @@ export async function makeWorld(canvas) {
     roughness: 0.34,
     metalness: 0.45,
   });
-  seal.traverse((o) => {
-    if (o.isMesh) o.material = brass;
-  });
+  // Blender's XY face exports upward. Tip it toward the fixed camera.
+  seal.rotation.x = .74;
   const shrines = Array.from({ length: 4 }, () => {
     const o = seal.clone();
     scene.add(o);
@@ -1154,8 +1153,8 @@ export async function makeWorld(canvas) {
     shrines.forEach((o, i) => {
       const seal = match.seals[i];
       o.visible = !seal.cooldown;
-      o.position.set(seal.x, 0.09 + seal.progress * 0.45, seal.z);
-      o.rotation.y = t * 0.52;
+      o.position.set(seal.x, .73 + .08*sin(t*2+i) + seal.progress * .45, seal.z);
+      o.rotation.y = .24*sin(t*1.7+i) + seal.progress*5;
     });
     pillars.forEach((o, i) => {
       o.visible = match.walls[i].hp > 0;

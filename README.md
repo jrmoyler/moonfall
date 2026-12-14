@@ -8,6 +8,10 @@ A browser battle royale by Collective AI Inc. Sixteen combatants enter a collaps
 
 ## Choose a hero and travel
 
+[Android and iOS build instructions](mobile/README.md)
+
+Play royale starts a three-part trial for each hero. Defeat a rival, claim a seal and cast Crown, then win a royale. Each feat pays once per hero at match end. You can finish multiple feats in one run. Earn 6, 12 and 24 moonstones to spend at the Observatory. Switch between the original painted sequence and the rotatable model with 3D view. Saved gear overrides each hero’s default companion, focus and glider.
+
 [All nine heroes in combat](docs/painted/README.md)
 
 ![Hero selection and equipment](docs/hero-selection.jpg)

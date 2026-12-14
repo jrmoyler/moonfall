@@ -163,7 +163,7 @@ export function paint(c, M, project, pad, mouse) {
         13 * U,
         "#ffda83",
       );
-    else txt("✦", x, y + 8 * U, 25 * U, "#ffd46d");
+
   }
   for (let h of M.hazards) {
     rune(h, scale * 3, "#ff3929", t, 1);
@@ -671,11 +671,19 @@ export function paint(c, M, project, pad, mouse) {
     "J",
     "left",
   );
-  if (outside) {
+  const seekingSeal = M.heroGoal?.bonus===12 && !m.seals;
+  let beacon;
+  if(seekingSeal && !outside){
+    const range=a=>Math.hypot(a.x-m.x,a.z-m.z);
+    for(const s of M.seals)
+      if(!s.cooldown && Math.hypot(s.x,s.z)<M.radius && (!beacon || range(s)<range(beacon))) beacon=s;
+    if(beacon && range(beacon)<3) beacon=null;
+  }
+  if (outside || beacon) {
     let [x, y] = P(m);
     x /= U;
     y /= U;
-    let angle = Math.atan2(-m.z * 0.668, -m.x);
+    let angle = Math.atan2(((beacon?.z??0)-m.z) * 0.668, (beacon?.x??0)-m.x);
     c.save();
     c.translate(x, y);
     c.rotate(angle);
@@ -690,14 +698,24 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  const task=lesson(M,tactile,pad);
+  const task=M.learning || M.lessons?.complete || t<12 ? lesson(M,tactile,pad) : null;
   c.save();
   if(tactile && portrait)c.translate(0,492-h);
   const flare=M.flare;
-  if(flare && t-flare.at<1.25){
+  if(flare && !task && t-flare.at<1.25){
     panel(w/2-126,h-207,252,48);
     fieldFrame(c,flare.id,t-flare.at,w/2-120,h-203,40);
     txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");
+  }
+  const trialWindow = !task || (!M.learning && !M.lessons?.complete && t<4);
+  if (M.heroGoal && trialWindow && !M.goalMet && !(flare && t-flare.at<1.25) && (t<16 || t%30<4)) {
+    panel(w/2-165,h-149,330,36);
+    const cue = seekingSeal ? "Follow gold · Hold a seal for 1.25s" :
+      M.heroGoal.bonus===12 ? (m.charge>=100 ? (tactile?"Tap Crown":pad?"Press LT":"Press R") + " to cast Crown" : "Deal damage to refill Crown") : M.heroGoal.label;
+    txt(cue,w/2,h-126,15,"#ffe1a6","S");
+    c.restore();
+    c.restore();
+    return;
   }
   if(task && (M.learning||M.lessons.complete||t<12)){
     const next = ["move","cast","blink","nova","switch"].find((_,i)=>!(M.lessons.steps & (1 << i)));

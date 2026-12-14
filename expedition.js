@@ -129,14 +129,22 @@ function transform(m, id) {
   }
   m.pace = boss ? 0.84 : [0.85, 1, 1.38, 1.15, 1.1, 1.28, 1, 0.98, 0.9][i];
 }
+// Default royal arenas have a consistent guardian, wildlife and landmarks.
+// A specific Field Guide encounter or a saved loadout always takes priority.
+const realms = [
+  {2:7,4:1,7:2,10:2,11:2,15:9,16:9,17:1,18:1},
+  {2:3,4:3,7:1,10:6,11:3,15:3,16:3,17:9,18:4},
+  {2:2,4:4,7:3,10:4,11:4,15:2,16:2,17:5,18:2},
+];
 export function deploy(M, selected, possess = false, saved = {}) {
   const kit = { ...heroKit(M.me.heroId), ...cleanKit(saved) };
   const p = M.me,
     g = groupOf(selected),
     i = selected ? rank(selected) : 0;
+  const region = M.royale ? realms[M.arena] : null;
   const pick = (n, count = 9) =>
-    g === n ? selected : kit[n] || code(n, Math.floor(M.rng() * count));
-  const boss = g === 3 && i < 6 ? selected : code(3, Math.floor(M.rng() * 6));
+    g === n ? selected : kit[n] || code(n, region?.[n] ? region[n]-1 : Math.floor(M.rng() * count));
+  const boss = g === 3 && i < 6 ? selected : code(3, region ? M.arena : Math.floor(M.rng() * 6));
   const wild = pick(4);
   if (possess && beast(selected)) {
     const vitality = p.max;
@@ -144,14 +152,14 @@ export function deploy(M, selected, possess = false, saved = {}) {
     // Player bosses keep their techniques and larger hitbox, with solo-scale health.
     p.hp = p.max = vitality + (p.patterns ? 30 : p.max - 110);
   }
-  const rivals = [boss, wild, code(4, (rank(wild) + 4) % 9)];
+  const rivals = [boss, wild, code(4, region ? [8,7,4][M.arena] : (rank(wild) + 4) % 9)];
   rivals.forEach((id, k) => {
     const a = M.mages[[8, 1, 15][k]];
     if (id === p.form || a.warden || (k === 0 && M.night)) return;
     const scale = a.max / 104;
     transform(a, id);
     a.hp = a.max = Math.round(a.max * scale);
-    if (selected === id) {
+    if (selected === id && M.expedition?.guardian !== id) {
       a.x = 0;
       a.z = 18.5;
     }

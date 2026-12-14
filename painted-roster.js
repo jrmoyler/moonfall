@@ -52,6 +52,9 @@ export function heroKit(id) {
   if (!hero) return {};
   const [condition, nova] = disciplines[hero.index];
   return {
+    5: "B05_0" + [1,8,6,3,7,9,4,2,6][hero.index],
+    6: "B06_0" + [4,7,1,2,9,3,6,8,5][hero.index],
+    13: "B13_0" + [2,3,5,4,7,9,8,6,1][hero.index],
     8: "B08_0" + condition,
     12: "B12_0" + nova,
     14: id,

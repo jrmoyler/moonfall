@@ -1,6 +1,12 @@
 import {heroById,heroKit} from "./painted-roster.js";
 import "./emblems.js";
 import { destination, remember, crossing, arrival } from "./journey.js";
+import {nextTrial} from "./trials.js";
+const native = window.Capacitor?.isNativePlatform?.();
+const plugins = native && window.Capacitor.Plugins;
+function pulse(style) {
+  if (native) plugins.Haptics?.impact({style}).catch(()=>{});
+}
 let travel;
 import { fieldGuide } from "./guide.js";
 import {deploy} from "./expedition.js";
@@ -119,6 +125,8 @@ function select(i, rig, heroId) {
   }
   if (!enroll(student, i, rig)) return;
   heroes.sync();
+  $("start").textContent = "Play royale";
+  showTrial();
   school = schools[i].channel;
   ledger.save();
   book.summary();
@@ -198,11 +206,17 @@ let arena = 0,
   trial = "",
   day = "",
   netPrev = null;
+function showTrial(){
+  const goal = nextTrial(ledger.data,student.heroId);
+  $("detail").textContent = goal ? goal.label + " · +" + goal.bonus + " moonstones" : "Hero trials complete · Defend your title";
+}
 function choose(n) {
   arena = (n + 3) % 3;
   $("realm").style.setProperty("--sky", arenas[arena].sky);
   $("realm").textContent = arenas[arena].name;
-  $("detail").textContent = arenas[arena].detail;
+  $("realm").title = arenas[arena].detail;
+  $("realm").textContent += " · " + ["Earthtitan","Frost Wyrm","Ashfire"][arena];
+  showTrial();
 }
 $("prev").onclick = () => choose(arena - 1);
 $("next").onclick = () => choose(arena + 1);
@@ -345,6 +359,7 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
   if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   if(expedition && !daily){
+    match.royale=!night && !hunt && !expedition.id;
     match.expedition=expedition;
     deploy(match,expedition.id || expedition.guardian,expedition.form,plates.kit);
     if(match.me.form){
@@ -352,6 +367,8 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
       if(match.me.patterns)match.event("Nova triggers your boss technique");
     }
   }
+  if (!daily && !night && !hunt && expedition && !match.me.form)
+    match.heroGoal = nextTrial(ledger.data,student.heroId);
   resume();
   arrival(match.arena);
   tone(147, 294, 0.9);
@@ -469,6 +486,11 @@ function end() {
     }
   }
   if (progress) extra += rewards(progress);
+  if (progress?.bonus) {
+    const goal=nextTrial(ledger.data,match.me.heroId);
+    extra += "<br>Hero trial · " + progress.bonus + " bonus included<br>" +
+      (goal ? "Next · " + goal.label : "All three trials cleared");
+  }
   const wasOnline = online;
   disconnect();
   overlay(
@@ -940,7 +962,7 @@ $("feats").onclick = showFeats;
 $("hunt").onclick = () => start(false, new Hunt(arena, school));
 $("start").onclick = () => start();
 $("daily").onclick = () => start(true);
-if (location.protocol.startsWith("http"))
+if (!native && location.protocol.startsWith("http"))
   fetch("/health")
     .then((r) => r.json())
     .then((d) => {
@@ -1194,6 +1216,27 @@ onkeydown = (e) => {
   if (e.code === "KeyM") $("audio").click();
 };
 onkeyup = (e) => (keys[e.code] = false);
+function suspend() {
+  if (mode === "live") pause();
+  if (ctx?.state === "running") ctx.suspend().catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) suspend();
+  else if(ctx?.state==="suspended") ctx.resume().catch(()=>{});
+});
+if(native){
+  plugins.App.addListener("appStateChange",({isActive})=>{
+    if(!isActive) suspend();
+    else ctx?.resume().catch(()=>{});
+  });
+  plugins.App.addListener("backButton",()=>{
+    const modal=document.querySelector("dialog[open]");
+    if(modal) (modal.querySelector("[data-close]")||$("cancelRune")).click();
+    else if(mode==="live" || mode==="paused") pause();
+    else if(mode==="home") plugins.App.minimizeApp();
+    else $("back").click();
+  });
+}
 onblur = () => {
   keys = {};
   firing = false;
@@ -1413,6 +1456,12 @@ function frame(now) {
         debt -= 1 / 60;
       }
     }
+    if (match.heroGoal && !match.goalMet && match.heroGoal.done(match)) {
+      match.goalMet=true;
+      match.event("Trial cleared · +" + match.heroGoal.bonus + " at finish");
+      tone(440,880,.45);
+      pulse("MEDIUM");
+    }
     $("ti").hidden = !m.rune;
     if (m.rune) {
       const trigger = $("ti");
@@ -1436,6 +1485,7 @@ function frame(now) {
       tone(1250, 280, 0.85, 0.08, "triangle");
     }
     if (charge < 100 && m.charge >= 100) {
+      pulse("LIGHT");
       tone(660, 880, 0.5);
       tone(990, 1320, 0.6);
     }
@@ -1506,7 +1556,7 @@ makeWorld($("world"))
     if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
     $("start").disabled = $("hunt").disabled = $("nights").disabled = false;
-    $("start").textContent = "Enter the arena";
+    select(student.school);
     if (book.open) book.show();
     requestAnimationFrame(frame);
   })

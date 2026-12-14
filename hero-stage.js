@@ -1,5 +1,6 @@
+import { frameRect } from "./plates.js";
 import { heroes } from "./painted-roster.js";
-import { schools } from "./schools.js";
+
 import sheets from "./sheets.json" with { type: "json" };
 
 // Keep the picker, controls and thumbnail rail in the same order as the artwork.
@@ -17,7 +18,7 @@ export function heroStage(student, roster, select, portrait, forms) {
         <button data-emblem="next" aria-label="Next hero"></button>
       </div>
       <div class="heroTools">
-        <button data-emblem="hero" aria-pressed="false">Portrait</button>
+        <button data-emblem="hero" aria-pressed="false">3D view</button>
         <button data-emblem="crown">Creatures</button>
       </div>
     </div>
@@ -60,11 +61,27 @@ export function heroStage(student, roster, select, portrait, forms) {
   let angle = 0,
     selected,
     pending = 0;
+  let illustration = true, image, sheet, timer, frame=0;
+  function paint() {
+    clearTimeout(timer);
+    if(!illustration || !image?.naturalWidth) return;
+    if(canvas.getClientRects().length && !document.hidden && !document.querySelector("dialog[open]")){
+      const ctx=canvas.getContext("2d"), rect=frameRect(sheet,frame);
+      const [x,y,w,h]=rect;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const scale=canvas.height/h;
+      ctx.drawImage(image,x,y,w,h,(canvas.width-w*scale)/2,0,w*scale,canvas.height);
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      frame=(frame+1)%16;
+    }
+    timer=setTimeout(paint,frame===0?1050:100);
+  }
   function draw() {
+    if(illustration) return;
     if (pending) return;
     pending = requestAnimationFrame(() => {
       pending = 0;
-      if (
+      if (!illustration &&
         canvas.getClientRects().length &&
         !document.querySelector("dialog[open]")
       )
@@ -73,6 +90,7 @@ export function heroStage(student, roster, select, portrait, forms) {
   }
   let dragX = 0;
   canvas.onpointerdown = (e) => {
+    if(illustration) zoom.click();
     dragX = e.clientX;
     canvas.setPointerCapture(e.pointerId);
   };
@@ -83,18 +101,28 @@ export function heroStage(student, roster, select, portrait, forms) {
     draw();
   };
   zoom.onclick = () => {
-    const close = canvas.classList.toggle("closeup");
-    zoom.setAttribute("aria-pressed", close);
-    zoom.textContent = close ? "Full body" : "Portrait";
+    illustration=!illustration;
+    zoom.setAttribute("aria-pressed", !illustration);
+    zoom.textContent = illustration ? "3D view" : "Artwork";
     angle = 0;
-    draw();
+    if(illustration) paint();
+    else draw();
   };
   function sync() {
     const current =
       heroes.find((h) => h.id === student.heroId) ??
       heroes.find((h) => h.school === student.school) ??
       heroes[0];
-    if (current !== selected) angle = 0;
+    if (current !== selected) {
+      angle=0;
+      frame=0;
+      sheet=sheets.find(s=>s.id===current.id);
+      if(image) image.onload=image.onerror=null;
+      image=new Image();
+      image.onload=paint;
+      image.onerror=()=>{ if(illustration) zoom.click(); };
+      image.src=sheet.src;
+    }
     selected = current;
     stage.style.setProperty("--hero", selected.color);
     list.value = selected.id;
@@ -102,8 +130,7 @@ export function heroStage(student, roster, select, portrait, forms) {
     name.classList.toggle("long", selected.name.length > 15);
     canvas.setAttribute("aria-label", selected.name + " · drag to rotate");
     stage.querySelector("small").textContent =
-      "Choose hero · " +
-      schools[student.school].name +
+      selected.technique +
       " · " +
       (list.selectedIndex + 1) +
       "/" +
