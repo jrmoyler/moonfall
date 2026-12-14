@@ -4,6 +4,19 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 ![Moonfall title screen](docs/title.jpg)
 
+## Eclipse Hunt
+
+Choose **Eclipse Hunt** on the title screen to take your mage through all three arenas, beginning with the selected one. Each round has 15 opponents including a Warden. Watch for the contracting orange ring, then dodge the radial volley or use Nova to return incoming bolts. The last survivor advances. A loss ends the run. Your best total stays on this browser when local storage is available.
+
+After each of the first two wins, select a relic and confirm the next round. Both choices stay active in the final fight. Rivals start fresh each round.
+
+| Relic | Effect |
+|---|---|
+| Mirror choir | Two side bolts at 48% damage |
+| Blood moon | Restore 12 health on a combo and 20 on a kill |
+| Afterimage | Two-second Blink cooldown and double echo damage |
+| Star eater | Start with a full Crown and earn 35 charge per combo |
+
 ## Play
 
 **Solo and daily trials** — [Download Moonfall.html](https://github.com/jrmoyler/moonfall/raw/refs/heads/main/Moonfall.html) and open the downloaded file in a WebGL 2 browser. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
@@ -15,11 +28,11 @@ npm ci --omit=dev
 npm start
 ```
 
-Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave the code blank to host. Friends open the same server using the host's reachable address, then enter the six-character code. The host starts the match and AI fills empty slots. For remote browser gamepad access, use HTTPS with WebSocket upgrades enabled at /arena. Static hosting or opening the file directly supports offline modes only.
+Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave the code blank to host. Use **Copy invite link** on a reachable server. Friends open the link, select a school and confirm the prefilled code. A localhost link works only on the host machine. The host starts the match and AI fills empty slots. For remote browser gamepad access, use HTTPS with WebSocket upgrades enabled at /arena. Static hosting or opening the file directly supports offline modes only.
 
 A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
 
-![A multiplayer match in Caldera](docs/caldera.jpg)
+![Storm mage in Mooncourt](docs/mooncourt.jpg)
 
 ## Combat
 
@@ -31,7 +44,7 @@ Hold fire for repeated casts. Each primary hit marks an opponent for three secon
 | Frost + Storm | Conductive ice | Brief stun and 6 extra damage |
 | Ember + Storm | Plasma flare | 8 extra damage and a blast that hits nearby rivals |
 
-Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away, clears incoming shots and grants a brief shield. It deals extra damage against burning, slowed or electrically charged-ground targets.
+Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away and grants a brief shield. Within five metres it clears hostile bolts. Incoming bolts within 2.8 metres are sent back toward the original caster for 26 damage in your current school. It deals extra damage against burning, slowed or electrically charged-ground targets.
 
 Gold shards increase damage up to rank five. Green shards restore 34 health. Deal damage or hold a gold seal uncontested for 1.25 seconds to fill your Crown meter. Your current school determines which three-second field you unleash.
 
@@ -55,6 +68,8 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Choose school | Left / right | LB / RB or D-pad left / right |
 | Choose arena | Up / down | D-pad up / down |
 | Play / confirm | Enter | A |
+| Eclipse Hunt | H | RT on title |
+| Choose relic | Up/down then Enter | D-pad up/down then A |
 | Daily trial | T | X on title |
 | Private room on server | P | LT on title |
 | Guide | How to play | Y on title |
@@ -87,6 +102,8 @@ The server owns the 60 Hz simulation, combat outcomes and placement. Clients sen
 See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [credits](NOTICE). The game does not require neural models. The production experiments include inputs for ten external model projects. None has been run through model inference. Two Three.js asset catalogs remain reference-only. Steamworks integration and Steam Deck certification have not been completed.
 
 ## Optional production rebuilds
+
+Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the six sorcerers using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs include nine animation clips each and use Meshopt and WebP. The game embeds the models and decoder for offline use.
 
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 

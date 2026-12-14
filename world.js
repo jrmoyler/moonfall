@@ -1,3 +1,4 @@
+import { sampleKeys } from "./combat.js";
 import { variation, pose, spring, union } from "./adapt.js";
 import brick from "./bricks.json" with { type: "json" };
 import * as T from "three";
@@ -5,7 +6,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import baked from "./baked.json" with { type: "json" };
 import { colors, rad, dist, arenas } from "./sim.js";
-import { sampleKeys } from "./combat.js";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
@@ -145,7 +147,7 @@ function floor(cliff, atlas) {
   }
   ctx.setTransform(1, 0, 0, 1, 1024, 1024);
   ctx.globalCompositeOperation = "overlay";
-  ctx.globalAlpha = 0.52;
+  ctx.globalAlpha = 0.86;
   for (let a = -1; a <= 0; a++)
     for (let b = -1; b <= 0; b++)
       ctx.drawImage(cliff, 1024 * a, 1024 * b, 1024, 1024);
@@ -195,7 +197,7 @@ function floor(cliff, atlas) {
     }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 0.86;
+  ctx.globalAlpha = 0.24;
   ctx.drawImage(atlas, 0, 0, 2048, 2048);
   let map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
@@ -203,152 +205,368 @@ function floor(cliff, atlas) {
   return new T.MeshStandardMaterial({
     map,
     bumpMap: map,
-    bumpScale: 0.035,
+    bumpScale: 0.21,
     roughness: 0.72,
   });
 }
 const gold = "#da9950",
   dark = "#192039",
   trim = "#ffe199";
-function wizard(root, m, staff) {
-  let base = group(root),
+// Local metre units. The hood follows the head joint and the mantle trails turns.
+function vestments(body, rig, scale, m, local) {
+  const head = rig.getObjectByName("head"),
+    hood = group(body),
+    cloak = group(body);
+  hood.scale.setScalar(1 / scale);
+  cloak.scale.setScalar(1 / scale);
+  const cloth = new T.MeshStandardMaterial({
+    color: ["#165a82", "#9d1e2c", "#592c92"][m.type],
+    roughness: 0.65,
+    side: T.DoubleSide,
+  });
+  const gilt = new T.MeshStandardMaterial({
+    color: local || m.warden ? 0xffc676 : 0x997a52,
+    metalness: 0.38,
+    roughness: 0.29,
+  });
+  const edge = new T.MeshBasicMaterial({ color: colors[m.type] });
+  const profile = [
+    [0.38, -0.1],
+    [0.31, 0.08],
+    [0.275, 0.29],
+    [0.195, 0.42],
+    [0.065, 0.48],
+    [0.001, 0.52],
+  ];
+  mesh(
+    hood,
+    geo(
+      "cowl",
+      () =>
+        new T.LatheGeometry(
+          profile.map((p) => new T.Vector2(...p)),
+          20,
+          0.73,
+          tau - 1.46,
+        ),
+    ),
+    cloth,
+  );
+  for (const side of [-1, 1]) {
+    const rail = geo(
+      "seam" + side,
+      () =>
+        new T.TubeGeometry(
+          new T.CatmullRomCurve3(
+            profile.map(
+              ([r, y]) => new V(side * r * sin(0.73), y, r * cos(0.73)),
+            ),
+          ),
+          16,
+          0.018,
+          5,
+          false,
+        ),
+    );
+    mesh(hood, rail, gilt);
+  }
+  const crown = mesh(
+    hood,
+    geo("coronet", () => new T.TorusGeometry(0.31, 0.028, 6, 24)),
+    gilt,
+    0,
+    0.26,
+  );
+  crown.rotation.x = 1.72;
+  for (let j = -2; j <= 2; j++) {
+    const a = j * 0.64;
+    const prong = mesh(
+      hood,
+      geo("prong", () => new T.OctahedronGeometry(0.062)),
+      j === 0 ? edge : gilt,
+      sin(a) * 0.31,
+      0.36,
+      cos(a) * 0.31,
+    );
+    prong.scale.y = (j === 0 ? 3.3 : 2.25) * (m.warden ? 1.9 : 1);
+    prong.rotation.z = -sin(a) * 0.35;
+  }
+  const fabric = new T.PlaneGeometry(1, 1, 14, 12);
+  const pos = fabric.attributes.position;
+  const cape = mesh(cloak, fabric, cloth);
+  cape.frustumCulled = false;
+  let drag = 0,
+    prev = m.yaw;
+  function update(a, t, dt) {
+    if (head) {
+      head.getWorldPosition(hood.position);
+      body.worldToLocal(hood.position);
+    } else hood.position.y = 2.22 / scale;
+    edge.color.set(colors[a.type]);
+    const turn = Math.atan2(sin(a.yaw - prev), cos(a.yaw - prev));
+    prev = a.yaw;
+    drag = T.MathUtils.clamp(
+      drag * Math.exp(-dt * 6) + turn * 0.38,
+      -0.62,
+      0.62,
+    );
+    const length = local ? 1.98 : m.warden ? 2.35 : 1.6;
+    for (let j = 0; j <= 12; j++) {
+      const v = j / 12,
+        wave = sin(5 * t - 6 * v + m.i);
+      for (let i = 0; i <= 14; i++) {
+        const x = i / 7 - 1,
+          fold = cos(x * 13 + v * 1.5);
+        pos.setXYZ(
+          j * 15 + i,
+          x * (0.47 + 0.22 * v) + v * v * (drag + wave * 0.095),
+          length * (1.13 - v * 0.88) +
+            v * v * (0.09 * wave + 0.12 * fold + (a.moving ? 0.19 : 0)),
+          -0.29 +
+            x * x * 0.18 -
+            v * (a.moving ? 0.97 : 0.37) +
+            fold * 0.055 +
+            v * wave * 0.11,
+        );
+      }
+    }
+    pos.needsUpdate = true;
+    fabric.computeVertexNormals();
+  }
+  return {
+    update,
+    dispose() {
+      for (const x of [cloth, gilt, edge, fabric]) x.dispose();
+    },
+  };
+}
+function wizard(root, m, source, local, staff) {
+  const base = group(root),
     body = group(base),
-    robe = group(body),
-    cloth = m.i ? ["#293fad", "#a92820", "#70278f"][m.type] : "#143456",
-    scarf = m.i ? colors[m.type] : "#fb3722";
-  let shadow = mesh(
+    rig = clone(source.scene);
+  body.add(rig);
+  const mixer = new T.AnimationMixer(rig);
+  const clips = Object.fromEntries(
+    source.animations.map((clip) => [clip.name, mixer.clipAction(clip)]),
+  );
+  let active;
+  function play(name, duration) {
+    const next = clips[name];
+    if (next === active) return;
+    if (active) active.fadeOut(0.085);
+    next.reset().fadeIn(0.085).play();
+    if (duration) {
+      next.setLoop(T.LoopOnce, 1);
+      next.clampWhenFinished = true;
+      next.setDuration(duration);
+    }
+    active = next;
+  }
+  play("idle_combat");
+  mixer.update(0);
+  rig.updateMatrixWorld(true);
+  rig.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.frustumCulled = false;
+    }
+  });
+  const box = (source.bounds ??= new T.Box3().setFromObject(rig, true));
+  const scale =
+    (m.warden ? 3.72 : local ? 3.15 : 2.74) / (box.max.y - box.min.y);
+  body.scale.setScalar(scale);
+  rig.position.y -= box.min.y;
+  const outfit = vestments(body, rig, scale, m, local);
+  const hand =
+    rig.getObjectByName("sockethandR") || rig.getObjectByName("handR");
+  const grip = group(body);
+  grip.scale.setScalar(1 / scale);
+  const wand = staff.clone();
+  wand.position.y = -0.94;
+  grip.add(wand);
+  const castKeys = [
+    [0, [0]],
+    [0.075, [1.1]],
+    [0.21, [-0.24]],
+  ];
+  const shadow = mesh(
     base,
-    geo("shadow", () => new T.CircleGeometry(0.71, 30)),
+    geo("shadow", () => new T.CircleGeometry(0.75, 32)),
     new T.MeshBasicMaterial({
       color: 0x020716,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.52,
     }),
     0,
     0.023,
     0.06,
   );
   shadow.rotation.x = -Math.PI / 2;
-  cyl(robe, 0.28, 0.58, 1.14, cloth, 0.74);
-  cyl(robe, 0.56, 0.59, 0.09, gold, 0.19);
-  cyl(robe, 0.36, 0.4, 0.15, gold, 0.96);
-  for (let i = 0; i < 10; i++) {
-    let q = (tau * i) / 10;
-    cyl(
-      robe,
-      0.058,
-      0.14,
-      1,
-      cloth,
-      0.685,
-      0.4 * sin(q),
-      0.4 * cos(q),
-      5,
-    ).rotation.set(-0.26 * cos(q), 0, 0.26 * sin(q));
-  }
-  stone(robe, 0, 1.54, 0, 0.38, "#101327");
-  for (let x of [-0.11, 0.11]) stone(robe, x, 1.55, 0.34, 0.043, "!#fff5a1");
-  cyl(robe, 0.43, 0.49, 0.21, scarf, 1.32);
-  cyl(robe, 0.72, 0.81, 0.1, dark, 1.8);
-  cyl(robe, 0.8, 0.81, 0.025, gold, 1.76);
-  cyl(robe, 0.22, 0.49, 0.55, cloth, 2.08);
-  cyl(robe, 0.4, 0.46, 0.095, gold, 1.94);
-  cyl(robe, 0.09, 0.235, 0.38, cloth, 2.49, -0.09).rotation.z = 0.49;
-  cyl(robe, 0, 0.105, 0.31, cloth, 2.68, -0.31).rotation.z = 1.15;
-  stone(robe, 0, 1.31, 0.45, 0.115, "!" + colors[m.type]);
-  let arm = group(body, 0.4, 1.27, 0.04);
-  cyl(arm, 0.19, 0.23, 0.54, cloth, -0.09, 0.1).rotation.z = 0.51;
-  cyl(robe, 0.18, 0.24, 0.62, cloth, 1.08, -0.43).rotation.z = -0.5;
-  let wand = staff.clone();
-  wand.scale.x *= 1.55;
-  wand.scale.z *= 1.55;
-  wand.position.set(0.47, -0.96, 0.14);
-  arm.add(wand);
-  const spark = stone(arm, 0.47, 1.18, 0.14, 0.138, "!" + colors[m.type]);
-  let tail = cyl(body, 0.15, 0.06, 1.28, scarf, 1.15, -0.24, -0.87, 5);
-  tail.rotation.x = 1.28;
-  for (let i = 0; i < 14; i++) {
-    const a = (tau * i) / 14;
-    stone(
-      robe,
-      0.673 * Math.sin(a),
-      1.845,
-      0.673 * Math.cos(a),
-      i % 2 ? 0.031 : 0.052,
-      gold,
-    );
-    const edge = cyl(
-      robe,
-      0.012,
-      0.019,
-      0.72,
-      gold,
-      0.57,
-      0.5 * Math.sin(a),
-      0.5 * Math.cos(a),
-      4,
-    );
-    edge.rotation.set(-0.26 * Math.cos(a), 0, 0.26 * Math.sin(a));
-  }
-  const band = cyl(robe, 0.232, 0.258, 0.05, gold, 2.32);
-  const halo = mesh(
-    arm,
-    geo("wandhalo", () => new T.TorusGeometry(0.267, 0.028, 6, 26)),
-    gold,
-    0.47,
-    1.18,
-    0.14,
-  );
-  batch(robe);
-  let ward = mesh(
+  const mark = ring(
     base,
-    geo("bubble", () => new T.IcosahedronGeometry(1.44, 1)),
+    local ? 0.94 : 0.79,
+    local ? 0.054 : 0.024,
+    local ? "!#73ffe8" : "!#ff725e",
+  );
+  const ward = mesh(
+    base,
+    geo("bubble", () => new T.IcosahedronGeometry(1.55, 2)),
     new T.MeshBasicMaterial({
       wireframe: true,
       color: colors[m.type],
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.24,
     }),
     0,
-    1.16,
+    1.28,
   );
-  let mark = ring(base, 0.86, 0.056, "!" + (m.i ? "#ff725e" : "#73ffe8"));
-  body.scale.setScalar(m.i ? Math.min(1, m.height / 1.97) : 1.08);
-  body.traverse((o) => {
-    if (o.isMesh) o.castShadow = true;
-  });
-  return { base, body, tail, arm, ward, mark, spark, halo };
-}
-function portal(root, x, z, i) {
-  let g = group(root, x, 0, z);
-  cyl(g, 1.14, 1.22, 0.35, dark, 0.17);
-  cyl(g, 0.92, 1.1, 0.2, gold, 0.4);
-  cyl(g, 0.75, 0.9, 1.72, "#45506b", 1.35, 0, 0, 8);
-  cyl(g, 0.87, 0.77, 0.17, gold, 2.17);
-  cyl(g, 0.99, 0.85, 0.24, dark, 2.36);
-  for (let j = 0; j < 8; j++) {
-    let a = (tau * (j + 0.5)) / 8;
-    let o = cyl(
-      g,
-      0.055,
-      0.055,
-      1.32,
-      "!#f4b857",
-      1.36,
-      0.77 * sin(a),
-      0.77 * cos(a),
-      4,
+  const aura = group(body);
+  aura.scale.setScalar(1 / scale);
+  const mote = new T.MeshBasicMaterial({ color: colors[m.type] });
+  for (let i = -2; i <= 2; i++) {
+    const gem = mesh(
+      aura,
+      geo("shard", () => new T.OctahedronGeometry(0.09)),
+      mote,
+      i * 0.25,
+      1.7 - 0.09 * Math.abs(i),
+      -0.64,
     );
+    gem.scale.y = i === 0 ? 2.4 : 1.5;
   }
-  let crystal = mesh(
+  let lastX = m.x,
+    lastZ = m.z,
+    fallen = 0;
+  function animate(a, t, dt) {
+    if (!a.hp) fallen += dt;
+    base.visible = fallen < 0.68;
+    if (!base.visible) return;
+    base.position.set(a.x, -Math.max(0, fallen - 0.4) * 4, a.z);
+    body.rotation.y +=
+      Math.atan2(sin(a.yaw - body.rotation.y), cos(a.yaw - body.rotation.y)) *
+      (1 - Math.exp(-dt * 26));
+    const dx = a.x - lastX,
+      dz = a.z - lastZ,
+      side = dx * cos(a.yaw) - dz * sin(a.yaw),
+      along = dx * sin(a.yaw) + dz * cos(a.yaw);
+    lastX = a.x;
+    lastZ = a.z;
+    if (!a.hp) play("death", 0.65);
+    else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
+    else if (a.cast > 0) play("cast_projectile", 0.23);
+    else if (a.hit > 0.06) play("hit", 0.16);
+    else if (!a.moving) play("idle_combat");
+    else if (dx || dz)
+      play(
+        Math.abs(side) > Math.abs(along)
+          ? side > 0
+            ? "strafe_r"
+            : "strafe_l"
+          : along < 0
+            ? "backpedal"
+            : "run",
+      );
+    mixer.update(dt);
+    body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
+    outfit.update(a, t, dt);
+    if (hand) {
+      hand.getWorldPosition(grip.position);
+      body.worldToLocal(grip.position);
+    } else grip.position.set(-0.67 / scale, 1.35 / scale, 0.25 / scale);
+    grip.rotation.x = sampleKeys(castKeys, a.cast)[0] + 0.14;
+    grip.rotation.z = 0.18;
+    aura.position.y = (0.1 * sin(t * 4 + a.i)) / scale;
+    aura.rotation.z = 0.15 * sin(t * 3 + a.i);
+    mote.color.set(colors[a.type]);
+    ward.material.color.copy(mote.color);
+    ward.visible = a.guard > 0;
+    mark.visible = !!a.hp;
+    mark.scale.setScalar(1 + 0.035 * sin(t * 5));
+  }
+  return {
+    base,
+    body,
+    animate,
+    dispose() {
+      root.remove(base);
+      mixer.stopAllAction();
+      mixer.uncacheRoot(rig);
+      rig.traverse((o) => o.skeleton?.dispose());
+      for (const mesh of [ward, shadow]) mesh.material.dispose();
+      outfit.dispose();
+      mote.dispose();
+    },
+  };
+}
+function portal(root, x, z, stoneMat, brass) {
+  const g = group(root, x, 0, z);
+  const profile = [
+    [1.18, 0],
+    [1.18, 0.12],
+    [1.04, 0.19],
+    [1.04, 0.28],
+    [0.86, 0.4],
+    [0.7, 0.48],
+    [0.59, 1.65],
+    [0.76, 1.78],
+    [0.76, 1.89],
+    [0.57, 2.01],
+    [0.01, 2.01],
+  ];
+  mesh(
     g,
-    geo("spire", () => new T.OctahedronGeometry(0.4)),
-    "!#8cf9ff",
-    0,
-    2.95,
+    geo(
+      "fluted",
+      () =>
+        new T.LatheGeometry(
+          profile.map((p) => new T.Vector2(...p)),
+          12,
+        ),
+    ),
+    stoneMat,
   );
-  crystal.scale.y = 1.55;
+  for (const [r, y] of [
+    [1.04, 0.24],
+    [0.77, 0.46],
+    [0.69, 1.62],
+    [0.8, 1.81],
+    [0.55, 2],
+  ])
+    cyl(g, r, r, 0.048, brass, y, 0, 0, 24);
+  for (let i = 0; i < 12; i++) {
+    const a = (tau * i) / 12,
+      x = sin(a),
+      z = cos(a);
+    cyl(g, 0.055, 0.107, 1.32, brass, 1.05, 0.65 * x, 0.65 * z, 6);
+    if (i % 2 === 0) {
+      const spire = mesh(
+        g,
+        geo("fin", () => new T.OctahedronGeometry(0.15)),
+        brass,
+        0.73 * x,
+        2,
+        0.73 * z,
+      );
+      spire.scale.y = 3.7;
+      spire.rotation.y = a;
+    }
+  }
   batch(g);
+  const dial = group(g, 0, 2.53, 0);
+  for (const angle of [-0.75, 0.75]) {
+    const band = mesh(
+      dial,
+      geo("hoop", () => new T.TorusGeometry(0.56, 0.028, 6, 36)),
+      brass,
+    );
+    band.rotation.x = angle;
+  }
+  mesh(
+    dial,
+    geo("spire", () => new T.OctahedronGeometry(0.24)),
+    "!#8cf9ff",
+  ).scale.y = 1.8;
+  g.userData.dial = dial;
   return g;
 }
 export async function makeWorld(canvas) {
@@ -358,7 +576,16 @@ export async function makeWorld(canvas) {
     alpha: false,
     powerPreference: "high-performance",
   });
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const rigs = await Promise.all(
+    ["02", "01", "03", "06", "10", "14"].map((id) =>
+      loader.parseAsync(
+        Uint8Array.from(atob(files["mage" + id]), (c) => c.charCodeAt(0))
+          .buffer,
+        "",
+      ),
+    ),
+  );
   async function model(name, size) {
     let { scene } = await loader.parseAsync(
       Uint8Array.from(atob(files[name]), (c) => c.charCodeAt(0)).buffer,
@@ -378,23 +605,24 @@ export async function makeWorld(canvas) {
   let atlas = new Image();
   atlas.src = "data:image/jpeg;base64," + files.astrolabe;
   await Promise.all([atlas.decode(), cliff.decode()]);
-  let [staff, tree, lantern, phoenix, shrimp, gate, seal, fern, moss] =
+  let [staff, seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
-      model("staff", 2.18),
+      model("staff", 2.48),
+      model("seal", 1.19),
       model("tree", 6),
       model("light", 1.04),
       model("phoenix", 4.5),
       model("shrimp", 1.9),
       model("gate", 5.7),
-      model("seal", 2.05),
+
       model("fern", 1.72),
       model("moss", 2.5),
     ]);
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-16, 16, 10, -10, 0.1, 160);
   scene.background = new T.Color("#122437");
-  scene.fog = new T.FogExp2("#235170", 0.009);
-  scene.add(new T.HemisphereLight(0xd4efff, 0x7872ac, 1.4));
+  scene.fog = new T.FogExp2("#235170", 0.004);
+  scene.add(new T.HemisphereLight(0xd4efff, 0x7872ac, 1.95));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   let sun = new T.DirectionalLight(0xffe1b1, 2.3);
@@ -451,15 +679,6 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     );
     scene.add(arch);
   }
-  seal.traverse((o) => {
-    if (o.isMesh)
-      o.material = new T.MeshStandardMaterial({
-        color: 0xffba55,
-        metalness: 0.34,
-        roughness: 0.4,
-      });
-  });
-
   for (let i = 0; i < 144; i++) {
     let a = (i * tau) / 144,
       x = 32.3 * sin(a),
@@ -558,13 +777,31 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     b.rotation.y = a;
     scene.add(b);
   }
-  let pillars = baked.pillars.map(([x, z], i) => portal(scene, x, z, i));
-  for (let o of pillars) {
-    let p = seal.clone();
-    p.position.y = 2.54;
-    p.rotation.y = 0.78;
-    o.add(p);
-  }
+  const granite = new T.Texture(cliff);
+  granite.colorSpace = T.SRGBColorSpace;
+  granite.needsUpdate = true;
+  const stoneMat = new T.MeshStandardMaterial({
+    map: granite,
+    bumpMap: granite,
+    bumpScale: 0.14,
+    color: 0x838fa9,
+  });
+  const brass = new T.MeshStandardMaterial({
+    color: 0xc6934b,
+    roughness: 0.34,
+    metalness: 0.45,
+  });
+  seal.traverse((o) => {
+    if (o.isMesh) o.material = brass;
+  });
+  const shrines = Array.from({ length: 4 }, () => {
+    const o = seal.clone();
+    scene.add(o);
+    return o;
+  });
+  const pillars = baked.pillars.map(([x, z]) =>
+    portal(scene, x, z, stoneMat, brass),
+  );
   for (let p of pillars)
     p.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
@@ -594,13 +831,40 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       opacity: 0.36,
       depthWrite: false,
     });
-  cyl(ghost, 0.24, 0.54, 1.4, mist, 0.85);
-  cyl(ghost, 0.75, 0.8, 0.1, mist, 1.72);
-  cyl(ghost, 0.04, 0.46, 0.9, mist, 2.18);
+  let double;
   ring(ghost, 0.85, 0.04, "!#96fff4");
   let light = new T.PointLight(0x62caff, 10, 6, 2);
   scene.add(light);
-  const rim = new T.DirectionalLight(0x93e8ff, 1.5);
+  // Drifting snow, cinders or star dust. One draw call for the whole arena.
+  const motes = new T.BufferGeometry();
+  motes.setAttribute(
+    "position",
+    new T.Float32BufferAttribute(
+      Array.from({ length: 1800 }, () => rng()),
+      3,
+    ),
+  );
+  const dust = new T.Points(
+    motes,
+    new T.ShaderMaterial({
+      uniforms: { time: { value: 0 }, realm: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `uniform float time,realm;varying float fade;void main(){
+ float u=fract(position.y+time*(realm==1.?-.18:.11));
+ vec3 p=vec3((position.x-.5)*42.+sin(time+position.z*128.)*1.4,u*6.,(position.z-.5)*42.);
+ fade=sin(3.14159*u)*.68;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ gl_PointSize=2.+4.*position.x;}`,
+      fragmentShader: `uniform float realm;varying float fade;void main(){
+ vec3 color=realm>1.5?vec3(1.,.28,.04):realm>.5?vec3(.7,.92,1.):vec3(1.,.78,.38);
+ gl_FragColor=vec4(color,fade*(1.-smoothstep(.0,.5,length(gl_PointCoord-.5))));}`,
+    }),
+  );
+  dust.frustumCulled = false;
+  scene.add(dust);
+  const rim = new T.DirectionalLight(0x93e8ff, 2.15);
   rim.position.set(4, 7, 12);
   scene.add(rim);
   let actors = [],
@@ -627,24 +891,32 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       renderer.shadowMap.enabled = !compact;
       light.visible = !compact;
 
-      actors.forEach((o) => {
-        scene.remove(o.base);
-        o.body.children[0].traverse((part) => {
-          if (part.isMesh) part.geometry.dispose();
-        });
-        o.ward.material.dispose();
-        o.base.children[1].material.dispose();
-      });
+      actors.forEach((o) => o.dispose());
       actors = match.mages.map((a) =>
-        wizard(scene, { ...a, i: a.i === m.i ? 0 : 1 }, staff),
+        wizard(
+          scene,
+          a,
+          rigs[a.baseType + (a.human || a.i % 2 ? 0 : 3)],
+          a.i === m.i,
+          staff,
+        ),
       );
+      if (double) {
+        ghost.remove(double);
+        double.traverse((o) => o.skeleton?.dispose());
+      }
+      double = clone(actors[m.i].body);
+      double.traverse((o) => {
+        if (o.isMesh) o.material = mist;
+      });
+      ghost.add(double);
       vel.set(0, 0, 0);
       focus.set(m.x, 0, m.z);
     }
     let view =
         Math.max(
-          17,
-          (Math.min(32, 25 + Math.max(0, 1.4 - W / H) * 5) * H) / W,
+          14.8,
+          (Math.min(32, 23 + Math.max(0, 1.4 - W / H) * 5) * H) / W,
         ) +
         Math.max(0, m.guard) * 0.6,
       w = (view * W) / H;
@@ -658,7 +930,13 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     });
     camera.updateProjectionMatrix();
     for (let k of ["x", "z"]) {
-      [focus[k], vel[k]] = spring(focus[k], vel[k], m[k], 0.062, dt);
+      [focus[k], vel[k]] = spring(
+        focus[k],
+        vel[k],
+        m[k] + (k === "x" ? sin(m.yaw) : cos(m.yaw)) * 1.25,
+        0.115,
+        dt,
+      );
     }
     camera.position.set(focus.x, 26, focus.z + 29);
     camera.lookAt(focus);
@@ -680,8 +958,17 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     shrimp.position.set(34 * sin(t * 0.24), -0.88, 34 * cos(t * 0.24));
     shrimp.rotation.y = t * 0.24;
     shrimp.rotation.z = 0.1 * sin(t * 4);
+    shrines.forEach((o, i) => {
+      const seal = match.seals[i];
+      o.visible = !seal.cooldown;
+      o.position.set(seal.x, 0.09 + seal.progress * 0.45, seal.z);
+      o.rotation.y = t * 0.52;
+    });
     pillars.forEach((o, i) => {
       o.visible = match.walls[i].hp > 0;
+      o.userData.dial.rotation.y = t * (1 + (i % 3) * 0.3);
+      o.userData.dial.position.y = 2.55 + 0.1 * sin(t * 2 + i);
+
       o.scale.y =
         clampWall(match.walls[i].hp) *
         (Math.abs(o.position.x - m.x) < 1.55 &&
@@ -690,40 +977,18 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
           ? 0.32
           : 1);
     });
-    for (let a of match.mages) {
-      let { base, body, tail, arm, ward, mark, spark, halo } = actors[a.i];
-      ward.material.color.set(colors[a.type]);
-      halo.rotation.y = t * 2;
-      halo.rotation.z = t * 3;
-      spark.material = geo(
-        "spark" + a.type,
-        () => new T.MeshBasicMaterial({ color: colors[a.type] }),
-      );
-      spark.scale.setScalar(0.135 + 0.03 * sin(5 * t) + 0.25 * a.cast);
-
-      base.visible = a.hp > 0;
-      base.position.set(a.x, 0, a.z);
-      body.rotation.y +=
-        Math.atan2(
-          Math.sin(a.yaw - body.rotation.y),
-          Math.cos(a.yaw - body.rotation.y),
-        ) *
-        (1 - Math.exp(-dt * 26));
-      body.rotation.z = a.stun ? 0.14 * sin(t * 40) : 0.024 * sin(t * 3 + a.i);
-      body.position.y = 0.07 + 0.065 * sin(t * (a.moving ? 10 : 3) + a.i);
-      body.rotation.x = pose(a.moving ? 0.14 : 0, -0.16, a.cast * 4);
-      tail.rotation.z = 0.26 * sin(t * 6);
-      arm.rotation.x = sampleKeys(
-        [
-          [0, [0]],
-          [0.07, [1.03]],
-          [0.21, [-0.36]],
-        ],
-        a.cast,
-      )[0];
-      ward.visible = a.guard > 0;
-      mark.scale.setScalar(1 + 0.04 * sin(t * 5));
+    for (const a of match.mages) {
+      const actor = actors[a.i];
+      if (
+        Math.abs(a.x - focus.x) > w * 0.5 + 3 ||
+        Math.abs(a.z - focus.z) > view * 0.76 + 5
+      ) {
+        actor.base.visible = false;
+        continue;
+      }
+      actor.animate(a, t, dt);
     }
+    double.rotation.y = m.yaw;
     let n = 0;
     function get(g, c, x, y, z) {
       if (!mats.has(c)) mats.set(c, new T.MeshBasicMaterial({ color: c }));
@@ -801,10 +1066,18 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
           }
       }
     for (let i = n; i < pool.length; i++) pool[i].visible = false;
+    dust.material.uniforms.time.value = t;
+    dust.material.uniforms.realm.value = match.arena;
+    dust.position.set(focus.x * 0.45, 0, focus.z * 0.45);
     renderer.render(scene, camera);
   }
   return {
     render,
+    async warm(match, compact) {
+      // Force the first shader and texture work before the room clock starts.
+      render(match, 320, 180, 0, compact);
+      await renderer.compileAsync(scene, camera);
+    },
     capture(x, y, z) {
       const cam = new T.PerspectiveCamera(60, 832 / 480, 0.1, 160);
       cam.position.set(x, y, z);

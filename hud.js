@@ -73,7 +73,7 @@ export function sigil(c, i, s) {
 export function paint(c, M, project, pad, mouse) {
   const W = c.canvas.width,
     H = c.canvas.height,
-    U = Math.min(W / 1152, H / 700),
+    U = Math.min(W / 870, H / 710),
     m = M.me,
     t = M.time,
     P = (o, y = 0) => project(o.x, y, o.z),
@@ -188,7 +188,7 @@ export function paint(c, M, project, pad, mouse) {
   }
   for (let w of M.walls)
     if (w.hp > 0) {
-      let [x, y] = P(w, 2.97);
+      let [x, y] = P(w, 2.55);
       glow(x, y, scale * 0.82, "#2587b5");
       circle(x, y, scale * 0.065, "#bcfeff");
     }
@@ -317,8 +317,20 @@ export function paint(c, M, project, pad, mouse) {
   c.globalCompositeOperation = "source-over";
   for (let a of M.mages)
     if (a.hp) {
-      let [x, y] = P(a, 3.24),
+      let [x, y] = P(a, a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
+      if (a.windup) {
+        const [cx, cy] = P(a);
+        circle(
+          cx,
+          cy,
+          scale * (1.1 + Math.max(0, a.windup - t) * 3),
+          "#ff7456",
+          3 * U,
+          0.668,
+        );
+        txt("VOLLEY", x, y - 26 * U, 15 * U, "#ffac87");
+      }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
       c.fillStyle = a !== m ? "#ff7368" : "#41ffe4";
@@ -339,7 +351,7 @@ export function paint(c, M, project, pad, mouse) {
         circle(x - w / 2 - 7 * U, y + 2 * U, 4 * U, colors[a.mark]);
       if (a !== m)
         txt(
-          a.human ? a.name : a.name.split(" ")[0],
+          a.warden || a.human ? a.name : a.name.split(" ")[0],
           x,
           y - 6 * U,
           12 * U,
@@ -392,7 +404,8 @@ export function paint(c, M, project, pad, mouse) {
     c.lineWidth = 1;
     c.strokeRect(x, y, a, b);
   }
-  panel(23, 23, 222, 69);
+  if (M.round) txt("HUNT  " + M.round + " / 3", w / 2, 87, 14, "#ffe2a3");
+  panel(23, 23, 222, 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
@@ -442,67 +455,61 @@ export function paint(c, M, project, pad, mouse) {
     .forEach((e, i) =>
       txt(e.text, 32, 125 + i * 24, 16, "#ffe6a8", "S", "left"),
     );
-  panel(w / 2 - 234, h - 98, 468, 82);
-  txt("VITALITY", w / 2 - 214, h - 68, 13, "#bff8f5", "J", "left");
-  txt(
-    Math.ceil(m.hp) + " / " + m.max,
-    w / 2 - 35,
-    h - 68,
-    14,
-    "#fff4da",
-    "J",
-    "right",
+  const col = colors[m.type],
+    cx = w / 2,
+    cy = h - 52;
+  const ribbon = c.createLinearGradient(cx - 244, 0, cx + 244, 0);
+  [0, 0.2, 0.8, 1].forEach((x, i) =>
+    ribbon.addColorStop(x, i === 0 || i === 3 ? "#03091800" : "#030918ed"),
   );
-  c.fillStyle = "#3e293d";
-  c.fillRect(w / 2 - 214, h - 54, 179, 12);
-  c.fillStyle = "#2cdfbd";
-  c.fillRect(w / 2 - 214, h - 54, (179 * m.hp) / m.max, 12);
-  ["CAST", "BLINK", "NOVA"].forEach((s, i) => {
-    let x = w / 2 + 15 + i * 83,
-      k = [m.cd, m.blink, m.nova][i];
-    txt(
-      k > 0 ? k.toFixed(1) : s,
-      x,
-      h - 63,
-      15,
-      k > 0 ? "#aab3c9" : i ? "#ffde9c" : colors[m.type],
-    );
-    txt(
-      (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
-      x,
-      h - 37,
-      12,
-      "#cddbea",
-    );
-  });
-  const col = colors[m.type];
-  panel(w / 2 - 234, h - 129, 468, 30);
-  c.fillStyle = col + "42";
-  c.fillRect(w / 2 - 233, h - 128, (466 * m.charge) / 100, 28);
-  c.fillStyle = col;
-  c.fillRect(w / 2 - 233, h - 102, (466 * m.charge) / 100, 3);
+  c.fillStyle = ribbon;
+  c.fillRect(cx - 244, h - 104, 488, 107);
+  for (const sign of [-1, 1]) {
+    line(cx, h - 103, cx + sign * 198, h - 103, 1, "#ebb97095");
+  }
+  txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, "#fff9e8");
+  for (const [y, f, color] of [
+    [h - 56, m.hp / m.max, "#48f5cb"],
+    [h - 43, m.charge / 100, col],
+  ]) {
+    c.fillStyle = "#40364a";
+    c.fillRect(cx - 180, y, 165, 7);
+    c.fillStyle = color;
+    c.fillRect(cx - 180, y, 165 * f, 7);
+  }
   txt(
     (pad ? "LT" : "R") +
       "  " +
       crowns[m.type].label.toUpperCase() +
-      "  " +
+      " " +
       (m.charge >= 100 ? "READY" : Math.floor(m.charge) + "%"),
-    w / 2 - 215,
-    h - 109,
-    13,
-    m.charge >= 100 ? "#ffe99c" : col,
-    "J",
-    "left",
+    cx - 98,
+    h - 16,
+    12,
+    col,
   );
-  txt(
-    (pad ? "RB" : "Q") + "  SWITCH",
-    w / 2 + 207,
-    h - 109,
-    13,
-    "#f4eddb",
-    "J",
-    "right",
-  );
+  ["CAST", "BLINK", "NOVA"].forEach((label, i) => {
+    const x = cx + 27 + 68 * i,
+      k = [m.cd, m.blink, m.nova][i],
+      max = [spells[m.type].cooldown, m.haste ? 2 : 3.3, 7][i],
+      ink = i ? "#ffda93" : col;
+    circle(x, cy - 7, 26, "#081120");
+    circle(x, cy - 7, 26, "#595064", 2);
+    c.beginPath();
+    c.arc(x, cy - 7, 26, -PI / 2, -PI / 2 + tau * Math.max(0, 1 - k / max));
+    c.strokeStyle = ink;
+    c.lineWidth = 2;
+    c.stroke();
+    txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
+    txt(
+      (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
+      x,
+      h - 13,
+      11,
+      "#f7f2dd",
+    );
+  });
+  txt((pad ? "RB" : "Q") + "  SWITCH", 43, 101, 11, "#e3dcce", "J", "left");
   if (outside) {
     let [x, y] = P(m);
     x /= U;
@@ -520,13 +527,13 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside)
+  if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, 90, 18, "#ffe093", "C");
   if (t < 5)
     txt(
       "Hold gold seals for a Crown   •   Switch schools to combine strikes",
       w / 2,
-      h - 149,
+      h - 121,
       17,
       "#fff8da",
       "S",

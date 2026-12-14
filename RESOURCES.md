@@ -7,7 +7,7 @@ All 41 requested entries are tracked here. A port means selected math or data wa
 | Repository and revision | Shipped scope |
 |---|---|
 | [Ability Matrix](https://github.com/jrmoyler/Ability-Matrix) cc2b508 | Six catalog records in catalog.json supply primary spell data and Crown labels and radii. Spell simulation and effects are local implementations. |
-| [Character Forge](https://github.com/jrmoyler/charcater-forge) 1da1a15 | Names and heights for all 15 sorcerers. Original procedural wizard geometry replaces full production rigs. |
+| [Character Forge](https://github.com/jrmoyler/charcater-forge) 1da1a15 | Names and heights for all 15 sorcerers. Six rigged sorcerers from the roster’s upstream Aetherion game assets (43fcba61, oaths 02, 01, 03, 06, 10 and 14) supply the playable and rival bodies. Moonfall adds joint-following hoods, crowns and animated cloaks. |
 | [Combat Dynamics](https://github.com/jrmoyler/combat-dynamics) 3e82488 | combat.js supplies swept segment collision, clamping and casting pose interpolation. |
 | [Arsenal Forge](https://github.com/jrmoyler/Aresenal-Forge) 651e380 | Crystal staff LOD2 GLB on animated casting arm. |
 | [Biome Triad](https://github.com/jrmoyler/biome-triad) 6ef756e | surface/ simulates terrain impacts. Ice affects speed and charge affects Nova. |
@@ -25,7 +25,7 @@ All 41 requested entries are tracked here. A port means selected math or data wa
 | [Kenney](https://kenney.nl/assets) | UI SFX click2.wav from Calinou/kenney-ui-audio 8c3d81b. |
 | [Aquarium](https://cda-social.github.io/aquarium/models-gallery.html) | CC0 red bee shrimp circles the shoreline. |
 | [Sakuga](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) | MIT frameAt code clocks Jolt debris. No restricted art sheets. |
-| [Sand3D](https://github.com/Sandflow-ai/sand3d) | Custom drilled gold pylon caps exported with Blender via seal.py. |
+| [Sand3D](https://github.com/Sandflow-ai/sand3d) | Custom drilled gold seal plates exported with Blender via seal.py. |
 | [ABO GLB](https://huggingface.co/datasets/codepawl/abo-glb) | Stone & Beam lantern B07JXZRQHL around the rim. |
 | [3DAssets](https://3dassets.dev/assets) | Goat willow 3793. |
 | [Polyspoon](https://polyspoon.com/) | Woodland Workshop toolkit, customized boulder recipe seed 226. |

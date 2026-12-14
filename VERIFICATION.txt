@@ -1,10 +1,8 @@
-Moonfall 2.0
-Linux x64 • Node 24 • Chromium via Playwright • software WebGL
-Clean npm ci followed by node build.js produced identical standalone and root files.
-e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  index.html
-e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  Moonfall.html
+Moonfall • Eclipse Hunt
+Node v24.24.0 on Linux x64. Playwright and Chromium with software WebGL.
+0276ee866d5131f94c59a3130c87c364047d8715c8e44c534886e9023b717984  index.html
+0276ee866d5131f94c59a3130c87c364047d8715c8e44c534886e9023b717984  Moonfall.html
 
-npm test
 0 rank 1 kills 7 seconds 36.7
 1 rank 1 kills 7 seconds 39.2
 2 rank 1 kills 5 seconds 46.3
@@ -13,18 +11,19 @@ npm test
 5 rank 16 kills 0 seconds 10.5
 49 assertions plus per-tick checks passed
 Combos in both orders, three Crowns, seals, cooldowns, pools, meteors and interpolation passed
+round 1 rank 1 kills 7 time 34.2
+round 2 rank 1 kills 5 time 38.5
+round 3 rank 1 kills 11 time 32.2
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-
-Browser tests
+16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
+Hunt victory screens, relic selection, carryover and completion passed
 Touch cast, keyboard motion and no browser exceptions passed
 Release HTML offline launch, storm selection, play, pause, resume and quit passed
 Two browsers joined, switched school, cast Crown and displayed separate results
 
-The browser result screens were checked with controlled eliminations.
-Simulations played six rounds through to placement. Input checks used virtual gamepads.
-Production capture generated 49 perspective frames and camera poses.
-No physical Deck test, Steamworks test, remote latency measurement, Docker build or model inference was run.
-
-16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
+The six quick matches and three Hunt rounds ran in simulation through placement.
+The browser checks used controlled eliminations for results and a simulated controller.
+The two-page Chromium check used Deck quality on localhost. A separate network test used 16 scripted clients.
+No physical Steam Deck, physical mobile, public hosting or WAN latency tests were performed.

@@ -15,13 +15,13 @@ try {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   });
-  async function open() {
+  async function open(path = "") {
     let p = await context.newPage();
     p.on("pageerror", (e) => {
       errors.push(e.message);
       console.log(e.message);
     });
-    await p.goto("http://127.0.0.1:" + server.address().port);
+    await p.goto("http://127.0.0.1:" + server.address().port + path);
     await p.waitForFunction(() => !document.getElementById("start").disabled);
     return p;
   }
@@ -36,9 +36,11 @@ try {
     document.querySelector("#title").textContent.startsWith("Room "),
   );
   let code = (await a.textContent("#title")).split(" ")[1];
-  let b = await open();
+  let b = await open("/?room=" + code);
+  if ((await b.textContent("#options")).includes("High"))
+    await b.click("#options");
   await b.click("#online");
-  await b.fill("#joincode", code);
+  assert.equal(await b.inputValue("#joincode"), code);
   await b.click("#again");
   await a.waitForFunction(() =>
     document.getElementById("copy").textContent.startsWith("2 of"),

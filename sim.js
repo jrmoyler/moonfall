@@ -265,6 +265,8 @@ export class Match {
         }
         m.marked = 0;
         k.combo++;
+        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 12);
+        if (k.star) k.charge = Math.min(100, k.charge + 35);
         this.event(label, k);
         this.effect(m.x, m.z, element, "reaction", 3);
       } else {
@@ -295,6 +297,7 @@ export class Match {
       this.alive--;
       if (k && k !== m) {
         k.kills++;
+        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 20);
         k.charge = Math.min(100, k.charge + 22);
         if (k.human) this.event("Vanquished " + m.name, k);
       }
@@ -505,7 +508,7 @@ export class Match {
           this.event("Echo awakened • 2s", m);
           if (!m.i) this.echo = m.echo;
         }
-        m.blink = m.human ? 3.3 : 8;
+        m.blink = m.haste ? 2 : m.human ? 3.3 : 8;
         m.guard = 0.39;
         for (let i = 0; i < 6; i++) {
           this.effect(m.x, m.z, m.type, "blink", 0.7);
@@ -527,13 +530,58 @@ export class Match {
             this.hurt(b, !m.human ? 16 : execute ? 52 : 34, m, m.type);
             if (execute && m.human) this.event("Resonance  +18", m);
           }
-        this.shots = this.shots.filter((s) => s.owner === m || dist(m, s) > 5);
+        this.shots = this.shots.filter((s) => {
+          const distance = dist(m, s);
+          if (s.owner === m || distance > 5) return true;
+          // Only a close, incoming shot can be returned. Outer shots dissipate.
+          if (
+            !m.human ||
+            distance > 2.8 ||
+            (s.x - m.x) * s.ax + (s.z - m.z) * s.az >= 0
+          )
+            return false;
+          const target = s.owner;
+          [s.ax, s.az] = unit(target.x - s.x, target.z - s.z);
+          s.owner = m;
+          s.type = m.type;
+          s.left = 20;
+          s.damage = 26;
+          s.speed = 23;
+          s.id = ++this.projectile;
+          this.event("Nova return", m);
+          return true;
+        });
       }
       if (m.echo && m.echo.until < t) {
         m.echo = null;
         if (!m.i) this.echo = null;
       }
-      if (fire && !m.cd) {
+      if (m.warden && t >= m.volleyAt && d < 15) {
+        if (!m.windup) {
+          m.windup = t + 0.95;
+          this.effect(m.x, m.z, m.type, "warning", 2);
+        }
+        if (t >= m.windup) {
+          for (let i = 0; i < 8 + 4 * m.warden; i++) {
+            const angle = (i * Math.PI * 2) / (8 + 4 * m.warden);
+            this.shots.push({
+              id: ++this.projectile,
+              x: m.x,
+              z: m.z,
+              ax: Math.sin(angle),
+              az: Math.cos(angle),
+              type: m.type,
+              owner: m,
+              left: 16,
+              speed: 10,
+              damage: 16,
+            });
+          }
+          m.windup = 0;
+          m.volleyAt = t + 7 - m.warden;
+        }
+      } else if (m.windup) m.windup = 0;
+      if (fire && !m.cd && !m.windup) {
         m.cd = spell.cooldown * (!m.human ? 1.95 + this.rng() : 1);
         m.cast = 0.21;
         this.shots.push({
@@ -548,6 +596,17 @@ export class Match {
           speed: !m.human ? 13 : 20,
           damage: (!m.human ? 14 : 18) * (1 + 0.14 * (m.level - 1)),
         });
+        if (m.split) {
+          const shot = this.shots.at(-1);
+          for (const angle of [-0.19, 0.19])
+            this.shots.push({
+              ...shot,
+              id: ++this.projectile,
+              ax: ax * Math.cos(angle) - az * Math.sin(angle),
+              az: az * Math.cos(angle) + ax * Math.sin(angle),
+              damage: shot.damage * 0.48,
+            });
+        }
         if (m.human && m.echo && a) {
           const e = m.echo,
             [u, v] = unit(a.x - e.x, a.z - e.z);
@@ -561,7 +620,7 @@ export class Match {
             owner: m,
             left: spell.range,
             speed: 18,
-            damage: 8,
+            damage: m.haste ? 16 : 8,
           });
         }
       }

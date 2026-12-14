@@ -1,3 +1,8 @@
+import { Hunt } from "./hunt.js";
+let hunt,
+  selection = 0;
+const invite = new URLSearchParams(location.search).get("room")?.toUpperCase();
+const invited = /^[A-F0-9]{6}$/.test(invite || "");
 import { MotionBuffer } from "./interpolate.js";
 let motion = new MotionBuffer();
 import { Match, spells, colors, arenas, crowns } from "./sim.js";
@@ -106,6 +111,7 @@ function disconnect() {
   old?.close();
 }
 function home() {
+  hunt = null;
   disconnect();
   trial = "";
   $("again").disabled = false;
@@ -138,7 +144,7 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
+    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
@@ -158,7 +164,7 @@ function randomDay(seed) {
   let v = Number(seed.replaceAll("-", ""));
   return () => (v = (v * 16807) % 2147483647) / 2147483647;
 }
-function start(daily = false) {
+function start(daily = false, run = null) {
   if (!view) return;
   try {
     ctx ??= new AudioContext();
@@ -167,7 +173,10 @@ function start(daily = false) {
   trial = daily ? "daily" : "";
   day = new Date().toISOString().slice(0, 10);
   let random = daily ? randomDay(day) : Math.random;
-  match = new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+  hunt = run;
+  match = hunt
+    ? hunt.enter()
+    : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
   match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   resume();
@@ -222,12 +231,40 @@ function end() {
     } catch {}
     extra = "<br>Daily score " + score + " · Best " + best;
   }
+  if (hunt) {
+    hunt.score += score;
+    let best = hunt.score;
+    try {
+      best = Math.max(best, Number(localStorage.getItem("moonfall.hunt") || 0));
+      localStorage.setItem("moonfall.hunt", best);
+    } catch {}
+    extra =
+      "<br>Hunt " +
+      hunt.round +
+      "/3 · " +
+      hunt.score +
+      " points · Best " +
+      best;
+    if (win && hunt.round < 3) {
+      selection = 0;
+      overlay(
+        "draft",
+        "Victory  ·  " + hunt.score + " points",
+        "Choose a relic",
+        "",
+        "Enter round " + (hunt.round + 1),
+      );
+      drawRelics();
+      tone(220, 880, 1.4, 0.15);
+      return;
+    }
+  }
   const wasOnline = online;
   disconnect();
   overlay(
     "end",
     "Placement  " + match.place + " / 16",
-    win ? "Last Magus" : "Fallen",
+    win ? (hunt ? "Eclipse conquered" : "Last Magus") : "Fallen",
     (win ? "You claimed the moon." : "Defeated by " + match.cause) +
       "<br><br>" +
       match.me.kills +
@@ -241,7 +278,7 @@ function end() {
       match.me.combo +
       " combos" +
       extra,
-    wasOnline ? "Return to title" : "Play again",
+    wasOnline ? "Return to title" : hunt ? "New hunt" : "Play again",
   );
   if (wasOnline) {
     mode = "finished";
@@ -249,13 +286,36 @@ function end() {
   }
   tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
 }
+function drawRelics() {
+  const list = hunt.choices;
+  selection = (selection + list.length) % list.length;
+  $("copy").innerHTML = list
+    .map(
+      (r, i) =>
+        `<button class="gift" aria-pressed="${i === selection}"><strong>${r.name}</strong>${r.text}</button>`,
+    )
+    .join("");
+  $("copy")
+    .querySelectorAll("button")
+    .forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          selection = i;
+          drawRelics();
+        }),
+    );
+}
+$("hunt").onclick = () => start(false, new Hunt(arena, school));
 $("start").onclick = () => start();
 $("daily").onclick = () => start(true);
 if (location.protocol.startsWith("http"))
   fetch("/health")
     .then((r) => r.json())
     .then((d) => {
-      if (d.moonfall === 2) $("online").hidden = false;
+      if (d.moonfall === 2) {
+        $("online").hidden = false;
+        if (invited) $("online").textContent = "Join " + invite;
+      }
     })
     .catch(() => {});
 $("online").onclick = () => {
@@ -266,11 +326,16 @@ $("online").onclick = () => {
     'Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
     "Host room",
   );
+  $("again").disabled = !view;
   $("joincode").oninput = () => {
     $("again").textContent = $("joincode").value.trim()
       ? "Join room"
       : "Host room";
   };
+  if (invited) {
+    $("joincode").value = invite;
+    $("joincode").oninput();
+  }
 };
 function fail(reason) {
   disconnect();
@@ -283,7 +348,9 @@ function fail(reason) {
   );
   $("back").hidden = true;
 }
-function connect() {
+let warmToken = 0,
+  warmed;
+async function connect() {
   const code = $("joincode").value.trim().toUpperCase();
   if (code && !/^[A-F0-9]{6}$/.test(code)) {
     $("joincode").focus();
@@ -294,6 +361,29 @@ function connect() {
     ctx ??= new AudioContext();
     ctx.resume();
   } catch {}
+  if (!view) return;
+  if (warmed !== compact) {
+    const token = ++warmToken;
+    overlay(
+      "warming",
+      "Private royale",
+      "Preparing arena",
+      "Loading spell effects and fighters before joining…",
+      "Loading",
+    );
+    $("again").disabled = true;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    if (mode !== "warming" || token !== warmToken) return;
+    try {
+      await view.warm(new Match(school, () => 0.42, arena), compact);
+      warmed = compact;
+    } catch {
+      return fail("Could not prepare graphics. Try Deck quality.");
+    }
+    if (mode !== "warming" || token !== warmToken) return;
+  }
   const sock = (ws = new WebSocket(
     (location.protocol === "https:" ? "wss://" : "ws://") +
       location.host +
@@ -332,6 +422,24 @@ function connect() {
         data.host ? "Begin match" : "Waiting for host",
       );
       $("again").disabled = !data.host;
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set("room", data.code);
+      const share = document.createElement("button");
+      share.textContent = "Copy invite link";
+      share.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(url.href);
+          share.textContent = "Invite copied";
+        } catch {
+          const input = document.createElement("input");
+          input.value = url.href;
+          input.readOnly = true;
+          input.className = "link";
+          share.replaceWith(input);
+          input.select();
+        }
+      };
+      $("copy").append(share);
     } else if (data.type === "starting") {
       overlay(
         "wait",
@@ -373,7 +481,12 @@ $("again").onclick = () => {
   if (mode === "lobby" && lobby?.host)
     return ws.send(JSON.stringify({ type: "start" }));
   if (mode === "paused" || mode === "leave") return resume();
-  if (mode === "end") return start(!!trial);
+  if (mode === "draft") {
+    hunt.gifts.push(hunt.choices[selection]);
+    return start(false, hunt);
+  }
+  if (mode === "end")
+    return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
   if (mode === "guide" || mode === "finished") home();
 };
 $("audio").onclick = () => {
@@ -399,6 +512,10 @@ onkeydown = (e) => {
     if (e.code === "Space") pending.blink = true;
     if (e.code === "KeyF") pending.fire = true;
   }
+  if (mode === "draft" && ["ArrowUp", "ArrowDown"].includes(e.code)) {
+    selection += e.code === "ArrowUp" ? -1 : 1;
+    drawRelics();
+  }
   if (e.code === "Escape")
     !["live", "paused", "leave"].includes(mode) ? home() : pause();
   if (e.code === "Enter")
@@ -410,6 +527,7 @@ onkeydown = (e) => {
   if (mode === "home") {
     if (e.code === "ArrowUp") choose(arena - 1);
     if (e.code === "ArrowDown") choose(arena + 1);
+    if (e.code === "KeyH") $("hunt").click();
     if (e.code === "KeyT") start(true);
     if (e.code === "ArrowRight") select(school + 1);
     if (e.code === "ArrowLeft") select(school - 1);
@@ -431,7 +549,14 @@ onpointermove = (e) => {
     touch = false;
     $("touch").hidden = true;
   }
-  if (finger === e.pointerId) joy = [e.clientX - ox, e.clientY - oy];
+  if (finger === e.pointerId) {
+    joy = [e.clientX - ox, e.clientY - oy];
+    const size = Math.hypot(...joy);
+    if (size < 8) joy = [0, 0];
+    const k = Math.min(1, 36 / (size || 1));
+    $("stick").style.setProperty("--x", joy[0] * k + "px");
+    $("stick").style.setProperty("--y", joy[1] * k + "px");
+  }
 };
 let pending = {},
   ox,
@@ -447,11 +572,14 @@ onpointerdown = (e) => {
     }
   } else {
     touch = true;
+    mouse = null;
     $("touch").hidden = false;
     if (e.clientX < innerWidth * 0.5 && !e.target.closest("button")) {
       ox = e.clientX;
       oy = e.clientY;
       finger = e.pointerId;
+      $("stick").style.cssText =
+        "left:" + ox + "px;top:" + oy + "px;transform:translate(-50%,-50%)";
     }
     let key = { tf: "KeyF", tn: "KeyE", tb: "Space" }[e.target.id];
     if (key) {
@@ -469,6 +597,7 @@ onpointerup = onpointercancel = (e) => {
   else if (e.pointerId === finger) {
     joy = [0, 0];
     finger = null;
+    $("stick").style.cssText = "";
   } else if (held.has(e.pointerId)) {
     keys[held.get(e.pointerId)] = false;
     held.delete(e.pointerId);
@@ -517,9 +646,14 @@ function frame(now) {
       if (hit(12)) choose(arena - 1);
       if (hit(13)) choose(arena + 1);
       if (hit(6) && !$("online").hidden) $("online").click();
+      else if (hit(7)) $("hunt").click();
       else if (hit(3)) help();
       else if (hit(2)) start(true);
       else if (hit(8)) quality(!compact);
+    }
+    if (mode === "draft" && (hit(12) || hit(13))) {
+      selection += hit(12) ? -1 : 1;
+      drawRelics();
     }
     if (mode === "room") {
       const input = $("joincode");
@@ -644,7 +778,8 @@ function frame(now) {
 makeWorld($("world"))
   .then((v) => {
     view = v;
-    $("start").disabled = false;
+    if (mode === "room") $("again").disabled = false;
+    $("start").disabled = $("hunt").disabled = false;
     $("start").textContent = "Enter the arena";
     requestAnimationFrame(frame);
   })
