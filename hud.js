@@ -73,7 +73,7 @@ export function sigil(c, i, s) {
 export function paint(c, M, project, pad, mouse) {
   const W = c.canvas.width,
     H = c.canvas.height,
-    U = Math.min(W / 1152, H / 700),
+    U = Math.min(W / (W < H ? 535 : 785), H / (H < 550 ? 520 : 710)),
     m = M.me,
     t = M.time,
     P = (o, y = 0) => project(o.x, y, o.z),
@@ -166,29 +166,9 @@ export function paint(c, M, project, pad, mouse) {
     let [x, y] = P(h);
     circle(x, y, scale * 3 * (1 - h.left / 1.75), "#ff491ccc", 3 * U, 0.668);
   }
-  for (let f of M.fields) {
-    let col = colors[f.type],
-      r = f.radius * scale,
-      [x, y] = P(f);
-    rune(f, r, col, t * 0.62, Math.min(1, f.left * 3));
-    circle(x, y, (r * (f.age % 0.6)) / 0.6, col + "a1", 2.3 * U, 0.668);
-    if (f.type === 2)
-      for (let i = 0; i < 3; i++) {
-        let a = t * 1.8 + (i * tau) / 3,
-          u = x + sin(a) * r * 0.83,
-          v = y + cos(a) * r * 0.56;
-        for (let j = 0; j < 7; j++) {
-          let nx = u + sin(j * 34 + t * 50) * 11 * U,
-            ny = v - 12 * U;
-          line(u, v, nx, ny, 2 * U, col);
-          u = nx;
-          v = ny;
-        }
-      }
-  }
   for (let w of M.walls)
     if (w.hp > 0) {
-      let [x, y] = P(w, 2.97);
+      let [x, y] = P(w, 2.55);
       glow(x, y, scale * 0.82, "#2587b5");
       circle(x, y, scale * 0.065, "#bcfeff");
     }
@@ -229,51 +209,13 @@ export function paint(c, M, project, pad, mouse) {
   }
   for (let s of M.shots) {
     let [x, y] = P(s, 1.12),
-      col = colors[s.type];
-    let [X, Y] = project(s.x - s.ax * 1.8, 1.12, s.z - s.az * 1.8);
-    for (let k = 0; k < 4; k++) {
-      let off = (k - 2) * 3;
-      if (s.type === 2) {
-        let u = X,
-          v = Y;
-        for (let i = 1; i <= 7; i++) {
-          let a = X + ((x - X) * i) / 7 + sin(i * 3.4 + t * 46) * 5,
-            b = Y + ((y - Y) * i) / 7 + cos(i * 5 + t * 42) * 5;
-          line(u, v, a, b, 1.2 * U, col);
-          u = a;
-          v = b;
-        }
-        break;
-      }
-      if (s.type === 0) {
-        line(X, Y, x, y, 3 * U, col);
-        for (let h of [-1, 1])
-          line(
-            x,
-            y,
-            x + (X - x) * 0.36 + h * (Y - y) * 0.12,
-            y + (Y - y) * 0.36 - h * (X - x) * 0.12,
-            2 * U,
-            col,
-          );
-        break;
-      }
-      line(X, Y, x + off, y - off, 2 * U, col + "9b");
-    }
-    glow(x, y, scale * 0.8, col);
-    circle(x, y, scale * 0.15, "white");
-    for (let j = 1; j < 10; j++)
-      circle(
-        x + ((X - x) * j) / 10 + sin(j * 7 + t * 13) * 6,
-        y + ((Y - y) * j) / 10 + cos(t * 20 + j) * 5,
-        1.4 * U,
-        col,
-      );
+      col = s.tint || colors[s.type];
+    glow(x, y, scale * 0.48, col);
   }
   for (let e of M.fx) {
     let p = e.age / e.life,
       [x, y] = P(e, e.kind === "ground" || e.kind === "nova" ? 0.05 : 1),
-      col = colors[e.type],
+      col = e.tint || colors[e.type],
       r = scale * e.size * out(p);
     c.globalAlpha = 1 - p;
     if (e.kind === "number") continue;
@@ -299,7 +241,12 @@ export function paint(c, M, project, pad, mouse) {
       circle(x, y, r, col, 4 * U, 0.668);
       circle(x, y, r * 0.88, col, 2 * U, 0.668);
     }
-    glow(x, y, Math.max(0.1, scale * 1.6), col);
+    // The trail and contact already live in the WebGL pass. Leave the
+    // receiver readable under simultaneous hits and elemental reactions.
+    if (e.kind === "impact" || e.kind === "reaction") {
+      c.globalAlpha *= 0.46;
+      glow(x, y, scale * 0.78, col);
+    } else glow(x, y, Math.max(0.1, scale * 1.25), col);
     for (let j = 0; j < 16; j++) {
       let a = j * 2.4,
         h = r * (0.8 + sin(j * 28) * 0.3);
@@ -317,8 +264,20 @@ export function paint(c, M, project, pad, mouse) {
   c.globalCompositeOperation = "source-over";
   for (let a of M.mages)
     if (a.hp) {
-      let [x, y] = P(a, 3.24),
+      let [x, y] = P(a, a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
+      if (a.windup) {
+        const [cx, cy] = P(a);
+        circle(
+          cx,
+          cy,
+          scale * (1.1 + Math.max(0, a.windup - t) * 3),
+          "#ff7456",
+          3 * U,
+          0.668,
+        );
+        txt("VOLLEY", x, y - 26 * U, 15 * U, "#ffac87");
+      }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
       c.fillStyle = a !== m ? "#ff7368" : "#41ffe4";
@@ -339,7 +298,7 @@ export function paint(c, M, project, pad, mouse) {
         circle(x - w / 2 - 7 * U, y + 2 * U, 4 * U, colors[a.mark]);
       if (a !== m)
         txt(
-          a.human ? a.name : a.name.split(" ")[0],
+          a.warden || a.human ? a.name : a.name.split(" ")[0],
           x,
           y - 6 * U,
           12 * U,
@@ -375,24 +334,44 @@ export function paint(c, M, project, pad, mouse) {
     H * 0.18,
     W / 2,
     H / 2,
-    W * 0.65,
+    Math.hypot(W, H) * 0.57,
   );
   g.addColorStop(0, "#02051200");
-  g.addColorStop(1, outside || m.hit ? "#fe1749df" : "#020412b5");
+  g.addColorStop(1, outside || m.hit ? "#fe1749df" : "#02041270");
   c.fillStyle = g;
   c.fillRect(0, 0, W, H);
   c.save();
   c.scale(U, U);
   let w = W / U,
     h = H / U;
+  const portrait = W < H;
+  const tactile = !pad && !document.getElementById("touch").hidden;
+  // Chisel the corners and illuminate only the top rim to keep the field visible.
   function panel(x, y, a, b) {
-    c.fillStyle = "#050e1fdc";
-    c.fillRect(x, y, a, b);
-    c.strokeStyle = "#e2bf765f";
+    const glass = c.createLinearGradient(x, y, x, y + b);
+    glass.addColorStop(0, "#142234ed");
+    glass.addColorStop(1, "#010919c9");
+    c.beginPath();
+    c.moveTo(x + 8, y);
+    c.lineTo(x + a - 8, y);
+    c.lineTo(x + a, y + 8);
+    c.lineTo(x + a, y + b - 8);
+    c.lineTo(x + a - 8, y + b);
+    c.lineTo(x + 8, y + b);
+    c.lineTo(x, y + b - 8);
+    c.lineTo(x, y + 8);
+    c.closePath();
+    c.fillStyle = glass;
+    c.fill();
+    c.strokeStyle = "#e2bf7666";
     c.lineWidth = 1;
-    c.strokeRect(x, y, a, b);
+    c.stroke();
+    line(x + 12, y, x + a - 12, y, 1, "#ffe4a3ad");
   }
-  panel(23, 23, 222, 69);
+  const clock = portrait ? 162 : 0;
+  if (M.round)
+    txt("HUNT  " + M.round + " / 3", w / 2, clock + 87, 14, "#ffe2a3");
+  panel(23, 23, 222, 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
@@ -404,7 +383,7 @@ export function paint(c, M, project, pad, mouse) {
     "J",
     "left",
   );
-  panel(w / 2 - 112, 22, 224, 42);
+  panel(w / 2 - 112, clock + 22, 224, 42);
   txt(
     outside
       ? "RETURN TO THE RING"
@@ -412,7 +391,7 @@ export function paint(c, M, project, pad, mouse) {
         ? "ECLIPSE IN  0:0" + Math.ceil(9 - t)
         : "ECLIPSE   " + Math.ceil(M.radius) + " m",
     w / 2,
-    49,
+    clock + 49,
     16,
     outside ? "#ff6d79" : "#f8df9a",
   );
@@ -420,6 +399,20 @@ export function paint(c, M, project, pad, mouse) {
     Y = 93;
   circle(X, Y, 70, "#07162ae5");
   circle(X, Y, 70, "#dec48c", 1);
+  circle(X, Y, 74, "#dec48c85", 1);
+  for (let j = 0; j < 32; j++) {
+    const a = (j * tau) / 32,
+      r = j % 4 === 0 ? 63 : 67;
+    line(
+      X + r * cos(a),
+      Y + r * sin(a),
+      X + 70 * cos(a),
+      Y + 70 * sin(a),
+      1,
+      "#edd09b99",
+    );
+  }
+  for (const r of [22, 44]) circle(X, Y, r, "#7dbfcd35", 1);
   circle(X, Y, M.radius * 2, "#ff769a", 1.5);
   for (let a of M.seals)
     if (!a.cooldown) txt("✦", X + a.x * 2, Y + a.z * 2 + 4, 12, "#ffd97d");
@@ -437,71 +430,109 @@ export function paint(c, M, project, pad, mouse) {
               : "#ffc15e"
             : "#ff7066",
       );
-  M.events
-    .filter((e) => t - e.t < 3.5)
-    .forEach((e, i) =>
-      txt(e.text, 32, 125 + i * 24, 16, "#ffe6a8", "S", "left"),
+  const newest = M.events.find((e) => t - e.t < 2.5);
+  if (newest) {
+    const width = Math.min(
+      w - 40,
+      Math.max(140, newest.text.length * 8.8 + 24),
     );
-  panel(w / 2 - 234, h - 98, 468, 82);
-  txt("VITALITY", w / 2 - 214, h - 68, 13, "#bff8f5", "J", "left");
-  txt(
-    Math.ceil(m.hp) + " / " + m.max,
-    w / 2 - 35,
-    h - 68,
-    14,
-    "#fff4da",
-    "J",
-    "right",
+    const eventY = m.rune && (m.echo || m.rune.shape==="rain") ? clock + 102 : h - 185;
+    panel(w / 2 - width / 2, eventY, width, 26);
+    txt(newest.text, w / 2, eventY+18, 14, "#ffe6a8", "S");
+  }
+  if (m.rune)
+    txt(
+      "RUNE " + (m.remaining ?? m.rune.period),
+      226,
+      101,
+      11,
+      m.rune.tint,
+      "J",
+      "right",
+    );
+  const col = colors[m.type],
+    cx = w / 2,
+    cy = h - 52;
+  const ribbon = c.createLinearGradient(cx - 244, 0, cx + 244, 0);
+  [0, 0.2, 0.8, 1].forEach((x, i) =>
+    ribbon.addColorStop(x, i === 0 || i === 3 ? "#03091800" : "#030918ed"),
   );
-  c.fillStyle = "#3e293d";
-  c.fillRect(w / 2 - 214, h - 54, 179, 12);
-  c.fillStyle = "#2cdfbd";
-  c.fillRect(w / 2 - 214, h - 54, (179 * m.hp) / m.max, 12);
-  ["CAST", "BLINK", "NOVA"].forEach((s, i) => {
-    let x = w / 2 + 15 + i * 83,
-      k = [m.cd, m.blink, m.nova][i];
-    txt(
-      k > 0 ? k.toFixed(1) : s,
-      x,
-      h - 63,
-      15,
-      k > 0 ? "#aab3c9" : i ? "#ffde9c" : colors[m.type],
-    );
-    txt(
-      (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
-      x,
-      h - 37,
-      12,
-      "#cddbea",
-    );
-  });
-  const col = colors[m.type];
-  panel(w / 2 - 234, h - 129, 468, 30);
-  c.fillStyle = col + "42";
-  c.fillRect(w / 2 - 233, h - 128, (466 * m.charge) / 100, 28);
-  c.fillStyle = col;
-  c.fillRect(w / 2 - 233, h - 102, (466 * m.charge) / 100, 3);
+  c.fillStyle = ribbon;
+  c.fillRect(cx - 244, h - 104, 488, 107);
+  for (const sign of [-1, 1]) {
+    line(cx, h - 103, cx + sign * 198, h - 103, 1, "#ebb97095");
+  }
+  txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, "#fff9e8");
+  for (const [y, f, color] of [
+    [h - 56, m.hp / m.max, "#48f5cb"],
+    [h - 43, m.charge / 100, col],
+  ]) {
+    c.fillStyle = "#40364a";
+    c.fillRect(cx - 180, y, 165, 7);
+    c.fillStyle = color;
+    c.fillRect(cx - 180, y, 165 * f, 7);
+    line(cx - 180, y, cx - 180 + 165 * f, y, 1, "#ffffffb0");
+    for (let j = 1; j < 4; j++)
+      line(
+        cx - 180 + (165 * j) / 4,
+        y,
+        cx - 180 + (165 * j) / 4,
+        y + 7,
+        2,
+        "#02081f88",
+      );
+  }
   txt(
-    (pad ? "LT" : "R") +
+    (tactile ? "" : pad ? "LT" : "R") +
       "  " +
       crowns[m.type].label.toUpperCase() +
-      "  " +
+      " " +
       (m.charge >= 100 ? "READY" : Math.floor(m.charge) + "%"),
-    w / 2 - 215,
-    h - 109,
-    13,
-    m.charge >= 100 ? "#ffe99c" : col,
+    cx - 98,
+    h - 16,
+    12,
+    col,
+  );
+  ["CAST", "BLINK", "NOVA"].forEach((label, i) => {
+    const x = cx + 27 + 68 * i,
+      k = [m.cd, m.blink, m.nova][i],
+      max = [spells[m.type].cooldown, m.haste ? 2 : 3.3, 7][i],
+      ink = i ? "#ffda93" : col;
+    if (k <= 0) {
+      const light = c.createRadialGradient(x, cy - 7, 14, x, cy - 7, 34);
+      light.addColorStop(0, ink + "66");
+      light.addColorStop(1, ink + "00");
+      circle(x, cy - 7, 34, light);
+    }
+    circle(x, cy - 7, 26, "#081120");
+    circle(x, cy - 7, 22, ink + "40", 1);
+    circle(x, cy - 7, 26, "#595064", 2);
+    c.beginPath();
+    c.arc(x, cy - 7, 26, -PI / 2, -PI / 2 + tau * Math.max(0, 1 - k / max));
+    c.strokeStyle = ink;
+    c.lineWidth = 2;
+    c.stroke();
+    txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
+    txt(
+      tactile
+        ? k > 0
+          ? label
+          : ""
+        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
+      x,
+      h - 13,
+      11,
+      "#f7f2dd",
+    );
+  });
+  txt(
+    tactile ? "SWITCH" : (pad ? "RB" : "Q") + "  SWITCH",
+    43,
+    101,
+    11,
+    "#e3dcce",
     "J",
     "left",
-  );
-  txt(
-    (pad ? "RB" : "Q") + "  SWITCH",
-    w / 2 + 207,
-    h - 109,
-    13,
-    "#f4eddb",
-    "J",
-    "right",
   );
   if (outside) {
     let [x, y] = P(m);
@@ -520,13 +551,15 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside)
-    txt("FINAL DUEL", w / 2, 90, 18, "#ffe093", "C");
-  if (t < 5)
+  if (M.alive === 2 && !outside && !M.round)
+    txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
+  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
     txt(
-      "Hold gold seals for a Crown   •   Switch schools to combine strikes",
+      portrait
+        ? "Hold seals for a Crown  •  Switch to combine"
+        : "Hold gold seals for a Crown   •   Switch schools to combine strikes",
       w / 2,
-      h - 149,
+      h - 121,
       17,
       "#fff8da",
       "S",

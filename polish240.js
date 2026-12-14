@@ -1,0 +1,76 @@
+// The rim stays circular for gameplay. Gestures inside it describe the cast.
+// Three-part rain casts keep their brightest strokes toward the center.
+export const fields = {
+  "frost/hygroscopic-bloom":
+    "wire(r-.42-.22*cos(a*6.+t*.4),.042)+wire(r-.17,.024)+wire(fold(a+t*.0667,6.)*r,.017)*step(r,.56)",
+  "fire/ignition-front":
+    "wire(p.y-.11-.16*sin(p.x*12.+t*6.)-.34*x,.07)*step(x,.58)+wire(p.y+.29+.3*x,.045)*step(x,.48)",
+  "matrix-expansion/inertia-verdict":
+    "wire(p.y-.34-p.x*.16*u,.036)*step(x,.64)+wire(abs(p.y+.1)+abs(x-.44)-.19,.04)+wire(x,.03)*step(y,.56)",
+  "vfx-shots-2/ink":
+    "wire(fold(a+.35*sin(r*8.+t*3.),8.)*r,.032)*step(.23,r)+wire(r-.27,.045)+wire(length(vec2(x-.105,p.y))-.042,.028)",
+  "matrix-atelier/inversionrain":
+    "wire(fract(1.52*p.y-t-.24*grain(vec2(floor(x*6.),2.)))-.5,.098)*step(.62,fract(6.*x))+wire(p.y-.36+x,.03)*step(x,.5)",
+  "matrix-new/ionstorm":
+    "wire(x-.103-.114*grain(vec2(p.y*11.,floor(t*10.))),.046)+wire(length(vec2(p.x,p.y*3.))-.58,.051)",
+  "matrix-atelier/jacobslift":
+    "wire(x-.31+.14*p.y,.034)+wire(fract(3.3*p.y-t*.8)-.5,.082)*step(x,.31-.14*p.y)",
+  "matrix-atelier/kilnshutters":
+    "wire(fold(a+.84*r-.36*t,5.)*r,.04)*step(.22,r)+wire(r-.23-.05*u,.047)",
+  "mechanics/worldshape/kinetic-landscape":
+    "wire(fract(2.7*p.y+.55*sin(6.*p.x+2.*t))-.5,.049)*step(y,.58)+wire(length(p-vec2(.44,.47))-.16,.029)",
+  "matrix-atelier/ladleofstars":
+    "wire(length(p+vec2(.25,.2))-.32,.038)+wire(p.y-p.x-.04,.041)*step(.02,p.x)+wire(length(sectorSeal(r,a+.31*t,7.)-vec2(.67,0.))-.056,.04)",
+  "matrix-atelier/lanterncrossing":
+    "wire(abs(x-.39)+.63*y-.259,.032)+wire(y-.51,.029)*step(abs(x-.39),.14)+wire(x-.39,.022)*step(.49,y)",
+  "codex/maelstrom":
+    "wire(fold(a+3.4*r+1.85*t,3.)*r,.042)*step(.16,r)+wire(r-.16,.027)",
+  "linear-ext/magic":
+    "wire(p.y-.55+1.1*x,.045)*step(x,.44)+wire(x-.18,.042)*step(p.y,.08)*step(-.51,p.y)+wire(r-.7,.018)",
+  "matrix-expansion/martyrs-accord":
+    "wire(length(vec2(x-.247,p.y))-.4,.04)+wire(abs(p.y-.39)+x-.226,.025)",
+  "matrix-atelier/masscalipers":
+    "wire(x-.32+.44*p.y,.04)*step(-.52,p.y)*step(p.y,.51)+wire(length(p-vec2(0.,.53))-.126,.039)+wire(y-.17,.024)*step(x,.32)",
+  "vfx-shots/mercury":
+    "wire(length(sectorSeal(r,a+.28*sin(3.*t),3.)-vec2(.59,0.))-.138,.042)+wire(fold(a+.28*sin(3.*t)+.36*sin(7.*r),3.)*r,.04)*step(r,.48)",
+  "matrix-atelier/meridian-divider":
+    "wire(length(vec2(p.x*2.2,p.y))-.68,.036)+wire(y,.03)+wire(x,.024)*step(y,.65)",
+  "catalyst:cosmic:meteor-script":
+    "wire(r-.31-.14*cos(4.*a+2.*t),.05)+wire(p.y-p.x,.031)*step(.12,p.x)*step(x,.45)",
+  "collective/swarm":
+    "wire(length(sectorSeal(r,a+t*.6,5.)-vec2(.535,0.))-.115,.045)+wire(fold(a+t*.6+2.7*(.535-r),5.)*r,.028)*step(.18,r)*step(r,.5)",
+};
+
+// Lower line weight and density for simultaneous volleys.
+export const bolts = {
+  "mechanics/convergence/harmonic-amplification":
+    ".55*wire(h-.73*a+.22,.051)*step(a,.57)+.48*wire(h-.73*a-.28,.038)*step(a,.38)",
+  "blood/hemophage":
+    "wire(length(vec2(a-.346,h*.66))-.244,.045)+wire(a-.33+.39*h,.044)*step(.09,h)*step(h,.78)",
+  "catalyst:frost:hoar-ladder":
+    ".55*ribbon(d,.057,.37,a)+.45*wire(a-.36,.032)*step(abs(h),.89)",
+  "void/hollow-conversion":
+    "wire(r-.54,.067)+wire(h-.64*x,.043)*step(.42,r)+wire(h+.64*x,.027)*step(.45,r)",
+  "codex/hollowvolley":
+    "wire(max(a,abs(h)*.73)-.48,.061)+wire(a-.23,.038)*step(h,-.4)",
+  "mechanics/convergence/hydrodynamic-synthesis":
+    "wire(a-.48-.15*sin(12.*u+3.*t),.054)+.86*disc(vec2(a-.49,h-.43),.17)",
+  "mechanics/weave/jetstream-loom":
+    ".69*wire(x-.4*w,.046)+.51*wire(x+.49*w,.021)*step(.36,u)",
+  "mechanics/weave/kinetic-truss":
+    ".66*wire(a-.56*abs(d)*2.,.043)+.42*wire(a-.53,.032)*step(abs(h),.63)",
+  "mechanics/weave/lagrangian-architecture":
+    "wire(max(a*.93+.36*abs(h),abs(h))-.58,.032)+wire(a-.6*abs(h),.027)*step(abs(h),.57)",
+  "light/lens-focus":
+    "wire(abs(h)-.74*a*a-.13,.047)*step(a,.69)+wire(a+.64*h-.47,.045)*step(.14,h)",
+  "matrix-expansion/lithic-momentum":
+    "wire(max(abs(x+.34*h),abs(h))-.5,.069)+disc(vec2(x+.22,h+.81),.18)+disc(vec2(x-.4,h+.6),.13)",
+  "codex/loess":
+    "wire(a-.62+.13*grain(vec2(h*5.,t*2.)),.06)+.76*ribbon(h-.53+.61*x,.06,.62,a)",
+  "codex/magnetar":
+    "wire(length(vec2(x,h*2.42))-.69,.047)+wire(x+.35*h,.052)+disc(vec2(x,h),.22)+disc(vec2(a-.62,h-.5),.18)",
+  "foundry/marrow-meter":
+    "wire(a-.47,.042)*step(abs(h),.87)+ribbon(d,.078,.46,a)*step(-.11,x)+disc(vec2(-.34,h-.54),.21)",
+  "codex/masslance":
+    "wire(a+.32*h-.211,.048)*step(-.86,h)*step(h,.65)+ribbon(h+.78,.049,.66,a)+wire(x,.033)*step(.05,h)",
+};

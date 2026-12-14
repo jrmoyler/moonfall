@@ -2,11 +2,46 @@
 
 A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
-![Moonfall title screen](docs/title.jpg)
+![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
+
+[Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
+
+## Grimoire
+
+![Fifteen sorcerers in the three school outfits](docs/roster.webp)
+
+Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
+
+Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
+
+On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
+
+The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
+
+### Warden studies
+
+These staged close-ups use the game renderer with a perspective camera. The normal camera and HUD are shown above.
+
+| Ashkeeper | Nightweaver | Eclipse Regent |
+|---|---|---|
+| ![Drake](docs/warden1.jpg) | ![Spider](docs/warden2.jpg) | ![Wraith](docs/warden3.jpg) |
+
+## Eclipse Hunt
+
+Choose **Eclipse Hunt** on the title screen to take your mage through all three arenas, beginning with the selected one. Each round has 15 opponents including a Warden. Watch for the contracting orange ring, then dodge the radial volley or use Nova to return incoming bolts. The last survivor advances. A loss ends the run. Your best total stays on this browser when local storage is available.
+
+After each of the first two wins, select a relic and confirm the next round. Both choices stay active in the final fight. Rivals start fresh each round.
+
+| Relic | Effect |
+|---|---|
+| Mirror choir | Two side bolts at 48% damage |
+| Blood moon | Restore 12 health on a combo and 20 on a kill |
+| Afterimage | Two-second Blink cooldown and double echo damage |
+| Star eater | Start with a full Crown and earn 35 charge per combo |
 
 ## Play
 
-**Solo and daily trials** — [Download Moonfall.html](https://github.com/jrmoyler/moonfall/raw/refs/heads/main/Moonfall.html) and open the downloaded file in a WebGL 2 browser. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
 
 **Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
 
@@ -15,11 +50,11 @@ npm ci --omit=dev
 npm start
 ```
 
-Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave the code blank to host. Friends open the same server using the host's reachable address, then enter the six-character code. The host starts the match and AI fills empty slots. For remote browser gamepad access, use HTTPS with WebSocket upgrades enabled at /arena. Static hosting or opening the file directly supports offline modes only.
+Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave the code blank to host. Use **Copy invite link** on a reachable server. Friends open the link, select a school and confirm the prefilled code. A localhost link works only on the host machine. The host starts the match and AI fills empty slots. For remote browser gamepad access, use HTTPS with WebSocket upgrades enabled at /arena. Static hosting or opening the file directly supports offline modes only.
 
 A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
 
-![A multiplayer match in Caldera](docs/caldera.jpg)
+![Storm mage in Mooncourt](docs/storm.jpg)
 
 ## Combat
 
@@ -31,7 +66,7 @@ Hold fire for repeated casts. Each primary hit marks an opponent for three secon
 | Frost + Storm | Conductive ice | Brief stun and 6 extra damage |
 | Ember + Storm | Plasma flare | 8 extra damage and a blast that hits nearby rivals |
 
-Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away, clears incoming shots and grants a brief shield. It deals extra damage against burning, slowed or electrically charged-ground targets.
+Blink leaves a double for 2.1 seconds. It echoes your primary casts at reduced strength. Nova pushes opponents away and grants a brief shield. Within five metres it clears hostile bolts. Incoming bolts within 2.8 metres are sent back toward the original caster for 26 damage in your current school. It deals extra damage against burning, slowed or electrically charged-ground targets.
 
 Gold shards increase damage up to rank five. Green shards restore 34 health. Deal damage or hold a gold seal uncontested for 1.25 seconds to fill your Crown meter. Your current school determines which three-second field you unleash.
 
@@ -55,6 +90,8 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Choose school | Left / right | LB / RB or D-pad left / right |
 | Choose arena | Up / down | D-pad up / down |
 | Play / confirm | Enter | A |
+| Eclipse Hunt | H | RT on title |
+| Choose relic | Up/down then Enter | D-pad up/down then A |
 | Daily trial | T | X on title |
 | Private room on server | P | LT on title |
 | Guide | How to play | Y on title |
@@ -80,13 +117,17 @@ npm test
 npm run browser
 ```
 
-The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. The latter is portable. The former is the entry point for a static server or the included Node server. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
+The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. Both pages use local model scripts. The build also writes a portable Moonfall-Eclipse.html with all scripts inline. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
 
 The server owns the 60 Hz simulation, combat outcomes and placement. Clients send controls. The server broadcasts state at 20 Hz and the renderer interpolates player and spell positions. Rooms are held in memory on one server. There is no account system, global matchmaking, persistence across restarts or reconnect guarantee. Private codes are intended for friend groups. Public deployment still needs infrastructure, traffic testing and operational monitoring.
 
 See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [credits](NOTICE). The game does not require neural models. The production experiments include inputs for ten external model projects. None has been run through model inference. Two Three.js asset catalogs remain reference-only. Steamworks integration and Steam Deck certification have not been completed.
 
 ## Optional production rebuilds
+
+Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the 15 sorcerers and three Wardens using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs use Meshopt and WebP. Each sorcerer has nine clips and each Warden has seven. The game embeds the models and decoder for offline use.
+
+After packing fresh models, run `node tailor.mjs assets assets` once. The committed models already include this step. Run `blender -b -t 4 --python forge.py` and `blender -b -t 4 --python forge-armor.py` to regenerate school headgear and armor. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
 
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 

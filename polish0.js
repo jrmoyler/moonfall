@@ -1,0 +1,84 @@
+// Ember, stone and clockwork studies. All coordinates use the simulated
+// radius, or the tip and wake coordinates in bolt-designs.js.
+export const fields = {
+  "gravity/accretion-merge":
+    "wire(length(p-vec2(.33,.15*u))-.38,.032)+wire(length(p+vec2(.33,.15*u))-.38,.032)+wire(r-.2,.028)",
+  "collective/aegis":
+    "wire(max(x*.84+y*.4,y)-.57-.025*u,.029)+wire(x+y-.42,.021)",
+  "atlas/reversal":
+    "wire(abs(y-.32)-.38*x,.029)*step(x,.55)+wire(x-.68,.02)*step(y,.28)",
+  "catalyst:illusion:afterimage-loom":
+    "wire(x-.38-.17*cos(p.y*7.+3.*t),.042)+wire(y-.43-.14*cos(p.x*7.-3.*t),.024)",
+  "linear-extended/growth":
+    "wire(x-.31*sin(5.*p.y+t*.4),.026)+wire(x-.51*sin(4.*p.y+t*.4),.017)+wire(x,.026)*step(y,.66)",
+  "casting/wolf":
+    "wire(abs(x-.38)-.19*(p.y+.62),.035)*step(p.y,.44)*step(-.62,p.y)+wire(p.y-.46,.033)*step(x,.62)",
+  "mechanics/stance/astral-imperator":
+    "wire(r-.59-.15*cos(7.*a-1.4*t),.034)+wire(fold(a-.2*t,7.)*r,.014)*step(.31,r)*step(r,.74)",
+  "vfx-shots/banshee":
+    "wire(y-.29-.16*cos(17.*p.x+t*3.),.023)+wire(y-.55-.08*cos(17.*p.x+t*3.),.013)",
+  "codex/basalt":
+    "wire(max(y+.18*floor(3.6*x),x)-.63,.034)+wire(x-.19,.023)*step(y,.62)+wire(x-.51,.019)*step(y,.4)",
+  "matrix-atelier/beryl-escapement":
+    "wire(r-.6-.072*sign(cos(10.*a+2.*t)),.033)+wire(max(x,y)-.3,.026)",
+  "matrix-atelier/bitter-capsule":
+    "wire(length(vec2(max(0.,x-.32),p.y))-.34,.035)+wire(x-.06,.022)*step(y,.34)",
+  "matrix-atelier/blank-monument":
+    "wire(x+.16*p.y-.33,.037)*step(y,.54)+wire(y-.54,.024)*step(x,.42)+wire(p.y+.65,.031)*step(x,.56)",
+  "matrix-atelier/borrowed-faces":
+    "wire(length(vec2(x-.33,p.y-.15))-.18,.034)+wire(p.y+.46-.77*x*x,.03)*step(x,.51)",
+  "codex/briar":
+    "wire(length(vec2(x+.18,p.y-.26))-.78,.03)*step(.26,p.y)+wire(x-.6,.035)*step(p.y,.26)+wire(r-.34-.07*cos(a*6.+t),.025)",
+  "matrix-atelier/brinicles":
+    "wire(length(vec2(x,y)-vec2(.38,0.))-.21,.026)+wire(y-.41-.12*cos(11.*p.x-t*4.),.028)",
+  "matrix-atelier/casting-bones":
+    "wire(x-y,.034)*step(max(x,y),.42)+wire(length(abs(p)-vec2(.44))-.134,.026)",
+  "linear-extended/acid":
+    "wire(length(sectorSeal(r,a+t*.35,5.)-vec2(.54,0.))-.17-.03*u,.03)+wire(r-.29,.028)",
+  "mechanics/worldshape/celestial-fracture":
+    "wire(x-.22-.23*abs(sin(8.*p.y+1.4*t)),.034)+wire(y-.55,.02)*step(x,.4)",
+  "matrix-atelier/cellardoor":
+    "wire(max(x-.52,y-.5),.035)+wire(x-.073,.017)*step(y,.5)+wire(length(vec2(x-.23,p.y))-.071,.024)",
+  "codex/censers":
+    "wire(length(sectorSeal(r,a+.33*t,4.)-vec2(.53,0.))-.18,.033)+wire(x+y-.53,.02)",
+  "casting/chains":
+    "wire(length(vec2(x-.3,p.y*1.34))-.39,.039)+wire(abs(y-.47)-.11,.021)*step(x,.26)",
+  "foundry/choir-of-ledges":
+    "wire(max(x,y+.28*x)-.56,.036)+wire(y-.15,.023)*step(x,.53)",
+  "vfx-shots/chrono":
+    "wire(fold(a+t*.53,4.),.051)*step(.32,r)+wire(r-.61+.22*fold(a+.53*t,4.),.03)+wire(x-p.y*.5-.27,.022)*step(y,.46)",
+  "codex/clotarmor":
+    "wire(r*cos(fold(a-.3*t,6.))-.64,.035)+wire(abs(y-.31)-.43*x,.022)*step(x,.46)",
+};
+export const bolts = {
+  "mechanics/convergence/absolute-crystallization":
+    "wire(a+.43*abs(h)-.51,.024)+ribbon(h-.22,.022,.49,a)",
+  "matrix-new/aetherblade":
+    "wire(x-.68*sin(u*7.+.23*w),.061)+.72*wire(x-.39*sin(u*7.+.23*w),.035)",
+  "foundry/apsis-needle":
+    "wire(length(vec2(x,h*.59))-.55,.05)+wire(x,.042)+disc(vec2(x,h-.57),.2)",
+  "atlas/relay": "wire(x-.34*sign(w),.041)+ribbon(abs(h)-.51,.034,.61,a)",
+  "mechanics/convergence/atmospheric-ascension":
+    "wire(x-.5*cos(5.7*u+1.3*t),.039)+.43*wire(x-.28*cos(5.7*u+1.3*t),.025)",
+  "earth/ballast-roll":
+    "wire(r-.62,.068)+wire(max(abs(h),a)-.28,.041)+ribbon(x-.34*w,.04,.71,r)",
+  "foundry/blue-caliper":
+    "wire(a-.61,.029)*step(h,.43)+ribbon(h-.43,.04,.59,a)+wire(a-.19,.02)*step(.25,h)",
+  "catalyst:tech:bus-coupler":
+    "wire(max(a-.54,abs(h)-.31),.035)+wire(a-.33,.027)*step(.31,abs(h))",
+  "catalyst:water:capillary-stitch":
+    "wire(x-.5*w,.035)+ribbon(d-.45*x,.025,.55,a)",
+  "matrix-atelier/caustic-hammer":
+    "wire(max(a-.7,abs(h-.35)-.21),.048)+wire(a-.14,.03)*step(h,.15)",
+  "codex/caustic":
+    "wire(a-.79*max(0.,.91-u),.045)+ribbon(h+.68*a-.51,.043,.72,a)",
+  "collective/chain": "wire(length(vec2(x,.88*d))-.37,.061)+wire(x-.6*w,.032)",
+  "atlas/recall":
+    "wire(r-.57,.052)+ribbon(h-a+.41,.051,.56,a)+wire(x,.026)*step(h,-.55)",
+  "mechanics/weave/chronometric-lattice":
+    "ribbon(d+.68*x,.031,.59,a)+ribbon(d-.68*x,.031,.59,a)",
+  "linear/meteor":
+    "wire(a-.65*(1.-u)+.1*sin(u*17.+t*4.),.064)+disc(vec2(x,h-.32),.36)",
+  "foundry/cinder-tack":
+    "ribbon(h+.32,.076,.73,a)+wire(a+.39*h-.29,.05)*step(-.32,h)+wire(a-.42,.045)*step(h,-.32)",
+};

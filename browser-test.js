@@ -73,6 +73,29 @@ try {
   assert.equal(await p.evaluate(() => qa.match.place), 16);
   await p.click("#back");
   console.log("Win, replay, death and return passed");
+  await p.click("#hunt");
+  for (let round = 1; round <= 3; round++) {
+    assert.equal(await p.evaluate(() => qa.match.round), round);
+    await p.evaluate(() =>
+      qa.match.mages.slice(1).forEach((m) => {
+        m.guard = 0;
+        qa.match.hurt(m, 1000, qa.match.me);
+      }),
+    );
+    if (round < 3) {
+      await p.waitForFunction(() => qa.mode === "draft");
+      assert.equal(await p.locator(".gift").count(), 5 - round);
+      await p.keyboard.press("ArrowDown");
+      await p.click("#again");
+      assert(await p.evaluate(() => qa.match.me.siphon));
+    }
+  }
+  await p.waitForFunction(() => qa.mode === "end");
+  assert.equal(await p.textContent("#title"), "Eclipse conquered");
+  await p.click("#back");
+  console.log(
+    "Hunt victory screens, relic selection, carryover and completion passed",
+  );
   await p.setViewportSize({ width: 844, height: 390 });
   await p.tap("#start");
   await p.dispatchEvent("#tf", "pointerdown", {

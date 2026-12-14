@@ -1,10 +1,12 @@
-Moonfall 2.0
-Linux x64 • Node 24 • Chromium via Playwright • software WebGL
-Clean npm ci followed by node build.js produced identical standalone and root files.
-e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  index.html
-e73ec5547a132143b931322d39726c1e8a6fa8f34a709555a056f8ec540e116d  Moonfall.html
+Moonfall • Eclipse Hunt | Combat readability review
+Node v24.24.0, Linux x64, Chromium software WebGL
 
-npm test
+15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
+405 armor attachments and animated bounds checked on all 15 rigs and 3 orders
+Tailoring verified across 675 sampled poses, 147720 replacement triangles and 135 clips.
+drake-oath-01 4 attachments 7 clips passed
+spider 10 attachments 7 clips passed
+wraith-oath-09 4 attachments 7 clips passed
 0 rank 1 kills 7 seconds 36.7
 1 rank 1 kills 7 seconds 39.2
 2 rank 1 kills 5 seconds 46.3
@@ -13,18 +15,30 @@ npm test
 5 rank 16 kills 0 seconds 10.5
 49 assertions plus per-tick checks passed
 Combos in both orders, three Crowns, seals, cooldowns, pools, meteors and interpolation passed
+round 1 rank 1 kills 7 time 34.2
+round 2 rank 1 kills 5 time 38.5
+round 3 rank 1 kills 11 time 32.2
+722 inscription triggers and elemental payload checks passed
+722 unambiguous options and cast patterns verified across all 69 adapted family/element groups
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-
-Browser tests
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
+Hunt victory screens, relic selection, carryover and completion passed
 Touch cast, keyboard motion and no browser exceptions passed
-Release HTML offline launch, storm selection, play, pause, resume and quit passed
-Two browsers joined, switched school, cast Crown and displayed separate results
-
-The browser result screens were checked with controlled eliminations.
-Simulations played six rounds through to placement. Input checks used virtual gamepads.
-Production capture generated 49 perspective frames and camera poses.
-No physical Deck test, Steamworks test, remote latency measurement, Docker build or model inference was run.
-
+Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
+All 15 character previews, manual rotation and 3 viewport widths passed
+23 fields and 23 bolts rendered in Chromium
 16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
+Two browsers joined, switched school, cast Crown and displayed separate results
+Release HTML offline launch, storm selection, play, pause, resume and quit passed
+Verified 722 solo runs with a repeatable no-rune control
+All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
+Three sampled frames per entry. AAA art approval and hardware certification remain open.
+
+79b80a95b67a1cf8cbe87c13796a710f8838106fd3df75bcce7842f0705b1ade  Moonfall-Eclipse.html
+7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  Moonfall.html
+7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  index.html
+64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
+eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
+339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js
+f6a2cb29aeea6fa6bfecdcb25ad54c50e89e9f33bcefbe366d3656bab87bf5ff  models-4.js

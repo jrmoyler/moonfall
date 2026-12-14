@@ -1,3 +1,9 @@
+import { atelier } from "./atelier.js";
+import { dressWarden } from "./wardens.js";
+import { equipArmor } from "./armor.js";
+import { embroideredMantle } from "./regalia.js";
+import { observatoryLight } from "./lighting.js";
+import { magic, mantle, wardGlass } from "./arcana.js";
 import { variation, pose, spring, union } from "./adapt.js";
 import brick from "./bricks.json" with { type: "json" };
 import * as T from "three";
@@ -5,7 +11,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import baked from "./baked.json" with { type: "json" };
 import { colors, rad, dist, arenas } from "./sim.js";
-import { sampleKeys } from "./combat.js";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
@@ -145,7 +152,7 @@ function floor(cliff, atlas) {
   }
   ctx.setTransform(1, 0, 0, 1, 1024, 1024);
   ctx.globalCompositeOperation = "overlay";
-  ctx.globalAlpha = 0.52;
+  ctx.globalAlpha = 0.86;
   for (let a = -1; a <= 0; a++)
     for (let b = -1; b <= 0; b++)
       ctx.drawImage(cliff, 1024 * a, 1024 * b, 1024, 1024);
@@ -195,7 +202,7 @@ function floor(cliff, atlas) {
     }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 0.86;
+  ctx.globalAlpha = 0.24;
   ctx.drawImage(atlas, 0, 0, 2048, 2048);
   let map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
@@ -203,152 +210,465 @@ function floor(cliff, atlas) {
   return new T.MeshStandardMaterial({
     map,
     bumpMap: map,
-    bumpScale: 0.035,
+    bumpScale: 0.21,
     roughness: 0.72,
   });
+}
+// Inlaid stonework is baked once per arena transition. Preserve the original
+// relief separately so painted veins never distort the tile normals.
+function inlay(material, match) {
+  if (material.userData.realm === match.arena) return;
+  material.userData.realm = match.arena;
+  const realm = match.arena,
+    ice = realm === 1,
+    fire = realm === 2;
+  if (material.map === material.bumpMap) {
+    const layer = document.createElement("canvas");
+    layer.width = layer.height = 2048;
+    material.map = new T.CanvasTexture(layer);
+    material.map.colorSpace = T.SRGBColorSpace;
+    material.map.anisotropy = 4;
+  }
+  const c = material.map.image.getContext("2d");
+  c.save();
+  c.drawImage(material.bumpMap.image, 0, 0);
+  c.translate(1024, 1024);
+  c.fillStyle = ["#0a235969", "#102e54a8", "#270e22a0"][realm];
+  c.fillRect(-1024, -1024, 2048, 2048);
+  let state = 579;
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  const metal = ["#f2c7828c", "#bcf4ff8c", "#ff934577"][realm];
+  function gild(width, color = metal) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke();
+  }
+  function wash(x, y, r, tint) {
+    const grad = c.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, tint);
+    grad.addColorStop(1, tint.slice(0, 7) + "00");
+    c.fillStyle = grad;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // Sixteen pointed lancets enclose the moon dial. Etched channels
+  // intersect the outer gallery where the lanterns meet the stone.
+  c.save();
+  for (let i = 0; i < 16; i++) {
+    c.rotate(tau / 16);
+    c.beginPath();
+    c.moveTo(0, 112);
+    c.bezierCurveTo(23, 265, 168, 395, 0, 545);
+    c.bezierCurveTo(-168, 395, -23, 265, 0, 112);
+    c.fillStyle = i % 2 ? "#00152a31" : "#377dc51a";
+    c.fill();
+    gild(6, "#040b1b66");
+    gild(1.4);
+    c.beginPath();
+    c.moveTo(-90, 500);
+    c.quadraticCurveTo(-95, 633, 0, 763);
+    c.quadraticCurveTo(95, 633, 90, 500);
+    gild(1.6);
+    c.beginPath();
+    c.moveTo(0, 623);
+    c.lineTo(-15, 665);
+    c.lineTo(0, 711);
+    c.lineTo(15, 665);
+    c.closePath();
+    gild(2);
+    c.fillStyle = metal;
+    c.fillRect(-3, 657, 6, 16);
+  }
+  c.restore();
+  function fracture(x, y, angle, n, width) {
+    const path = new Path2D();
+    path.moveTo(x, y);
+    for (let i = 0; i < n; i++) {
+      const a = angle + (random() - 0.5) * 1.85;
+      x += 13 * sin(a);
+      y += 13 * cos(a);
+      path.lineTo(x, y);
+      if (width > 1 && random() < 0.16)
+        fracture(x, y, a + 1.1, Math.ceil(random() * 8), 0.85);
+    }
+    for (const [size, color] of [
+      [width * 6, fire ? "#ff490819" : "#66bdff16"],
+      [width * 2, fire ? "#e5440e80" : "#0923378c"],
+      [width, fire ? "#ffba5299" : "#b4efff77"],
+    ]) {
+      c.strokeStyle = color;
+      c.lineWidth = size;
+      c.stroke(path);
+    }
+  }
+  if (fire) {
+    for (let i = 0; i < 28; i++) {
+      const a = (tau * i) / 28;
+      wash(880 * sin(a), 880 * cos(a), 170, "#ee3d094e");
+      fracture(
+        1010 * sin(a),
+        1010 * cos(a),
+        a + Math.PI,
+        15 + random() * 64,
+        1 + random() * 2,
+      );
+    }
+  }
+  if (ice)
+    for (const p of match.pools) {
+      c.save();
+      c.translate(p.x * 32, p.z * 32);
+      c.beginPath();
+      c.arc(0, 0, 112, 0, tau);
+      gild(3, "#92f7ffbb");
+      c.clip();
+      c.fillStyle = "#0c51799c";
+      c.fill();
+      wash(-25, -15, 130, "#61ecff66");
+      for (let j = 0; j < 23; j++) {
+        const a = random() * tau;
+        fracture(
+          112 * sin(a),
+          112 * cos(a),
+          a + Math.PI,
+          2 + random() * 9,
+          1.35,
+        );
+      }
+      c.restore();
+    }
+  for (const { x, z } of match.walls) {
+    c.save();
+    c.translate(x * 32, z * 32);
+    wash(0, -32, 145, fire ? "#ff781838" : "#45beeb3b");
+    wash(0, 0, 68, "#010718fa");
+    for (const r of [40, 44, 55]) {
+      c.beginPath();
+      c.arc(0, 0, r, 0, tau);
+      gild(r === 44 ? 2 : 1);
+    }
+    c.fillStyle = metal;
+    for (let j = 0; j < 24; j++) {
+      c.rotate(tau / 24);
+      c.fillRect(-1, 45, 2, j % 3 ? 4 : 12);
+    }
+    c.restore();
+  }
+  for (let i = 0; i < 24; i++) {
+    const a = (tau * i) / 24;
+    wash(993 * sin(a), 993 * cos(a), 110, ice ? "#7be0ff75" : "#ff9b3275");
+  }
+  c.restore();
+  material.map.needsUpdate = true;
 }
 const gold = "#da9950",
   dark = "#192039",
   trim = "#ffe199";
-function wizard(root, m, staff) {
-  let base = group(root),
+// Local metre units. The hood follows the head joint and the mantle trails turns.
+function vestments(body, rig, scale, m, local, hat) {
+  const head = rig.getObjectByName("head"),
+    hood = group(body),
+    cloak = group(body);
+  hood.scale.setScalar(1 / scale);
+  cloak.scale.setScalar(1 / scale);
+  const embroidery = embroideredMantle(),
+    cloth = embroidery.material;
+  const neck = rig.getObjectByName("neck");
+  const proportion = local ? 1 : 2.74 / 3.15;
+  hood.scale.multiplyScalar(0.85 * proportion);
+  cloak.scale.multiplyScalar(proportion);
+  hood.add(hat.clone());
+  hood.position.y = 2.22 / scale;
+  const fabric = new T.PlaneGeometry(1, 1, 14, 12);
+  const pos = fabric.attributes.position;
+  const cape = mesh(cloak, fabric, cloth);
+  cape.frustumCulled = false;
+  cape.castShadow = true;
+  let drag = 0,
+    speed = 0,
+    prev = m.yaw;
+  function update(a, t, dt) {
+    if (head) {
+      head.getWorldPosition(hood.position);
+      body.worldToLocal(hood.position);
+      hood.position.y += (0.145 * proportion) / scale;
+    }
+    if (neck) {
+      neck.getWorldPosition(cloak.position);
+      body.worldToLocal(cloak.position);
+    }
+    embroidery.animate(a.type, a.cast * 4.7);
+    speed += ((a.moving ? 1 : 0) - speed) * (1 - Math.exp(-dt * 8));
+    const turn = Math.atan2(sin(a.yaw - prev), cos(a.yaw - prev));
+    prev = a.yaw;
+    drag = T.MathUtils.clamp(
+      drag * Math.exp(-dt * 6) + turn * 0.38,
+      -0.62,
+      0.62,
+    );
+    hood.rotation.z = -0.055 - drag * 0.23;
+    hood.rotation.x = -0.09 + 0.095 * speed - 0.065 * a.cast * 4;
+    const length = Math.max(
+      0.2,
+      (cloak.position.y * scale) / proportion - 0.36,
+    );
+    for (let j = 0; j <= 12; j++) {
+      const v = j / 12,
+        trail = v * v,
+        wave = sin((5 + 0.3 * m.i) * t - 6 * v + m.i);
+      for (let i = 0; i <= 14; i++) {
+        const x = i / 7 - 1,
+          fold = cos(x * 13 + v * 1.5);
+        const hem =
+          a.baseType === 0
+            ? 0.28 * Math.abs(x)
+            : a.baseType === 1
+              ? 0.29 * (1 - Math.abs(x))
+              : 0.17 * x * x;
+        pos.setXYZ(
+          j * 15 + i,
+          x * (0.39 + 0.28 * v) + trail * (drag + wave * 0.095),
+          -length * v + trail * (0.07 * wave + hem + 0.29 * speed),
+          -0.33 +
+            x * x * 0.16 -
+            v * (0.56 + 0.77 * speed) +
+            fold * (0.048 + 0.045 * v) +
+            v * wave * 0.1,
+        );
+      }
+    }
+    pos.needsUpdate = true;
+    fabric.computeVertexNormals();
+  }
+  return {
+    update,
+    dispose() {
+      for (const x of [cloth, fabric]) x.dispose();
+    },
+  };
+}
+function wizard(root, m, source, local, hat, raiment) {
+  const base = group(root),
     body = group(base),
-    robe = group(body),
-    cloth = m.i ? ["#293fad", "#a92820", "#70278f"][m.type] : "#143456",
-    scarf = m.i ? colors[m.type] : "#fb3722";
-  let shadow = mesh(
+    rig = clone(source.scene);
+  body.add(rig);
+  const mixer = new T.AnimationMixer(rig);
+  const clips = Object.fromEntries(
+    source.animations.map((clip) => [clip.name, mixer.clipAction(clip)]),
+  );
+  let active;
+  function play(name, duration) {
+    if (m.warden)
+      name =
+        {
+          idle_combat: "idle",
+          cast_aoe: "roar",
+          cast_projectile: "attack",
+          strafe_l: "run",
+          strafe_r: "run",
+          backpedal: "walk",
+        }[name] || name;
+    const next = clips[name];
+    if (next === active) return;
+    if (active) active.fadeOut(0.085);
+    next.reset().fadeIn(0.085).play();
+    if (duration) {
+      next.setLoop(T.LoopOnce, 1);
+      next.clampWhenFinished = true;
+      next.setDuration(duration);
+    }
+    active = next;
+  }
+  play("idle_combat");
+  mixer.update(0);
+  rig.updateMatrixWorld(true);
+  if (m.warden) dressWarden(rig, m.warden);
+  const charge = { value: 0 },
+    skins = new Map();
+  rig.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.frustumCulled = false;
+      if (m.warden) {
+        if (!skins.has(o.material))
+          skins.set(o.material, mantle(o.material, m.warden, charge));
+        o.material = skins.get(o.material);
+      }
+    }
+  });
+  const box = (source.bounds ??= new T.Box3().setFromObject(rig, true));
+  const scale = m.warden
+    ? 4.65 / Math.max(...box.getSize(new V()).toArray())
+    : (local ? 3.15 : 2.74) / (box.max.y - box.min.y);
+  body.scale.setScalar(scale);
+  rig.position.y -= box.min.y;
+  if (!m.warden) equipArmor(rig, raiment, m.baseType);
+  const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat);
+  const shadow = mesh(
     base,
-    geo("shadow", () => new T.CircleGeometry(0.71, 30)),
-    new T.MeshBasicMaterial({
-      color: 0x020716,
+    geo("shadow", () => new T.PlaneGeometry(2.15, 1.75)),
+    new T.ShaderMaterial({
       transparent: true,
-      opacity: 0.55,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 foot;
+        void main(){
+          foot=uv*2.-1.;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec2 foot;
+        void main(){
+          float contact=1.-smoothstep(.02,1.,length(foot));
+          gl_FragColor=vec4(.008,.013,.035,.74*contact);
+        }`,
     }),
     0,
     0.023,
     0.06,
   );
   shadow.rotation.x = -Math.PI / 2;
-  cyl(robe, 0.28, 0.58, 1.14, cloth, 0.74);
-  cyl(robe, 0.56, 0.59, 0.09, gold, 0.19);
-  cyl(robe, 0.36, 0.4, 0.15, gold, 0.96);
-  for (let i = 0; i < 10; i++) {
-    let q = (tau * i) / 10;
-    cyl(
-      robe,
-      0.058,
-      0.14,
-      1,
-      cloth,
-      0.685,
-      0.4 * sin(q),
-      0.4 * cos(q),
-      5,
-    ).rotation.set(-0.26 * cos(q), 0, 0.26 * sin(q));
-  }
-  stone(robe, 0, 1.54, 0, 0.38, "#101327");
-  for (let x of [-0.11, 0.11]) stone(robe, x, 1.55, 0.34, 0.043, "!#fff5a1");
-  cyl(robe, 0.43, 0.49, 0.21, scarf, 1.32);
-  cyl(robe, 0.72, 0.81, 0.1, dark, 1.8);
-  cyl(robe, 0.8, 0.81, 0.025, gold, 1.76);
-  cyl(robe, 0.22, 0.49, 0.55, cloth, 2.08);
-  cyl(robe, 0.4, 0.46, 0.095, gold, 1.94);
-  cyl(robe, 0.09, 0.235, 0.38, cloth, 2.49, -0.09).rotation.z = 0.49;
-  cyl(robe, 0, 0.105, 0.31, cloth, 2.68, -0.31).rotation.z = 1.15;
-  stone(robe, 0, 1.31, 0.45, 0.115, "!" + colors[m.type]);
-  let arm = group(body, 0.4, 1.27, 0.04);
-  cyl(arm, 0.19, 0.23, 0.54, cloth, -0.09, 0.1).rotation.z = 0.51;
-  cyl(robe, 0.18, 0.24, 0.62, cloth, 1.08, -0.43).rotation.z = -0.5;
-  let wand = staff.clone();
-  wand.scale.x *= 1.55;
-  wand.scale.z *= 1.55;
-  wand.position.set(0.47, -0.96, 0.14);
-  arm.add(wand);
-  const spark = stone(arm, 0.47, 1.18, 0.14, 0.138, "!" + colors[m.type]);
-  let tail = cyl(body, 0.15, 0.06, 1.28, scarf, 1.15, -0.24, -0.87, 5);
-  tail.rotation.x = 1.28;
-  for (let i = 0; i < 14; i++) {
-    const a = (tau * i) / 14;
-    stone(
-      robe,
-      0.673 * Math.sin(a),
-      1.845,
-      0.673 * Math.cos(a),
-      i % 2 ? 0.031 : 0.052,
-      gold,
-    );
-    const edge = cyl(
-      robe,
-      0.012,
-      0.019,
-      0.72,
-      gold,
-      0.57,
-      0.5 * Math.sin(a),
-      0.5 * Math.cos(a),
-      4,
-    );
-    edge.rotation.set(-0.26 * Math.cos(a), 0, 0.26 * Math.sin(a));
-  }
-  const band = cyl(robe, 0.232, 0.258, 0.05, gold, 2.32);
-  const halo = mesh(
-    arm,
-    geo("wandhalo", () => new T.TorusGeometry(0.267, 0.028, 6, 26)),
-    gold,
-    0.47,
-    1.18,
-    0.14,
-  );
-  batch(robe);
-  let ward = mesh(
+  if (m.warden) shadow.scale.setScalar(1.8);
+  const mark = ring(
     base,
-    geo("bubble", () => new T.IcosahedronGeometry(1.44, 1)),
-    new T.MeshBasicMaterial({
-      wireframe: true,
-      color: colors[m.type],
-      transparent: true,
-      opacity: 0.35,
-    }),
-    0,
-    1.16,
+    local ? 0.94 : 0.79,
+    local ? 0.054 : 0.024,
+    local ? "!#73ffe8" : "!#ff725e",
   );
-  let mark = ring(base, 0.86, 0.056, "!" + (m.i ? "#ff725e" : "#73ffe8"));
-  body.scale.setScalar(m.i ? Math.min(1, m.height / 1.97) : 1.08);
-  body.traverse((o) => {
-    if (o.isMesh) o.castShadow = true;
-  });
-  return { base, body, tail, arm, ward, mark, spark, halo };
-}
-function portal(root, x, z, i) {
-  let g = group(root, x, 0, z);
-  cyl(g, 1.14, 1.22, 0.35, dark, 0.17);
-  cyl(g, 0.92, 1.1, 0.2, gold, 0.4);
-  cyl(g, 0.75, 0.9, 1.72, "#45506b", 1.35, 0, 0, 8);
-  cyl(g, 0.87, 0.77, 0.17, gold, 2.17);
-  cyl(g, 0.99, 0.85, 0.24, dark, 2.36);
-  for (let j = 0; j < 8; j++) {
-    let a = (tau * (j + 0.5)) / 8;
-    let o = cyl(
-      g,
-      0.055,
-      0.055,
-      1.32,
-      "!#f4b857",
-      1.36,
-      0.77 * sin(a),
-      0.77 * cos(a),
-      4,
-    );
+  const ward = mesh(
+    base,
+    geo("bubble", () => new T.IcosahedronGeometry(1.55, 2)),
+    wardGlass(new T.Color(colors[m.type])),
+    0,
+    1.28,
+  );
+  let lastX = m.x,
+    lastZ = m.z,
+    fallen = 0;
+  function animate(a, t, dt) {
+    if (!a.hp) fallen += dt;
+    base.visible = fallen < 0.68;
+    if (!base.visible) return;
+    base.position.set(a.x, -Math.max(0, fallen - 0.4) * 4, a.z);
+    body.rotation.y +=
+      Math.atan2(sin(a.yaw - body.rotation.y), cos(a.yaw - body.rotation.y)) *
+      (1 - Math.exp(-dt * 26));
+    const dx = a.x - lastX,
+      dz = a.z - lastZ,
+      side = dx * cos(a.yaw) - dz * sin(a.yaw),
+      along = dx * sin(a.yaw) + dz * cos(a.yaw);
+    lastX = a.x;
+    lastZ = a.z;
+    if (!a.hp) play("death", 0.65);
+    else if (a.windup) play("roar", 0.95);
+    else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
+    else if (a.cast > 0) play("cast_projectile", 0.23);
+    else if (a.hit > 0.06) play("hit", 0.16);
+    else if (!a.moving) play("idle_combat");
+    else if (dx || dz)
+      play(
+        Math.abs(side) > Math.abs(along)
+          ? side > 0
+            ? "strafe_r"
+            : "strafe_l"
+          : along < 0
+            ? "backpedal"
+            : "run",
+      );
+    mixer.update(dt);
+    body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
+    outfit?.update(a, t, dt);
+    ward.material.uniforms.ink.value.set(colors[a.type]);
+    charge.value = a.windup ? Math.max(0, 1 - (a.windup - t)) : 0;
+
+    ward.material.uniforms.clock.value = t;
+    ward.visible = a.guard > 0;
+    mark.visible = !!a.hp;
+    mark.scale.setScalar(1 + 0.035 * sin(t * 5));
   }
-  let crystal = mesh(
+  return {
+    base,
+    body,
+    animate,
+    dispose() {
+      root.remove(base);
+      mixer.stopAllAction();
+      mixer.uncacheRoot(rig);
+      rig.traverse((o) => o.skeleton?.dispose());
+      for (const mesh of [ward, shadow]) mesh.material.dispose();
+      for (const mat of skins.values()) mat.dispose();
+      outfit?.dispose();
+    },
+  };
+}
+function portal(root, x, z, stoneMat, brass) {
+  const g = group(root, x, 0, z);
+  const profile = [
+    [1.18, 0],
+    [1.18, 0.12],
+    [1.04, 0.19],
+    [1.04, 0.28],
+    [0.86, 0.4],
+    [0.7, 0.48],
+    [0.59, 1.65],
+    [0.76, 1.78],
+    [0.76, 1.89],
+    [0.57, 2.01],
+    [0.01, 2.01],
+  ];
+  mesh(
     g,
-    geo("spire", () => new T.OctahedronGeometry(0.4)),
-    "!#8cf9ff",
-    0,
-    2.95,
+    geo(
+      "fluted",
+      () =>
+        new T.LatheGeometry(
+          profile.map((p) => new T.Vector2(...p)),
+          12,
+        ),
+    ),
+    stoneMat,
   );
-  crystal.scale.y = 1.55;
+  for (const [r, y] of [
+    [1.04, 0.24],
+    [0.77, 0.46],
+    [0.69, 1.62],
+    [0.8, 1.81],
+    [0.55, 2],
+  ])
+    cyl(g, r, r, 0.048, brass, y, 0, 0, 24);
+  for (let i = 0; i < 12; i++) {
+    const a = (tau * i) / 12,
+      x = sin(a),
+      z = cos(a);
+    cyl(g, 0.055, 0.107, 1.32, brass, 1.05, 0.65 * x, 0.65 * z, 6);
+    if (i % 2 === 0) {
+      const spire = mesh(
+        g,
+        geo("fin", () => new T.OctahedronGeometry(0.15)),
+        brass,
+        0.73 * x,
+        2,
+        0.73 * z,
+      );
+      spire.scale.y = 3.7;
+      spire.rotation.y = a;
+    }
+  }
   batch(g);
+  const dial = group(g, 0, 2.53, 0);
+  for (const angle of [-0.75, 0.75]) {
+    const band = mesh(
+      dial,
+      geo("hoop", () => new T.TorusGeometry(0.56, 0.028, 6, 36)),
+      brass,
+    );
+    band.rotation.x = angle;
+  }
+  mesh(
+    dial,
+    geo("spire", () => new T.OctahedronGeometry(0.24)),
+    "!#8cf9ff",
+  ).scale.y = 1.8;
+  g.userData.dial = dial;
   return g;
 }
 export async function makeWorld(canvas) {
@@ -358,7 +678,28 @@ export async function makeWorld(canvas) {
     alpha: false,
     powerPreference: "high-performance",
   });
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const effects = magic();
+  const rigs = await Promise.all(
+    [
+      ...Array.from(
+        { length: 15 },
+        (_, i) => "mage" + String(i + 1).padStart(2, "0"),
+      ),
+      "drake-oath-01",
+      "spider",
+      "wraith-oath-09",
+      "cowl0",
+      "cowl1",
+      "cowl2",
+      "raiment",
+    ].map((id) =>
+      loader.parseAsync(
+        Uint8Array.from(atob(files[id]), (c) => c.charCodeAt(0)).buffer,
+        "",
+      ),
+    ),
+  );
   async function model(name, size) {
     let { scene } = await loader.parseAsync(
       Uint8Array.from(atob(files[name]), (c) => c.charCodeAt(0)).buffer,
@@ -378,26 +719,27 @@ export async function makeWorld(canvas) {
   let atlas = new Image();
   atlas.src = "data:image/jpeg;base64," + files.astrolabe;
   await Promise.all([atlas.decode(), cliff.decode()]);
-  let [staff, tree, lantern, phoenix, shrimp, gate, seal, fern, moss] =
+  let [seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
-      model("staff", 2.18),
+      model("seal", 1.19),
       model("tree", 6),
       model("light", 1.04),
       model("phoenix", 4.5),
       model("shrimp", 1.9),
       model("gate", 5.7),
-      model("seal", 2.05),
+
       model("fern", 1.72),
       model("moss", 2.5),
     ]);
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-16, 16, 10, -10, 0.1, 160);
   scene.background = new T.Color("#122437");
-  scene.fog = new T.FogExp2("#235170", 0.009);
-  scene.add(new T.HemisphereLight(0xd4efff, 0x7872ac, 1.4));
+  scene.fog = new T.FogExp2("#235170", 0.004);
+  observatoryLight(scene, renderer);
+  scene.add(new T.HemisphereLight(0xc4e4ff, 0x785980, 1.08));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  let sun = new T.DirectionalLight(0xffe1b1, 2.3);
+  let sun = new T.DirectionalLight(0xffe1b1, 3.15);
   sun.position.set(-18, 30, -15);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -424,14 +766,47 @@ export async function makeWorld(canvas) {
       uniforms: { t: { value: 0 }, biome: { value: 0 } },
       vertexShader:
         "varying vec2 p; void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec2 p; uniform float t;uniform float biome;void main(){float r=length(p);float f=sin(p.x*2.+t)+cos(p.y*3.+sin(p.x*3.+t)+t*.8)+sin(r*2.-2.*t);float a=exp(-abs(r-33.)*.19);vec3 shallow=biome>1.5?vec3(1.,.28,.02):biome>.5?vec3(.42,.89,1.):vec3(.05,.61,.64);
-vec3 deep=biome>1.5?vec3(.22,.011,.02):vec3(.035,.085,.16);
-gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}`,
+      fragmentShader: `
+        varying vec2 p;
+        uniform float t, biome;
+        void main(){
+          float r = length(p);
+          vec2 q = p + .34*sin(p.yx*1.9+t*.52) + .13*sin(p.xy*4.-t*.64);
+          vec2 drift = vec2(t*.44,-t*.38);
+          vec2 ripple = sin(q*3.1+drift) + .54*sin(q.yx*5.3-drift);
+          float shoal = exp(-abs(r-33.+.45*ripple.x)*.17);
+          float crest = sin(r*4.-t*1.6+ripple.y+.7*ripple.x);
+          float foam = smoothstep(.7,1.28,crest+.26*ripple.x);
+          float web = pow(clamp(1.-abs(ripple.x+ripple.y)*.5,0.,1.),5.);
+          vec3 shallow = biome>1.5 ? vec3(.94,.21,.035) : biome>.5 ? vec3(.28,.69,.85) : vec3(.024,.44,.51);
+          vec3 deep = biome>1.5 ? vec3(.15,.021,.064) : vec3(.018,.044,.119);
+          vec3 glint = biome>1.5 ? vec3(1.,.53,.08) : vec3(.51,.92,1.);
+          vec3 color = mix(deep,shallow,shoal*(.61+.14*ripple.y+.09*crest));
+          color += glint*(.3*foam*shoal*shoal + .19*web*shoal);
+          gl_FragColor=vec4(color,1.);
+        }`,
     }),
     0,
     -1.16,
   );
   ocean.rotation.x = -Math.PI / 2;
+  const granite = new T.Texture(cliff);
+  granite.colorSpace = T.SRGBColorSpace;
+  granite.needsUpdate = true;
+  const stoneMat = new T.MeshStandardMaterial({
+    map: granite,
+    bumpMap: granite,
+    bumpScale: 0.14,
+    color: 0x838fa9,
+  });
+  const reef = stoneMat.clone();
+  gate.traverse((o) => {
+    if (o.isMesh) {
+      o.material = stoneMat;
+      o.receiveShadow = true;
+    }
+  });
+
   let decor = group(scene);
   for (let i = 0; i < 4; i++) {
     let a = (i * tau) / 4,
@@ -451,21 +826,15 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     );
     scene.add(arch);
   }
-  seal.traverse((o) => {
-    if (o.isMesh)
-      o.material = new T.MeshStandardMaterial({
-        color: 0xffba55,
-        metalness: 0.34,
-        roughness: 0.4,
-      });
-  });
-
   for (let i = 0; i < 144; i++) {
     let a = (i * tau) / 144,
       x = 32.3 * sin(a),
       z = 32.3 * cos(a);
-    let o = stone(decor, x, -1.18, z, 1.25 + rng() * 0.62, "#31405a");
+    let o = stone(decor, x, -1.18, z, 1.25 + rng() * 0.62, reef);
     o.rotation.x = a;
+    o.rotation.y = 1.2 * sin(i * 12);
+    o.scale.x *= 1.05 + 0.26 * cos(i * 7);
+    o.scale.y *= 0.83 + 0.24 * sin(i * 4);
     if (i % 6 === 0) {
       let l = lantern.clone();
       l.position.set(x * 0.98, 0.35, z * 0.98);
@@ -475,9 +844,9 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     if (i % 4 === 0) {
       let t = tree.clone();
       t.position.set(x * 1.08, -1, z * 1.08);
-      t.rotation.y = a;
+      t.rotation.y = a + sin(i * 3.4);
       t.scale.multiplyScalar(z > 10 ? 0.48 : 0.6 + rng() * 0.7);
-      stone(decor, t.position.x, -1.55, t.position.z, 1.38, "#304461");
+      stone(decor, t.position.x, -1.55, t.position.z, 1.38, reef);
       t.position.y = -0.5;
       scene.add(t);
     }
@@ -558,13 +927,22 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     b.rotation.y = a;
     scene.add(b);
   }
-  let pillars = baked.pillars.map(([x, z], i) => portal(scene, x, z, i));
-  for (let o of pillars) {
-    let p = seal.clone();
-    p.position.y = 2.54;
-    p.rotation.y = 0.78;
-    o.add(p);
-  }
+  const brass = new T.MeshStandardMaterial({
+    color: 0xc6934b,
+    roughness: 0.34,
+    metalness: 0.45,
+  });
+  seal.traverse((o) => {
+    if (o.isMesh) o.material = brass;
+  });
+  const shrines = Array.from({ length: 4 }, () => {
+    const o = seal.clone();
+    scene.add(o);
+    return o;
+  });
+  const pillars = baked.pillars.map(([x, z]) =>
+    portal(scene, x, z, stoneMat, brass),
+  );
   for (let p of pillars)
     p.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
@@ -594,15 +972,45 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       opacity: 0.36,
       depthWrite: false,
     });
-  cyl(ghost, 0.24, 0.54, 1.4, mist, 0.85);
-  cyl(ghost, 0.75, 0.8, 0.1, mist, 1.72);
-  cyl(ghost, 0.04, 0.46, 0.9, mist, 2.18);
+  let double;
   ring(ghost, 0.85, 0.04, "!#96fff4");
   let light = new T.PointLight(0x62caff, 10, 6, 2);
   scene.add(light);
-  const rim = new T.DirectionalLight(0x93e8ff, 1.5);
-  rim.position.set(4, 7, 12);
+  // Drifting snow, cinders or star dust. One draw call for the whole arena.
+  const motes = new T.BufferGeometry();
+  motes.setAttribute(
+    "position",
+    new T.Float32BufferAttribute(
+      Array.from({ length: 1800 }, () => rng()),
+      3,
+    ),
+  );
+  const dust = new T.Points(
+    motes,
+    new T.ShaderMaterial({
+      uniforms: { time: { value: 0 }, realm: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `uniform float time,realm;varying float fade;void main(){
+ float u=fract(position.y+time*(realm==1.?-.18:.11));
+ vec3 p=vec3((position.x-.5)*42.+sin(time+position.z*128.)*1.4,u*6.,(position.z-.5)*42.);
+ fade=sin(3.14159*u)*.68;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+ gl_PointSize=2.+4.*position.x;}`,
+      fragmentShader: `uniform float realm;varying float fade;void main(){
+ vec3 color=realm>1.5?vec3(1.,.28,.04):realm>.5?vec3(.7,.92,1.):vec3(1.,.78,.38);
+ gl_FragColor=vec4(color,fade*(1.-smoothstep(.0,.5,length(gl_PointCoord-.5))));}`,
+    }),
+  );
+  dust.frustumCulled = false;
+  scene.add(dust);
+  const rim = new T.DirectionalLight(0x93e8ff, 1.84);
+  rim.position.set(9, 3, 10);
   scene.add(rim);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let framing = 0,
+    framingSpeed = 0;
   let actors = [],
     pool = [],
     vel = new V(),
@@ -617,6 +1025,8 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       current = match;
       let biome = arenas[match.arena];
       ocean.material.uniforms.biome.value = match.arena;
+      reef.color.set(["#78859c", "#d6edff", "#6f4245"][match.arena]);
+      inlay(ground.material, match);
       ground.material.color.set(biome.tint);
       rim.color.set(biome.sky);
       scene.fog.color.set(["#235170", "#32617a", "#83343c"][match.arena]);
@@ -627,27 +1037,57 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       renderer.shadowMap.enabled = !compact;
       light.visible = !compact;
 
-      actors.forEach((o) => {
-        scene.remove(o.base);
-        o.body.children[0].traverse((part) => {
-          if (part.isMesh) part.geometry.dispose();
-        });
-        o.ward.material.dispose();
-        o.base.children[1].material.dispose();
-      });
+      actors.forEach((o) => o.dispose());
       actors = match.mages.map((a) =>
-        wizard(scene, { ...a, i: a.i === m.i ? 0 : 1 }, staff),
+        wizard(
+          scene,
+          a,
+          rigs[
+            a.warden
+              ? 14 + a.warden
+              : a.human
+                ? (a.rig ?? [1, 0, 2][a.baseType])
+                : Math.max(0, a.i - 1)
+          ],
+          a.i === m.i,
+          rigs[18 + a.baseType].scene,
+          rigs[21],
+        ),
       );
+      if (double) {
+        ghost.remove(double);
+        double.traverse((o) => o.skeleton?.dispose());
+      }
+      double = clone(actors[m.i].body);
+      double.traverse((o) => {
+        if (o.isMesh) o.material = mist;
+      });
+      ghost.add(double);
       vel.set(0, 0, 0);
-      focus.set(m.x, 0, m.z);
+      focus.set(m.x * 0.94, 0, m.z * 0.94);
+      framing = framingSpeed = 0;
     }
-    let view =
-        Math.max(
-          17,
-          (Math.min(32, 25 + Math.max(0, 1.4 - W / H) * 5) * H) / W,
-        ) +
-        Math.max(0, m.guard) * 0.6,
-      w = (view * W) / H;
+    // Preserve the aiming plane. Widen for incoming fire and close combat
+    // without snapping the lens when a guard expires or the player blinks.
+    const aspect = W / H;
+    const danger = match.shots.some(
+      (s) =>
+        s.owner !== m &&
+        s.owner !== m.i &&
+        (s.x - m.x) ** 2 + (s.z - m.z) ** 2 < 100,
+    );
+    [framing, framingSpeed] = spring(
+      framing,
+      framingSpeed,
+      reduceMotion.matches ? 1 : danger ? 1 : 0,
+      danger ? 0.14 : 0.48,
+      dt,
+    );
+    const view = Math.max(
+      12.3 + framing * 2.5,
+      Math.min(21.4 + framing * 1.6, 14.4 + 5 * aspect) / aspect,
+    );
+    const w = view * aspect;
     if (canvas.width !== W || canvas.height !== H)
       renderer.setSize(W, H, false);
     Object.assign(camera, {
@@ -657,8 +1097,17 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       bottom: -view / 2,
     });
     camera.updateProjectionMatrix();
+    const pull = Math.min(0.068, Math.max(0, (rad(m) - 18) * 0.01));
     for (let k of ["x", "z"]) {
-      [focus[k], vel[k]] = spring(focus[k], vel[k], m[k], 0.062, dt);
+      [focus[k], vel[k]] = spring(
+        focus[k],
+        vel[k],
+        m[k] * (1 - pull) +
+          (k === "x" ? sin(m.yaw) : cos(m.yaw)) *
+            (reduceMotion.matches ? 0 : 1.25),
+        0.115,
+        dt,
+      );
     }
     camera.position.set(focus.x, 26, focus.z + 29);
     camera.lookAt(focus);
@@ -671,17 +1120,26 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
     veil.scale.set(match.radius, 1, match.radius);
     veil.material.uniforms.time.value = t * 1.8;
     phoenix.position.set(
-      12 * sin(t * 0.21),
+      44 * sin(t * 0.21),
       5 + sin(t * 2),
-      12 * cos(t * 0.21),
+      44 * cos(t * 0.21),
     );
     phoenix.rotation.y = Math.PI / 2 + t * 0.21;
     phoenix.rotation.z = 0.2 * sin(t * 2);
     shrimp.position.set(34 * sin(t * 0.24), -0.88, 34 * cos(t * 0.24));
     shrimp.rotation.y = t * 0.24;
     shrimp.rotation.z = 0.1 * sin(t * 4);
+    shrines.forEach((o, i) => {
+      const seal = match.seals[i];
+      o.visible = !seal.cooldown;
+      o.position.set(seal.x, 0.09 + seal.progress * 0.45, seal.z);
+      o.rotation.y = t * 0.52;
+    });
     pillars.forEach((o, i) => {
       o.visible = match.walls[i].hp > 0;
+      o.userData.dial.rotation.y = t * (1 + (i % 3) * 0.3);
+      o.userData.dial.position.y = 2.55 + 0.1 * sin(t * 2 + i);
+
       o.scale.y =
         clampWall(match.walls[i].hp) *
         (Math.abs(o.position.x - m.x) < 1.55 &&
@@ -690,40 +1148,18 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
           ? 0.32
           : 1);
     });
-    for (let a of match.mages) {
-      let { base, body, tail, arm, ward, mark, spark, halo } = actors[a.i];
-      ward.material.color.set(colors[a.type]);
-      halo.rotation.y = t * 2;
-      halo.rotation.z = t * 3;
-      spark.material = geo(
-        "spark" + a.type,
-        () => new T.MeshBasicMaterial({ color: colors[a.type] }),
-      );
-      spark.scale.setScalar(0.135 + 0.03 * sin(5 * t) + 0.25 * a.cast);
-
-      base.visible = a.hp > 0;
-      base.position.set(a.x, 0, a.z);
-      body.rotation.y +=
-        Math.atan2(
-          Math.sin(a.yaw - body.rotation.y),
-          Math.cos(a.yaw - body.rotation.y),
-        ) *
-        (1 - Math.exp(-dt * 26));
-      body.rotation.z = a.stun ? 0.14 * sin(t * 40) : 0.024 * sin(t * 3 + a.i);
-      body.position.y = 0.07 + 0.065 * sin(t * (a.moving ? 10 : 3) + a.i);
-      body.rotation.x = pose(a.moving ? 0.14 : 0, -0.16, a.cast * 4);
-      tail.rotation.z = 0.26 * sin(t * 6);
-      arm.rotation.x = sampleKeys(
-        [
-          [0, [0]],
-          [0.07, [1.03]],
-          [0.21, [-0.36]],
-        ],
-        a.cast,
-      )[0];
-      ward.visible = a.guard > 0;
-      mark.scale.setScalar(1 + 0.04 * sin(t * 5));
+    for (const a of match.mages) {
+      const actor = actors[a.i];
+      if (
+        Math.abs(a.x - focus.x) > w * 0.5 + 3 ||
+        Math.abs(a.z - focus.z) > view * 0.76 + 5
+      ) {
+        actor.base.visible = false;
+        continue;
+      }
+      actor.animate(a, t, dt);
     }
+    double.rotation.y = m.yaw;
     let n = 0;
     function get(g, c, x, y, z) {
       if (!mats.has(c)) mats.set(c, new T.MeshBasicMaterial({ color: c }));
@@ -744,7 +1180,50 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
         let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
         orbGhost.scale.set(1, 2.6, 1);
       }
+    effects.clock.value = t;
+    function sealFX(x, z, type, radius, color, element, mark) {
+      const rune = get(effects.plane, colors[type], x, 0.08, z);
+      rune.material = effects.material(
+        type,
+        color || colors[type],
+        true,
+        element,
+        mark,
+      );
+      rune.scale.setScalar(2 * radius);
+    }
+    for (const e of match.fx)
+      if (e.kind === "nova" || e.kind === "reaction")
+        sealFX(
+          e.x,
+          e.z,
+          e.type,
+          e.size * Math.min(1, e.age * (e.engraving >= 10 ? 5 : 3)),
+          e.tint,
+          e.element,
+          e.engraving,
+        );
+    // A short contact burst at the simulation hit point. Avoid creating
+    // a lingering circle, which would imply a damaging zone.
+    for (const e of match.fx) {
+      if (e.kind !== "impact" || !e.element || e.age >= 0.34) continue;
+      const phase = e.age / 0.34;
+      for (let i = 0; i < 6; i++) {
+        const a = (tau * i) / 6 + (e.engraving || 0) * 0.31;
+        const r = (0.13 + 1.18 * Math.sqrt(phase)) * (i % 2 ? 0.72 : 1);
+        const tip = get(
+          orb,
+          e.tint,
+          e.x + sin(a) * r,
+          1.1 + cos(a) * r - 0.44 * phase * phase,
+          e.z,
+        );
+        tip.rotation.z = -a;
+        tip.scale.set(0.14, 1.24, 0.14).multiplyScalar(1 - phase);
+      }
+    }
     for (let f of match.fields) {
+      sealFX(f.x, f.z, f.type, f.radius, f.tint, f.element, f.engraving);
       for (let j = 0; j < (compact ? 8 : 16); j++) {
         let angle =
             (j * tau) / (compact ? 8 : 16) +
@@ -757,7 +1236,7 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
           Math.min(1, f.age * 6, f.left * 5);
         let o = get(
           orb,
-          colors[f.type],
+          f.tint || colors[f.type],
           x,
           0.12 + h * (f.type === 1 ? 1.9 : 0.67),
           z,
@@ -772,10 +1251,25 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
       o.rotation.z = t * 5;
     }
     for (let a of match.shots) {
-      let o = get(orb, colors[a.type], a.x, 1.12, a.z);
-      if (a.type === 1) o.scale.set(0.71, 0.71, 1.15);
-      else if (a.type === 2) o.scale.set(0.26, 0.27, 2);
-      else o.scale.set(0.34, 0.34, 1.6);
+      const o = get(
+        effects.plane,
+        colors[a.type],
+        a.x - a.ax * 0.93,
+        1.12,
+        a.z - a.az * 0.93,
+      );
+      o.material = effects.material(
+        a.type,
+        a.tint || colors[a.type],
+        false,
+        a.element,
+        a.engraving,
+      );
+      // Let the inscription wrap its primary with both tips at the hit point.
+      const length = a.element ? 4.35 : 3.2;
+      o.position.x = a.x - a.ax * 0.29 * length;
+      o.position.z = a.z - a.az * 0.29 * length;
+      o.scale.set(a.element ? 2.55 : a.type === 1 ? 1.75 : 1.44, 1, length);
       o.rotation.y = Math.atan2(a.ax, a.az);
     }
     for (let a of match.loot)
@@ -801,10 +1295,41 @@ gl_FragColor=vec4(mix(deep,shallow,a*(.62+.12*f))+smoothstep(2.6,3.,f)*.32,1.);}
           }
       }
     for (let i = n; i < pool.length; i++) pool[i].visible = false;
+    dust.material.uniforms.time.value = t;
+    dust.material.uniforms.realm.value = match.arena;
+    dust.position.set(focus.x * 0.45, 0, focus.z * 0.45);
     renderer.render(scene, camera);
   }
   return {
     render,
+    portrait: atelier(renderer, scene.environment, (stage, index, type) => {
+      const mage = {
+        i: 0,
+        x: 0,
+        z: 0,
+        yaw: 0,
+        type,
+        baseType: type,
+        hp: 110,
+        cast: 0,
+        moving: false,
+      };
+      const actor = wizard(
+        stage,
+        mage,
+        rigs[index < 0 ? [1, 0, 2][type] : index],
+        true,
+        rigs[18 + type].scene,
+        rigs[21],
+      );
+      actor.animate(mage, 0.5, 0.35);
+      return actor;
+    }),
+    async warm(match, compact) {
+      // Force the first shader and texture work before the room clock starts.
+      render(match, 320, 180, 0, compact);
+      await renderer.compileAsync(scene, camera);
+    },
     capture(x, y, z) {
       const cam = new T.PerspectiveCamera(60, 832 / 480, 0.1, 160);
       cam.position.set(x, y, z);

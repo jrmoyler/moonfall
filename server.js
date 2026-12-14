@@ -69,6 +69,19 @@ export function host() {
   const rooms = new Map();
   const html = readFileSync(new URL("./index.html", import.meta.url));
   const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    if (/^\/models-[0-9]+\.js$/.test(path)) {
+      try {
+        const data = readFileSync(new URL("." + path, import.meta.url));
+        res.writeHead(200, {
+          "Content-Type": "text/javascript",
+          "Cache-Control": "no-cache",
+        });
+        return res.end(data);
+      } catch {
+        return res.writeHead(404).end();
+      }
+    }
     if (req.url === "/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end('{"moonfall":2}');
