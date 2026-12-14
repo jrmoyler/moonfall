@@ -1,3 +1,4 @@
+import {advance,empower,novaArt,strike} from "./field-kit.js";
 import {tickExpedition,launchGlider} from "./expedition.js";
 import { activate } from "./mastery.js";
 import { inscribe, imprint } from "./inscription.js";
@@ -439,7 +440,7 @@ export class Match {
       this.impact(h.x, h.z, h.storm ? 2 : 1, 3);
       for (let a of this.mages)
         if (a.hp && dist(h, a) < 3 && a.i !== h.owner)
-          this.hurt(a, h.storm ? 18 : 25, null, -1, false, true);
+          this.hurt(a, h.storm ? 18 : 25, this.mages[h.owner]?.human ? this.mages[h.owner] : null, -1, false, true);
       return false;
     });
     this.fields = this.fields.filter((f) => {
@@ -801,6 +802,7 @@ export class Match {
       if (swap && !m.swapping) {
         m.type = (m.type + (swap === -1 ? 2 : 1)) % 3;
         activate(m);
+        if(this.lessons && m===this.me)m.didSwap=true;
         m.swapping = m.human ? 0.22 : 2;
         this.effect(m.x, m.z, m.type, "loot", 1);
       }
@@ -931,6 +933,7 @@ export class Match {
         m.guard = 1.25;
         const reach = 5 * stat(m, "novaRadius");
         this.effect(m.x, m.z, m.type, "nova", reach);
+        if(this.lessons && m===this.me){m.didNova=true;novaArt(this,reach)}
         // Snapshot before knockback. The main disc wins in the overlap.
         if (m.human && m.echo?.until > t) {
           const echo = m.echo;
@@ -1071,8 +1074,9 @@ export class Match {
           shot.empowered = true;
           this.effect(m.x + ax, m.z + az, m.type, "empower", 1.4);
         }
+        const primary=this.shots.at(-1);
         if (m.split) {
-          const shot = this.shots.at(-1);
+          const shot = primary;
           for (const angle of [-0.19, 0.19])
             this.shots.push({
               ...shot,
@@ -1082,6 +1086,7 @@ export class Match {
               damage: shot.damage * 0.48,
             });
         }
+        if(primary.empowered && m===this.me)empower(this,primary);
         if (m.rune && !invoke) {
           inscribe(this, m, ax, az, d);
           if (m.countdowns) m.countdowns[m.type] = m.remaining;
@@ -1150,6 +1155,7 @@ export class Match {
           return true;
         }
         this.hurt(m, s.damage, s.owner, s.type);
+        strike(this,s,m);
         imprint(this, s.owner, m, s.element);
         if (s.pierce > 0) {
           s.pierce--;
@@ -1170,6 +1176,7 @@ export class Match {
       return false;
     });
     this.clash();
+    advance(this);
     const me = this.me;
     if (this.objective && !this.network && me.hp > 0 && !this.place) {
       if (this.progress() >= 1) {

@@ -1,10 +1,11 @@
-import {deployment,beast} from "./expedition.js";
+import { slots, cleanKit, titleOf } from "./field-kit.js";
+import { deployment, beast, groupOf } from "./expedition.js";
 import { frameRect } from "./plates.js";
 import sheets from "./sheets.json";
 
 export function fieldGuide(enter) {
   const trigger = document.createElement("button");
-  trigger.textContent = "Field guide";
+  trigger.textContent = "Field kit";
   trigger.id = "openFieldGuide";
   trigger.setAttribute("aria-haspopup", "dialog");
   document.getElementById("library").after(trigger);
@@ -12,7 +13,7 @@ export function fieldGuide(enter) {
   dialog.id = "fieldGuide";
   dialog.setAttribute("aria-label", "Illustrated field guide");
   dialog.innerHTML = `
-    <div class="fgBar"><strong>Field guide</strong>
+    <div class="fgBar"><strong>Field guide</strong><select data-kit aria-label="Equipped field kit"></select>
       <input type="search" aria-label="Search plates" placeholder="Search plates">
       <select aria-label="Category"><option value="">All categories</option></select>
       <button data-close>Close</button>
@@ -21,12 +22,12 @@ export function fieldGuide(enter) {
     <div class="fgPaper" tabindex="0"></div>
     <div class="fgBar">
       <button data-prev>Previous</button><output></output>
-      <button data-deploy>Solo</button><button data-form>Play as</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
+      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
     </div>`;
   document.body.append(dialog);
   const find = (sel) => dialog.querySelector(sel);
   const search = find("input"),
-    category = find("select"),
+    category = find("select:not([data-kit])"),
     list = find(".fgList"),
     paper = find(".fgPaper");
   for (const name of new Set(sheets.map((s) => s.category)))
@@ -34,12 +35,53 @@ export function fieldGuide(enter) {
   let results = [],
     current;
   const play = find("[data-play]");
-  const deploy=find("[data-deploy]"), form=find("[data-form]");
-  function launch(asForm){
-    if(enter(current.id,asForm))dialog.close();
+  const deploy = find("[data-deploy]"),
+    form = find("[data-form]");
+  const bind = find("[data-bind]");
+  let kit = {};
+  try {
+    kit = cleanKit(JSON.parse(localStorage.getItem("moonfall.kit")));
+  } catch {}
+  const preview = find("[data-kit]");
+  preview.onchange = () => {
+    if (!preview.value) return;
+    category.value = "";
+    search.value = preview.value;
+    filter();
+  };
+  function binding() {
+    preview.replaceChildren(
+      new Option("Solo kit · " + Object.keys(kit).length + "/7", ""),
+    );
+    for (const [g, id] of Object.entries(kit))
+      preview.add(new Option(slots[g] + " · " + titleOf(id), id));
+    const g = groupOf(current?.id);
+    bind.hidden = !slots[g];
+    bind.textContent = (kit[g] ? "Replace " : "Equip ") + slots[g];
+    if (current && kit[g] === current.id)
+      bind.textContent = "Remove " + slots[g];
+    bind.title = titleOf(kit[g]) || "Use in solo, Hunt and Forty Nights";
+    trigger.textContent =
+      "Field kit" +
+      (Object.keys(kit).length ? " · " + Object.keys(kit).length : "");
   }
-  deploy.onclick=()=>launch(false);
-  form.onclick=()=>launch(true);
+  bind.onclick = () => {
+    const g = groupOf(current.id);
+    if (kit[g] === current.id) delete kit[g];
+    else kit[g] = current.id;
+    binding();
+    try {
+      localStorage.setItem("moonfall.kit", JSON.stringify(kit));
+    } catch {
+      find("output").textContent = "Equipped for this session only";
+    }
+  };
+  binding();
+  function launch(asForm) {
+    if (enter(current.id, asForm)) dialog.close();
+  }
+  deploy.onclick = () => launch(false);
+  form.onclick = () => launch(true);
   let timer;
   function stop() {
     clearInterval(timer);
@@ -63,7 +105,7 @@ export function fieldGuide(enter) {
     const ctx = canvas.getContext("2d");
     let frame = 0;
     function draw() {
-      ctx.drawImage(image, ...frameRect(current,frame), 0, 0, width, height);
+      ctx.drawImage(image, ...frameRect(current, frame), 0, 0, width, height);
       frame = (frame + 1) % 16;
     }
     draw();
@@ -76,6 +118,7 @@ export function fieldGuide(enter) {
     stop();
     play.disabled = true;
     current = sheet;
+    binding();
     const index = results.indexOf(sheet);
     Array.from(list.children).forEach((item, i) =>
       item.setAttribute("aria-current", String(i === index)),
@@ -93,14 +136,14 @@ export function fieldGuide(enter) {
     find("output").textContent = sheet
       ? `${index + 1} / ${results.length} · ${sheet.title}`
       : "No matching plates";
-    const hint=deployment(sheet?.id);
-    deploy.hidden=!hint;
-    form.hidden=!hint||!beast(sheet.id);
-    if(hint){
-      find("output").textContent+=" · "+hint;
-      deploy.textContent="Enter solo";
-      form.textContent="Play as";
-      form.title="Unscored practice · Esc to return";
+    const hint = deployment(sheet?.id);
+    deploy.hidden = !hint;
+    form.hidden = !hint || !beast(sheet.id);
+    if (hint) {
+      find("output").textContent += " · " + hint;
+      deploy.textContent = "Enter solo";
+      form.textContent = "Play as";
+      form.title = "Solo royale · Earn mastery and moonstones";
     }
     if (!sheet) return;
     const art = new Image();
@@ -162,7 +205,8 @@ export function fieldGuide(enter) {
   };
   dialog.onkeydown = (e) => {
     e.stopPropagation();
-    if (e.target === search || e.target === category) return;
+    if (e.target === search || e.target === category || e.target === preview)
+      return;
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       move(e.key === "ArrowLeft" ? -1 : 1);
@@ -170,6 +214,9 @@ export function fieldGuide(enter) {
   };
   const index = new Map(sheets.map((sheet) => [sheet.id, sheet]));
   return {
+    get kit() {
+      return { ...kit };
+    },
     get open() {
       return dialog.open;
     },

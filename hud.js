@@ -1,4 +1,5 @@
-import { invocationFrame } from "./plates.js";
+import {lesson,titleOf} from "./field-kit.js";
+import { invocationFrame,fieldFrame } from "./plates.js";
 import { icon } from "./icons.js";
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
@@ -516,7 +517,7 @@ export function paint(c, M, project, pad, mouse) {
             : "#ff7066",
       );
   const newest = M.events.find((e) => t - e.t < 2.5);
-  if (newest) {
+  if (newest && !(M.flare && t-M.flare.at<1.25)) {
     const width = Math.min(
       w - 40,
       Math.max(140, newest.text.length * 8.8 + 24),
@@ -688,6 +689,24 @@ export function paint(c, M, project, pad, mouse) {
   }
   if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
+  const task=lesson(M,tactile,pad);
+  c.save();
+  if(tactile && portrait)c.translate(0,492-h);
+  const flare=M.flare;
+  if(flare && t-flare.at<1.25){
+    panel(w/2-126,h-207,252,48);
+    fieldFrame(c,flare.id,t-flare.at,w/2-120,h-203,40);
+    txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");
+  }
+  if(task && (M.learning||M.lessons.complete||t<12)){
+    panel(w/2-172,h-146,344,36);
+    txt(task,w/2,h-122,16,"#ffecbf","S");
+    for(let i=0;i<5;i++)line(w/2-156+i*63,h-111,w/2-96+i*63,h-111,2,M.lessons.steps&(1<<i)?"#64ffd4":"#786746");
+    c.restore();
+    c.restore();
+    return;
+  }
+  c.restore();
   const learning = M.learning && t < 25 && m.rune && !m.combo;
   const firstCast = learning && !Object.keys(m.runeUses).length;
   const hint = firstCast

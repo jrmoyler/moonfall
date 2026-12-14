@@ -103,3 +103,16 @@ export function invocationFrame(ctx, mage) {
   ctx.restore();
   return true;
 }
+
+// One transient field effect at a time, alongside the equipped inscription.
+let fieldImage,fieldSheet;
+export function fieldFrame(ctx,id,age,x,y,size){
+ if(fieldSheet?.id!==id){
+  fieldSheet=byId.get(id);
+  fieldImage=new Image();
+  fieldImage.src=fieldSheet.src;
+ }
+ if(!fieldImage.naturalWidth)return;
+ const [u,v,w,h]=frameRect(fieldSheet,Math.min(15,Math.floor(age*13)));
+ ctx.drawImage(fieldImage,u+(w-h)/2,v,h,h,x,y,size,size);
+}

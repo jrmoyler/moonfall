@@ -91,10 +91,85 @@ export function creatureActor(scene, m) {
     },
   };
 }
+// One ground pass for casts, oath completion and familiar attacks. The outer
+// band expands first, leaving the inner compass legible during the fade.
+function resonance(layer) {
+  const uniforms = {
+    phase: { value: 0 },
+    tone: { value: new T.Color() },
+    teeth: { value: 8 },
+  };
+  const seal = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms,
+      depthWrite: false,
+      transparent: true,
+      blending: T.AdditiveBlending,
+      vertexShader: `
+      varying vec2 point;
+      void main(){
+        point=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+      fragmentShader: `
+      varying vec2 point;
+      uniform float phase, teeth;
+      uniform vec3 tone;
+      float stroke(float d,float w){return 1.-smoothstep(w,w+max(fwidth(d),.002),abs(d));}
+      void main(){
+        float r=length(point), a=atan(point.y,point.x)+phase*.43;
+        float radius=.96-.61*pow(1.-phase,3.);
+        float spoke=abs(sin(a*teeth));
+        float glyph=abs(r-radius*.76)+.13*spoke;
+        float rim=stroke(r-radius,.006)+.42*stroke(r-radius+.042,.003);
+        float compass=stroke(glyph-.103,.006)+stroke(r-radius*.55,.005)*smoothstep(.2,.6,spoke);
+        float wake=exp(-18.*abs(r-radius))*.45;
+        gl_FragColor=vec4(tone*(rim+compass+wake),(1.-smoothstep(.35,1.,phase)));
+      }`,
+    }),
+  );
+  seal.rotation.x = -Math.PI / 2;
+  layer.add(seal);
+  return (M, t) => {
+    const oath = M.lessons?.at,
+      cast = M.flare,
+      pet = M.pet;
+    const paid = oath != null && t - oath < 1;
+    const effect = cast && t - cast.at < 0.75;
+    const origin = paid ? M.me : effect ? cast : pet;
+    const age = paid
+      ? t - oath
+      : effect
+        ? (t - cast.at) / 0.75
+        : (t - (pet.activated ?? -1)) / 0.48;
+    seal.visible = age >= 0 && age < 1;
+    if (!seal.visible) return;
+    seal.position.set(origin.x, 0.085, origin.z);
+    seal.scale.setScalar(paid ? 3.3 : effect ? 2.25 : 1.08);
+    uniforms.phase.value = age;
+    uniforms.teeth.value = paid
+      ? 5
+      : effect
+        ? Number(cast.id.slice(-2)) + 3
+        : 4;
+    uniforms.tone.value.setHex(
+      paid
+        ? 0xffcd68
+        : effect
+          ? [
+              0xff7139, 0x72dfff, 0xc996ff, 0xad96ff, 0x8176ec, 0x71df82,
+              0xffe593, 0xbada51, 0x79ffe3,
+            ][Number(cast.id.slice(-2)) - 1]
+          : 0x55f9d5,
+    );
+  };
+}
 export function scenery(scene, M) {
   if (!M.pet) return;
   const layer = new T.Group();
   scene.add(layer);
+  const resonate = resonance(layer);
   const p = M.me,
     f = M.pet,
     pet = instantiate(f.id),
@@ -117,6 +192,7 @@ export function scenery(scene, M) {
   return {
     dispose: () => release(layer),
     update(t, w, h) {
+      resonate(M, t);
       const bob = Math.sin(t * 2.6);
       pet.visible = focus.visible = !!p.hp;
       pet.position.set(f.x, 0.04, f.z);

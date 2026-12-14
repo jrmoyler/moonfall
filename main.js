@@ -253,7 +253,7 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Pick a wizard school. Every inscription triggers its passive. Finish 1, 3, 5, 8 and 12 solo battles to unlock more schools. The Grimoire binds one inscription to each channel. Hold Cast until the counter reaches zero. Press G / Y or tap Rune to cast early for 25 Crown charge. Daily trials lend three at rank 1. Trigger them to keep them. Q / RB switches spells. Hit a marked rival with another channel within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three channel dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your channel’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
+    "Equip a field kit in the Field guide. Your picks carry into solo, Hunt and Forty Nights. Move, cast, blink, use Nova and switch channels in any order for 25 Crown and a second of guard.<br><br>Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Pick a wizard school. Every inscription triggers its passive. Finish 1, 3, 5, 8 and 12 solo battles to unlock more schools. The Grimoire binds one inscription to each channel. Hold Cast until the counter reaches zero. Press G / Y or tap Rune to cast early for 25 Crown charge. Daily trials lend three at rank 1. Trigger them to keep them. Q / RB switches spells. Hit a marked rival with another channel within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three channel dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your channel’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
@@ -302,12 +302,11 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
   match.learning = !daily && !night && !hunt && student.finishes < 3;
   if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
-  if(expedition && !daily && !night && !hunt){
-    deploy(match,expedition.id,expedition.form);
-    if(expedition.form){
-      match.practice=expedition.id;
-      match.learning=false;
-      match.banner=match.me.name+" · UNSCORED";
+  if(expedition && !daily){
+    match.expedition=expedition;
+    deploy(match,expedition.id,expedition.form,plates.kit);
+    if(match.me.form){
+      match.banner=match.me.name;
       if(match.me.patterns)match.event("Nova triggers your boss technique");
     }
   }
@@ -358,7 +357,7 @@ function pause() {
       "paused",
       "Moonfall",
       "Paused",
-      "Your match is suspended.<br>Choose Resume or press Esc to return.",
+      "Your match is suspended." + (match.pet ? "<br><br>"+plates.lookup(match.pet.id).title+" · "+plates.lookup(match.me.focusId).title+"<br>"+plates.lookup(match.me.gliderId).title+"<br>Complete five field actions for guard and 25 Crown." : "")+"<br><br>Choose Resume or press Esc to return.",
       "Resume",
     );
   else if (mode === "paused") resume();
@@ -444,7 +443,7 @@ function end() {
       Math.floor(match.me.damage) +
       " damage · " +
       match.me.combo +
-      " combos" +
+      " combos" + (match.lessons?.complete?"<br>Field oath fulfilled":"") +
       extra,
     wasOnline ? "Return to title" : hunt ? "New hunt" : "Play again",
   );
@@ -1079,7 +1078,7 @@ $("again").onclick = () => {
   }
   if (nightAction()) return;
   if (mode === "end")
-    return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
+    return hunt ? start(false, new Hunt(arena, school)) : start(!!trial,null,null,match.expedition);
   if (mode === "guide" || mode === "finished") home();
 };
 $("audio").onclick = () => {
@@ -1402,6 +1401,11 @@ function frame(now) {
     if (m.echoNovas > (match.lastEchoNova || 0)) {
       match.lastEchoNova = m.echoNovas;
       tone(520, 65, 0.58, 0.08, "triangle");
+    }
+    if(match.lessons?.complete&&!match.oathSound){
+      match.oathSound=true;
+      tone(392,784,.45,.06,"triangle");
+      tone(587,1174,.65,.04);
     }
     if (m.combo > (match.lastCombo || 0)) {
       tone(370, 740, 0.29, 0.06, "triangle");

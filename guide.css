@@ -161,3 +161,18 @@
  #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
  #fieldGuide .fgBar:last-child button{padding:4px;font-size:12px}
 }
+#fieldGuide [data-bind]{border-color:#cda75e;color:#ffe2a1}
+#fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
+
+#fieldGuide [data-kit]{max-width:14em;color:#98e6d7}
+@media(max-width:700px){
+ #fieldGuide .fgBar:first-child{flex-wrap:wrap}
+ #fieldGuide [data-kit]{max-width:31%}
+ #fieldGuide .fgBar:first-child input{width:100%;order:-1}
+ #fieldGuide .fgBar:first-child select:not([data-kit]){flex:1}
+}
+@media(max-width:580px){
+ #fieldGuide .fgBar:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #fieldGuide .fgBar output{grid-column:1/-1}
+ #fieldGuide .fgBar:last-child button{padding:3px;font-size:12px}
+}

@@ -1,3 +1,4 @@
+import { applyKit, cleanKit, imprint } from "./field-kit.js";
 import { sheet } from "./mods.js";
 import sheets from "./sheets.json" with { type: "json" };
 import { tickSite, siteHint } from "./sites.js";
@@ -56,7 +57,7 @@ export function deployment(id) {
   if (!titles.has(id)) return;
   const g = groupOf(id),
     i = rank(id);
-  if ([8, 9, 12, 14].includes(g)) return;
+  if (imprint(id)) return imprint(id);
   if (g === 5)
     return (
       "Bond · " +
@@ -126,20 +127,28 @@ function transform(m, id) {
   }
   m.pace = boss ? 0.84 : [0.85, 1, 1.38, 1.15, 1.1, 1.28, 1, 0.98, 0.9][i];
 }
-export function deploy(M, selected, possess = false) {
+export function deploy(M, selected, possess = false, saved = {}) {
+  const kit = cleanKit(saved);
   const p = M.me,
     g = groupOf(selected),
     i = selected ? rank(selected) : 0;
   const pick = (n, count = 9) =>
-    g === n ? selected : code(n, Math.floor(M.rng() * count));
+    g === n ? selected : kit[n] || code(n, Math.floor(M.rng() * count));
   const boss = g === 3 && i < 6 ? selected : code(3, Math.floor(M.rng() * 6));
   const wild = pick(4);
-  if (possess && beast(selected)) transform(p, selected);
+  if (possess && beast(selected)) {
+    const vitality = p.max;
+    transform(p, selected);
+    // Player bosses keep their techniques and larger hitbox, with solo-scale health.
+    p.hp = p.max = vitality + (p.patterns ? 30 : p.max - 110);
+  }
   const rivals = [boss, wild, code(4, (rank(wild) + 4) % 9)];
   rivals.forEach((id, k) => {
     const a = M.mages[[8, 1, 15][k]];
-    if (id === p.form) return;
+    if (id === p.form || a.warden || (k === 0 && M.night)) return;
+    const scale = a.max / 104;
     transform(a, id);
+    a.hp = a.max = Math.round(a.max * scale);
     if (selected === id) {
       a.x = 0;
       a.z = 18.5;
@@ -152,9 +161,14 @@ export function deploy(M, selected, possess = false) {
   p.mods[key] += value;
   M.pet = { id: pick(5), x: p.x - 1.6, z: p.z, ready: 1, yaw: Math.PI };
   if (p.form === M.pet.id) M.pet.id = code(5, (i + 1) % 9);
+  applyKit(M, { ...kit, [g]: selected });
+  p.mods.armor = Math.min(0.6, p.mods.armor);
+  p.mods.cdr = Math.max(0.35, p.mods.cdr);
   M.sites = [];
   const feature =
-    selected && !beast(selected) && ![6, 13].includes(g) ? selected : null;
+    selected && !imprint(selected) && !beast(selected) && ![6, 13].includes(g)
+      ? selected
+      : null;
   const pool = [1, 2, 7, 10, 11, 15, 16, 17, 18].map((n) =>
     n === 1 ? "B01_09" : pick(n),
   );
@@ -190,6 +204,10 @@ export function deploy(M, selected, possess = false) {
   if (g === 6) p.glideUntil = 2;
   M.event(selected ? titles.get(selected) : titles.get(M.pet.id) + " bonded");
 }
+function restore(M, p, n) {
+  if (M.rules.noHeal) p.charge = Math.min(100, p.charge + n);
+  else p.hp = Math.min(p.max, p.hp + n);
+}
 function collect(M, s) {
   const p = M.me,
     i = rank(s.id);
@@ -200,7 +218,7 @@ function collect(M, s) {
   if (i === 2) p.guard = Math.max(p.guard, 3);
   if (i === 3) p.nova = p.cd = p.invokeCd = 0;
   if (i === 3 || i === 5) p.blink = 0;
-  if (i === 4 || i === 8) p.hp = Math.min(p.max, p.hp + 50);
+  if (i === 4 || i === 8) restore(M, p, 50);
   if (i === 6) p.mods.cdr *= 0.9;
   s.hp = 0;
   M.effect(s.x, s.z, p.type, "loot", 2);
@@ -208,11 +226,12 @@ function collect(M, s) {
 }
 export function launchGlider(M, p) {
   const i = rank(p.gliderId);
+  p.didGlide = true;
   p.glideUntil = M.time + (i === 5 ? 1.65 : 1);
   if (i === 0) p.charge = Math.min(100, p.charge + 9);
   if (i === 1) p.guard += 0.35;
   if (i === 2) p.cd = p.invokeCd = 0;
-  if (i === 4) p.hp = Math.min(p.max, p.hp + 6);
+  if (i === 4) restore(M, p, 6);
   if (i === 7) p.nova = Math.max(0, p.nova - 1.2);
   for (const a of M.mages)
     if (a !== p && a.hp && distance(a, p) < 5) {
@@ -248,8 +267,8 @@ export function tickExpedition(M, dt) {
       b.burn = 1.3;
       b.source = p;
     }
-    if (i === 1) p.hp = Math.min(p.max, p.hp + 5);
-    if (i === 2 && !b.guard) p.hp = Math.min(p.max, p.hp + 3);
+    if (i === 1) restore(M, p, 5);
+    if (i === 2 && !b.guard) restore(M, p, 3);
     if (i === 3) p.charge = Math.min(100, p.charge + 6);
     if (i === 4) p.guard = Math.max(p.guard, 0.4);
     if (i === 5 && !b.guard) b.stun = Math.max(b.stun, 0.2);
