@@ -1,0 +1,11 @@
+0 rank 1 kills 5 seconds 42.8
+1 rank 1 kills 5 seconds 32.8
+2 rank 1 kills 7 seconds 40.7
+3 rank 16 kills 0 seconds 21.6
+4 rank 16 kills 0 seconds 21.6
+5 rank 16 kills 0 seconds 21.6
+49 assertions plus per-tick checks passed
+Controller selection, play, cast, nova, pause, resume and blink passed
+Win, replay, death and return passed
+Touch cast, keyboard motion and no browser exceptions passed
+Release HTML offline launch, storm selection, play, pause, resume and quit passed

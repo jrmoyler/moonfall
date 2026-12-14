@@ -1,0 +1,1 @@
+python3 demo_panogen.py --prompt "" --image_path lyra2/first_frame.png --output_path moon-panorama

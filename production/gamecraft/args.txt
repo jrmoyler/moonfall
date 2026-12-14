@@ -1,0 +1,1 @@
+--image-path lyra2/first_frame.png --prompt "A red-scarfed wizard crosses a circular moonlit stone arena lined with gold crystal pillars." --action-list w --action-speed-list 0.2
