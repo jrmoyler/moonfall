@@ -1,10 +1,29 @@
 # Moonfall • The Last Magus
 
-A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
+A browser battle royale by Collective AI Inc. Sixteen combatants enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
 ![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
+
+## Field Guide encounters
+
+Open **Field guide** and select **Enter solo** to bring a specific subject into the arena. Search by name or sheet ID. A chosen boss or wild rival starts ahead of you. A selected site or pickup appears a few steps forward. Walk into range to use it. Familiar, glider and focus selections take effect on entry. Blink deploys the glider again. Focus items float beside the caster and modify combat stats.
+
+**Play as** gives direct control of any of the 24 living forms in unscored practice. Move, aim and cast as usual. Nova alternates between the two techniques of your chosen boss. Escape or the pause control returns to the guide.
+
+| Sheet groups | Independent models | Function |
+| --- | ---: | --- |
+| B03–B05 | 24 | Six bosses, nine wild rivals and nine allied familiars |
+| B06, B10, B13 | 27 | Gliders, pickups and focus items |
+| B01, B02, last three B03, B07, B11, B15–B18 | 67 | Traps, storms, cover, travel, wards, totems, objectives and workshops |
+
+Quick solo rotates the roster and placements. Daily trials, rooms, rune practice, Eclipse Hunt and Forty Nights retain their existing rules. The 118 articulated or animated Three.js models are stylized interpretations of the art. The other 36 sheets depict conditions, projectiles, area spells and wizard designs. They remain guide references. The arena uses planar movement, so launch and lift interactions apply displacement and protection.
+
+![Forest Elder Ent encounter](docs/field-battle.jpg)
+![Frost Wyrm practice](docs/field-form.jpg)
+
+Run `npm test` for model, simulation and regression checks. To replay the two browser encounters run `node build.js test && node expedition-browser.js`, then restore the release with `npm run build`.
 
 ## Eight schools
 

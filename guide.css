@@ -153,3 +153,11 @@
  #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
  #fieldGuide .fgBar:last-child button{padding:6px;font-size:13px}
 }
+#fieldGuide [data-deploy] {background:#e6bd72;color:#101827;font-weight:bold}
+#fieldGuide [data-form] {color:#8affdf;border-color:#479981}
+#fieldGuide button[hidden]{display:none}
+@media(max-width:850px){
+ #fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
+ #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
+ #fieldGuide .fgBar:last-child button{padding:4px;font-size:12px}
+}

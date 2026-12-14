@@ -286,9 +286,16 @@ export function paint(c, M, project, pad, mouse) {
   }
   c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
+  for(const s of M.sites||[]){
+    if(s.hp<=0||dist(s,m)>5.5)continue;
+    const [x,y]=P(s,0), [px,py]=P(m,0);
+    const above = Math.abs(px-x)<104*U && y<py+15*U;
+    const labelY = above ? Math.min(y-2.3*scale,py-3.45*scale) : y+17*U;
+    txt(s.title+(s.ready>t?" · "+Math.ceil(s.ready-t)+"s":""),x,labelY,12*U,s.ready>t?"#a0b5ce":"#ffe5a6");
+  }
   for (let a of M.mages)
     if (a.hp) {
-      let [x, y] = P(a, a.warden ? 4.2 : 3.5),
+      let [x, y] = P(a, a.form ? (a.patterns?4.2:2.1) : a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
       if (a.windup) {
         const [cx, cy] = P(a);

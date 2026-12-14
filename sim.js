@@ -1,3 +1,4 @@
+import {tickExpedition,launchGlider} from "./expedition.js";
 import { activate } from "./mastery.js";
 import { inscribe, imprint } from "./inscription.js";
 import { createBiomeSurfaceLayer } from "./surface/index.mjs";
@@ -722,6 +723,12 @@ export class Match {
         m.x = w.x + 1.59 * (u || (!v ? 1 : 0));
         m.z = w.z + 1.59 * v;
       }
+    for (const site of this.sites || []) {
+      if (!site.solid || site.hp <= 0 || dist(site,m)>=1.48) continue;
+      const [u,v]=unit(m.x-site.x,m.z-site.z);
+      m.x=site.x+(u||(!v?1:0))*1.49;
+      m.z=site.z+v*1.49;
+    }
     let r = rad(m);
     if (r > 31.7) {
       m.x *= 31.7 / r;
@@ -736,6 +743,7 @@ export class Match {
     this.radius = clamp(32 - (t - 9) * 0.36 * R.shrink, 0, 32);
     this.surface.update(dt, { temperature: this.arena === 1 ? -5 : 12 });
     this.advanceArena(dt);
+    if(this.pet)tickExpedition(this,dt);
     this.fx = this.fx.filter((e) => (e.age += dt) < e.life);
     for (let m of this.mages) {
       if (!m.hp) continue;
@@ -869,6 +877,8 @@ export class Match {
         z,
         dt *
           (m.human ? 5.9 * stat(m, "speed") : 3.55 * R.enemySpeed) *
+          (m.pace || 1) *
+          (m.glideUntil > t ? 1.4 : 1) *
           R.haste *
           (this.pools.some((p) => dist(p, m) < 3.5) ? 1.38 : 1) *
           (m.slow ? 0.56 : 1) *
@@ -908,9 +918,15 @@ export class Match {
           this.effect(m.x, m.z, m.type, "blink", 0.7);
           this.move(m, m.moving ? x : ax, m.moving ? z : az, 0.86);
         }
+        if(m.gliderId)launchGlider(this,m);
       }
       if (nova && !m.nova) {
         m.gesture = { at: t, shape: "nova", type: m.type };
+        if(m.human && m.form && m.patterns) {
+          m.pattern=m.patterns[(m.patternIndex??=0)%m.patterns.length];
+          m.patternIndex++;
+          this.unleash(m,a);
+        }
         m.nova = (m.human ? 7 : 11) * stat(m, "novaCd");
         m.guard = 1.25;
         const reach = 5 * stat(m, "novaRadius");
@@ -1119,9 +1135,10 @@ export class Match {
       let end = [s.x, 0, s.z],
         hit = (p, r) =>
           segSeg(start, end, [p.x, -1, p.z], [p.x, 1, p.z]).d2 < r * r;
-      let wall = this.walls.find((w) => w.hp > 0 && hit(w, 1.12)),
+      let wall = this.walls.find((w) => w.hp > 0 && hit(w, 1.12)) ||
+        this.sites?.find(w=>w.solid && w.hp>0 && hit(w,1.05)),
         m = this.mages.find(
-          (b) => b !== s.owner && b.hp && hit(b, 0.72) && !s.hits?.includes(b),
+          (b) => b !== s.owner && b.hp && hit(b, b.form && b.patterns ? 1.18 : 0.72) && !s.hits?.includes(b),
         );
       if (wall) {
         wall.hp -= s.damage;

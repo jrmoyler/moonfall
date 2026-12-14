@@ -1,7 +1,8 @@
+import {deployment,beast} from "./expedition.js";
 import { frameRect } from "./plates.js";
 import sheets from "./sheets.json";
 
-export function fieldGuide() {
+export function fieldGuide(enter) {
   const trigger = document.createElement("button");
   trigger.textContent = "Field guide";
   trigger.id = "openFieldGuide";
@@ -20,7 +21,7 @@ export function fieldGuide() {
     <div class="fgPaper" tabindex="0"></div>
     <div class="fgBar">
       <button data-prev>Previous</button><output></output>
-      <button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
+      <button data-deploy>Solo</button><button data-form>Play as</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
     </div>`;
   document.body.append(dialog);
   const find = (sel) => dialog.querySelector(sel);
@@ -33,6 +34,12 @@ export function fieldGuide() {
   let results = [],
     current;
   const play = find("[data-play]");
+  const deploy=find("[data-deploy]"), form=find("[data-form]");
+  function launch(asForm){
+    if(enter(current.id,asForm))dialog.close();
+  }
+  deploy.onclick=()=>launch(false);
+  form.onclick=()=>launch(true);
   let timer;
   function stop() {
     clearInterval(timer);
@@ -86,6 +93,15 @@ export function fieldGuide() {
     find("output").textContent = sheet
       ? `${index + 1} / ${results.length} · ${sheet.title}`
       : "No matching plates";
+    const hint=deployment(sheet?.id);
+    deploy.hidden=!hint;
+    form.hidden=!hint||!beast(sheet.id);
+    if(hint){
+      find("output").textContent+=" · "+hint;
+      deploy.textContent="Enter solo";
+      form.textContent="Play as";
+      form.title="Unscored practice · Esc to return";
+    }
     if (!sheet) return;
     const art = new Image();
     art.alt = sheet.title;

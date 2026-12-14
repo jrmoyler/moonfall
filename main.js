@@ -1,5 +1,11 @@
 import { fieldGuide } from "./guide.js";
-const plates = fieldGuide();
+import {deploy} from "./expedition.js";
+const plates = fieldGuide((id,form)=>{
+  if(!view||mode!=="home")return false;
+  if(book.open)$("book").close();
+  start(false,null,null,{id,form});
+  return true;
+});
 import { icon } from "./icons.js";
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
@@ -267,7 +273,7 @@ function randomDay(seed) {
   let v = Number(seed.replaceAll("-", ""));
   return () => (v = (v * 16807) % 2147483647) / 2147483647;
 }
-function start(daily = false, chase = null, night = null) {
+function start(daily = false, chase = null, night = null, expedition = {}) {
   if (!view) return;
   try {
     ctx ??= new AudioContext();
@@ -296,6 +302,15 @@ function start(daily = false, chase = null, night = null) {
   match.learning = !daily && !night && !hunt && student.finishes < 3;
   if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
+  if(expedition && !daily && !night && !hunt){
+    deploy(match,expedition.id,expedition.form);
+    if(expedition.form){
+      match.practice=expedition.id;
+      match.learning=false;
+      match.banner=match.me.name+" · UNSCORED";
+      if(match.me.patterns)match.event("Nova triggers your boss technique");
+    }
+  }
   resume();
   tone(147, 294, 0.9);
   tone(220, 440, 0.86);
@@ -305,7 +320,7 @@ $("tryRune").onclick = () => {
   if (!id || !view) return;
   $("book").close();
   school = schools[student.school].channel;
-  start();
+  start(false,null,null,null);
   match.learning = false;
   match.practice = id;
   install(
@@ -320,7 +335,8 @@ $("tryRune").onclick = () => {
 function leavePractice() {
   const id = match.practice;
   home();
-  book.reopen(id);
+  if(plates.lookup(id))plates.inspect(plates.lookup(id));
+  else book.reopen(id);
 }
 function pause() {
   if (online) {
