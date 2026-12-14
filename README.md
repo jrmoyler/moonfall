@@ -74,9 +74,16 @@ Every solo match earns **moonstones** for kills, reactions, placement, wins and 
 
 Select **Rotate sorcerer** to inspect the animated outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
 
-Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
+Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
-On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
+1. Start with three keys. **Unlock** spends one key, or four moonstones when out of keys. Each completed solo fight grants another key, including losses and individual Hunt or Forty Nights fights.
+2. Pick Frost, Ember or Storm and select **Equip**. Each school can hold any entry. **Clear slot** restores its standard kit. Your sorcerer, bindings and collection save in this browser with your existing Observatory progress.
+3. Switch schools with Q, RB or Switch. Each slot retains its own primary cast countdown. Press **G**, **Y** or **Rune** to cast immediately for 25 Crown charge, resetting that countdown. Manual casts share a two-second cooldown.
+4. Finish a solo fight to bank activations. Ranks 2 through 5 require 4, 12, 24 and 40 cumulative activations. Alternatively spend 4, 8, 12 or 16 moonstones to reach the next threshold. Each rank adds eight percentage points to base damage, healing, guard or echo duration as applicable. Rank 5 also removes one cast from the trigger interval.
+
+**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their schools. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
+
+**Controller** Click the left stick to open the Grimoire. Change sorcerer with left or right, entries with up or down, pages with bumpers and slots with triggers. Y unlocks or upgrades, A equips, X clears, Menu starts practice and B closes.
 
 The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
 

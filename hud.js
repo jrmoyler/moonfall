@@ -447,7 +447,7 @@ export function paint(c, M, project, pad, mouse) {
       );
     }
   }
-  panel(23, 23, 222, 86);
+  panel(23, 23, 222, m.rune ? 112 : 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
@@ -517,16 +517,31 @@ export function paint(c, M, project, pad, mouse) {
     panel(w / 2 - width / 2, eventY, width, 26);
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
-  if (m.rune)
+  if (m.rune) {
+    const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
-      "RUNE " + (m.remaining ?? m.rune.period),
+      key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
       226,
       101,
+      11,
+      m.charge >= 25 && !m.invokeCd ? "#78ffe3" : "#c2bfd2",
+      "J",
+      "right",
+    );
+    txt(
+      m.rune.label.slice(0, 19) +
+        " · R" +
+        (m.rune.rank ?? 1) +
+        " · " +
+        (m.remaining ?? m.rune.period),
+      226,
+      123,
       11,
       m.rune.tint,
       "J",
       "right",
     );
+  }
   const col = colors[m.type],
     cx = w / 2,
     cy = h - 52;
@@ -660,7 +675,7 @@ export function paint(c, M, project, pad, mouse) {
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
   if (
     t < 5 &&
-    !(m.rune && m.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
+    !(m.rune && M.events.some((e) => e.text === m.rune.label && t - e.t < 2.5))
   )
     txt(
       portrait

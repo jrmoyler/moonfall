@@ -1,3 +1,4 @@
+import { activate } from "./mastery.js";
 import { inscribe, imprint } from "./inscription.js";
 import { createBiomeSurfaceLayer } from "./surface/index.mjs";
 import { segSeg, clamp } from "./combat.js";
@@ -117,6 +118,7 @@ export class Match {
       max: i ? 104 : 110,
       type: i ? (i + Math.floor(random() * 3)) % 3 : school,
       cd: i ? 1 + random() * 2 : 0,
+      invokeCd: 0,
       blink: 0,
       nova: i ? 5 + 6 * random() : 0,
       guard: 0,
@@ -450,7 +452,7 @@ export class Match {
           if (a.hp && a !== owner && dist(a, f) < f.radius) {
             this.hurt(
               a,
-              [9, 13, 10][f.type] * stat(owner, "crownDmg"),
+              [9, 13, 10][f.type] * (f.power ?? 1) * stat(owner, "crownDmg"),
               owner,
               f.type,
               true,
@@ -739,6 +741,7 @@ export class Match {
       if (!m.hp) continue;
       for (let k of [
         "cd",
+        "invokeCd",
         "blink",
         "nova",
         "guard",
@@ -789,6 +792,7 @@ export class Match {
       }
       if (swap && !m.swapping) {
         m.type = (m.type + (swap === -1 ? 2 : 1)) % 3;
+        activate(m);
         m.swapping = m.human ? 0.22 : 2;
         this.effect(m.x, m.z, m.type, "loot", 1);
       }
@@ -1003,6 +1007,18 @@ export class Match {
           m.volleyAt = t + (m.cadence ?? 7 - m.warden);
         }
       } else if (m.windup) m.windup = 0;
+      // One authority for paid and automatic casts. A simultaneous primary
+      // still fires but cannot trigger or advance a second inscription.
+      const invoke =
+        m.human && command.invoke && m.rune && !m.invokeCd && m.charge >= 25;
+      if (invoke) {
+        m.charge -= 25;
+        m.invokeCd = 2;
+        m.cast = 0.21;
+        m.remaining = 1;
+        inscribe(this, m, ax, az, d);
+        if (m.countdowns) m.countdowns[m.type] = m.remaining;
+      }
       if (fire && !m.cd && !m.windup) {
         m.cd =
           spell.cooldown *
@@ -1045,7 +1061,10 @@ export class Match {
               damage: shot.damage * 0.48,
             });
         }
-        if (m.rune) inscribe(this, m, ax, az, d);
+        if (m.rune && !invoke) {
+          inscribe(this, m, ax, az, d);
+          if (m.countdowns) m.countdowns[m.type] = m.remaining;
+        }
         if (m.human && m.echo && a) {
           const e = m.echo,
             [u, v] = unit(a.x - e.x, a.z - e.z);

@@ -1,8 +1,6 @@
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
-const book = grimoire((canvas, rig, angle) =>
-  view?.portrait(canvas, rig, school, angle),
-);
+import { install, dailySlots } from "./mastery.js";
 import { Hunt } from "./hunt.js";
 import {
   Odyssey,
@@ -17,6 +15,11 @@ import {
 import { Ledger, TALENTS, FEATS, talentCost } from "./ledger.js";
 import { sheet } from "./mods.js";
 const ledger = new Ledger();
+const book = grimoire(
+  (canvas, rig, angle) => view?.portrait(canvas, rig, school, angle),
+  ledger,
+  () => school,
+);
 let run = null,
   nightNode = null,
   vault = null,
@@ -187,7 +190,7 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three school dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
+    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>The Grimoire binds one inscription per school. Press G / Y or tap Rune to cast early for 25 Crown charge. Daily trials lend three at rank 1. Trigger them to keep them. Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three school dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
@@ -226,12 +229,36 @@ function start(daily = false, chase = null, night = null) {
   // Observatory talents apply to solo play and Hunts, never to scored trials.
   if (!daily && !night) match.setup({ mods: sheet(ledger.combatMods()) });
   if (!daily && book.rig >= 0) match.me.rig = book.rig;
-  if (!daily && book.rune) match.me.rune = book.rune;
+  install(
+    match.me,
+    daily ? dailySlots(day) : book.slots,
+    daily ? null : ledger.data.book,
+  );
   if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   resume();
   tone(147, 294, 0.9);
   tone(220, 440, 0.86);
+}
+$("tryRune").onclick = () => {
+  const id = $("entries").value;
+  if (!id || !view) return;
+  $("book").close();
+  start();
+  match.practice = id;
+  install(
+    match.me,
+    [id, id, id],
+    Object.hasOwn(ledger.data.book.xp, id) ? ledger.data.book : null,
+  );
+  match.me.charge = 100;
+  match.banner = "PRACTICE · UNSCORED";
+  match.event("G / Y / Rune · Invoke now");
+};
+function leavePractice() {
+  const id = match.practice;
+  home();
+  book.reopen(id);
 }
 function pause() {
   if (online) {
@@ -247,6 +274,7 @@ function pause() {
     return;
   }
 
+  if (mode === "live" && match.practice) return leavePractice();
   if (mode === "live")
     overlay(
       "paused",
@@ -258,6 +286,7 @@ function pause() {
   else if (mode === "paused") resume();
 }
 function end() {
+  if (match.practice) return leavePractice();
   played++;
   if (match.place === 1) wins++;
   try {
@@ -270,6 +299,7 @@ function end() {
         nightNode ? "night" : hunt ? "hunt" : trial ? "daily" : "quick",
         match.me.baseType ?? school,
       );
+  if (progress) book.summary();
   if (nightNode) return endNight(progress);
   let win = match.place === 1;
   let score =
@@ -283,9 +313,9 @@ function end() {
     try {
       best = Math.max(
         score,
-        Number(localStorage.getItem("moonfall.day." + day) || 0),
+        Number(localStorage.getItem("moonfall.day.runes." + day) || 0),
       );
-      localStorage.setItem("moonfall.day." + day, best);
+      localStorage.setItem("moonfall.day.runes." + day, best);
     } catch {}
     extra = "<br>Daily score " + score + " · Best " + best;
   }
@@ -312,6 +342,7 @@ function end() {
         "",
         "Enter round " + (hunt.round + 1),
       );
+      hunt.roundRewards = rewards(progress);
       drawRelics();
       tone(220, 880, 1.4, 0.15);
       return;
@@ -348,12 +379,14 @@ function end() {
 function drawRelics() {
   const list = hunt.choices;
   selection = (selection + list.length) % list.length;
-  $("copy").innerHTML = list
-    .map(
-      (r, i) =>
-        `<button class="gift" aria-pressed="${i === selection}"><strong>${r.name}</strong>${r.text}</button>`,
-    )
-    .join("");
+  $("copy").innerHTML =
+    (hunt.roundRewards ?? "") +
+    list
+      .map(
+        (r, i) =>
+          `<button class="gift" aria-pressed="${i === selection}"><strong>${r.name}</strong>${r.text}</button>`,
+      )
+      .join("");
   $("copy")
     .querySelectorAll("button")
     .forEach(
@@ -411,6 +444,9 @@ function list(type, sub, title, entries, action, head = "", change = null) {
 }
 function rewards(p) {
   let out = "<br><span class=toast>+" + p.stones + " moonstones</span>";
+  if (p.mastery)
+    out +=
+      "<br>+1 Grimoire key" + p.mastery.map((s) => "<br>" + esc(s)).join("");
   for (const f of p.feats)
     out +=
       "<br><span class=toast>Feat · " +
@@ -785,7 +821,7 @@ $("online").onclick = () => {
     "room",
     "Private royale",
     "Gather mages",
-    'Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
+    'Equipped inscriptions play at rank 1.<br>Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
     "Host room",
   );
   $("again").disabled = !view;
@@ -864,7 +900,9 @@ async function connect() {
   );
   $("again").disabled = true;
   sock.onopen = () =>
-    sock.send(JSON.stringify({ type: "join", code, arena, school }));
+    sock.send(
+      JSON.stringify({ type: "join", code, arena, school, runes: book.slots }),
+    );
   sock.onclose = () => {
     if (ws === sock)
       fail("Connection lost. You can host a new room or play offline.");
@@ -964,12 +1002,16 @@ function confirmAction() {
 }
 onkeydown = (e) => {
   if (book.open) return;
+  // Escape exits practice and opens a dialog. Do not dismiss it on the same keypress.
+  if (e.code === "Escape" && mode === "live" && match.practice)
+    e.preventDefault();
   if (e.target.id === "joincode" && e.code !== "Escape" && e.code !== "Enter")
     return;
   if (e.code === "Space" || e.code === "Enter") e.preventDefault();
   if (e.repeat) return;
   keys[e.code] = true;
   if (mode === "live") {
+    if (e.code === "KeyG") pending.invoke = true;
     if (e.code === "KeyQ") pending.swap = e.shiftKey ? -1 : 1;
     if (e.code === "KeyR") pending.crown = true;
     if (e.code === "KeyE") pending.nova = true;
@@ -1057,6 +1099,7 @@ onpointerdown = (e) => {
       keys[key] = true;
       held.set(e.pointerId, key);
     }
+    if (e.target.id === "ti") pending.invoke = true;
     if (e.target.id === "ts") pending.swap = 1;
     if (e.target.id === "tr") pending.crown = true;
     if (e.target.id === "tp") pause();
@@ -1151,6 +1194,7 @@ function frame(now) {
     if (mode === "live") {
       if (hit(4)) pending.swap = -1;
       if (hit(5)) pending.swap = 1;
+      if (hit(3)) pending.invoke = true;
       if (hit(6)) pending.crown = true;
     }
     if (hit(0)) confirmAction();
@@ -1185,6 +1229,7 @@ function frame(now) {
       n = before.nova,
       b = before.blink,
       t = online ? (before.time ?? match.time) : match.time,
+      beforeInvoke = before.invokeCd,
       charge = before.charge;
     if (online) {
       motion.sample(now);
@@ -1209,7 +1254,13 @@ function frame(now) {
         debt -= 1 / 60;
       }
     }
-    if (charge > m.charge) {
+    $("ti").hidden = !m.rune;
+    $("ti").textContent = m.invokeCd > 0 ? m.invokeCd.toFixed(1) : "Rune";
+    $("ti").disabled = !!m.invokeCd || m.charge < 25;
+    if (m.invokeCd > (beforeInvoke || 0)) {
+      tone(330, 990, 0.24, 0.06, "triangle");
+      tone(660, 330, 0.5, 0.05);
+    } else if (charge > m.charge) {
       tone(70, 34, 1, 0.2);
       tone(1250, 280, 0.85, 0.08, "triangle");
     }
@@ -1279,6 +1330,7 @@ makeWorld($("world"))
     if (mode === "room") $("again").disabled = false;
     $("start").disabled = $("hunt").disabled = $("nights").disabled = false;
     $("start").textContent = "Enter the arena";
+    if (book.open) book.show();
     requestAnimationFrame(frame);
   })
   .catch((e) => {
@@ -1338,7 +1390,13 @@ if (__TEST__)
       for (let i = 0; i < n; i++) {
         let scaled = dt * view.timeScale(dt);
         match.tick(scaled, input);
-        input = { ...input, nova: false, blink: false, crown: false };
+        input = {
+          ...input,
+          invoke: false,
+          nova: false,
+          blink: false,
+          crown: false,
+        };
         match.aim = null;
         view.render(match, W, H, dt);
       }

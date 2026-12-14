@@ -106,7 +106,9 @@ export const TALENTS = [
 ];
 export const talentCost = (t, rank) => t.cost * (rank + 1);
 
+import { restoreBook, award } from "./mastery.js";
 const fresh = () => ({
+  book: restoreBook(),
   stones: 0,
   talents: {},
   feats: {},
@@ -134,8 +136,13 @@ const fresh = () => ({
 });
 
 export class Ledger {
-  constructor(storage = globalThis.localStorage) {
+  constructor(storage) {
+    if (arguments.length === 0)
+      try {
+        storage = globalThis.localStorage;
+      } catch {}
     this.storage = storage;
+    this.temporary = !storage;
     this.data = fresh();
     try {
       const saved = JSON.parse(storage?.getItem(KEY) || "null");
@@ -144,6 +151,7 @@ export class Ledger {
         this.data = {
           ...base,
           ...saved,
+          book: restoreBook(saved.book),
           life: { ...base.life, ...saved.life },
         };
       }
@@ -152,7 +160,10 @@ export class Ledger {
   save() {
     try {
       this.storage?.setItem(KEY, JSON.stringify(this.data));
-    } catch {}
+      this.temporary = !this.storage;
+    } catch {
+      this.temporary = true;
+    }
   }
   get stones() {
     return this.data.stones;
@@ -227,9 +238,10 @@ export class Ledger {
         (win ? 20 : 0) +
         (match.cleared ? 6 : 0),
     );
+    const mastery = award(this.data.book, me);
     const feats = this.check({ kind, match, win, school });
     this.save();
-    return { stones, feats };
+    return { stones, feats, mastery };
   }
   recordNight(run, node, result) {
     const L = this.data.life;

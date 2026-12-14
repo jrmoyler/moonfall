@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { WebSocketServer } from "ws";
+import { install, catalog } from "./mastery.js";
 import { Match } from "./sim.js";
 import { pathToFileURL } from "node:url";
 
@@ -17,7 +18,8 @@ export function command(packet) {
     c[k] = Number.isFinite(packet[k])
       ? Math.max(-1, Math.min(1, packet[k]))
       : 0;
-  for (const k of ["fire", "blink", "nova", "crown"]) c[k] = packet[k] === true;
+  for (const k of ["fire", "blink", "nova", "invoke", "crown"])
+    c[k] = packet[k] === true;
   c.swap = packet.swap === 1 || packet.swap === -1 ? packet.swap : 0;
   return c;
 }
@@ -35,17 +37,36 @@ function snapshot(m) {
     hazards,
     pools,
   } = m;
-  const mages = m.mages.map(({ source, route, events, ...a }) => a);
-  const shots = m.shots.map(({ id, x, z, ax, az, type, owner, empowered }) => ({
-    id,
-    empowered,
-    x,
-    z,
-    ax,
-    az,
-    type,
-    owner: owner.i,
-  }));
+  const mages = m.mages.map(
+    ({ source, route, events, runes, countdowns, runeUses, ...a }) => a,
+  );
+  const shots = m.shots.map(
+    ({
+      id,
+      x,
+      z,
+      ax,
+      az,
+      type,
+      owner,
+      empowered,
+      tint,
+      engraving,
+      element,
+    }) => ({
+      tint,
+      engraving,
+      element,
+      id,
+      empowered,
+      x,
+      z,
+      ax,
+      az,
+      type,
+      owner: owner.i,
+    }),
+  );
   return JSON.stringify(
     {
       type: "state",
@@ -185,6 +206,11 @@ export function host() {
         room = r;
         player = {
           school: msg.school,
+          runes: [0, 1, 2].map((i) =>
+            Array.isArray(msg.runes) && catalog.has(msg.runes[i])
+              ? msg.runes[i]
+              : null,
+          ),
           id: seats.find((i) => ![...r.users.values()].some((p) => p.id === i)),
           last: now,
         };
@@ -201,6 +227,8 @@ export function host() {
           Array.from(room.users.values(), (p) => [p.id, p.school]),
         );
         room.match = new Match(0, Math.random, room.arena, slots);
+        for (const p of room.users.values())
+          install(room.match.mages[p.id], p.runes);
         room.begin = now + 3000;
         room.frame = 0;
         for (let client of room.users.keys())
@@ -212,7 +240,7 @@ export function host() {
           prev = room.inputs.get(player.id);
         // Preserve short presses received between two authoritative ticks.
         if (prev?.fresh)
-          for (const k of ["swap", "blink", "crown", "nova", "fire"])
+          for (const k of ["swap", "blink", "crown", "nova", "invoke", "fire"])
             c[k] ||= prev[k];
         c.fresh = true;
         room.inputs.set(player.id, c);
@@ -250,6 +278,7 @@ export function host() {
         m.tick(1 / 60, r.inputs);
         for (let c of r.inputs.values()) {
           c.fresh = false;
+          c.invoke = false;
           c.swap = 0;
         }
         r.frame++;

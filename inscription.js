@@ -1,6 +1,6 @@
 import { sealDesign } from "./seal-designs.js";
 import { boltDesign } from "./bolt-designs.js";
-// A solo augmentation. Never installed on server or daily actors.
+// Ranked in solo play, normalized in trials and rooms.
 const schools = [
   ["frost", "water", "crystal", "earth", "nature", "time", "gravity", "holy"],
   ["fire", "poison", "blood", "light", "tech", "force", "motion"],
@@ -273,7 +273,7 @@ function engraving(e, shape) {
     }[e.uid.split(/[/:]/)[0]] ?? 0
   );
 }
-export function profile(e) {
+export function profile(e, rank = 1) {
   const shape =
     e.uid === "handcast/glacial"
       ? "fan"
@@ -287,19 +287,31 @@ export function profile(e) {
   return {
     engraving: sealDesign(e.uid) || boltDesign(e.uid) || engraving(e, shape),
     uid: e.uid,
+    rank,
+    power: 1 + (rank - 1) * 0.08,
     shape,
     element: e.element,
     type,
     tint: e.accent,
     label: e.label,
-    description: names[shape],
+    description: names[shape]
+      .replace(
+        /(3|6) vitality/,
+        (_, n) =>
+          Number((n * (1 + 0.08 * (rank - 1))).toFixed(2)) + " vitality",
+      )
+      .replace(
+        "two seconds",
+        Number((2 * (1 + 0.08 * (rank - 1))).toFixed(2)) + " seconds",
+      ),
     range: shape === "needle" ? 24 : Math.max(8, Math.min(26, e.range || 17)),
     radius: Math.max(2, Math.min(5, e.radius || 3.2)),
     period:
-      ["rain", "fault", "worldshape", "summon", "gate"].includes(shape) &&
+      (rank === 5 ? -1 : 0) +
+      (["rain", "fault", "worldshape", "summon", "gate"].includes(shape) &&
       !e.cooldown
         ? 6
-        : Math.max(3, Math.min(7, Math.ceil(e.cooldown || 2) + 2)),
+        : Math.max(3, Math.min(7, Math.ceil(e.cooldown || 2) + 2))),
   };
 }
 export function inscribe(game, m, ax, az, d) {
@@ -307,6 +319,8 @@ export function inscribe(game, m, ax, az, d) {
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
   game.event(label, m);
+  const power = m.rune.power ?? 1;
+  if (m.runeUses) m.runeUses[m.rune.uid] = (m.runeUses[m.rune.uid] ?? 0) + 1;
   const shot = (angle, damage, school = type, speed = 21) =>
     game.shots.push({
       id: ++game.projectile,
@@ -321,7 +335,7 @@ export function inscribe(game, m, ax, az, d) {
       owner: m,
       left: range,
       speed,
-      damage,
+      damage: damage * power,
     });
   const field = (reach, offset, size, life) =>
     game.fields.push({
@@ -331,6 +345,7 @@ export function inscribe(game, m, ax, az, d) {
       element: m.rune.element,
       x: m.x + reach * ax - offset * az,
       z: m.z + reach * az + offset * ax,
+      power,
       radius: size,
       age: 0,
       left: life,
@@ -362,7 +377,7 @@ export function inscribe(game, m, ax, az, d) {
       for (const speed of [26, 19, 12]) shot(0, 6, type, speed);
       break;
     case "drain":
-      m.hp = Math.min(m.max, m.hp + 3);
+      m.hp = Math.min(m.max, m.hp + 3 * power);
       shot(0, 13);
       break;
     case "zone":
@@ -375,24 +390,25 @@ export function inscribe(game, m, ax, az, d) {
     case "counter":
     case "self":
     case "stance":
-      m.guard = Math.max(m.guard, 0.65);
+      m.guard = Math.max(m.guard, 0.65 * power);
       if (shape === "counter")
         game.shots = game.shots.filter(
           (s) => s.owner === m || Math.hypot(s.x - m.x, s.z - m.z) > radius,
         );
-      else m.hp = Math.min(m.max, m.hp + 6);
+      else m.hp = Math.min(m.max, m.hp + 6 * power);
       game.effect(m.x, m.z, type, "nova", radius, m.rune);
       break;
     case "summon":
     case "gate":
-      game.echo = m.echo = {
+      m.echo = {
         x: m.x,
         z: m.z,
-        until: game.time + 2,
+        until: game.time + 2 * power,
         engraving: m.rune.engraving,
         element: m.rune.element,
         tint,
       };
+      if (m === game.me) game.echo = m.echo;
       // Prefer a clear flank. Never project a copy through a pillar or
       // outside the arena when the player casts next to a boundary.
       for (const side of shape === "summon" ? [1, -1] : [-1, 1]) {
@@ -412,7 +428,14 @@ export function inscribe(game, m, ax, az, d) {
         Object.assign(m.echo, { x, z });
         break;
       }
-      game.effect(m.echo.x, m.echo.z, type, "nova", m.rune.uid === "catalyst:shadow:penumbra-fold" ? .88 : 1.5, m.rune);
+      game.effect(
+        m.echo.x,
+        m.echo.z,
+        type,
+        "nova",
+        m.rune.uid === "catalyst:shadow:penumbra-fold" ? 0.88 : 1.5,
+        m.rune,
+      );
       break;
     case "ring":
       for (let i = 0; i < 8; i++) shot((i * Math.PI) / 4, 8);

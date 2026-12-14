@@ -16,7 +16,15 @@ export function optionName(e) {
     ? key + " · " + (e.family === "shipped" ? e.uid.split("/")[0] : e.family)
     : key;
 }
-export function grimoire(portrait) {
+import {
+  rank,
+  advance,
+  cost,
+  thresholds,
+  catalog,
+  dailySlots,
+} from "./mastery.js";
+export function grimoire(portrait, ledger, school) {
   const by = (id) => document.getElementById(id);
   const dialog = by("book"),
     query = by("query"),
@@ -40,7 +48,7 @@ export function grimoire(portrait) {
       if (dialog.open) portrait(model, Number(body.value), angle);
     });
   }
-  body.onchange = draw;
+
   model.onpointerdown = (e) => {
     model.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, angle };
@@ -55,73 +63,217 @@ export function grimoire(portrait) {
     angle += Math.PI / 2;
     draw();
   };
-  let rig = -1;
-  let chosen = null,
-    filtered = [];
+
+  const data = ledger.data.book,
+    tabs = [...by("bindings").children],
+    names = ["Frost", "Ember", "Storm"];
+  const scope = by("scope"),
+    family = by("family"),
+    element = by("element"),
+    upgrade = by("upgrade"),
+    equip = by("equip");
+  let slot = 0,
+    filtered = [],
+    daily = [];
+  for (const filter of [family, element]) {
+    for (const name of [...new Set(entries.map((e) => e[filter.id]))].sort())
+      filter.add(new Option(name, name));
+  }
+  function summary() {
+    const count = Object.keys(data.xp).length;
+    button.textContent =
+      "Grimoire · " +
+      count +
+      " / " +
+      entries.length +
+      "   ·   " +
+      data.slots.filter(Boolean).length +
+      "/3 bound";
+    by("balance").textContent =
+      count +
+      "/" +
+      entries.length +
+      " · " +
+      data.keys +
+      " keys · ◆ " +
+      ledger.stones +
+      (ledger.temporary ? " · Session only" : "");
+    by("stones").textContent = "◆ " + ledger.stones;
+    tabs.forEach((tab, i) => {
+      const name = catalog.get(data.slots[i])?.label ?? "Empty";
+      tab.textContent =
+        names[i] + "\n" + (name.length > 14 ? name.slice(0, 13) + "…" : name);
+      tab.title = name;
+      tab.setAttribute("aria-pressed", String(slot === i));
+    });
+  }
   function show() {
-    const entry = filtered[list.selectedIndex];
-    by("equip").disabled = !entry;
-    if (!entry) {
-      detail.textContent = "No matching inscriptions";
+    const e = filtered[list.selectedIndex];
+    equip.disabled = upgrade.disabled = true;
+    by("tryRune").disabled = !e || by("start").disabled;
+    by("clearRune").disabled = !data.slots[slot];
+    if (!e) {
+      detail.textContent = "No matches. Try another filter.";
+      equip.textContent = "Equip";
+      upgrade.textContent = "Upgrade";
       return;
     }
-    const rune = profile(entry);
-    detail.style.color = rune.tint;
+    const r = rank(data, e.uid),
+      p = profile(e, r || 1),
+      price = cost(data, e.uid);
+    const stat = ["gate", "summon"].includes(p.shape)
+      ? "echo duration"
+      : ["counter", "stance", "self"].includes(p.shape)
+        ? p.shape === "counter"
+          ? "guard"
+          : "guard / recovery"
+        : p.shape === "drain"
+          ? "damage / recovery"
+          : "damage";
+    detail.style.color = p.tint;
+    const next =
+      r === 5
+        ? "Mastered"
+        : r
+          ? data.xp[e.uid] + " / " + thresholds[r] + " triggers"
+          : "Locked";
     detail.textContent =
-      entry.element.toUpperCase() +
-      " · Every " +
-      rune.period +
-      " casts · " +
-      rune.description;
+      e.label +
+      " · " +
+      e.element +
+      " · " +
+      e.family +
+      "\n" +
+      p.description +
+      " Every " +
+      p.period +
+      " casts.\n" +
+      next +
+      " · +" +
+      Math.round(100 * (p.power - 1)) +
+      "% " +
+      stat +
+      (r === 5
+        ? " · −1 cast"
+        : r
+          ? " · Next +8%" + (r === 4 ? " and −1 cast" : "")
+          : "");
+    equip.disabled = !r;
+    equip.textContent =
+      data.slots[slot] === e.uid ? "Equipped" : "Equip " + names[slot];
+    upgrade.disabled = r === 5 || price > ledger.stones;
+    upgrade.textContent =
+      r === 5
+        ? "Rank 5"
+        : (r ? "Rank " + (r + 1) : "Unlock") +
+          " · " +
+          (price ? "◆ " + price : "1 key");
   }
-  function refresh() {
+  function refresh(id = data.slots[slot]) {
+    summary();
     const words = query.value.toLowerCase().trim().split(/\s+/);
-    filtered = entries.filter((e) =>
-      words.every((word) =>
-        [e.uid, e.label, e.element, e.family, e.cast]
-          .join(" ")
-          .toLowerCase()
-          .includes(word),
+    filtered = entries.filter((e) => {
+      const level = rank(data, e.uid);
+      return (
+        (!family.value || e.family === family.value) &&
+        (!element.value || e.element === element.value) &&
+        {
+          all: true,
+          owned: level > 0,
+          new: !level,
+          daily: daily.includes(e.uid),
+          max: level === 5,
+        }[scope.value] &&
+        words.every((word) =>
+          [e.uid, e.label, e.element, e.family, e.cast]
+            .join(" ")
+            .toLowerCase()
+            .includes(word),
+        )
+      );
+    });
+    list.replaceChildren(
+      ...filtered.map(
+        (e) =>
+          new Option(
+            (rank(data, e.uid) ? "R" + rank(data, e.uid) : "—") +
+              " · " +
+              (scope.value === "daily"
+                ? names[daily.indexOf(e.uid)] + " / "
+                : "") +
+              optionName(e),
+            e.uid,
+          ),
       ),
     );
-    list.replaceChildren(
-      ...filtered.map((e) => new Option(optionName(e), e.uid)),
-    );
     list.selectedIndex = filtered.length
-      ? Math.max(0, filtered.indexOf(chosen))
+      ? Math.max(
+          0,
+          filtered.findIndex((e) => e.uid === id),
+        )
       : -1;
     show();
   }
-  function equip(entry) {
-    rig = Number(body.value);
-    chosen = entry;
-    button.textContent = entry
-      ? "Grimoire · " +
-        (duplicates.has(title(entry)) ? optionName(entry) : entry.label)
-      : "Grimoire · " + entries.length;
-    dialog.close();
+  function selectSlot(i) {
+    slot = i;
+    query.value = family.value = element.value = "";
+    scope.value = "all";
+    refresh();
+  }
+  tabs.forEach((tab, i) => (tab.onclick = () => selectSlot(i)));
+  function bind(id) {
+    if (id && !rank(data, id)) return;
+    data.slots[slot] = id;
+    ledger.save();
+    summary();
+    show();
   }
   button.onclick = () => {
-    body.value = String(rig);
-    query.value = "";
-    refresh();
+    daily = dailySlots(new Date().toISOString().slice(0, 10));
+    body.value = String(data.rig);
+    selectSlot(school());
     dialog.showModal();
     angle = -0.33;
     draw();
-    query.focus();
+    dialog.scrollTop = 0;
   };
-  query.oninput = refresh;
+  for (const filter of [scope, family, element])
+    filter.onchange = () => refresh();
+  query.oninput = () => refresh();
   list.onchange = show;
-  by("equip").onclick = () => equip(filtered[list.selectedIndex]);
-  by("clearRune").onclick = () => equip(null);
+  upgrade.onclick = () => {
+    const id = list.value;
+    if (advance(ledger, id)) {
+      if (scope.value === "new") scope.value = "all";
+      refresh(id);
+    }
+  };
+  equip.onclick = () => bind(list.value);
+  by("clearRune").onclick = () => bind(null);
   by("cancelRune").onclick = () => dialog.close();
+  body.onchange = () => {
+    data.rig = Number(body.value);
+    ledger.save();
+    draw();
+  };
+  dialog.onclose = summary;
+  summary();
   return {
     draw,
-    get rig() {
-      return rig;
+    summary,
+    show,
+    reopen(id) {
+      const original = slot;
+      button.click();
+      selectSlot(original);
+      query.value = id;
+      refresh(id);
     },
-    get rune() {
-      return chosen && profile(chosen);
+    get rig() {
+      return data.rig;
+    },
+    get slots() {
+      return data.slots;
     },
     get open() {
       return dialog.open;
@@ -133,10 +285,13 @@ export function grimoire(portrait) {
       }
       if (hit(14) || hit(15)) {
         body.selectedIndex = (body.selectedIndex + (hit(14) ? 15 : 1)) % 16;
-        draw();
+        body.onchange();
       } else if (hit(1)) dialog.close();
       else if (hit(0)) by("equip").click();
-      else if (hit(2)) equip(null);
+      else if (hit(2)) by("clearRune").click();
+      else if (hit(3)) upgrade.click();
+      else if (hit(9)) by("tryRune").click();
+      else if (hit(6) || hit(7)) selectSlot((slot + (hit(6) ? 2 : 1)) % 3);
       else if (filtered.length) {
         const delta = hit(12)
           ? -1
