@@ -4,7 +4,7 @@
   "description": "Moonfall \u2022 The Last Magus",
   "main": "main.js",
   "scripts": {
-    "test": "node anatomy-test.js && node identities-test.js && node schools-test.js && node vesture-test.js && node motion-test.js && node resonance-test.js && node icon-test.js && node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node nights-test.js && node feel-test.js && node weave-test.js && node mastery-test.js",
+    "test": "node plates-test.js && node anatomy-test.js && node identities-test.js && node schools-test.js && node vesture-test.js && node motion-test.js && node resonance-test.js && node icon-test.js && node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node nights-test.js && node feel-test.js && node weave-test.js && node mastery-test.js",
     "build": "node build.js",
     "browser": "node build.js test && node ribbons-browser.js && node mastery-browser.js && node art-check.js && node browser-test.js && node nights-browser.js && node vfx-browser.js /tmp/moonfall-vfx && node build.js && node smoke.js && node lobby-test.js",
     "capture": "node build.js test && node film.js && node build.js",

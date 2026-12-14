@@ -4,1077 +4,2309 @@
     "title": "Bio-Healing Sanctuary",
     "category": "Structures",
     "src": "plates/B01_09.webp",
-    "thumb": "plates/B01_09-t.webp"
+    "thumb": "plates/B01_09-t.webp",
+    "grid": [
+      45,
+      258,
+      574,
+      374,
+      524,
+      322
+    ]
   },
   {
     "id": "B02_01",
     "title": "Retractable Floor Spikes",
     "category": "Hazards",
     "src": "plates/B02_01.webp",
-    "thumb": "plates/B02_01-t.webp"
+    "thumb": "plates/B02_01-t.webp",
+    "grid": [
+      127,
+      352,
+      535,
+      334,
+      477,
+      277
+    ]
   },
   {
     "id": "B02_02",
     "title": "Flame Vent Grate",
     "category": "Hazards",
     "src": "plates/B02_02.webp",
-    "thumb": "plates/B02_02-t.webp"
+    "thumb": "plates/B02_02-t.webp",
+    "grid": [
+      84,
+      318,
+      556,
+      347,
+      500,
+      301
+    ]
   },
   {
     "id": "B02_03",
     "title": "Cryo Frost Mine",
     "category": "Hazards",
     "src": "plates/B02_03.webp",
-    "thumb": "plates/B02_03-t.webp"
+    "thumb": "plates/B02_03-t.webp",
+    "grid": [
+      114,
+      315,
+      541,
+      349,
+      485,
+      296
+    ]
   },
   {
     "id": "B02_04",
     "title": "Tesla Arc Pylon",
     "category": "Hazards",
     "src": "plates/B02_04.webp",
-    "thumb": "plates/B02_04-t.webp"
+    "thumb": "plates/B02_04-t.webp",
+    "grid": [
+      91,
+      297,
+      545,
+      349,
+      519,
+      324
+    ]
   },
   {
     "id": "B02_05",
     "title": "Toxic Acid Spout",
     "category": "Hazards",
     "src": "plates/B02_05.webp",
-    "thumb": "plates/B02_05-t.webp"
+    "thumb": "plates/B02_05-t.webp",
+    "grid": [
+      112,
+      285,
+      545,
+      359,
+      477,
+      296
+    ]
   },
   {
     "id": "B02_06",
     "title": "Arcane Gravity Snare",
     "category": "Hazards",
     "src": "plates/B02_06.webp",
-    "thumb": "plates/B02_06-t.webp"
+    "thumb": "plates/B02_06-t.webp",
+    "grid": [
+      74,
+      306,
+      554,
+      349,
+      526,
+      320
+    ]
   },
   {
     "id": "B02_07",
     "title": "Tactical Barricade",
     "category": "Hazards",
     "src": "plates/B02_07.webp",
-    "thumb": "plates/B02_07-t.webp"
+    "thumb": "plates/B02_07-t.webp",
+    "grid": [
+      127,
+      302,
+      534,
+      352,
+      480,
+      302
+    ]
   },
   {
     "id": "B02_08",
     "title": "Autonomous Sentry Turret",
     "category": "Hazards",
     "src": "plates/B02_08.webp",
-    "thumb": "plates/B02_08-t.webp"
+    "thumb": "plates/B02_08-t.webp",
+    "grid": [
+      99,
+      281,
+      549,
+      358,
+      491,
+      305
+    ]
   },
   {
     "id": "B02_09",
     "title": "Volatile Arcane Canister",
     "category": "Hazards",
     "src": "plates/B02_09.webp",
-    "thumb": "plates/B02_09-t.webp"
+    "thumb": "plates/B02_09-t.webp",
+    "grid": [
+      90,
+      310,
+      547,
+      346,
+      515,
+      315
+    ]
   },
   {
     "id": "B03_01",
     "title": "Golem Earthtitan",
     "category": "Bosses and storms",
     "src": "plates/B03_01.webp",
-    "thumb": "plates/B03_01-t.webp"
+    "thumb": "plates/B03_01-t.webp",
+    "grid": [
+      72,
+      329,
+      556,
+      344,
+      524,
+      312
+    ]
   },
   {
     "id": "B03_02",
     "title": "Frost Wyrm",
     "category": "Bosses and storms",
     "src": "plates/B03_02.webp",
-    "thumb": "plates/B03_02-t.webp"
+    "thumb": "plates/B03_02-t.webp",
+    "grid": [
+      96,
+      322,
+      550,
+      348,
+      494,
+      294
+    ]
   },
   {
     "id": "B03_03",
     "title": "Ashfire Behemoth",
     "category": "Bosses and storms",
     "src": "plates/B03_03.webp",
-    "thumb": "plates/B03_03-t.webp"
+    "thumb": "plates/B03_03-t.webp",
+    "grid": [
+      84,
+      291,
+      548,
+      352,
+      524,
+      326
+    ]
   },
   {
     "id": "B03_04",
     "title": "Storm Leviathan",
     "category": "Bosses and storms",
     "src": "plates/B03_04.webp",
-    "thumb": "plates/B03_04-t.webp"
+    "thumb": "plates/B03_04-t.webp",
+    "grid": [
+      105,
+      329,
+      541,
+      342,
+      503,
+      305
+    ]
   },
   {
     "id": "B03_05",
     "title": "Forest Elder Ent",
     "category": "Bosses and storms",
     "src": "plates/B03_05.webp",
-    "thumb": "plates/B03_05-t.webp"
+    "thumb": "plates/B03_05-t.webp",
+    "grid": [
+      86,
+      307,
+      548,
+      349,
+      520,
+      319
+    ]
   },
   {
     "id": "B03_06",
     "title": "Void Chimera",
     "category": "Bosses and storms",
     "src": "plates/B03_06.webp",
-    "thumb": "plates/B03_06-t.webp"
+    "thumb": "plates/B03_06-t.webp",
+    "grid": [
+      88,
+      321,
+      549,
+      345,
+      513,
+      308
+    ]
   },
   {
     "id": "B03_07",
     "title": "Arcane Storm Wall",
     "category": "Bosses and storms",
     "src": "plates/B03_07.webp",
-    "thumb": "plates/B03_07-t.webp"
+    "thumb": "plates/B03_07-t.webp",
+    "grid": [
+      74,
+      319,
+      555,
+      345,
+      523,
+      311
+    ]
   },
   {
     "id": "B03_08",
     "title": "Convergence Dome",
     "category": "Bosses and storms",
     "src": "plates/B03_08.webp",
-    "thumb": "plates/B03_08-t.webp"
+    "thumb": "plates/B03_08-t.webp",
+    "grid": [
+      89,
+      340,
+      549,
+      341,
+      511,
+      300
+    ]
   },
   {
     "id": "B03_09",
     "title": "Void Singularity Rift",
     "category": "Bosses and storms",
     "src": "plates/B03_09.webp",
-    "thumb": "plates/B03_09-t.webp"
+    "thumb": "plates/B03_09-t.webp",
+    "grid": [
+      106,
+      331,
+      544,
+      344,
+      492,
+      296
+    ]
   },
   {
     "id": "B04_01",
     "title": "Rockhorn Beetle",
     "category": "Wildlife",
     "src": "plates/B04_01.webp",
-    "thumb": "plates/B04_01-t.webp"
+    "thumb": "plates/B04_01-t.webp",
+    "grid": [
+      115,
+      316,
+      539,
+      343,
+      489,
+      313
+    ]
   },
   {
     "id": "B04_02",
     "title": "Thornwood Sproutling",
     "category": "Wildlife",
     "src": "plates/B04_02.webp",
-    "thumb": "plates/B04_02-t.webp"
+    "thumb": "plates/B04_02-t.webp",
+    "grid": [
+      74,
+      321,
+      554,
+      347,
+      526,
+      313
+    ]
   },
   {
     "id": "B04_03",
     "title": "Frostbite Shrew",
     "category": "Wildlife",
     "src": "plates/B04_03.webp",
-    "thumb": "plates/B04_03-t.webp"
+    "thumb": "plates/B04_03-t.webp",
+    "grid": [
+      74,
+      345,
+      557,
+      340,
+      517,
+      299
+    ]
   },
   {
     "id": "B04_04",
     "title": "Cinder Slime",
     "category": "Wildlife",
     "src": "plates/B04_04.webp",
-    "thumb": "plates/B04_04-t.webp"
+    "thumb": "plates/B04_04-t.webp",
+    "grid": [
+      98,
+      299,
+      548,
+      352,
+      496,
+      304
+    ]
   },
   {
     "id": "B04_05",
     "title": "Arcane Wyrmling",
     "category": "Wildlife",
     "src": "plates/B04_05.webp",
-    "thumb": "plates/B04_05-t.webp"
+    "thumb": "plates/B04_05-t.webp",
+    "grid": [
+      74,
+      311,
+      556,
+      350,
+      520,
+      312
+    ]
   },
   {
     "id": "B04_06",
     "title": "Void Bat",
     "category": "Wildlife",
     "src": "plates/B04_06.webp",
-    "thumb": "plates/B04_06-t.webp"
+    "thumb": "plates/B04_06-t.webp",
+    "grid": [
+      91,
+      327,
+      548,
+      345,
+      510,
+      304
+    ]
   },
   {
     "id": "B04_07",
     "title": "Swamp Bogman",
     "category": "Wildlife",
     "src": "plates/B04_07.webp",
-    "thumb": "plates/B04_07-t.webp"
+    "thumb": "plates/B04_07-t.webp",
+    "grid": [
+      73,
+      296,
+      554,
+      351,
+      528,
+      324
+    ]
   },
   {
     "id": "B04_08",
     "title": "Storm Raptor",
     "category": "Wildlife",
     "src": "plates/B04_08.webp",
-    "thumb": "plates/B04_08-t.webp"
+    "thumb": "plates/B04_08-t.webp",
+    "grid": [
+      106,
+      330,
+      538,
+      341,
+      510,
+      310
+    ]
   },
   {
     "id": "B04_09",
     "title": "Ironhorn Boar",
     "category": "Wildlife",
     "src": "plates/B04_09.webp",
-    "thumb": "plates/B04_09-t.webp"
+    "thumb": "plates/B04_09-t.webp",
+    "grid": [
+      91,
+      292,
+      546,
+      351,
+      516,
+      320
+    ]
   },
   {
     "id": "B05_01",
     "title": "Pyre Phoenix Chick",
     "category": "Familiars",
     "src": "plates/B05_01.webp",
-    "thumb": "plates/B05_01-t.webp"
+    "thumb": "plates/B05_01-t.webp",
+    "grid": [
+      84,
+      329,
+      550,
+      343,
+      518,
+      304
+    ]
   },
   {
     "id": "B05_02",
     "title": "Astral Star Owl",
     "category": "Familiars",
     "src": "plates/B05_02.webp",
-    "thumb": "plates/B05_02-t.webp"
+    "thumb": "plates/B05_02-t.webp",
+    "grid": [
+      73,
+      347,
+      555,
+      340,
+      525,
+      307
+    ]
   },
   {
     "id": "B05_03",
     "title": "Void Shadow Kitten",
     "category": "Familiars",
     "src": "plates/B05_03.webp",
-    "thumb": "plates/B05_03-t.webp"
+    "thumb": "plates/B05_03-t.webp",
+    "grid": [
+      127,
+      324,
+      534,
+      338,
+      480,
+      296
+    ]
   },
   {
     "id": "B05_04",
     "title": "Mana Wyrmling",
     "category": "Familiars",
     "src": "plates/B05_04.webp",
-    "thumb": "plates/B05_04-t.webp"
+    "thumb": "plates/B05_04-t.webp",
+    "grid": [
+      89,
+      298,
+      549,
+      351,
+      511,
+      313
+    ]
   },
   {
     "id": "B05_05",
     "title": "Crystal Shell Tortoise",
     "category": "Familiars",
     "src": "plates/B05_05.webp",
-    "thumb": "plates/B05_05-t.webp"
+    "thumb": "plates/B05_05-t.webp",
+    "grid": [
+      113,
+      305,
+      534,
+      347,
+      508,
+      319
+    ]
   },
   {
     "id": "B05_06",
     "title": "Storm Lightning Sprite",
     "category": "Familiars",
     "src": "plates/B05_06.webp",
-    "thumb": "plates/B05_06-t.webp"
+    "thumb": "plates/B05_06-t.webp",
+    "grid": [
+      89,
+      346,
+      549,
+      339,
+      511,
+      301
+    ]
   },
   {
     "id": "B05_07",
     "title": "Flora Root Fairy",
     "category": "Familiars",
     "src": "plates/B05_07.webp",
-    "thumb": "plates/B05_07-t.webp"
+    "thumb": "plates/B05_07-t.webp",
+    "grid": [
+      80,
+      310,
+      553,
+      350,
+      517,
+      312
+    ]
   },
   {
     "id": "B05_08",
     "title": "Frost Glacial Fox",
     "category": "Familiars",
     "src": "plates/B05_08.webp",
-    "thumb": "plates/B05_08-t.webp"
+    "thumb": "plates/B05_08-t.webp",
+    "grid": [
+      106,
+      335,
+      540,
+      340,
+      504,
+      302
+    ]
   },
   {
     "id": "B05_09",
     "title": "Clockwork Brass Fledgling",
     "category": "Familiars",
     "src": "plates/B05_09.webp",
-    "thumb": "plates/B05_09-t.webp"
+    "thumb": "plates/B05_09-t.webp",
+    "grid": [
+      91,
+      294,
+      548,
+      352,
+      510,
+      313
+    ]
   },
   {
     "id": "B06_01",
     "title": "Gryphon Stormrider",
     "category": "Gliders",
     "src": "plates/B06_01.webp",
-    "thumb": "plates/B06_01-t.webp"
+    "thumb": "plates/B06_01-t.webp",
+    "grid": [
+      100,
+      320,
+      545,
+      345,
+      501,
+      303
+    ]
   },
   {
     "id": "B06_02",
     "title": "Void Drake Glider",
     "category": "Gliders",
     "src": "plates/B06_02.webp",
-    "thumb": "plates/B06_02-t.webp"
+    "thumb": "plates/B06_02-t.webp",
+    "grid": [
+      99,
+      347,
+      547,
+      337,
+      497,
+      306
+    ]
   },
   {
     "id": "B06_03",
     "title": "Clockwork Ornithopter",
     "category": "Gliders",
     "src": "plates/B06_03.webp",
-    "thumb": "plates/B06_03-t.webp"
+    "thumb": "plates/B06_03-t.webp",
+    "grid": [
+      71,
+      295,
+      557,
+      354,
+      523,
+      315
+    ]
   },
   {
     "id": "B06_04",
     "title": "Pyre Phoenix Glider",
     "category": "Gliders",
     "src": "plates/B06_04.webp",
-    "thumb": "plates/B06_04-t.webp"
+    "thumb": "plates/B06_04-t.webp",
+    "grid": [
+      91,
+      296,
+      547,
+      353,
+      513,
+      319
+    ]
   },
   {
     "id": "B06_05",
     "title": "Celestial Cloud Mana",
     "category": "Gliders",
     "src": "plates/B06_05.webp",
-    "thumb": "plates/B06_05-t.webp"
+    "thumb": "plates/B06_05-t.webp",
+    "grid": [
+      95,
+      360,
+      549,
+      338,
+      499,
+      284
+    ]
   },
   {
     "id": "B06_06",
     "title": "Arcane Runeboard",
     "category": "Gliders",
     "src": "plates/B06_06.webp",
-    "thumb": "plates/B06_06-t.webp"
+    "thumb": "plates/B06_06-t.webp",
+    "grid": [
+      72,
+      298,
+      555,
+      351,
+      527,
+      322
+    ]
   },
   {
     "id": "B06_07",
     "title": "Frost Wyvern Glider",
     "category": "Gliders",
     "src": "plates/B06_07.webp",
-    "thumb": "plates/B06_07-t.webp"
+    "thumb": "plates/B06_07-t.webp",
+    "grid": [
+      75,
+      325,
+      556,
+      345,
+      518,
+      305
+    ]
   },
   {
     "id": "B06_08",
     "title": "Lunar Pegasus",
     "category": "Gliders",
     "src": "plates/B06_08.webp",
-    "thumb": "plates/B06_08-t.webp"
+    "thumb": "plates/B06_08-t.webp",
+    "grid": [
+      89,
+      294,
+      547,
+      352,
+      517,
+      323
+    ]
   },
   {
     "id": "B06_09",
     "title": "Thornwood Bramble Wing",
     "category": "Gliders",
     "src": "plates/B06_09.webp",
-    "thumb": "plates/B06_09-t.webp"
+    "thumb": "plates/B06_09-t.webp",
+    "grid": [
+      75,
+      292,
+      553,
+      352,
+      527,
+      325
+    ]
   },
   {
     "id": "B07_01",
     "title": "Arcane Crystal Spire",
     "category": "Fortifications",
     "src": "plates/B07_01.webp",
-    "thumb": "plates/B07_01-t.webp"
+    "thumb": "plates/B07_01-t.webp",
+    "grid": [
+      111,
+      323,
+      536,
+      341,
+      506,
+      312
+    ]
   },
   {
     "id": "B07_02",
     "title": "Runic Stone Bastion",
     "category": "Fortifications",
     "src": "plates/B07_02.webp",
-    "thumb": "plates/B07_02-t.webp"
+    "thumb": "plates/B07_02-t.webp",
+    "grid": [
+      100,
+      330,
+      547,
+      344,
+      495,
+      298
+    ]
   },
   {
     "id": "B07_03",
     "title": "Volatile Mana Cask",
     "category": "Fortifications",
     "src": "plates/B07_03.webp",
-    "thumb": "plates/B07_03-t.webp"
+    "thumb": "plates/B07_03-t.webp",
+    "grid": [
+      119,
+      326,
+      536,
+      345,
+      490,
+      298
+    ]
   },
   {
     "id": "B07_04",
     "title": "Ancient Relic Cache",
     "category": "Fortifications",
     "src": "plates/B07_04.webp",
-    "thumb": "plates/B07_04-t.webp"
+    "thumb": "plates/B07_04-t.webp",
+    "grid": [
+      90,
+      293,
+      547,
+      351,
+      515,
+      318
+    ]
   },
   {
     "id": "B07_05",
     "title": "Thornwood Bramble Barricade",
     "category": "Fortifications",
     "src": "plates/B07_05.webp",
-    "thumb": "plates/B07_05-t.webp"
+    "thumb": "plates/B07_05-t.webp",
+    "grid": [
+      74,
+      313,
+      556,
+      347,
+      520,
+      309
+    ]
   },
   {
     "id": "B07_06",
     "title": "Dwarven Bastion Block",
     "category": "Fortifications",
     "src": "plates/B07_06.webp",
-    "thumb": "plates/B07_06-t.webp"
+    "thumb": "plates/B07_06-t.webp",
+    "grid": [
+      73,
+      300,
+      553,
+      350,
+      531,
+      324
+    ]
   },
   {
     "id": "B07_07",
     "title": "Floating Leyline Obelisk",
     "category": "Fortifications",
     "src": "plates/B07_07.webp",
-    "thumb": "plates/B07_07-t.webp"
+    "thumb": "plates/B07_07-t.webp",
+    "grid": [
+      84,
+      338,
+      550,
+      340,
+      518,
+      306
+    ]
   },
   {
     "id": "B07_08",
     "title": "Gargoyle Monolith",
     "category": "Fortifications",
     "src": "plates/B07_08.webp",
-    "thumb": "plates/B07_08-t.webp"
+    "thumb": "plates/B07_08-t.webp",
+    "grid": [
+      89,
+      306,
+      548,
+      349,
+      514,
+      313
+    ]
   },
   {
     "id": "B07_09",
     "title": "Spiked Siege Palisade",
     "category": "Fortifications",
     "src": "plates/B07_09.webp",
-    "thumb": "plates/B07_09-t.webp"
+    "thumb": "plates/B07_09-t.webp",
+    "grid": [
+      115,
+      327,
+      540,
+      344,
+      486,
+      305
+    ]
   },
   {
     "id": "B08_01",
     "title": "Ignited Pyromancy Burn",
     "category": "Conditions",
     "src": "plates/B08_01.webp",
-    "thumb": "plates/B08_01-t.webp"
+    "thumb": "plates/B08_01-t.webp",
+    "grid": [
+      85,
+      328,
+      548,
+      343,
+      522,
+      314
+    ]
   },
   {
     "id": "B08_02",
     "title": "Frozen Glacial Stasis",
     "category": "Conditions",
     "src": "plates/B08_02.webp",
-    "thumb": "plates/B08_02-t.webp"
+    "thumb": "plates/B08_02-t.webp",
+    "grid": [
+      114,
+      325,
+      539,
+      343,
+      491,
+      310
+    ]
   },
   {
     "id": "B08_03",
     "title": "Stunned Daze",
     "category": "Conditions",
     "src": "plates/B08_03.webp",
-    "thumb": "plates/B08_03-t.webp"
+    "thumb": "plates/B08_03-t.webp",
+    "grid": [
+      127,
+      337,
+      534,
+      344,
+      480,
+      290
+    ]
   },
   {
     "id": "B08_04",
     "title": "Poisoned Toxic Venom",
     "category": "Conditions",
     "src": "plates/B08_04.webp",
-    "thumb": "plates/B08_04-t.webp"
+    "thumb": "plates/B08_04-t.webp",
+    "grid": [
+      99,
+      354,
+      549,
+      341,
+      491,
+      283
+    ]
   },
   {
     "id": "B08_05",
     "title": "Arcane Shield Mana Barrier",
     "category": "Conditions",
     "src": "plates/B08_05.webp",
-    "thumb": "plates/B08_05-t.webp"
+    "thumb": "plates/B08_05-t.webp",
+    "grid": [
+      118,
+      323,
+      534,
+      342,
+      498,
+      306
+    ]
   },
   {
     "id": "B08_06",
     "title": "Silenced Arcane Curse",
     "category": "Conditions",
     "src": "plates/B08_06.webp",
-    "thumb": "plates/B08_06-t.webp"
+    "thumb": "plates/B08_06-t.webp",
+    "grid": [
+      127,
+      300,
+      534,
+      350,
+      480,
+      316
+    ]
   },
   {
     "id": "B08_07",
     "title": "Electrocuted Shock",
     "category": "Conditions",
     "src": "plates/B08_07.webp",
-    "thumb": "plates/B08_07-t.webp"
+    "thumb": "plates/B08_07-t.webp",
+    "grid": [
+      91,
+      344,
+      548,
+      340,
+      510,
+      299
+    ]
   },
   {
     "id": "B08_08",
     "title": "Enraged Berserk",
     "category": "Conditions",
     "src": "plates/B08_08.webp",
-    "thumb": "plates/B08_08-t.webp"
+    "thumb": "plates/B08_08-t.webp",
+    "grid": [
+      112,
+      362,
+      542,
+      338,
+      486,
+      284
+    ]
   },
   {
     "id": "B08_09",
     "title": "Vampiric Life Drain",
     "category": "Conditions",
     "src": "plates/B08_09.webp",
-    "thumb": "plates/B08_09-t.webp"
+    "thumb": "plates/B08_09-t.webp",
+    "grid": [
+      116,
+      320,
+      539,
+      347,
+      487,
+      296
+    ]
   },
   {
     "id": "B09_01",
     "title": "Pyroblast",
     "category": "Projectiles",
     "src": "plates/B09_01.webp",
-    "thumb": "plates/B09_01-t.webp"
+    "thumb": "plates/B09_01-t.webp",
+    "grid": [
+      127,
+      371,
+      535,
+      329,
+      477,
+      273
+    ]
   },
   {
     "id": "B09_02",
     "title": "Ice Lance",
     "category": "Projectiles",
     "src": "plates/B09_02.webp",
-    "thumb": "plates/B09_02-t.webp"
+    "thumb": "plates/B09_02-t.webp",
+    "grid": [
+      83,
+      322,
+      555,
+      348,
+      505,
+      297
+    ]
   },
   {
     "id": "B09_03",
     "title": "Chain Lightning",
     "category": "Projectiles",
     "src": "plates/B09_03.webp",
-    "thumb": "plates/B09_03-t.webp"
+    "thumb": "plates/B09_03-t.webp",
+    "grid": [
+      96,
+      351,
+      548,
+      338,
+      500,
+      294
+    ]
   },
   {
     "id": "B09_04",
     "title": "Arcane Missiles",
     "category": "Projectiles",
     "src": "plates/B09_04.webp",
-    "thumb": "plates/B09_04-t.webp"
+    "thumb": "plates/B09_04-t.webp",
+    "grid": [
+      74,
+      324,
+      557,
+      345,
+      517,
+      305
+    ]
   },
   {
     "id": "B09_05",
     "title": "Void Rift",
     "category": "Projectiles",
     "src": "plates/B09_05.webp",
-    "thumb": "plates/B09_05-t.webp"
+    "thumb": "plates/B09_05-t.webp",
+    "grid": [
+      108,
+      315,
+      539,
+      347,
+      503,
+      309
+    ]
   },
   {
     "id": "B09_06",
     "title": "Thorn Bramble",
     "category": "Projectiles",
     "src": "plates/B09_06.webp",
-    "thumb": "plates/B09_06-t.webp"
+    "thumb": "plates/B09_06-t.webp",
+    "grid": [
+      83,
+      340,
+      557,
+      345,
+      499,
+      289
+    ]
   },
   {
     "id": "B09_07",
     "title": "Solar Smite",
     "category": "Projectiles",
     "src": "plates/B09_07.webp",
-    "thumb": "plates/B09_07-t.webp"
+    "thumb": "plates/B09_07-t.webp",
+    "grid": [
+      82,
+      339,
+      555,
+      342,
+      507,
+      310
+    ]
   },
   {
     "id": "B09_08",
     "title": "Venom Glob",
     "category": "Projectiles",
     "src": "plates/B09_08.webp",
-    "thumb": "plates/B09_08-t.webp"
+    "thumb": "plates/B09_08-t.webp",
+    "grid": [
+      96,
+      353,
+      549,
+      339,
+      497,
+      289
+    ]
   },
   {
     "id": "B09_09",
     "title": "Chrono Bolt",
     "category": "Projectiles",
     "src": "plates/B09_09.webp",
-    "thumb": "plates/B09_09-t.webp"
+    "thumb": "plates/B09_09-t.webp",
+    "grid": [
+      90,
+      354,
+      548,
+      336,
+      512,
+      297
+    ]
   },
   {
     "id": "B10_01",
     "title": "Arcane Supply Chest",
     "category": "Loot",
     "src": "plates/B10_01.webp",
-    "thumb": "plates/B10_01-t.webp"
+    "thumb": "plates/B10_01-t.webp",
+    "grid": [
+      107,
+      348,
+      539,
+      338,
+      505,
+      301
+    ]
   },
   {
     "id": "B10_02",
     "title": "Gilded Vault Chest",
     "category": "Loot",
     "src": "plates/B10_02.webp",
-    "thumb": "plates/B10_02-t.webp"
+    "thumb": "plates/B10_02-t.webp",
+    "grid": [
+      89,
+      324,
+      553,
+      345,
+      499,
+      301
+    ]
   },
   {
     "id": "B10_03",
     "title": "Celestial Relic Chest",
     "category": "Loot",
     "src": "plates/B10_03.webp",
-    "thumb": "plates/B10_03-t.webp"
+    "thumb": "plates/B10_03-t.webp",
+    "grid": [
+      95,
+      353,
+      550,
+      341,
+      496,
+      286
+    ]
   },
   {
     "id": "B10_04",
     "title": "Meteor Supply Shard",
     "category": "Loot",
     "src": "plates/B10_04.webp",
-    "thumb": "plates/B10_04-t.webp"
+    "thumb": "plates/B10_04-t.webp",
+    "grid": [
+      96,
+      316,
+      550,
+      350,
+      494,
+      294
+    ]
   },
   {
     "id": "B10_05",
     "title": "Healing Elixir Flask",
     "category": "Loot",
     "src": "plates/B10_05.webp",
-    "thumb": "plates/B10_05-t.webp"
+    "thumb": "plates/B10_05-t.webp",
+    "grid": [
+      73,
+      349,
+      555,
+      337,
+      525,
+      305
+    ]
   },
   {
     "id": "B10_06",
     "title": "Mana Infusion Vial",
     "category": "Loot",
     "src": "plates/B10_06.webp",
-    "thumb": "plates/B10_06-t.webp"
+    "thumb": "plates/B10_06-t.webp",
+    "grid": [
+      107,
+      353,
+      538,
+      335,
+      508,
+      305
+    ]
   },
   {
     "id": "B10_07",
     "title": "Spell Scroll of Ascension",
     "category": "Loot",
     "src": "plates/B10_07.webp",
-    "thumb": "plates/B10_07-t.webp"
+    "thumb": "plates/B10_07-t.webp",
+    "grid": [
+      99,
+      309,
+      548,
+      350,
+      494,
+      298
+    ]
   },
   {
     "id": "B10_08",
     "title": "Mastery Power-Up Orb",
     "category": "Loot",
     "src": "plates/B10_08.webp",
-    "thumb": "plates/B10_08-t.webp"
+    "thumb": "plates/B10_08-t.webp",
+    "grid": [
+      84,
+      302,
+      549,
+      348,
+      521,
+      319
+    ]
   },
   {
     "id": "B10_09",
     "title": "Ancient Bounty Cache",
     "category": "Loot",
     "src": "plates/B10_09.webp",
-    "thumb": "plates/B10_09-t.webp"
+    "thumb": "plates/B10_09-t.webp",
+    "grid": [
+      88,
+      323,
+      550,
+      343,
+      510,
+      306
+    ]
   },
   {
     "id": "B11_01",
     "title": "Arcane Launch Pad",
     "category": "Movement",
     "src": "plates/B11_01.webp",
-    "thumb": "plates/B11_01-t.webp"
+    "thumb": "plates/B11_01-t.webp",
+    "grid": [
+      84,
+      333,
+      555,
+      345,
+      503,
+      292
+    ]
   },
   {
     "id": "B11_02",
     "title": "Dimensional Teleport Gate",
     "category": "Movement",
     "src": "plates/B11_02.webp",
-    "thumb": "plates/B11_02-t.webp"
+    "thumb": "plates/B11_02-t.webp",
+    "grid": [
+      74,
+      293,
+      554,
+      353,
+      526,
+      321
+    ]
   },
   {
     "id": "B11_03",
     "title": "Speed Boost Runway",
     "category": "Movement",
     "src": "plates/B11_03.webp",
-    "thumb": "plates/B11_03-t.webp"
+    "thumb": "plates/B11_03-t.webp",
+    "grid": [
+      84,
+      300,
+      555,
+      354,
+      503,
+      302
+    ]
   },
   {
     "id": "B11_04",
     "title": "Air Stream Vent",
     "category": "Movement",
     "src": "plates/B11_04.webp",
-    "thumb": "plates/B11_04-t.webp"
+    "thumb": "plates/B11_04-t.webp",
+    "grid": [
+      84,
+      336,
+      556,
+      346,
+      500,
+      288
+    ]
   },
   {
     "id": "B11_05",
     "title": "Gravity Lift",
     "category": "Movement",
     "src": "plates/B11_05.webp",
-    "thumb": "plates/B11_05-t.webp"
+    "thumb": "plates/B11_05-t.webp",
+    "grid": [
+      97,
+      307,
+      550,
+      350,
+      492,
+      303
+    ]
   },
   {
     "id": "B11_06",
     "title": "Leyline Zipline Anchor",
     "category": "Movement",
     "src": "plates/B11_06.webp",
-    "thumb": "plates/B11_06-t.webp"
+    "thumb": "plates/B11_06-t.webp",
+    "grid": [
+      127,
+      352,
+      535,
+      337,
+      477,
+      279
+    ]
   },
   {
     "id": "B11_07",
     "title": "Blink Teleportation Beacon",
     "category": "Movement",
     "src": "plates/B11_07.webp",
-    "thumb": "plates/B11_07-t.webp"
+    "thumb": "plates/B11_07-t.webp",
+    "grid": [
+      116,
+      328,
+      539,
+      346,
+      487,
+      291
+    ]
   },
   {
     "id": "B11_08",
     "title": "Stealth Shroud Thicket",
     "category": "Movement",
     "src": "plates/B11_08.webp",
-    "thumb": "plates/B11_08-t.webp"
+    "thumb": "plates/B11_08-t.webp",
+    "grid": [
+      97,
+      290,
+      548,
+      353,
+      498,
+      311
+    ]
   },
   {
     "id": "B11_09",
     "title": "Bounce Spore",
     "category": "Movement",
     "src": "plates/B11_09.webp",
-    "thumb": "plates/B11_09-t.webp"
+    "thumb": "plates/B11_09-t.webp",
+    "grid": [
+      74,
+      324,
+      555,
+      343,
+      523,
+      311
+    ]
   },
   {
     "id": "B12_01",
     "title": "Meteor Cataclysm",
     "category": "Area spells",
     "src": "plates/B12_01.webp",
-    "thumb": "plates/B12_01-t.webp"
+    "thumb": "plates/B12_01-t.webp",
+    "grid": [
+      84,
+      319,
+      549,
+      343,
+      521,
+      316
+    ]
   },
   {
     "id": "B12_02",
     "title": "Glacial Tempest",
     "category": "Area spells",
     "src": "plates/B12_02.webp",
-    "thumb": "plates/B12_02-t.webp"
+    "thumb": "plates/B12_02-t.webp",
+    "grid": [
+      99,
+      344,
+      549,
+      343,
+      491,
+      287
+    ]
   },
   {
     "id": "B12_03",
     "title": "Thunderstorm Tempest",
     "category": "Area spells",
     "src": "plates/B12_03.webp",
-    "thumb": "plates/B12_03-t.webp"
+    "thumb": "plates/B12_03-t.webp",
+    "grid": [
+      73,
+      344,
+      557,
+      342,
+      519,
+      303
+    ]
   },
   {
     "id": "B12_04",
     "title": "Arcane Nova",
     "category": "Area spells",
     "src": "plates/B12_04.webp",
-    "thumb": "plates/B12_04-t.webp"
+    "thumb": "plates/B12_04-t.webp",
+    "grid": [
+      90,
+      332,
+      552,
+      345,
+      500,
+      293
+    ]
   },
   {
     "id": "B12_05",
     "title": "Abyssal Singularity",
     "category": "Area spells",
     "src": "plates/B12_05.webp",
-    "thumb": "plates/B12_05-t.webp"
+    "thumb": "plates/B12_05-t.webp",
+    "grid": [
+      118,
+      331,
+      538,
+      338,
+      486,
+      308
+    ]
   },
   {
     "id": "B12_06",
     "title": "Toxic Miasma",
     "category": "Area spells",
     "src": "plates/B12_06.webp",
-    "thumb": "plates/B12_06-t.webp"
+    "thumb": "plates/B12_06-t.webp",
+    "grid": [
+      92,
+      333,
+      547,
+      342,
+      511,
+      304
+    ]
   },
   {
     "id": "B12_07",
     "title": "Divine Sanctuary",
     "category": "Area spells",
     "src": "plates/B12_07.webp",
-    "thumb": "plates/B12_07-t.webp"
+    "thumb": "plates/B12_07-t.webp",
+    "grid": [
+      89,
+      292,
+      547,
+      351,
+      517,
+      320
+    ]
   },
   {
     "id": "B12_08",
     "title": "Bramble Overgrowth",
     "category": "Area spells",
     "src": "plates/B12_08.webp",
-    "thumb": "plates/B12_08-t.webp"
+    "thumb": "plates/B12_08-t.webp",
+    "grid": [
+      100,
+      312,
+      548,
+      348,
+      492,
+      310
+    ]
   },
   {
     "id": "B12_09",
     "title": "Temporal Stasis",
     "category": "Area spells",
     "src": "plates/B12_09.webp",
-    "thumb": "plates/B12_09-t.webp"
+    "thumb": "plates/B12_09-t.webp",
+    "grid": [
+      83,
+      343,
+      555,
+      342,
+      505,
+      293
+    ]
   },
   {
     "id": "B13_01",
     "title": "Archmage's Arcane Staff",
     "category": "Focus items",
     "src": "plates/B13_01.webp",
-    "thumb": "plates/B13_01-t.webp"
+    "thumb": "plates/B13_01-t.webp",
+    "grid": [
+      98,
+      351,
+      549,
+      341,
+      493,
+      285
+    ]
   },
   {
     "id": "B13_02",
     "title": "Pyromancer's Ember Gauntlet",
     "category": "Focus items",
     "src": "plates/B13_02.webp",
-    "thumb": "plates/B13_02-t.webp"
+    "thumb": "plates/B13_02-t.webp",
+    "grid": [
+      100,
+      346,
+      547,
+      338,
+      495,
+      304
+    ]
   },
   {
     "id": "B13_03",
     "title": "Glacial Core Orb",
     "category": "Focus items",
     "src": "plates/B13_03.webp",
-    "thumb": "plates/B13_03-t.webp"
+    "thumb": "plates/B13_03-t.webp",
+    "grid": [
+      83,
+      353,
+      556,
+      341,
+      502,
+      286
+    ]
   },
   {
     "id": "B13_04",
     "title": "Voidweaver's Forbidden Grimoire",
     "category": "Focus items",
     "src": "plates/B13_04.webp",
-    "thumb": "plates/B13_04-t.webp"
+    "thumb": "plates/B13_04-t.webp",
+    "grid": [
+      87,
+      292,
+      550,
+      355,
+      512,
+      318
+    ]
   },
   {
     "id": "B13_05",
     "title": "Stormcaller's Thunder Wand",
     "category": "Focus items",
     "src": "plates/B13_05.webp",
-    "thumb": "plates/B13_05-t.webp"
+    "thumb": "plates/B13_05-t.webp",
+    "grid": [
+      105,
+      311,
+      539,
+      345,
+      509,
+      313
+    ]
   },
   {
     "id": "B13_06",
     "title": "Celestial Sun-Scepter",
     "category": "Focus items",
     "src": "plates/B13_06.webp",
-    "thumb": "plates/B13_06-t.webp"
+    "thumb": "plates/B13_06-t.webp",
+    "grid": [
+      85,
+      291,
+      554,
+      351,
+      504,
+      320
+    ]
   },
   {
     "id": "B13_07",
     "title": "Druidic Thorn-Scythe",
     "category": "Focus items",
     "src": "plates/B13_07.webp",
-    "thumb": "plates/B13_07-t.webp"
+    "thumb": "plates/B13_07-t.webp",
+    "grid": [
+      95,
+      341,
+      550,
+      343,
+      496,
+      289
+    ]
   },
   {
     "id": "B13_08",
     "title": "Necromancer's Soul Reliquary",
     "category": "Focus items",
     "src": "plates/B13_08.webp",
-    "thumb": "plates/B13_08-t.webp"
+    "thumb": "plates/B13_08-t.webp",
+    "grid": [
+      118,
+      290,
+      533,
+      352,
+      501,
+      318
+    ]
   },
   {
     "id": "B13_09",
     "title": "Chronomancer's Hourglass",
     "category": "Focus items",
     "src": "plates/B13_09.webp",
-    "thumb": "plates/B13_09-t.webp"
+    "thumb": "plates/B13_09-t.webp",
+    "grid": [
+      86,
+      310,
+      550,
+      348,
+      514,
+      310
+    ]
   },
   {
     "id": "B14_01",
     "title": "Pyromancer",
     "category": "Wizards",
     "src": "plates/B14_01.webp",
-    "thumb": "plates/B14_01-t.webp"
+    "thumb": "plates/B14_01-t.webp",
+    "grid": [
+      74,
+      337,
+      554,
+      341,
+      526,
+      313
+    ]
   },
   {
     "id": "B14_02",
     "title": "Cryomancer",
     "category": "Wizards",
     "src": "plates/B14_02.webp",
-    "thumb": "plates/B14_02-t.webp"
+    "thumb": "plates/B14_02-t.webp",
+    "grid": [
+      118,
+      294,
+      531,
+      348,
+      507,
+      322
+    ]
   },
   {
     "id": "B14_03",
     "title": "Stormweaver",
     "category": "Wizards",
     "src": "plates/B14_03.webp",
-    "thumb": "plates/B14_03-t.webp"
+    "thumb": "plates/B14_03-t.webp",
+    "grid": [
+      104,
+      302,
+      539,
+      348,
+      511,
+      317
+    ]
   },
   {
     "id": "B14_04",
     "title": "Voidwalker",
     "category": "Wizards",
     "src": "plates/B14_04.webp",
-    "thumb": "plates/B14_04-t.webp"
+    "thumb": "plates/B14_04-t.webp",
+    "grid": [
+      127,
+      294,
+      535,
+      352,
+      477,
+      314
+    ]
   },
   {
     "id": "B14_05",
     "title": "Earthshaper / Druid",
     "category": "Wizards",
     "src": "plates/B14_05.webp",
-    "thumb": "plates/B14_05-t.webp"
+    "thumb": "plates/B14_05-t.webp",
+    "grid": [
+      150,
+      292,
+      517,
+      351,
+      485,
+      320
+    ]
   },
   {
     "id": "B14_06",
     "title": "Chronomancer",
     "category": "Wizards",
     "src": "plates/B14_06.webp",
-    "thumb": "plates/B14_06-t.webp"
+    "thumb": "plates/B14_06-t.webp",
+    "grid": [
+      89,
+      292,
+      546,
+      350,
+      520,
+      321
+    ]
   },
   {
     "id": "B14_07",
     "title": "Necromancer",
     "category": "Wizards",
     "src": "plates/B14_07.webp",
-    "thumb": "plates/B14_07-t.webp"
+    "thumb": "plates/B14_07-t.webp",
+    "grid": [
+      105,
+      299,
+      538,
+      348,
+      512,
+      322
+    ]
   },
   {
     "id": "B14_08",
     "title": "Lightbringer / Cleric",
     "category": "Wizards",
     "src": "plates/B14_08.webp",
-    "thumb": "plates/B14_08-t.webp"
+    "thumb": "plates/B14_08-t.webp",
+    "grid": [
+      117,
+      314,
+      533,
+      344,
+      503,
+      314
+    ]
   },
   {
     "id": "B14_09",
     "title": "Aeromancer / Windrunner",
     "category": "Wizards",
     "src": "plates/B14_09.webp",
-    "thumb": "plates/B14_09-t.webp"
+    "thumb": "plates/B14_09-t.webp",
+    "grid": [
+      118,
+      310,
+      533,
+      349,
+      501,
+      316
+    ]
   },
   {
     "id": "B15_01",
     "title": "Arcane Bubble Shield",
     "category": "Wards",
     "src": "plates/B15_01.webp",
-    "thumb": "plates/B15_01-t.webp"
+    "thumb": "plates/B15_01-t.webp",
+    "grid": [
+      127,
+      327,
+      535,
+      343,
+      477,
+      291
+    ]
   },
   {
     "id": "B15_02",
     "title": "Pyre Flame Wall",
     "category": "Wards",
     "src": "plates/B15_02.webp",
-    "thumb": "plates/B15_02-t.webp"
+    "thumb": "plates/B15_02-t.webp",
+    "grid": [
+      85,
+      347,
+      556,
+      339,
+      498,
+      300
+    ]
   },
   {
     "id": "B15_03",
     "title": "Glacial Ice Wall",
     "category": "Wards",
     "src": "plates/B15_03.webp",
-    "thumb": "plates/B15_03-t.webp"
+    "thumb": "plates/B15_03-t.webp",
+    "grid": [
+      85,
+      291,
+      548,
+      350,
+      522,
+      322
+    ]
   },
   {
     "id": "B15_04",
     "title": "Storm-Aegis Lightning Ward",
     "category": "Wards",
     "src": "plates/B15_04.webp",
-    "thumb": "plates/B15_04-t.webp"
+    "thumb": "plates/B15_04-t.webp",
+    "grid": [
+      101,
+      322,
+      545,
+      342,
+      499,
+      312
+    ]
   },
   {
     "id": "B15_05",
     "title": "Abyssal Mirror Veil",
     "category": "Wards",
     "src": "plates/B15_05.webp",
-    "thumb": "plates/B15_05-t.webp"
+    "thumb": "plates/B15_05-t.webp",
+    "grid": [
+      75,
+      321,
+      554,
+      344,
+      524,
+      312
+    ]
   },
   {
     "id": "B15_06",
     "title": "Celestial Sanctuary Ward",
     "category": "Wards",
     "src": "plates/B15_06.webp",
-    "thumb": "plates/B15_06-t.webp"
+    "thumb": "plates/B15_06-t.webp",
+    "grid": [
+      84,
+      312,
+      550,
+      346,
+      518,
+      313
+    ]
   },
   {
     "id": "B15_07",
     "title": "Bramble Thorn Wall",
     "category": "Wards",
     "src": "plates/B15_07.webp",
-    "thumb": "plates/B15_07-t.webp"
+    "thumb": "plates/B15_07-t.webp",
+    "grid": [
+      108,
+      344,
+      537,
+      338,
+      509,
+      309
+    ]
   },
   {
     "id": "B15_08",
     "title": "Temporal Stasis Barrier",
     "category": "Wards",
     "src": "plates/B15_08.webp",
-    "thumb": "plates/B15_08-t.webp"
+    "thumb": "plates/B15_08-t.webp",
+    "grid": [
+      74,
+      304,
+      557,
+      352,
+      517,
+      312
+    ]
   },
   {
     "id": "B15_09",
     "title": "Earth Bastion",
     "category": "Wards",
     "src": "plates/B15_09.webp",
-    "thumb": "plates/B15_09-t.webp"
+    "thumb": "plates/B15_09-t.webp",
+    "grid": [
+      83,
+      362,
+      554,
+      337,
+      508,
+      291
+    ]
   },
   {
     "id": "B16_01",
     "title": "Arcane Mana Sentry",
     "category": "Totems",
     "src": "plates/B16_01.webp",
-    "thumb": "plates/B16_01-t.webp"
+    "thumb": "plates/B16_01-t.webp",
+    "grid": [
+      99,
+      323,
+      542,
+      343,
+      512,
+      311
+    ]
   },
   {
     "id": "B16_02",
     "title": "Pyro-Forge Totem",
     "category": "Totems",
     "src": "plates/B16_02.webp",
-    "thumb": "plates/B16_02-t.webp"
+    "thumb": "plates/B16_02-t.webp",
+    "grid": [
+      118,
+      311,
+      534,
+      348,
+      498,
+      308
+    ]
   },
   {
     "id": "B16_03",
     "title": "Glacial Frost Totem",
     "category": "Totems",
     "src": "plates/B16_03.webp",
-    "thumb": "plates/B16_03-t.webp"
+    "thumb": "plates/B16_03-t.webp",
+    "grid": [
+      107,
+      304,
+      539,
+      349,
+      505,
+      310
+    ]
   },
   {
     "id": "B16_04",
     "title": "Storm-Arc Tesla Totem",
     "category": "Totems",
     "src": "plates/B16_04.webp",
-    "thumb": "plates/B16_04-t.webp"
+    "thumb": "plates/B16_04-t.webp",
+    "grid": [
+      118,
+      282,
+      534,
+      355,
+      498,
+      316
+    ]
   },
   {
     "id": "B16_05",
     "title": "Void Eye Totem",
     "category": "Totems",
     "src": "plates/B16_05.webp",
-    "thumb": "plates/B16_05-t.webp"
+    "thumb": "plates/B16_05-t.webp",
+    "grid": [
+      127,
+      353,
+      534,
+      337,
+      480,
+      300
+    ]
   },
   {
     "id": "B16_06",
     "title": "Celestial Radiance Beacon",
     "category": "Totems",
     "src": "plates/B16_06.webp",
-    "thumb": "plates/B16_06-t.webp"
+    "thumb": "plates/B16_06-t.webp",
+    "grid": [
+      85,
+      294,
+      551,
+      352,
+      513,
+      314
+    ]
   },
   {
     "id": "B16_07",
     "title": "Living Bramble Totem",
     "category": "Totems",
     "src": "plates/B16_07.webp",
-    "thumb": "plates/B16_07-t.webp"
+    "thumb": "plates/B16_07-t.webp",
+    "grid": [
+      75,
+      350,
+      554,
+      339,
+      524,
+      307
+    ]
   },
   {
     "id": "B16_08",
     "title": "Chrono Warp Totem",
     "category": "Totems",
     "src": "plates/B16_08.webp",
-    "thumb": "plates/B16_08-t.webp"
+    "thumb": "plates/B16_08-t.webp",
+    "grid": [
+      74,
+      325,
+      555,
+      343,
+      523,
+      310
+    ]
   },
   {
     "id": "B16_09",
     "title": "Granite Earth Totem",
     "category": "Totems",
     "src": "plates/B16_09.webp",
-    "thumb": "plates/B16_09-t.webp"
+    "thumb": "plates/B16_09-t.webp",
+    "grid": [
+      90,
+      322,
+      545,
+      342,
+      521,
+      315
+    ]
   },
   {
     "id": "B17_01",
     "title": "Arcane Capture Node",
     "category": "Objectives",
     "src": "plates/B17_01.webp",
-    "thumb": "plates/B17_01-t.webp"
+    "thumb": "plates/B17_01-t.webp",
+    "grid": [
+      90,
+      328,
+      549,
+      344,
+      509,
+      305
+    ]
   },
   {
     "id": "B17_02",
     "title": "Extraction Beacon",
     "category": "Objectives",
     "src": "plates/B17_02.webp",
-    "thumb": "plates/B17_02-t.webp"
+    "thumb": "plates/B17_02-t.webp",
+    "grid": [
+      89,
+      321,
+      549,
+      346,
+      511,
+      307
+    ]
   },
   {
     "id": "B17_03",
     "title": "Aether Harvester Node",
     "category": "Objectives",
     "src": "plates/B17_03.webp",
-    "thumb": "plates/B17_03-t.webp"
+    "thumb": "plates/B17_03-t.webp",
+    "grid": [
+      84,
+      301,
+      555,
+      353,
+      503,
+      301
+    ]
   },
   {
     "id": "B17_04",
     "title": "Soul Resurrect Altar",
     "category": "Objectives",
     "src": "plates/B17_04.webp",
-    "thumb": "plates/B17_04-t.webp"
+    "thumb": "plates/B17_04-t.webp",
+    "grid": [
+      93,
+      281,
+      551,
+      358,
+      497,
+      305
+    ]
   },
   {
     "id": "B17_05",
     "title": "Air-Drop Supply Pod",
     "category": "Objectives",
     "src": "plates/B17_05.webp",
-    "thumb": "plates/B17_05-t.webp"
+    "thumb": "plates/B17_05-t.webp",
+    "grid": [
+      93,
+      366,
+      551,
+      337,
+      497,
+      283
+    ]
   },
   {
     "id": "B17_06",
     "title": "Leyline Siphon",
     "category": "Objectives",
     "src": "plates/B17_06.webp",
-    "thumb": "plates/B17_06-t.webp"
+    "thumb": "plates/B17_06-t.webp",
+    "grid": [
+      91,
+      306,
+      548,
+      349,
+      510,
+      312
+    ]
   },
   {
     "id": "B17_07",
     "title": "Tribute Reliquary",
     "category": "Objectives",
     "src": "plates/B17_07.webp",
-    "thumb": "plates/B17_07-t.webp"
+    "thumb": "plates/B17_07-t.webp",
+    "grid": [
+      95,
+      293,
+      549,
+      351,
+      499,
+      319
+    ]
   },
   {
     "id": "B17_08",
     "title": "Chrono Victory Beacon",
     "category": "Objectives",
     "src": "plates/B17_08.webp",
-    "thumb": "plates/B17_08-t.webp"
+    "thumb": "plates/B17_08-t.webp",
+    "grid": [
+      98,
+      317,
+      549,
+      349,
+      493,
+      296
+    ]
   },
   {
     "id": "B17_09",
     "title": "Storm Dispeller Node",
     "category": "Objectives",
     "src": "plates/B17_09.webp",
-    "thumb": "plates/B17_09-t.webp"
+    "thumb": "plates/B17_09-t.webp",
+    "grid": [
+      129,
+      335,
+      529,
+      340,
+      491,
+      301
+    ]
   },
   {
     "id": "B18_01",
     "title": "Arcane Forge",
     "category": "Workshops",
     "src": "plates/B18_01.webp",
-    "thumb": "plates/B18_01-t.webp"
+    "thumb": "plates/B18_01-t.webp",
+    "grid": [
+      94,
+      342,
+      550,
+      342,
+      498,
+      292
+    ]
   },
   {
     "id": "B18_02",
     "title": "Alchemical Cauldron",
     "category": "Workshops",
     "src": "plates/B18_02.webp",
-    "thumb": "plates/B18_02-t.webp"
+    "thumb": "plates/B18_02-t.webp",
+    "grid": [
+      90,
+      290,
+      547,
+      350,
+      515,
+      320
+    ]
   },
   {
     "id": "B18_03",
     "title": "Arcane Dismantler",
     "category": "Workshops",
     "src": "plates/B18_03.webp",
-    "thumb": "plates/B18_03-t.webp"
+    "thumb": "plates/B18_03-t.webp",
+    "grid": [
+      73,
+      302,
+      555,
+      351,
+      525,
+      319
+    ]
   },
   {
     "id": "B18_04",
     "title": "Rune Carver",
     "category": "Workshops",
     "src": "plates/B18_04.webp",
-    "thumb": "plates/B18_04-t.webp"
+    "thumb": "plates/B18_04-t.webp",
+    "grid": [
+      125,
+      321,
+      534,
+      345,
+      484,
+      295
+    ]
   },
   {
     "id": "B18_05",
     "title": "Essence Infuser",
     "category": "Workshops",
     "src": "plates/B18_05.webp",
-    "thumb": "plates/B18_05-t.webp"
+    "thumb": "plates/B18_05-t.webp",
+    "grid": [
+      95,
+      344,
+      550,
+      341,
+      496,
+      293
+    ]
   },
   {
     "id": "B18_06",
     "title": "Spellbook Lectern",
     "category": "Workshops",
     "src": "plates/B18_06.webp",
-    "thumb": "plates/B18_06-t.webp"
+    "thumb": "plates/B18_06-t.webp",
+    "grid": [
+      95,
+      342,
+      549,
+      343,
+      499,
+      291
+    ]
   },
   {
     "id": "B18_07",
     "title": "Scrap Recycler",
     "category": "Workshops",
     "src": "plates/B18_07.webp",
-    "thumb": "plates/B18_07-t.webp"
+    "thumb": "plates/B18_07-t.webp",
+    "grid": [
+      89,
+      328,
+      546,
+      340,
+      520,
+      312
+    ]
   },
   {
     "id": "B18_08",
     "title": "Transmutation Altar",
     "category": "Workshops",
     "src": "plates/B18_08.webp",
-    "thumb": "plates/B18_08-t.webp"
+    "thumb": "plates/B18_08-t.webp",
+    "grid": [
+      82,
+      303,
+      556,
+      353,
+      504,
+      301
+    ]
   },
   {
     "id": "B18_09",
     "title": "Aetheric Workbench",
     "category": "Workshops",
     "src": "plates/B18_09.webp",
-    "thumb": "plates/B18_09-t.webp"
+    "thumb": "plates/B18_09-t.webp",
+    "grid": [
+      125,
+      368,
+      533,
+      334,
+      487,
+      290
+    ]
   }
 ]

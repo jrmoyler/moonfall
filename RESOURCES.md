@@ -68,3 +68,11 @@ These are prepared inputs and schema references only. No inference or compatibil
 ## Moonfall artwork and multiplayer
 
 The title painting and astrolabe floor are original generated artwork. The floor is blended into the procedural paving. WebSocket rooms use the ws package under its MIT license. All game rendering runs in the browser. Online matches run the same simulation on the Node host.
+
+## Illustrated field guide
+
+The final 154 image entries in the supplied [AI Wizard Asset Sheet conversation](https://share.gemini.google/DTQMcGJceGJK) run from Bio-Healing Sanctuary through Aetheric Workbench. The originals in plates/ are unchanged 2336 × 1752 WebP files. Each has a smaller -t.webp browser thumbnail. Ship the plates directory beside the HTML and model scripts. The Node server and container include these paths.
+
+sheets.json stores each plate's title, category, paths and grid in source pixels [left, top, column stride, row stride, cell width, cell height]. The guide reads 16 frames in row-major order. The spellbook links each rune by shape and element to related art. Invoking a rune briefly animates its HUD slot. This is reference and HUD artwork. It does not alter simulation stats, replace 3D rigs or grant new powers.
+
+Run node plates-test.js to check the files, crop bounds and spell coverage.

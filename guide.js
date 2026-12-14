@@ -1,3 +1,4 @@
+import { frameRect } from "./plates.js";
 import sheets from "./sheets.json";
 
 export function fieldGuide() {
@@ -48,15 +49,14 @@ export function fieldGuide() {
     paper.classList.remove("magnify");
     find("[data-zoom]").textContent = "Zoom";
     const canvas = document.createElement("canvas");
-    canvas.width = 462;
-    canvas.height = 304;
+    const [, , width, height] = frameRect(current, 0);
+    canvas.width = width;
+    canvas.height = height;
     canvas.setAttribute("aria-label", current.title + " animation");
     const ctx = canvas.getContext("2d");
     let frame = 0;
     function draw() {
-      const col = frame % 4, row = Math.floor(frame / 4);
-      ctx.drawImage(image, 128 + col * 535, 329 + row * 347,
-        canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, ...frameRect(current,frame), 0, 0, width, height);
       frame = (frame + 1) % 16;
     }
     draw();

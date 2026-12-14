@@ -4,11 +4,15 @@ import {createHash} from "node:crypto";
 import sheets from "./sheets.json" with {type:"json"};
 import entries from "./grimoire.json" with {type:"json"};
 import {profile} from "./inscription.js";
-import {relatedPlate, invocationFrame} from "./plates.js";
+import {frameRect, relatedPlate, invocationFrame} from "./plates.js";
 
 const ids = new Set(), hashes = new Set();
 for (const sheet of sheets) {
   ids.add(sheet.id);
+  for (let frame=0;frame<16;frame++){
+    const [x,y,w,h] = frameRect(sheet,frame);
+    assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=2336 && y+h<=1752,sheet.id);
+  }
   for (const path of [sheet.src,sheet.thumb]) {
     const bytes = readFileSync(path);
     assert.equal(bytes.toString("ascii",8,12),"WEBP");

@@ -71,13 +71,18 @@ export function relatedPlate(element, shape) {
 }
 
 // Only the equipped rune holds a decoded sheet during combat.
-let active, image;
+let active, image, equipped;
+
+export function frameRect(sheet, frame) {
+  const [x,y,dx,dy,w,h] = sheet.grid;
+  return [x + frame%4*dx + 16, y + Math.floor(frame/4)*dy + 15, w-32, h-30];
+}
 export function invocationFrame(ctx, mage) {
   const rune = mage.rune;
   if (active !== rune.uid) {
     active = rune.uid;
     image = null;
-    const plate = byId.get(relatedPlate(rune.element, rune.shape));
+    const plate = equipped = byId.get(relatedPlate(rune.element, rune.shape));
     if (plate && typeof Image !== "undefined") {
       image = new Image();
       image.decoding = "async";
@@ -90,8 +95,8 @@ export function invocationFrame(ctx, mage) {
   ctx.beginPath();
   ctx.arc(277,105,26,0,Math.PI*2);
   ctx.clip();
-  ctx.drawImage(image,202 + frame%4*535,321 + Math.floor(frame/4)*347,
-    306,306,250,78,54,54);
+  const [x,y,w,h] = frameRect(equipped, frame);
+  ctx.drawImage(image,x+(w-h)/2,y,h,h,250,78,54,54);
   ctx.strokeStyle = "#d4a843";
   ctx.lineWidth = 3;
   ctx.stroke();
