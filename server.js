@@ -95,11 +95,11 @@ export function host() {
   const html = readFileSync(new URL("./index.html", import.meta.url));
   const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
-    if (/^\/models-[0-9]+\.js$/.test(path)) {
+    if (/^\/models-[0-9]+\.js$/.test(path) || /^\/plates\/[A-Za-z0-9_-]+\.webp$/.test(path)) {
       try {
         const data = readFileSync(new URL("." + path, import.meta.url));
         res.writeHead(200, {
-          "Content-Type": "text/javascript",
+          "Content-Type": path.endsWith(".webp") ? "image/webp" : "text/javascript",
           "Cache-Control": "no-cache",
         });
         return res.end(data);

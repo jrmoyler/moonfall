@@ -1,3 +1,4 @@
+import { invocationFrame } from "./plates.js";
 import { icon } from "./icons.js";
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
@@ -519,7 +520,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune) {
-    c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
+    if (!invocationFrame(c, m)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
     const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
       key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),

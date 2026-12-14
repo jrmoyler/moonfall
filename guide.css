@@ -1,0 +1,155 @@
+#home #openFieldGuide {
+  font: 0.85em C;
+  color: #ffe2a1;
+  border-bottom: 1px solid #edd09377;
+  padding: 0.35em 0.7em;
+  margin-left: 0.6em;
+}
+#fieldGuide {
+  background: #07101f;
+  color: #ffedc6;
+  width: 96vw;
+  height: 95dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #a08b64;
+  box-shadow: 0 24px 70px #02050d;
+  font: 15px S;
+}
+#fieldGuide[open] {
+  display: grid;
+  grid-template-columns: clamp(180px, 22vw, 340px) 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#fieldGuide::backdrop {
+  background: #030812eb;
+}
+#fieldGuide,
+#fieldGuide * {
+  touch-action: auto;
+  min-width: 0;
+}
+#fieldGuide .fgBar {
+  display: flex;
+  grid-column: 1/-1;
+  padding: 6px;
+  gap: 6px;
+  background: #101c30;
+  align-items: center;
+}
+#fieldGuide strong {
+  font: 1.35em C;
+  margin: 0 auto 0 10px;
+}
+#fieldGuide :is(input, select, button) {
+  font: inherit;
+  padding: 8px;
+  min-height: 42px;
+  border: 1px solid #98856366;
+  color: inherit;
+  background: #0a1426;
+}
+#fieldGuide input {
+  user-select: text;
+  color: #eee;
+}
+#fieldGuide :is(button:hover, button[aria-current="true"]) {
+  border-color: #e5be76;
+  background: #27364a;
+}
+#fieldGuide output {
+  flex: 1;
+  text-align: center;
+}
+#fieldGuide .fgList,
+#fieldGuide .fgPaper {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#fieldGuide .fgList button {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+#fieldGuide .fgList img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  object-fit: contain;
+  margin-bottom: 5px;
+}
+#fieldGuide .fgPaper {
+  background: #030812;
+}
+#fieldGuide .fgPaper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#fieldGuide .magnify img {
+  width: auto;
+  height: auto;
+  min-width: 175%;
+  min-height: 175%;
+  max-width: none;
+}
+@media (max-width: 700px) {
+  #fieldGuide[open] {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 92px minmax(0, 1fr) auto;
+    font-size: 13px;
+  }
+  #fieldGuide .fgList {
+    display: flex;
+  }
+  #fieldGuide .fgList button {
+    flex: 0 0 120px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #fieldGuide strong {
+    display: none;
+  }
+  #fieldGuide .fgBar {
+    gap: 3px;
+  }
+  #fieldGuide :is(button, select, input) {
+    padding: 5px;
+  }
+}
+#home #library {
+  display: inline-block;
+  width: 51%;
+  vertical-align: middle;
+}
+#home #openFieldGuide {
+  width: 36%;
+  vertical-align: middle;
+  margin-top: 0.6em;
+  padding-inline: 0;
+}
+#book #relatedPlate {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.3em;
+  text-align: left;
+  width: 100%;
+  color: #ffdfab;
+  font: 0.85em S;
+  border: 1px solid #a08b6466;
+}
+#book #relatedPlate img {
+  width: 5em;
+  height: 3em;
+  object-fit: contain;
+}
+#fieldGuide .fgPaper canvas {position:static;pointer-events:none;display:block; width:100%; height:100%; object-fit:contain}
+@media(max-width:580px){
+ #fieldGuide .fgBar:last-child{flex-wrap:wrap;justify-content:center}
+ #fieldGuide .fgBar output{order:-1;flex:1 0 100%;text-align:center}
+ #fieldGuide .fgBar:last-child button{padding:6px;font-size:13px}
+}

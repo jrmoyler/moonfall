@@ -32,7 +32,9 @@ import {
   catalog,
   dailySlots,
 } from "./mastery.js";
-export function grimoire(portrait, ledger) {
+import { relatedPlate } from "./plates.js";
+export { relatedPlate };
+export function grimoire(portrait, ledger, guide) {
   const by = (id) => document.getElementById(id);
   const dialog = by("book"),
     query = by("query"),
@@ -67,6 +69,10 @@ export function grimoire(portrait, ledger) {
   preview.id = "comboPreview";
   preview.setAttribute("aria-live", "polite");
   by("focusArt").after(preview);
+  const related = document.createElement("button");
+  related.id = "relatedPlate";
+  related.setAttribute("aria-haspopup", "dialog");
+  preview.after(related);
   const model = by("portrait");
   const zoom = document.createElement("button");
   zoom.id = "closeup";
@@ -269,6 +275,7 @@ export function grimoire(portrait, ledger) {
     by("tryRune").disabled = !e || by("start").disabled;
     by("clearRune").disabled = !data.slots[slot];
     preview.hidden = true;
+    related.hidden = true;
     if (!e) {
       detail.textContent = "No matches. Try another filter.";
       equip.textContent = "Equip";
@@ -278,6 +285,15 @@ export function grimoire(portrait, ledger) {
     const r = rank(data, e.uid),
       p = profile(e, r || 1),
       price = cost(data, e.uid);
+    const plate = guide?.lookup(relatedPlate(e.element, p.shape));
+    if (plate) {
+      const thumb = new Image();
+      thumb.alt = "";
+      thumb.src = plate.thumb || plate.src;
+      related.replaceChildren(thumb, "Field guide · " + plate.title);
+      related.hidden = false;
+      related.onclick = () => guide.inspect(plate);
+    }
     const stat = ["gate", "summon"].includes(p.shape)
       ? "echo duration"
       : ["counter", "stance", "self"].includes(p.shape)

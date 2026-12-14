@@ -1,3 +1,5 @@
+import { fieldGuide } from "./guide.js";
+const plates = fieldGuide();
 import { icon } from "./icons.js";
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
@@ -30,6 +32,7 @@ const book = grimoire(
       schoolForRig(rig) ?? student.school,
     ),
   ledger,
+  plates,
 );
 let run = null,
   nightNode = null,
@@ -1074,6 +1077,7 @@ function confirmAction() {
   else if (mode !== "live") $("again").click();
 }
 onkeydown = (e) => {
+  if (plates.open || e.target.id === "openFieldGuide" && ["Enter","Space"].includes(e.code)) return;
   if (book.open) return;
   // Escape exits practice and opens a dialog. Do not dismiss it on the same keypress.
   if (e.code === "Escape" && mode === "live" && match.practice)
@@ -1230,7 +1234,12 @@ function frame(now) {
   }
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
-    if (mode === "home" && (book.open || hit(10))) {
+    if (plates.open) {
+      if (hit(1)) plates.close();
+      previous = pad.buttons.map((a) => a.pressed);
+      requestAnimationFrame(frame);
+      return;
+    } else if (mode === "home" && (book.open || hit(10))) {
       book.pad(hit);
       previous = pad.buttons.map((a) => a.pressed);
       requestAnimationFrame(frame);
