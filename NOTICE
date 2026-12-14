@@ -769,3 +769,9 @@ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 - Scenario, AI-generated crystalline phoenix, simplified and retextured for web. https://huggingface.co/datasets/scenario-labs/3d-collection/resolve/main/assets/scenario_asset_w9w66fsAw4ou2PEUSWZeoaLV/output.glb
 - Amazon Berkeley Objects, Amazon.com Services LLC, Stone & Beam B07JXZRQHL, GLB conversion by CodePawl. Simplified mesh and reduced textures. https://huggingface.co/datasets/codepawl/abo-glb/resolve/main/objects/B07JXZRQHL/B07JXZRQHL.glb
 CC0: CDA aquarium red bee shrimp, 3DAssets.dev goat willow 3793, Kenney UI click, CodePawl Crucible teal-orange color table, Poly Haven Cliff Side via Codevember 2026.
+
+Moonfall head geometry, skin crops and morphs derive from MakeHuman CC0 assets
+by Data Collection AB, Joel Palmius and Jonas Hauquier.
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data
+https://www.npmjs.com/package/ara3d-data/v/1.3.0 (skin sources, assets/LICENSE.txt)
+https://creativecommons.org/publicdomain/zero/1.0/

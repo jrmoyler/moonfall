@@ -7,7 +7,7 @@ function reach(v, shape, l, p, type) {
     s = l ? 1 : -1;
   switch (shape) {
     case "blink":
-      return v.set(0.38, -0.38, -0.68);
+      return v.set(0.24, -0.69, -0.34);
     case "nova":
       return v.set(0.91, 0.62 - p * 1.1, 0.24);
     case "crown":
@@ -63,12 +63,18 @@ function reach(v, shape, l, p, type) {
   }
 }
 
-function arm(rig, left) {
+function arm(rig, left, joints) {
   const side = left ? "L" : "R",
     get = (n) => rig.getObjectByName(n + side);
   const upper = get("upperarm"),
     lower = get("forearm"),
-    hand = get("hand");
+    hand = get("hand"),
+    clavicle = get("shoulder"),
+    twist = get("forearm_twist"),
+    fingers = ["fingers01", "fingers02", "fingers03"].map(get),
+    thumb = get("thumb01"),
+    sign = left ? 1 : -1;
+  joints.push(clavicle, upper, lower, hand, twist, ...fingers, thumb);
   const a = lower.position.length(),
     b = hand.position.length(),
     span = a + b;
@@ -84,15 +90,22 @@ function arm(rig, left) {
     swing.setFromUnitVectors(axis, target.normalize());
     q.copy(bone.quaternion).premultiply(swing);
     bone.quaternion.slerp(q, w);
+    return q;
   }
   return (g, p, w) => {
     reach(goal, g.shape, left, p, g.type);
     const distance = MathUtils.clamp(
       goal.length() * span,
-      Math.abs(a - b) + 0.002,
+      Math.max(Math.abs(a - b) + 0.002, span * 0.3),
       span * 0.985,
     );
     goal.normalize();
+    // Raise the collarbone for overhead casts and bring the shoulder
+    // forward before extending the elbow. Both clavicles' local +Y axes
+    // point out from the sternum, so only elevation is mirrored.
+    const lift = MathUtils.smoothstep(goal.y, -0.48, 0.94);
+    clavicle.rotateZ(sign * w * (0.38 * lift - 0.05));
+    clavicle.rotateX(w * goal.z * (0.08 + (0.16 * distance) / span));
     // Solve the triangle with an outward elbow pole, then convert both
     // directions into joint-local space. Preserve the GLB's axial twist.
     const along = (distance * distance + a * a - b * b) / (2 * distance);
@@ -107,28 +120,36 @@ function arm(rig, left) {
     for (let n = upper.parent; n !== rig; n = n.parent)
       inv.premultiply(n.quaternion);
     inv.invert();
-    aim(upper, lower.position, elbow.applyQuaternion(inv), w);
-    goal
-      .applyQuaternion(inv)
-      .applyQuaternion(inv.copy(upper.quaternion).invert());
+    // Solve against the full parent pose, then blend each local rotation.
+    // Solving the child against a half-blended parent overbends the elbow.
+    const solved = aim(upper, lower.position, elbow.applyQuaternion(inv), w);
+    goal.applyQuaternion(inv).applyQuaternion(inv.copy(solved).invert());
     aim(lower, hand.position, goal, w);
-    hand.rotateY((left ? 1 : -1) * w * (0.56 - p));
+    // Distribute pronation along the weighted forearm. Finger chains
+    // are grouped on these skins, with +Z facing into each palm.
+    const roll = sign * w * (0.56 - p);
+    twist.rotateY(roll * 0.52);
+    hand.rotateY(roll);
+    const gather = g.shape === "drain" || g.shape === "self",
+      curl =
+        w *
+        (gather ? 0.65 * p : 0.52 - 0.79 * MathUtils.smoothstep(p, 0.12, 0.47));
+    fingers[0].rotateX(0.62 * curl);
+    fingers[1].rotateX(curl);
+    fingers[2].rotateX(0.53 * curl);
+    thumb.rotateX(0.42 * curl);
     hand.rotateX(w * 0.23);
   };
 }
 
 export function castLayer(rig) {
-  const left = arm(rig, true),
-    right = arm(rig, false);
-  const chest = rig.getObjectByName("spine2"),
+  const spine = rig.getObjectByName("spine"),
+    middle = rig.getObjectByName("spine1"),
+    chest = rig.getObjectByName("spine2"),
     neck = rig.getObjectByName("neck");
-  const joints = [
-    chest,
-    neck,
-    ...["L", "R"].flatMap((side) =>
-      ["upperarm", "forearm", "hand"].map((n) => rig.getObjectByName(n + side)),
-    ),
-  ];
+  const joints = [spine, middle, chest, neck];
+  const left = arm(rig, true, joints),
+    right = arm(rig, false, joints);
   const original = joints.map((n) => n.quaternion.clone());
   let applied = false;
   return {
@@ -149,29 +170,36 @@ export function castLayer(rig) {
         : 1;
       const w =
         p > 0 && p < 1
-          ? MathUtils.smoothstep(p, 0, 0.24) *
+          ? MathUtils.smoothstep(p, 0, 0.29) *
             (1 - MathUtils.smoothstep(p, 0.59, 1))
           : 0;
       if (!w && !lean) return;
       for (let i = 0; i < joints.length; i++)
         original[i].copy(joints[i].quaternion);
       applied = true;
-      chest.rotateZ(lean);
+      spine.rotateZ(lean * 0.22);
+      middle.rotateZ(lean * 0.35);
+      chest.rotateZ(lean * 0.43);
       neck.rotateZ(-lean * 0.7);
       if (!w) return;
       const wind = w * (g.type % 2 ? 1 : -1) * (0.27 - 0.46 * p);
-      chest.rotateY(wind);
+      spine.rotateY(wind * 0.18);
+      middle.rotateY(wind * 0.32);
+      chest.rotateY(wind * 0.5);
       neck.rotateY(-wind * 0.8);
-      chest.rotateX(
+      const bend =
         w *
-          (g.shape === "fault"
-            ? 0.42
-            : g.shape === "blink"
-              ? 0.46
-              : g.shape === "rain"
-                ? -0.22
-                : 0.11),
-      );
+        (g.shape === "fault"
+          ? 0.42
+          : g.shape === "blink"
+            ? 0.46
+            : g.shape === "rain"
+              ? -0.22
+              : 0.11);
+      spine.rotateX(bend * 0.21);
+      middle.rotateX(bend * 0.34);
+      chest.rotateX(bend * 0.45);
+      neck.rotateX(-bend * 0.48);
       left(g, p, w);
       right(g, p, w);
     },

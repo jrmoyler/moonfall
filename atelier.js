@@ -80,6 +80,16 @@ export function atelier(renderer, environment, assemble) {
       ][index] ?? 0.35;
     camera.position.set(8.4 * Math.sin(angle), 2.35, 8.4 * Math.cos(angle));
     camera.lookAt(0, 1.88, 0);
+    if (canvas.classList.contains("closeup")) {
+      const head = actor.body.getObjectByName("Portrait");
+      const target = head.localToWorld(new T.Vector3(0, 0.11, 0.03));
+      camera.position
+        .copy(target)
+        .add(
+          new T.Vector3(1.04 * Math.sin(angle), 0.035, 1.04 * Math.cos(angle)),
+        );
+      camera.lookAt(target);
+    }
     renderer.setSize(canvas.width, canvas.height, false);
     renderer.render(scene, camera);
     canvas.getContext("2d").drawImage(renderer.domElement, 0, 0);

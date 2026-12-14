@@ -68,6 +68,17 @@ export function grimoire(portrait, ledger) {
   preview.setAttribute("aria-live", "polite");
   by("focusArt").after(preview);
   const model = by("portrait");
+  const zoom = document.createElement("button");
+  zoom.id = "closeup";
+  zoom.textContent = "Inspect face";
+  by("rotate").after(zoom);
+  zoom.onclick = () => {
+    model.classList.toggle("closeup");
+    zoom.textContent = model.classList.contains("closeup")
+      ? "Full figure"
+      : "Inspect face";
+    draw();
+  };
   let angle = 0,
     drag,
     scheduled;

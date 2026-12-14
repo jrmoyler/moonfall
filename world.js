@@ -1,3 +1,5 @@
+import {prepareFaces,replaceHead} from "./faces.js";
+import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
 import { cutMantle } from "./cloak.js";
 import { skirts } from "./skirts.js";
@@ -437,6 +439,7 @@ function wizard(root, m, source, local, look) {
     body = group(base),
     rig = clone(source.scene);
   body.add(rig);
+  if (!m.warden) sculptBody(rig,look.rig);
   const layer = m.warden ? null : castLayer(rig);
   const mixer = new T.AnimationMixer(rig);
   const clips = Object.fromEntries(
@@ -501,6 +504,7 @@ function wizard(root, m, source, local, look) {
     skirts(rig, house, variant);
     dressFocus(rig, house, variant);
     equipArmor(rig, null, m.baseType, house, variant);
+    replaceHead(rig,look.rig);
     visage(rig, house, variant);
     outfit = vestments(body, rig, scale, m, local, house, variant);
   }
@@ -732,7 +736,7 @@ export async function makeWorld(canvas) {
   cliff.src = "data:image/jpeg;base64," + files.cliff;
   let atlas = new Image();
   atlas.src = "data:image/jpeg;base64," + files.astrolabe;
-  await Promise.all([atlas.decode(), cliff.decode()]);
+  await Promise.all([prepareFaces(files),atlas.decode(), cliff.decode()]);
   let [seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
       model("seal", 1.19),
@@ -1333,7 +1337,7 @@ export async function makeWorld(canvas) {
         mage,
         rigs[index < 0 ? schools[schoolId].rig : index],
         true,
-        { house: schoolId, variant: signature(index) },
+        { rig: index < 0 ? schools[schoolId].rig : index, house: schoolId, variant: signature(index) },
       );
       actor.animate(mage, 0.5, 0.35);
       return actor;

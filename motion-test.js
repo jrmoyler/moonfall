@@ -38,7 +38,47 @@ for (let i = 1; i <= 15; i++) {
   const layer = castLayer(scene),
     bone = (n) => scene.getObjectByName(n);
   const signatures = new Set();
+  const arms = ["upperarmL", "upperarmR", "forearmL", "forearmR"].map(bone);
+  const previous = arms.map((joint) => joint.quaternion.clone());
+  const chain = [
+    "spine",
+    "spine1",
+    "spine2",
+    "neck",
+    ...["L", "R"].flatMap((side) =>
+      [
+        "shoulder",
+        "forearm_twist",
+        "thumb01",
+        "fingers01",
+        "fingers02",
+        "fingers03",
+      ].map((name) => name + side),
+    ),
+  ].map(bone);
   for (const shape of shapes) {
+    // Check for pole flips during transitions and ensure all additive
+    // channels restore the underlying mixer pose at a frozen timestamp.
+    for (let frame = 0; frame <= 58; frame++) {
+      const t = frame / 120;
+      mixer.setTime(t);
+      const base =
+        frame === 16 && chain.map((joint) => joint.quaternion.clone());
+      layer.apply({ hp: 100, gesture: { at: 0, shape, type: 1 } }, t, 0.08);
+      arms.forEach(({ name, quaternion }, k) => {
+        if (frame) assert(previous[k].angleTo(quaternion) < 0.45, shape + name);
+        previous[k].copy(quaternion);
+      });
+      if (base && shape === "rain")
+        chain.forEach((joint, k) =>
+          assert(!base[k].equals(joint.quaternion), joint.name),
+        );
+      layer.reset();
+      if (base)
+        chain.forEach((joint, k) =>
+          assert(base[k].equals(joint.quaternion), joint.name),
+        );
+    }
     const signature = [];
     for (const t of [0.07, 0.12, 0.16, 0.21, 0.33, 0.43]) {
       mixer.setTime(t);

@@ -99,7 +99,7 @@ Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move b
 
 The Grimoire shows each wizard’s default costume. If several players choose the same wizard, seat order determines who keeps that costume. The others receive alternate headwear, shoulder armor and mantle cuts. Computer-controlled rivals choose last. These changes are cosmetic and preserve school abilities, gear and saved selections.
 
-Select **Rotate sorcerer** to inspect the outfit. The 15 models keep their Aetherion heads, upper bodies, rigs and clips. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
+Select **Rotate sorcerer** to inspect the outfit. Choose **Inspect face** to rotate the head at close range. The arena and Grimoire use the same 15 replacement heads, fitted to reshaped bodies on the Aetherion skeletons. The original GLBs remain source assets. Moonfall removes their old faces during assembly. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
 
 Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by school, family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
@@ -230,3 +230,19 @@ After packing fresh models, run `node tailor.mjs assets assets` once. The commit
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 
 Run npm run capture for a 49-frame perspective take. Run python prepare.py with NumPy and FFmpeg to regenerate production/. The take uses a separate camera without the HUD. The offline experiments do not affect the game simulation.
+
+### Character production
+
+[All 15 close-ups](docs/faces.webp) · [Full roster](docs/roster.webp)
+
+To regenerate the head data, use the MakeHuman revision in NOTICE and unpack ara3d-data 1.3.0. With Python, NumPy, OpenCV and Pillow installed, run
+`python sculpt.py /path/to/makehuman/data /path/to/package/assets/web/textures`.
+The script crops the face textures, paints anatomical details in UV space, and packs a common index buffer with individual vertex positions. The resulting heads follow the head joint. They have separate eyes but no expression rig. The four long fingers share a control on the inherited hands.
+
+Run `node build.js test`, then `node portrait-test.js --faces` and `node portrait-test.js` for the two sheets. Restore the standalone release with `node build.js`.
+
+Production references
+
+- [Epic's digital humans](https://dev.epicgames.com/documentation/en-us/unreal-engine/digital-humans?application_version=4.27) informed the separate skin and eye materials.
+- [Two-bone IK](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-blueprint-two-bone-ik-in-unreal-engine) informed cast reach and elbow placement.
+- [Riot's gameplay clarity guidance](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) informed local particle attenuation. The mask approximates the player with an ellipse and may soften adjacent particles.

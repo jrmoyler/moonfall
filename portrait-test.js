@@ -14,11 +14,18 @@ await p.goto("file://"+process.cwd()+"/Moonfall.html");
 await p.waitForFunction(()=>!document.getElementById("start").disabled);
 await p.evaluate(()=>{qa.ledger.data.book.finishes=12});
 await p.click("#library");
-fs.mkdirSync("frames/roster",{recursive:true});
+
 const read=()=>p.evaluate(async()=>{
  await new Promise(requestAnimationFrame);
  return document.querySelector("#portrait").toDataURL();
 });
+const closeup=process.argv.includes("--faces");
+const sheet=closeup?"faces":"roster";
+fs.mkdirSync("frames/"+sheet,{recursive:true});
+if(closeup) {
+ await p.click("#closeup");
+ await p.waitForSelector("#portrait.closeup");
+}
 const first=await read();
 await p.click("#rotate");
 assert.notEqual(first,await read());
@@ -33,7 +40,7 @@ for(let k=0;k<3;k++){
   assert(!seen.has(frame));
   seen.add(frame);
   const input=Buffer.from(frame.split(",")[1],"base64");
-  fs.writeFileSync("frames/roster/"+i+".png",input);
+  fs.writeFileSync("frames/"+sheet+"/"+i+".png",input);
   const left=i%5*400,top=k*550;
   layers.push({input,left,top});
   const name=await sharp({text:{text:String(i+1).padStart(2,"0")+"    "+roster[i].name,rgba:true,font:"DejaVu Sans 20"}}).png().toBuffer();
@@ -50,6 +57,6 @@ for(let k=0;k<3;k++){
  await p.click("#cancelRune");
 }
 assert.deepEqual(errors,[]);
-await sharp({create:{width:2000,height:1650,channels:3,background:"#081321"}}).composite(layers).webp({quality:91}).toFile("docs/roster.webp");
+await sharp({create:{width:2000,height:1650,channels:3,background:"#081321"}}).composite(layers).webp({quality:91}).toFile("docs/"+sheet+".webp");
 console.log("All 15 character previews, manual rotation and 3 viewport widths passed");
 }finally{await b.close()}
