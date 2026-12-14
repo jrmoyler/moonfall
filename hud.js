@@ -211,6 +211,28 @@ export function paint(c, M, project, pad, mouse) {
     let [x, y] = P(s, 1.12),
       col = s.tint || colors[s.type];
     glow(x, y, scale * 0.48, col);
+    // Project the approach onto the player's plane. Suppress near misses,
+    // outgoing shots and the player's own shots in both snapshot formats.
+    if ((s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
+      continue;
+    const dx = s.x - m.x,
+      dz = s.z - m.z,
+      d = Math.hypot(dx, dz);
+    if (
+      d > 6 ||
+      dx * s.ax + dz * s.az >= 0 ||
+      Math.abs(dx * s.az - dz * s.ax) > 0.85
+    )
+      continue;
+    const [px, py] = P(m, 1.12),
+      angle = Math.atan2(y - py, x - px);
+    const perfect = !m.blink && d < 2.1,
+      reflect = !m.nova && d <= 2.8;
+    c.beginPath();
+    c.arc(px, py, scale * 1.12, angle - 0.31, angle + 0.31);
+    c.lineWidth = U * (perfect || reflect ? 3.2 : 1.6);
+    c.strokeStyle = perfect ? "#86ffe2" : reflect ? "#ffda81" : "#ff775cbb";
+    c.stroke();
   }
   for (let e of M.fx) {
     let p = e.age / e.life,
@@ -308,6 +330,23 @@ export function paint(c, M, project, pad, mouse) {
         circle(u, v, 7 * U, "#160d1adc");
         circle(u, v, 5 * U, "#ff7a64", 2 * U);
         continue;
+      }
+      if (m.weave?.target === a.i && m.weave.until > M.time) {
+        const { mask, until } = m.weave;
+        for (let j = 0; j < 3; j++) {
+          const active = mask & (1 << j),
+            px = x + (j - 1) * 12 * U;
+          circle(px, y + 12 * U, 5 * U, "#071322");
+          circle(px, y + 12 * U, 3.6 * U, colors[j], active ? 0 : 1.2 * U);
+        }
+        line(
+          x - 18 * U,
+          y + 19 * U,
+          x + (-18 + 12 * (until - M.time)) * U,
+          y + 19 * U,
+          1.5 * U,
+          "#fff1bc",
+        );
       }
       if (a.marked > 0)
         circle(x - w / 2 - 7 * U, y + 2 * U, 4 * U, colors[a.mark]);
@@ -550,6 +589,34 @@ export function paint(c, M, project, pad, mouse) {
     c.strokeStyle = ink;
     c.lineWidth = 2;
     c.stroke();
+    if (i === 0) {
+      const count = (m.casts || 0) % 4;
+      for (let j = 0; j < 3; j++)
+        circle(
+          x + (j - 1) * 10,
+          cy + 7,
+          2.6,
+          j < count ? "#ffdf91" : "#46556b",
+        );
+      if (count === 3) {
+        label = "SURGE";
+        circle(x, cy - 7, 29, "#ffdf91", 1.5);
+      }
+    }
+    if (i === 2 && m.echo?.until > M.time && k < m.echo.until - M.time) {
+      label = "ECHO";
+      c.beginPath();
+      c.arc(
+        x,
+        cy - 7,
+        29,
+        -PI / 2,
+        -PI / 2 + (tau * (m.echo.until - M.time)) / 2.1,
+      );
+      c.strokeStyle = col;
+      c.lineWidth = 2;
+      c.stroke();
+    }
     txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
     txt(
       tactile
@@ -598,7 +665,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"
-        : "Hold gold seals for a Crown   •   Switch schools to combine strikes",
+        : "Hold seals for a Crown   •   Hit one rival with all 3 schools for Convergence",
       w / 2,
       h - 121,
       17,

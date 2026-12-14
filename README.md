@@ -6,6 +6,13 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
+## Convergence and Echo Nova
+
+- Land all three schools on the same rival. Each new school gives you three seconds to land the next. Repeating one does not reset the timer. Convergence adds 18 damage, deals 12 to other rivals within four metres and refunds 1.5 seconds of Blink cooldown.
+- Blink, then use Nova within 2.1 seconds to spend the echo. Its mint footprint covers 3.5 metres and deals 22 base damage. The main Nova takes priority in the overlap. Keep the echo instead if you want more mirrored shots.
+- Three gold pips mean the next primary cast is empowered. Watch incoming arcs for a gold Nova return window or a mint perfect Blink window. Mint takes priority when both are available.
+- Run `node build.js test && node vfx-browser.js /tmp/weave --weave` for the controlled gameplay captures. Run `npm run build` afterward to restore the production bundle.
+
 ## Feel pass: VFX, gameplay and impact
 
 ![A kill streak: soul pillars, shockwaves and scorch marks](docs/vfx-streak.jpg)

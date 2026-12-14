@@ -187,7 +187,7 @@ function help() {
     "guide",
     "Field guide",
     "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
+    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Forty Nights (N / Menu) is a five-act odyssey. Each night offers two or three paths: Skirmish, Trial, Elite, Shrine or Vault. Clear the night's goal to move on. A failed night costs a moon. Eight Wardens, forty relics and twenty mutators wait inside. Finish to unlock Ascension.<br><br>Every solo match earns moonstones. Spend them in the Observatory (O) on talents. Feats (K) tracks forty achievements.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova. Use it within 2.1s of Blink to detonate the echo. Fill all three school dots on one rival for Convergence. Incoming arcs turn gold for a Nova return and mint for a perfect Blink.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
     "Return",
   );
 }
@@ -1233,6 +1233,15 @@ function frame(now) {
     }
     if (m.nova > n) tone(90, 820, 0.7, 0.12);
     if (m.blink > b) tone(380, 1160, 0.27);
+    if (m.convergences > (match.lastConvergence || 0)) {
+      match.lastConvergence = m.convergences;
+      tone(180, 36, 0.5, 0.15, "triangle");
+      for (const f of [587, 880, 1175]) tone(f * 0.92, f, 0.82, 0.042);
+    }
+    if (m.echoNovas > (match.lastEchoNova || 0)) {
+      match.lastEchoNova = m.echoNovas;
+      tone(520, 65, 0.58, 0.08, "triangle");
+    }
     if (m.combo > (match.lastCombo || 0)) {
       tone(370, 740, 0.29, 0.06, "triangle");
       tone(553, 1106, 0.38, 0.046);

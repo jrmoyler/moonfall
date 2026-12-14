@@ -491,6 +491,31 @@ export class Match {
     }
     if (m.mods?.armor) n *= 1 - m.mods.armor;
     if (element >= 0 && k && !field) {
+      // Each mage owns one sequence. Other players cannot spend it or
+      // refresh its timer. Field ticks and secondary damage never advance it.
+      if (k.human && k !== m && element <= 2) {
+        const prev = k.weave;
+        const mask =
+          (prev?.target === m.i && prev.until > this.time ? prev.mask : 0) |
+          (1 << element);
+        if (mask === 7) {
+          k.weave = null;
+          k.convergences = (k.convergences || 0) + 1;
+          k.blink = Math.max(0, k.blink - 1.5);
+          n += 18;
+          this.effect(m.x, m.z, element, "convergence", 4);
+          this.event("Convergence • Blink −1.5s", k);
+          for (const rival of this.mages)
+            if (rival !== m && rival !== k && rival.hp && dist(m, rival) < 4)
+              this.hurt(rival, 12, k);
+        } else if (
+          prev?.target !== m.i ||
+          prev.until <= this.time ||
+          prev.mask !== mask
+        ) {
+          k.weave = { target: m.i, mask, until: this.time + 3 };
+        }
+      }
       if (m.marked > 0 && m.mark !== element) {
         const pair = m.mark + element;
         const label = ["", "Thermal shock", "Conductive ice", "Plasma flare"][
@@ -857,7 +882,10 @@ export class Match {
           );
         if (m.human) {
           m.echo = { x: m.x, z: m.z, until: t + 2.1 };
-          this.event("Echo awakened • 2s", m);
+          this.event(
+            m.nova < 2.1 ? "Nova to detonate echo • 2s" : "Echo awakened • 2s",
+            m,
+          );
           if (!m.i) this.echo = m.echo;
         }
         m.blink = (m.haste ? 2 : m.human ? 3.3 : 8) * stat(m, "blinkCd");
@@ -880,6 +908,18 @@ export class Match {
         m.guard = 1.25;
         const reach = 5 * stat(m, "novaRadius");
         this.effect(m.x, m.z, m.type, "nova", reach);
+        // Snapshot before knockback. The main disc wins in the overlap.
+        if (m.human && m.echo?.until > t) {
+          const echo = m.echo;
+          m.echo = null;
+          if (!m.i) this.echo = null;
+          m.echoNovas = (m.echoNovas || 0) + 1;
+          this.effect(echo.x, echo.z, m.type, "echoNova", 3.5);
+          this.event("Echo nova", m);
+          for (const b of this.mages)
+            if (b !== m && b.hp && dist(m, b) >= reach && dist(echo, b) < 3.5)
+              this.hurt(b, 22 * stat(m, "novaDmg"), m, m.type);
+        }
         for (let b of this.mages)
           if (b !== m && b.hp && dist(m, b) < reach) {
             let [u, v] = unit(b.x - m.x, b.z - m.z);

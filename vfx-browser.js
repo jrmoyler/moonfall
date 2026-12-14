@@ -16,6 +16,10 @@ const b = await chromium.launch({
 try {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
+  p.on("console", (msg) => {
+    if (msg.type() === "error" && /WebGL|shader/i.test(msg.text()))
+      errors.push(msg.text());
+  });
   p.on("pageerror", (e) => {
     errors.push(e.message);
     console.error(e.message);
@@ -63,6 +67,40 @@ try {
   assert.equal(await run(() => qa.match.arena), 2);
   await crowd(80);
   await step(null, 4);
+
+  if (process.argv.includes("--weave")) {
+    for (const [type, name] of ["frost", "ember", "storm"].entries()) {
+      await run((type) => {
+        const M = qa.match;
+        Object.assign(M.me, { type, nova: 0 });
+        M.fx.length = 0;
+        for (const rival of M.mages.slice(1)) rival.stun = 5;
+      }, type);
+      await step("nova-" + name, 9, { nova: true });
+      await run(() => qa.step(7, {}, 0.09));
+    }
+    await run(() => {
+      const M = qa.match;
+      const rival = M.mages.find((a) => a !== M.me && a.hp);
+      Object.assign(rival, { x: M.me.x + 3, z: M.me.z - 1, hp: 100, guard: 0 });
+      M.me.weave = null;
+      for (const type of [0, 1, 2]) M.hurt(rival, 1, M.me, type);
+    });
+    await step("convergence", 10);
+    assert(await run(() => qa.match.me.convergences > 0));
+    await run(() => {
+      const M = qa.match;
+      M.me.nova = M.me.blink = 0;
+      M.me.guard = 1;
+    });
+    await step("echo-armed", 5, { blink: true, x: -1 });
+    await step("echo-nova", 9, { nova: true });
+    assert(await run(() => qa.match.me.echoNovas > 0 && !qa.match.me.echo));
+    assert.deepEqual(errors, []);
+    console.log("All school fronts, Convergence and Echo Nova rendered");
+    await b.close();
+    process.exit(0);
+  }
 
   // 1. Trails and the fourth, empowered cast.
   for (let i = 0; i < 4; i++) {

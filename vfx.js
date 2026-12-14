@@ -1,3 +1,4 @@
+import { corona } from "./corona.js";
 // Moonfall VFX. Everything here is render-only: it reads the match the
 // simulation produces (fx ids, shots, hazards, fields, mages) and never
 // writes back, so quick play, dailies, rooms and tests stay deterministic.
@@ -163,6 +164,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
   const glow = particles(14000, true),
     smoke = particles(3000, false);
   scene.add(glow.points, smoke.points);
+  const drawCorona = corona(scene);
   let now = 0;
 
   const rings = pool(scene, 32, () => {
@@ -527,6 +529,27 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
       hot = HOT[e.type ?? 0] || "#ffffff",
       mine = me && near(me, e, 1.2);
     switch (e.kind) {
+      case "convergence":
+        SCHOOL.forEach((color, i) => {
+          spiral(e.x, e.z, 20, color, 1 + i * 0.25, 5 + i, 1.1);
+          ring(
+            e.x,
+            e.z,
+            8 - i * 0.6,
+            color,
+            0.55 + i * 0.09,
+            0.025,
+            0,
+            0.12 + i * 0.18,
+          );
+        });
+        flashLight(e.x, e.z, "#ffe9bf", 70, 0.35);
+        if (me && near(me, e, 10)) wave(e.x, e.z, 0.6);
+        break;
+      case "echoNova":
+        implode(e.x, e.z, 32, c, 3.5, 0.45);
+        ring(e.x, e.z, 7, "#86ffe2", 0.5, 0.04, 0.08);
+        break;
       case "impact":
         burst(e.x, 1.1, e.z, 16, c, {
           speed: 7,
@@ -731,6 +754,7 @@ export function makeVFX(scene, renderer, camera, reduceMotion) {
   // ---------------------------------------------------------- per frame
   const proj = new T.Vector3();
   function update(M, dt, compact) {
+    drawCorona(M, compact, reduceMotion.matches);
     now += dt;
     const me = M.me;
     if (M !== lastMatch) {
