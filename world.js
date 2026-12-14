@@ -1118,12 +1118,13 @@ export async function makeWorld(canvas) {
       bottom: -zoomed / 2 + feel.y,
     });
     camera.updateProjectionMatrix();
+    const follow=match.size && !m.hp ? match.mages.find(a=>a.hp&&a.side===m.side)??m : m;
     const pull = Math.min(0.068, Math.max(0, (rad(m) - 18) * 0.01));
     for (let k of ["x", "z"]) {
       [focus[k], vel[k]] = spring(
         focus[k],
         vel[k],
-        m[k] * (1 - pull) +
+        follow[k] * (1 - pull) +
           (k === "x" ? sin(m.yaw) : cos(m.yaw)) *
             (reduceMotion.matches ? 0 : 1.25),
         0.115,

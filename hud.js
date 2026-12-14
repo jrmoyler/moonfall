@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 import {emblem} from "./emblems.js";
 import {lesson,titleOf} from "./field-kit.js";
 import { invocationFrame,fieldFrame } from "./plates.js";
@@ -217,7 +218,7 @@ export function paint(c, M, project, pad, mouse) {
     glow(x, y, scale * 0.48, col);
     // Project the approach onto the player's plane. Suppress near misses,
     // outgoing shots and the player's own shots in both snapshot formats.
-    if ((s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
+    if (allied(m,M.mages[s.owner?.i ?? s.owner]) || (s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
       continue;
     const dx = s.x - m.x,
       dz = s.z - m.z,
@@ -328,7 +329,7 @@ export function paint(c, M, project, pad, mouse) {
       }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
-      c.fillStyle = a !== m ? "#ff7368" : "#41ffe4";
+      c.fillStyle = a !== m && !allied(a,m) ? "#ff7368" : "#41ffe4";
       c.fillRect(x - w / 2, y, (w * a.hp) / a.max, 4 * U);
       if (a !== m && (x < 0 || x > W || y < 0 || y > H) && dist(m, a) < 13) {
         let angle = Math.atan2(y - H / 2, x - W / 2);
@@ -339,7 +340,7 @@ export function paint(c, M, project, pad, mouse) {
         let u = W / 2 + cos(angle) * d,
           v = H / 2 + sin(angle) * d;
         circle(u, v, 7 * U, "#160d1adc");
-        circle(u, v, 5 * U, "#ff7a64", 2 * U);
+        circle(u, v, 5 * U, allied(a,m)?"#41ffe4":"#ff7a64", 2 * U);
         continue;
       }
       if (m.weave?.target === a.i && m.weave.until > M.time) {
@@ -459,7 +460,7 @@ export function paint(c, M, project, pad, mouse) {
     }
   }
   panel(23, 23, 222, m.rune ? 112 : 86);
-  txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
+  txt(M.size ? M.mages.filter(a=>a.hp&&allied(a,m)).length+" vs "+M.mages.filter(a=>a.hp&&!allied(a,m)).length : M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
     "RANK " + m.level + "   /   " + spells[m.type].label.toUpperCase(),
@@ -509,7 +510,7 @@ export function paint(c, M, project, pad, mouse) {
         X + a.x * 2,
         Y + a.z * 2,
         a === m ? 5 : a.kind ? 1.8 : 3,
-        a === m
+        a === m || allied(a,m)
           ? "#6affff"
           : a.kind
             ? a.kind === "heal"
@@ -696,13 +697,14 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside && !M.round)
+  if (M.size && !m.hp) txt("SPECTATING",w/2,clock+90,16,"#74fff4","C");
+  else if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
   const task=M.learning || M.lessons?.complete || t<12 ? lesson(M,tactile,pad) : null;
   c.save();
   if(tactile && portrait)c.translate(0,492-h);
   const flare=M.flare;
-  if(flare && !task && t-flare.at<1.25){
+  if(flare && !M.size && !task && t-flare.at<1.25){
     panel(w/2-126,h-207,252,48);
     fieldFrame(c,flare.id,t-flare.at,w/2-120,h-203,40);
     txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");

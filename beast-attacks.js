@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 // Contact poses use zero-based indices in the source sheets. A locked aim
 // point gives targets time to step out of a leap or interrupt its wind-up.
 // shape, reach, radius (end half-width for cones), channel, contact, rider.
@@ -74,7 +75,7 @@ export function beastAttack(M, m, ax, az, damage, strong = false) {
   // Snap depth only. Do not rotate aim toward a moving opponent.
   if (shape !== "lash" && shape !== "cone")
     for (const b of M.mages) {
-      if (!b.hp || b === owner) continue;
+      if (!b.hp || allied(b,owner) || b === owner) continue;
       const dx = b.x - x,
         dz = b.z - z,
         d = dx * ax + dz * az;
@@ -162,7 +163,7 @@ function deliver(M, q) {
   let hits = 0;
   for (const b of M.mages) {
     if (!owner.hp || M.ended) break;
-    if (b === owner || !b.hp || b.guard > 0) continue;
+    if (allied(b,owner) || b === owner || !b.hp || b.guard > 0) continue;
     const dx = b.x - x,
       dz = b.z - z,
       along = dx * ax + dz * az,

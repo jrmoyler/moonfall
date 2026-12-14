@@ -1,3 +1,4 @@
+import {allied,elimination} from "./squads.js";
 import {heroById} from "./painted-roster.js";
 import {beastAttack,tickAttacks} from "./beast-attacks.js";
 import {advance,empower,novaArt,strike,impactArt} from "./field-kit.js";
@@ -339,7 +340,7 @@ export class Match {
           this.move(m, 0, 0, 0);
           this.effect(m.x, m.z, m.type, "nova", 5);
           for (const b of this.mages)
-            if (b !== m && b.hp && dist(m, b) < 4.6) {
+            if (b !== m && !allied(b,m) && b.hp && dist(m, b) < 4.6) {
               const [p, q] = unitOf(b.x - m.x, b.z - m.z);
               this.move(b, p, q, 2.4);
               this.hurt(b, power * 1.3, m, -1);
@@ -460,7 +461,7 @@ export class Match {
         f.pulse += 0.6;
         let owner = this.mages[f.owner];
         for (let a of this.mages)
-          if (a.hp && a !== owner && dist(a, f) < f.radius) {
+          if (a.hp && a !== owner && !allied(a,owner) && dist(a, f) < f.radius) {
             this.hurt(
               a,
               [9, 13, 10][f.type] * (f.power ?? 1) * stat(owner, "crownDmg"),
@@ -473,14 +474,14 @@ export class Match {
           }
         if (f.type === 0)
           this.shots = this.shots.filter(
-            (s) => s.owner === owner || dist(s, f) > f.radius,
+            (s) => s.owner === owner || allied(s.owner,owner) || dist(s, f) > f.radius,
           );
       }
       return f.left > 0;
     });
   }
   hurt(m, n, k, element = -1, field = false, meteor = false) {
-    if (this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
+    if (allied(m,k) || this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
     if (k && !k.human) n *= this.rules.enemyDmg;
     const M = k && k !== m ? k.mods : null;
     if (M && !field && element >= 0) {
@@ -551,6 +552,13 @@ export class Match {
         m.marked = 0;
         n += M?.combo || 0;
         k.combo++;
+        // A linked familiar responds to channel combos. Respect its current
+        // contact frame, so rapid combos cannot erase an attack in progress.
+        if(k===this.me && this.bond?.reasons.length>=2 && this.pet){
+          const f=this.pet;
+          f.ready=Math.max(this.time+.18,(f.actionAt??0)+(f.actionDuration??0),f.ready-.35*this.bond.level);
+          f.assistUntil=this.time+2.8;
+        }
         (k.reactions ??= [0, 0, 0, 0])[pair]++;
         if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 12);
         if (k.star) k.charge = Math.min(100, k.charge + 35);
@@ -642,8 +650,9 @@ export class Match {
         z: m.z,
         kind: this.rng() < 0.52 ? "heal" : "power",
       });
-      m.place = this.alive + 1;
+      if (!this.size) m.place = this.alive + 1;
       m.cause = k ? k.name : meteor ? "Meteor fall" : "The eclipse";
+      if(this.size){elimination(this,m);return;}
       if (!m.i && !this.network) {
         this.place = m.place;
         this.cause = m.cause;
@@ -668,7 +677,7 @@ export class Match {
         let near = null,
           best = 5;
         for (const a of this.mages)
-          if (a.hp > 0 && !seen.includes(a) && dist(from, a) < best) {
+          if (a.hp > 0 && !seen.includes(a) && !allied(a,k) && dist(from, a) < best) {
             near = a;
             best = dist(from, a);
           }
@@ -700,7 +709,7 @@ export class Match {
         if (
           o !== s &&
           !o.dead && !(o.launchAt>this.time) &&
-          o.owner !== s.owner &&
+          o.owner !== s.owner && !allied(o.owner,s.owner) &&
           Math.abs(o.x - s.x) < 0.62 &&
           Math.abs(o.z - s.z) < 0.62 &&
           dist(o, s) < 0.62
@@ -718,7 +727,7 @@ export class Match {
   nearest(m, max = 1e3, skip) {
     let best;
     for (let a of this.mages)
-      if (a.hp > 0 && a !== m && a !== skip && dist(m, a) < max) {
+      if (a.hp > 0 && a !== m && !allied(a,m) && a !== skip && dist(m, a) < max) {
         best = a;
         max = dist(m, a);
       }
@@ -856,7 +865,7 @@ export class Match {
           );
         let hazard =
           this.hazards.find((h) => dist(m, h) < 3.4) ||
-          this.fields.find((f) => f.owner !== m.i && dist(m, f) < f.radius);
+          this.fields.find((f) => f.owner !== m.i && !allied(m,this.mages[f.owner]) && dist(m, f) < f.radius);
         if (hazard && m.i % 3 !== 1 && rad(m) < this.radius - 3) {
           [x, z] = unit(m.x - hazard.x, m.z - hazard.z);
           if (!x && !z) [x, z] = unit(-m.x, -m.z);
@@ -905,7 +914,7 @@ export class Match {
           m.human &&
           this.shots.some(
             (s) =>
-              s.owner !== m &&
+              s.owner !== m && !allied(s.owner,m) &&
               dist(s, m) < 2.1 &&
               (s.x - m.x) * s.ax + (s.z - m.z) * s.az < 0,
           );
@@ -954,11 +963,11 @@ export class Match {
           this.effect(echo.x, echo.z, m.type, "echoNova", 3.5);
           this.event("Echo nova", m);
           for (const b of this.mages)
-            if (b !== m && b.hp && dist(m, b) >= reach && dist(echo, b) < 3.5)
+            if (b !== m && !allied(b,m) && b.hp && dist(m, b) >= reach && dist(echo, b) < 3.5)
               this.hurt(b, 22 * stat(m, "novaDmg"), m, m.type);
         }
         for (let b of this.mages)
-          if (b !== m && b.hp && dist(m, b) < reach) {
+          if (b !== m && !allied(b,m) && b.hp && dist(m, b) < reach) {
             let [u, v] = unit(b.x - m.x, b.z - m.z);
             this.move(b, u, v, 2);
             let execute =
@@ -975,7 +984,7 @@ export class Match {
           }
         this.shots = this.shots.filter((s) => {
           const distance = dist(m, s);
-          if (s.owner === m || distance > reach) return true;
+          if (s.owner === m || allied(s.owner,m) || distance > reach) return true;
           // Only a close, incoming shot can be returned. Outer shots dissipate.
           if (
             !m.human ||
@@ -1171,7 +1180,7 @@ export class Match {
       let wall = this.walls.find((w) => w.hp > 0 && hit(w, 1.12)) ||
         this.sites?.find(w=>w.solid && w.hp>0 && hit(w,1.05)),
         m = this.mages.find(
-          (b) => b !== s.owner && b.hp && hit(b, b.form && b.patterns ? 1.18 : 0.72) && !s.hits?.includes(b),
+          (b) => b !== s.owner && !allied(b,s.owner) && b.hp && hit(b, b.form && b.patterns ? 1.18 : 0.72) && !s.hits?.includes(b),
         );
       if (wall) {
         wall.hp -= s.damage;

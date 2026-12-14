@@ -153,7 +153,7 @@ export function deploy(M, selected, possess = false, saved = {}) {
     p.hp = p.max = vitality + (p.patterns ? 30 : p.max - 110);
   }
   const rivals = [boss, wild, code(4, region ? [8,7,4][M.arena] : (rank(wild) + 4) % 9)];
-  rivals.forEach((id, k) => {
+  if(!M.expedition?.size)rivals.forEach((id, k) => {
     const a = M.mages[[8, 1, 15][k]];
     if (id === p.form || a.warden || (k === 0 && M.night)) return;
     const scale = a.max / 104;
@@ -275,7 +275,12 @@ export function tickExpedition(M, dt) {
   if (b && t >= f.ready) {
     f.ready = t + (i === 8 ? 1.35 : 2.9);
     f.activated = t;
-    beastAttack(M,f,Math.sin(f.yaw),Math.cos(f.yaw),i===5?10:6);
+    const assist=f.assistUntil>t;
+    beastAttack(M,f,Math.sin(f.yaw),Math.cos(f.yaw),(i===5?10:6)*(f.power??1)*(assist?1.5:1));
+    if(assist){
+      f.assistUntil=0;
+      M.event(titles.get(f.id)+" · Combo assist");
+    }
   }
   for (const a of M.mages)
     if (a.hp && a.form) {

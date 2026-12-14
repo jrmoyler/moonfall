@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 import sheets from "./sheets.json" with { type: "json" };
 const names = new Map(sheets.map((s) => [s.id, s.title]));
 export const titleOf = (id) => names.get(id);
@@ -116,7 +117,7 @@ function pull(M, a, p) {
 function arc(M, a, p) {
   const b = M.mages.find(
     (b) =>
-      b !== p &&
+      b !== p && !allied(b,p) &&
       b !== a &&
       b.hp &&
       !b.guard &&
@@ -238,7 +239,7 @@ export function novaArt(M, reach) {
   if (n === 6) heal(M, 12);
   for (const a of M.mages) {
     if (M.ended) break;
-    if (a === p || !a.hp || a.guard || Math.hypot(a.x - p.x, a.z - p.z) > reach)
+    if (a === p || allied(a,p) || !a.hp || a.guard || Math.hypot(a.x - p.x, a.z - p.z) > reach)
       continue;
     [
       () => burn(a, p, 2.5),

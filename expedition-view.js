@@ -1,3 +1,4 @@
+import {finish} from "./forge-finish.js";
 import { heroShot } from "./hero-shots.js";
 import { paintedHero } from "./painted-hero.js";
 import { paintModel } from "./patina.js";
@@ -34,6 +35,7 @@ export function instantiate(id) {
       o.receiveShadow = true;
     }
   });
+  finish(root,id);
   return paintModel(root, id);
 }
 export function release(root) {

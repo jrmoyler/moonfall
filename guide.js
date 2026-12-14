@@ -360,6 +360,11 @@ export function fieldGuide(enter, inspect3D, defaults) {
       dialog.showModal();
       filter();
     },
+    equip(id) {
+      kit=cleanKit({...kit,[groupOf(id)]:id});
+      binding();
+      try {localStorage.setItem("moonfall.kit",JSON.stringify(kit))} catch {}
+    },
     get kit() {
       return { ...kit };
     },

@@ -1,7 +1,9 @@
 import * as T from "three";
 import { poseReference } from "./reference-pose.js";
 
-export const referenceYaw = (id) =>
+import angles from "./forge-angles.json" with {type:"json"};
+export const referenceYaw = (id) => angles[id] ?? originalYaw(id);
+const originalYaw = (id) =>
   /^B13_0[12]$/.test(id)
     ? -0.22
     : /^B09_/.test(id)

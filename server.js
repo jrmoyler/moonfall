@@ -8,6 +8,7 @@ import { install, catalog } from "./mastery.js";
 import { Match } from "./sim.js";
 import { pathToFileURL } from "node:url";
 
+import {teams} from "./squads.js";
 const seats = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 const validSchool = (n) => Number.isInteger(n) && n >= 0 && n <= 2;
 function send(ws, object) {
@@ -77,7 +78,7 @@ function snapshot(m) {
   );
   return JSON.stringify(
     {
-      type: "state",
+      type: "state", size:m.size,
       time,
       radius,
       arena,
@@ -147,7 +148,7 @@ export function host() {
         host: r.users.keys().next().value === ws,
         code: r.code,
         arena: r.arena,
-        count: r.users.size,
+        count: r.users.size, size:r.size,
       });
   };
   function stop(r) {
@@ -203,14 +204,14 @@ export function host() {
           } while (rooms.has(code));
           rooms.set(code, {
             code,
-            arena: msg.arena,
+            arena: msg.arena, size:[1,3].includes(msg.size)?msg.size:0,
             users: new Map(),
             inputs: new Map(),
             created: now,
           });
         }
         let r = rooms.get(code);
-        if (!r || r.match || r.users.size >= 16)
+        if (!r || r.match || r.users.size >= (r.size*2||16))
           return reject("Room unavailable");
         room = r;
         const schoolId =
@@ -231,7 +232,7 @@ export function host() {
               ? msg.runes[i]
               : null,
           ),
-          id: seats.find((i) => ![...r.users.values()].some((p) => p.id === i)),
+          id: (r.size?[0,1,2,3,4,5].slice(0,r.size*2):seats).find((i) => ![...r.users.values()].some((p) => p.id === i)),
           last: now,
         };
         room.users.set(ws, player);
@@ -256,6 +257,7 @@ export function host() {
             }),
             p.runes,
           );
+        if(room.size)teams(room.match,room.size);
         room.begin = now + 3000;
         room.frame = 0;
         for (let client of room.users.keys())

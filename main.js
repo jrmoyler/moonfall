@@ -7,6 +7,9 @@ const plugins = native && window.Capacitor.Plugins;
 function pulse(style) {
   if (native) plugins.Haptics?.impact({style}).catch(()=>{});
 }
+import {exchange} from "./exchange.js";
+import {applyForge,train} from "./forge.js";
+import {teams,record,settle,tier} from "./squads.js";
 let travel;
 import { fieldGuide } from "./guide.js";
 import {deploy} from "./expedition.js";
@@ -241,6 +244,7 @@ function disconnect() {
   old?.close();
 }
 function home() {
+  if((mode==="paused"||mode==="live") && match?.size)settle(ledger,match,true);
   hunt = null;
   nightNode = null;
   $("overlay").querySelector("article").classList.remove("wide");
@@ -256,6 +260,12 @@ function home() {
   select(student.school);
 }
 home();
+const market=exchange(ledger,plates,()=>{
+  if(mode==="home"){
+    $("stones").textContent="◆ "+ledger.stones;
+    select(student.school);
+  }
+},size=>start(false,null,null,{size}));
 function overlay(type, sub, title, copy, action) {
   $("crossing")?.remove();
   $("retryRealm")?.remove();
@@ -359,15 +369,24 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
   if (!night) match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
 
   if(expedition && !daily){
-    match.royale=!night && !hunt && !expedition.id;
+    match.royale=!night && !hunt && !expedition.id && !expedition.size;
     match.expedition=expedition;
     deploy(match,expedition.id || expedition.guardian,expedition.form,plates.kit);
+    applyForge(match,ledger.data);
+    if(expedition.size){
+      const n=expedition.size;
+      teams(match,n,record(ledger.data,n).rating);
+      match.sites=[];
+      match.learning=false;
+      delete match.lessons;
+      match.event(n+"v"+n+" · Eliminate the opposing side");
+    }
     if(match.me.form){
       match.banner=match.me.name;
       if(match.me.patterns)match.event("Nova triggers your boss technique");
     }
   }
-  if (!daily && !night && !hunt && expedition && !match.me.form)
+  if (!daily && !night && !hunt && expedition && !match.me.form && !match.size)
     match.heroGoal = nextTrial(ledger.data,student.heroId);
   resume();
   arrival(match.arena);
@@ -417,13 +436,26 @@ function pause() {
       "paused",
       "Moonfall",
       "Paused",
-      "Your match is suspended." + (match.pet ? "<br><br>"+plates.lookup(match.pet.id).title+" · "+plates.lookup(match.me.focusId).title+"<br>"+plates.lookup(match.me.gliderId).title+"<br>Complete five field actions for guard and 25 Crown." : "")+"<br><br>Choose Resume or press Esc to return.",
+      (match.size?"Leaving this match forfeits 18 rating.":"Your match is suspended.") + (match.pet && !match.size ? "<br><br>"+plates.lookup(match.pet.id).title+" · "+plates.lookup(match.me.focusId).title+"<br>"+plates.lookup(match.me.gliderId).title+"<br>Complete five field actions for guard and 25 Crown." : "")+"<br><br>Choose Resume or press Esc to return.",
       "Resume",
     );
   else if (mode === "paused") resume();
 }
 function end() {
   if (match.practice) return leavePractice();
+  if(!online)train(ledger.data,match);
+  const bondLine=match.bond?"<br>"+plates.lookup(match.bond.id).title+" · Bond "+ledger.data.bonds[match.bond.id]+"/10":"";
+  if(match.size){
+    const n=match.size, won=match.place===1, net=online;
+    const reward=settle(ledger,match);
+    disconnect();
+    overlay("end",n+"v"+n+(net?" · Private room":" · Local ladder"),won?"Victory":"Defeat",
+      match.me.kills+" kills · "+Math.floor(match.me.damage)+" damage"+
+      (reward?"<br>"+tier(reward.r.rating)+" · "+reward.r.rating+" rating · +"+reward.stones+" moonstones"+bondLine:""),
+      net?"Private room":"Rematch");
+    travel=()=>net?$("online").click():start(false,null,null,{size:n});
+    return;
+  }
   played++;
   if (match.place === 1) wins++;
   try {
@@ -485,7 +517,7 @@ function end() {
       return;
     }
   }
-  if (progress) extra += rewards(progress);
+  if (progress) extra += rewards(progress)+bondLine;
   if (progress?.bonus) {
     const goal=nextTrial(ledger.data,match.me.heroId);
     extra += "<br>Hero trial · " + progress.bonus + " bonus included<br>" +
@@ -977,7 +1009,7 @@ $("online").onclick = () => {
     "room",
     "Private royale",
     "Gather mages",
-    'Equipped inscriptions play at rank 1.<br>Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
+    'Equipped inscriptions play at rank 1.<br>Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE"><br><select id="roomSize" aria-label="Host format"><option value="0">Royale · 16</option><option value="1">1v1 · Duel</option><option value="3">3v3 · Triad</option></select>',
     "Host room",
   );
   $("again").disabled = !view;
@@ -1004,6 +1036,7 @@ function fail(reason) {
 let warmToken = 0,
   warmed;
 async function connect() {
+  const size=Number($("roomSize").value);
   const code = $("joincode").value.trim().toUpperCase();
   if (code && !/^[A-F0-9]{6}$/.test(code)) {
     $("joincode").focus();
@@ -1057,7 +1090,7 @@ async function connect() {
   sock.onopen = () =>
     sock.send(
       JSON.stringify({
-        type: "join",
+        type: "join", size,
         code,
         arena,
         school,
@@ -1082,7 +1115,7 @@ async function connect() {
         arenas[data.arena].name,
         "Room " + data.code,
         data.count +
-          " of 16 joined. Share this code with friends on the same server. Empty slots become AI mages.",
+          " of "+(data.size*2||16)+" joined. "+(data.size?"Team "+(data.id%2+1)+" · Alternating seats. ":"")+"Share this code with friends on the same server. Empty slots become AI mages.",
         data.host ? "Begin match" : "Waiting for host",
       );
       $("again").disabled = !data.host;
@@ -1168,7 +1201,7 @@ function confirmAction() {
 }
 onkeydown = (e) => {
   if (plates.open || e.target.id === "openFieldGuide" && ["Enter","Space"].includes(e.code)) return;
-  if (book.open) return;
+  if (book.open || market.open) return;
   // Escape exits practice and opens a dialog. Do not dismiss it on the same keypress.
   if (e.code === "Escape" && mode === "live" && match.practice)
     e.preventDefault();
@@ -1343,6 +1376,7 @@ function frame(now) {
     if (mode === "home" && $("guide").textContent !== "How to play")
       $("guide").textContent = "How to play";
   }
+  if(market.open){requestAnimationFrame(frame);return;}
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
     if (plates.open) {

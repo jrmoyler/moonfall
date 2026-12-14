@@ -84,3 +84,33 @@
 #overlay article:has(.chapter) #again {
   margin-top: 0.2em;
 }
+
+#exchange{background:#081322;color:#f8edd8;border:1px solid #957849;width:min(880px,96vw);max-height:94dvh;padding:clamp(10px,2vw,26px);overflow:auto;touch-action:pan-y}
+#exchange::backdrop{background:#020610dd}
+#exchange *{touch-action:pan-y}
+#exchange .exBar,.exFilters{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#exchange h2{font:clamp(18px,3vw,32px) C;color:#ffe1a4}
+.exBar strong{margin-left:auto;color:#ffd487;white-space:nowrap}
+#exchange :is(select,input,button){font:14px S;min-height:40px;letter-spacing:0;background:#101f33;color:#fff0cf;border:1px solid #465365;padding:8px;min-width:0}
+#exchange input{flex:1;user-select:text}
+#exchange button:hover,#exchange button[aria-pressed=true]{background:#214363;border-color:#ffdc91}
+#exchange .exBody,.exRanks{display:grid;grid-template-columns:40% 1fr;gap:12px}
+#exchange .exList{overflow:auto;max-height:min(52dvh,490px);min-height:210px}
+#exchange .exList button{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+#exchange .exList img{width:30%;max-width:86px}
+#exchange section{text-align:center;min-width:0;background:radial-gradient(ellipse at top,#17304a,transparent 70%);padding:8px}
+#exchange section :is(img,canvas){display:block;position:static;width:auto;max-width:100%;height:min(16dvh,155px);object-fit:contain;margin:auto}
+#exchange h3{font:clamp(15px,2vw,24px) C;margin:4px}
+#exchange p,#exchange output{display:block;font:14px/1.4 S;margin:6px 0;color:#c7dcec}
+#exchange output{padding:10px;color:#88e7db;border-top:1px solid #826746}
+#exchange section button{margin:3px;border-color:#b38e56}
+#exchange .exRanks{grid-template-columns:1fr 1fr}
+#meta{gap:.25em}
+#meta #ladder,#meta #store{color:#ffe2a4;border-color:#ab8853}
+@media(max-width:520px){
+ #exchange .exList button{display:block;font-size:12px}
+ #exchange .exList img{width:96%;display:block;margin:auto}
+ #exchange .exBody{grid-template-columns:32% 1fr;gap:5px}
+ #meta button{font-size:11px;padding:.5em .32em}
+ #meta button::before{display:none}
+}

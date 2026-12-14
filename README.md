@@ -1,5 +1,7 @@
 # Moonfall • The Last Magus
 
+[Store, bonds, ranked formats and Blender studies](docs/forge.md)
+
 A browser battle royale by Collective AI Inc. Sixteen combatants enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
 ![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)

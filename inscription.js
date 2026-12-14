@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 import grimoire from "./grimoire.json" with { type: "json" };
 // Carry the original cast identity through travel, reflection and contact.
 // A one-based wire index keeps room packets small. Zero means uninscribed.
@@ -358,7 +359,7 @@ function resonance(game, m) {
     case 1:
       for (const foe of game.mages) {
         if (
-          foe === m ||
+          foe === m || allied(foe,m) ||
           foe.hp <= 0 ||
           foe.guard > 0 ||
           Math.hypot(foe.x - m.x, foe.z - m.z) > 5
@@ -390,7 +391,7 @@ function resonance(game, m) {
       let nearest,
         distance = Infinity;
       for (const foe of game.mages) {
-        if (foe === m || foe.hp <= 0 || foe.guard > 0) continue;
+        if (foe === m || allied(foe,m) || foe.hp <= 0 || foe.guard > 0) continue;
         const d = Math.hypot(foe.x - m.x, foe.z - m.z);
         if (d <= 10 && d < distance) {
           distance = d;
