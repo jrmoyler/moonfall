@@ -77,7 +77,7 @@ try {
     new Set(await p.locator("#entries option").allTextContents()).size !== 722
   )
     throw Error("Ambiguous inscription");
-  await p.selectOption("#bodyRig", "14");
+  await p.selectOption("#bodyRig", "B14_05");
   await p.fill("#query", "Absence Lance");
   await p.click("#upgrade");
   await p.click("#equip");
@@ -93,7 +93,7 @@ try {
   if (
     !(await p.evaluate(
       () =>
-        qa.match.me.rig === 14 &&
+        qa.match.me.heroId === "B14_05" &&
         qa.match.me.schoolId === 4 &&
         qa.match.me.rune.uid === "codex/absence",
     ))

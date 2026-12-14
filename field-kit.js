@@ -78,6 +78,7 @@ export function cleanKit(raw) {
 }
 export function applyKit(M, kit) {
   M.kit = cleanKit(kit);
+  M.spellBursts = [];
   const id = M.kit[14];
   if (id) {
     const [, key, value] = traits[index(id)];
@@ -89,6 +90,12 @@ export function applyKit(M, kit) {
 function flash(M, id, x, z) {
   M.flare = { id, x, z, at: M.time };
   M.effect(x, z, M.me.type, "reaction", 1.65);
+}
+// Keep simultaneous condition, bolt and Nova cues independent of the HUD flare.
+function burst(M, id, at, duration, extra = {}) {
+  const queue = (M.spellBursts ??= []);
+  if (queue.length >= 12) queue.shift();
+  queue.push({ id, x: at.x, z: at.z, start: M.time, duration, ...extra });
 }
 function heal(M, n) {
   const p = M.me;
@@ -124,6 +131,7 @@ export function empower(M, s) {
   const id = M.kit?.[9];
   if (!id) return;
   s.imprint = id;
+  s.flightArt = id;
   if (index(id) === 1) s.pierce = (s.pierce || 0) + 1;
   if (index(id) === 3)
     for (const r of [-0.23, 0.23])
@@ -143,6 +151,14 @@ export function strike(M, s, a) {
   const id = M.kit[8];
   if (id && (p.fieldHits = (p.fieldHits || 0) + 1) % 4 === 0) {
     flash(M, id, a.x, a.z);
+    const target = [4, 7, 8].includes(index(id)) ? p : a;
+    burst(
+      M,
+      id,
+      target,
+      [2, 2, 0.45, 0.82, 0.65, 1.6, 0.6, 0.64, 0.86][index(id)],
+      { follow: M.mages.indexOf(target) },
+    );
     [
       () => burn(a, p, 2),
       () => (a.slow = 2),
@@ -158,6 +174,7 @@ export function strike(M, s, a) {
   if (!s.imprint || !a.hp || M.ended) return;
   const n = index(s.imprint);
   flash(M, s.imprint, a.x, a.z);
+  burst(M, s.imprint, a, 0.38, { yaw: Math.atan2(s.ax, s.az) });
   s.imprint = null;
   [
     () => M.hurt(a, 10, p, 1),
@@ -176,6 +193,7 @@ export function novaArt(M, reach) {
     p = M.me;
   if (!id) return;
   flash(M, id, p.x, p.z);
+  burst(M, id, p, 1.05, { reach });
   const n = index(id);
   if (n === 3) p.charge = Math.min(100, p.charge + 14);
   if (n === 6) heal(M, 12);

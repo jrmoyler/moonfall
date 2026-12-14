@@ -4,7 +4,7 @@ import { deployment, beast, groupOf } from "./expedition.js";
 import { frameRect, shadeCorners } from "./plates.js";
 import sheets from "./sheets.json";
 
-export function fieldGuide(enter) {
+export function fieldGuide(enter, inspect3D, defaults) {
   const trigger = document.createElement("button");
   trigger.textContent = "Field kit";
   trigger.id = "openFieldGuide";
@@ -25,7 +25,7 @@ export function fieldGuide(enter) {
     </div>
     <div class="fgBar">
       <button data-prev>Previous</button><output></output>
-      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
+      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-model data-emblem="hero">3D model</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
     </div>`;
   document.body.append(dialog);
   const find = (sel) => dialog.querySelector(sel);
@@ -92,6 +92,7 @@ export function fieldGuide(enter) {
       binding();
     },
     inspect,
+    defaults,
   });
   function launch(asForm) {
     if (enter(current.id, asForm)) {
@@ -102,6 +103,13 @@ export function fieldGuide(enter) {
   deploy.onclick = () => launch(false);
   form.onclick = () => launch(true);
   // Keep the source image detached, even while loading, pausing and zooming.
+  const toggle = find("[data-model]");
+  let in3D = false;
+  toggle.onclick = () => {
+    in3D = !in3D;
+    if (!in3D) inspect3D(null, null);
+    show(current, false);
+  };
   let timer,
     drawNext,
     request = 0;
@@ -119,6 +127,8 @@ export function fieldGuide(enter) {
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     stop();
+    if (in3D) inspect3D(null, null);
+    in3D = false;
     request++;
     drawNext = null;
     paper.replaceChildren();
@@ -166,21 +176,50 @@ export function fieldGuide(enter) {
     paper.replaceChildren();
     paper.classList.remove("magnify");
     find("[data-zoom]").textContent = "Zoom";
-    for (const key of ["prev", "next", "zoom"])
+    for (const key of ["prev", "next", "zoom", "model"])
       find("[data-" + key + "]").disabled = !sheet;
     find("output").textContent = sheet
       ? `${index + 1} / ${results.length} · ${sheet.title}`
       : "No matches";
     const hint = deployment(sheet?.id);
     deploy.hidden = !hint;
-    form.hidden = !hint || !beast(sheet.id);
+    form.hidden = !hint || (!beast(sheet.id) && groupOf(sheet.id) !== 14);
+    if (groupOf(sheet?.id) === 14) deploy.hidden = true;
     if (hint) {
       find("output").textContent += " · " + hint;
       deploy.textContent = "Enter solo";
-      form.textContent = "Play as";
+      form.textContent = groupOf(sheet.id) === 14 ? "Play as hero" : "Play as";
       form.title = "Solo royale · Earn mastery and moonstones";
     }
     if (!sheet) return;
+    toggle.textContent = in3D ? "Artwork" : "3D model";
+    if (in3D) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 448;
+      canvas.style.cssText =
+        "cursor:grab;pointer-events:auto;touch-action:none";
+      canvas.setAttribute("aria-label", sheet.title + " · drag to rotate");
+      let angle = 0.28,
+        t = 0.2;
+      const render = () => inspect3D(canvas, sheet.id, angle, t);
+      drawNext = () => {
+        t += 0.1;
+        render();
+      };
+      canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+      canvas.onpointermove = (e) => {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          angle -= e.movementX * 0.014;
+          render();
+        }
+      };
+      paper.replaceChildren(canvas);
+      play.disabled = false;
+      render();
+      if (autoplay) resume();
+      return;
+    }
     const art = new Image();
     paper.textContent = "Loading " + sheet.title + "…";
     art.onerror = () => {
@@ -261,8 +300,14 @@ export function fieldGuide(enter) {
   return {
     pad(hit) {
       if (equipment.open) {
-        for (const [i, key] of ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].entries())
-          if (hit(i+12)) equipment.dispatchEvent(new KeyboardEvent("keydown", { key }));
+        for (const [i, key] of [
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ].entries())
+          if (hit(i + 12))
+            equipment.dispatchEvent(new KeyboardEvent("keydown", { key }));
         if (hit(0)) equipment.querySelector("[data-equip]").click();
         if (hit(3)) equipment.querySelector("[data-inspect]").click();
         return;
@@ -291,5 +336,6 @@ export function fieldGuide(enter) {
     },
     lookup: (id) => index.get(id),
     inspect,
+    defaults,
   };
 }

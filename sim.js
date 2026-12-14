@@ -1075,6 +1075,9 @@ export class Match {
           this.effect(m.x + ax, m.z + az, m.type, "empower", 1.4);
         }
         const primary=this.shots.at(-1);
+        // The equipped bolt is visible on every launch. Only empowered shots
+        // carry the gameplay imprint and apply its secondary effect.
+        if(m===this.me && this.kit?.[9]) primary.flightArt=this.kit[9];
         if (m.split) {
           const shot = primary;
           for (const angle of [-0.19, 0.19])

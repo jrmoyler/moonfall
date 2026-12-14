@@ -1,3 +1,6 @@
+import { paintedHero } from "./painted-hero.js";
+import { paintModel } from "./patina.js";
+import { spellObject } from "./spell-objects.js";
 import * as T from "three";
 import { groupOf, beast } from "./expedition.js";
 import { bossModel } from "./boss-models.js";
@@ -8,15 +11,20 @@ import { totemModel } from "./totem-models.js";
 
 export function instantiate(id) {
   const g = groupOf(id);
-  const build = beast(id)
-    ? g === 3
-      ? bossModel
-      : creatureModel
-    : [6, 10, 13].includes(g)
-      ? equipmentModel
-      : [1, 2, 7, 11, 18].includes(g)
-        ? structureModel
-        : totemModel;
+  const build =
+    g === 14
+      ? paintedHero
+      : [8, 9, 12].includes(g)
+        ? spellObject
+        : beast(id)
+          ? g === 3
+            ? bossModel
+            : creatureModel
+          : [6, 10, 13].includes(g)
+            ? equipmentModel
+            : [1, 2, 7, 11, 18].includes(g)
+              ? structureModel
+              : totemModel;
   const root = build(id);
   root.name = id;
   root.traverse((o) => {
@@ -25,9 +33,9 @@ export function instantiate(id) {
       o.receiveShadow = true;
     }
   });
-  return root;
+  return paintModel(root, id);
 }
-function release(root) {
+export function release(root) {
   root.removeFromParent();
   const resources = new Set();
   root.traverse((o) => {
@@ -36,6 +44,7 @@ function release(root) {
       for (const m of [o.material].flat()) {
         resources.add(m);
         if (m.map) resources.add(m.map);
+        if (m.bumpMap) resources.add(m.bumpMap);
       }
   });
   for (const r of resources) r.dispose();
@@ -170,6 +179,7 @@ export function scenery(scene, M) {
   const layer = new T.Group();
   scene.add(layer);
   const resonate = resonance(layer);
+  const updateSpells = spellLayers(layer, M);
   const p = M.me,
     f = M.pet,
     pet = instantiate(f.id),
@@ -193,6 +203,7 @@ export function scenery(scene, M) {
     dispose: () => release(layer),
     update(t, w, h) {
       resonate(M, t);
+      updateSpells(M.time);
       const bob = Math.sin(t * 2.6);
       pet.visible = focus.visible = !!p.hp;
       pet.position.set(f.x, 0.04, f.z);
@@ -231,6 +242,117 @@ export function scenery(scene, M) {
             ? 0.35
             : 1;
       }
+    },
+  };
+}
+
+// Only instantiate equipped art, reuse each actor after its visual expires.
+// The field layer owns the pooled geometries and releases them on match change.
+function spellLayers(layer, M) {
+  const pools = new Map();
+  for (const slot of [8, 9, 12]) {
+    const id = M.kit?.[slot];
+    if (!id) continue;
+    const obj = instantiate(id);
+    obj.visible = false;
+    layer.add(obj);
+    pools.set(id, [obj]);
+  }
+  function acquire(id) {
+    const pool = pools.get(id);
+    if (!pool) return;
+    let obj = pool.find((o) => !o.visible);
+    if (!obj) {
+      obj = instantiate(id);
+      layer.add(obj);
+      pool.push(obj);
+    }
+    obj.visible = true;
+    for (const mesh of obj.children)
+      if (mesh.userData.baseOpacity != null)
+        mesh.material.opacity = mesh.userData.baseOpacity;
+    return obj;
+  }
+  return (t) => {
+    for (const pool of pools.values())
+      for (const actor of pool) actor.visible = false;
+    for (const shot of M.shots) {
+      if (!shot.flightArt) continue;
+      const obj = acquire(shot.flightArt);
+      if (!obj) continue;
+      obj.position.set(shot.x, 1.12, shot.z);
+      obj.rotation.y = Math.atan2(shot.ax, shot.az);
+      obj.scale.setScalar(shot.imprint ? 1 : 0.72);
+      obj.userData.tick(t, 1, 0);
+    }
+    for (const event of M.spellBursts || []) {
+      const age = t - event.start,
+        u = age / event.duration;
+      if (u < 0 || u >= 1) continue;
+      const obj = acquire(event.id);
+      if (!obj) continue;
+      const anchor = M.mages[event.follow] || event;
+      const impact = event.yaw != null;
+      obj.position.set(anchor.x, impact ? 1.12 : 0.06, anchor.z);
+      obj.rotation.y = event.yaw ?? 0;
+      const fade = Math.min(1, (1 - u) * 4);
+      if (event.reach) {
+        const radius = event.reach * 0.5 * (1 - (1 - u) ** 4);
+        obj.scale.set(radius, fade, radius);
+      } else obj.scale.setScalar(impact ? 1 + u : Math.min(1, 0.5 + u * 5));
+      obj.userData.tick(age, 0, u);
+      for (const mesh of obj.children) {
+        mesh.userData.baseOpacity ??= mesh.material.opacity;
+        mesh.material.opacity = mesh.userData.baseOpacity * fade;
+      }
+    }
+  };
+}
+
+// Player and portrait use the identical articulated model. Legacy GLBs
+// remain available to the opposing houses and campaign wardens.
+export function heroActor(scene, m, portrait = false) {
+  const base = new T.Group(),
+    body = instantiate(m.heroId);
+  base.add(body);
+  scene.add(base);
+  const ring = signal(base, 0.74, 0x71e9dd);
+  const shadow = new T.Mesh(
+    new T.CircleGeometry(0.74, 24),
+    new T.MeshBasicMaterial({
+      color: 0x08081a,
+      opacity: 0.34,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.022;
+  base.add(shadow);
+  let dead = 0;
+  return {
+    base,
+    body,
+    dispose() {
+      release(base);
+    },
+    animate(a, t, dt) {
+      if (!a.hp) dead += dt;
+      base.visible = dead < 0.68;
+      base.position.set(a.x, 0, a.z);
+      ring.visible = !portrait && !!a.hp;
+      ring.material.color.set(a.guard ? 0xffde84 : 0x71e9dd);
+      body.rotation.y = a.yaw;
+      body.rotation.z = Math.min(1.56, dead * 3) + (a.hit || 0) * 0.51;
+      body.scale.setScalar(
+        (portrait ? 1 : 0.92) * Math.max(0, 1 - dead * 1.45),
+      );
+      body.userData.tick(
+        t,
+        +!!a.moving,
+        a.gesture ? 0 : Math.min(1, (a.cast || 0) * 4),
+        a,
+      );
     },
   };
 }

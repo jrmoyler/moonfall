@@ -14,7 +14,7 @@ const bySlot = new Map(
   ]),
 );
 
-export function armory({ getKit, setKit, inspect }) {
+export function armory({ getKit, setKit, inspect, defaults }) {
   const trigger = document.createElement("button");
   trigger.id = "armoryOpen";
   trigger.dataset.emblem = "equip";
@@ -84,7 +84,9 @@ export function armory({ getKit, setKit, inspect }) {
       const g = order[i];
       b.setAttribute("aria-pressed", slot === g);
       b.querySelector("em").textContent =
-        titleOf(kit[g]) || ([5, 6, 13].includes(g) ? "Random" : "Empty");
+        titleOf(kit[g]) ||
+        titleOf(defaults?.()[g]) ||
+        ([5, 6, 13].includes(g) ? "Random" : "Empty");
     });
     find("output").textContent = active
       ? "Equipped"

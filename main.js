@@ -1,3 +1,4 @@
+import {heroById,heroKit} from "./painted-roster.js";
 import "./emblems.js";
 import { destination, remember, crossing, arrival } from "./journey.js";
 let travel;
@@ -6,9 +7,10 @@ import {deploy} from "./expedition.js";
 const plates = fieldGuide((id,form)=>{
   if(!view||mode!=="home")return false;
   if(book.open)$("book").close();
+  if(heroById.has(id)) {select(heroById.get(id).school,undefined,id);start();return true;}
   start(false,null,null,{id,form});
   return true;
-});
+},(canvas,id,angle,t)=>view?.inspect3D(canvas,id,angle,t),()=>heroKit(student.heroId));
 import { icon } from "./icons.js";
 import { reviewRun } from "./live-review.js";
 import { grimoire } from "./book.js";
@@ -33,13 +35,13 @@ const ledger = new Ledger();
 const student = ledger.data.book;
 enroll(student, student.school);
 const book = grimoire(
-  (canvas, rig, angle) =>
+  (canvas, rig, angle, heroId) =>
     view?.portrait(
       canvas,
       rig,
       schools[schoolForRig(rig) ?? student.school].channel,
       angle,
-      schoolForRig(rig) ?? student.school,
+      schoolForRig(rig) ?? student.school,heroId,
     ),
   ledger,
   plates,
@@ -110,7 +112,11 @@ function tone(f, end, d = 0.22, v = 0.07, wave = "sine") {
   o.start();
   o.stop(t + d);
 }
-function select(i, rig) {
+function select(i, rig, heroId) {
+  if(heroById.has(heroId)){
+    student.heroId=heroId;
+    if(!unlocked(student,i))i=student.school;
+  }
   if (!enroll(student, i, rig)) return;
   heroes.sync();
   school = schools[i].channel;
@@ -133,7 +139,7 @@ function select(i, rig) {
     b.setAttribute("aria-label", schools[j].name + " · " + b.title);
   });
   $("desc").textContent =
-    roster[student.rig].name + " · " + passives[i] + " on cast";
+    heroById.get(student.heroId).name + " · " + passives[i] + " on cast";
   $("kit").replaceChildren(
     ...student.slots.map((id, j) => {
       const spell = catalog.get(id),
@@ -162,8 +168,8 @@ function select(i, rig) {
     student.slots.map((id) => catalog.get(id)),
   );
 }
-const heroes = heroStage(student, roster, select, (canvas, rig, angle) =>
-  view?.portrait(canvas, rig, schools[student.school].channel, angle, student.school),
+const heroes = heroStage(student, roster, select, (canvas, rig, angle, heroId) =>
+  view?.portrait(canvas, rig, schools[student.school].channel, angle, student.school,heroId),
   plates.forms,
 );
 function cycle(delta) {
@@ -271,7 +277,7 @@ function help() {
     "Back to heroes",
   );
   const chapters = [
-    ["hero","B14_03","Choose your hero","Pick a school to change your mage, passive and starting spells.","schools"],
+    ["hero",student.heroId,"Choose your hero","Pick a hero, then choose a school for your passive and starting spells.","schools"],
     ["equip","B13_01","Pack your kit","Equip a focus, glider and familiar. Try a creature form in the field guide.","armoryOpen"],
     ["book","B09_02","Bind inscriptions","Choose a channel, then bind a rune. Cast to charge it or spend 25 Crown to invoke early.","library"],
     ["play","B12_04","Enter " + arenas[arena].name,"Stay inside the circle. Move, cast, blink, use Nova and switch to earn guard and 25 Crown.","start"],
@@ -283,7 +289,7 @@ function help() {
     button.innerHTML=`<img alt="" src="plates/${id}-t.webp"><span><strong>${title}</strong>${text}</span>`;
     button.onclick=()=>{
       home();
-      if(target==="schools") $("schools").querySelector(".selected").focus();
+      if(target==="schools") $("heroRig").focus();
       else $(target).click();
     };
     $("copy").append(button);
@@ -326,6 +332,7 @@ function start(daily = false, chase = null, night = null, expedition = {}) {
       : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
   // Observatory talents apply to solo play and Hunts, never to scored trials.
   if (!daily && !night) match.setup({ mods: sheet(ledger.combatMods()) });
+  Object.assign(match.me,{heroId:student.heroId,name:heroById.get(student.heroId).name});
   if (!daily)
     Object.assign(match.me, { rig: student.rig, schoolId: student.school });
   else match.me.schoolId = school;
@@ -1033,6 +1040,7 @@ async function connect() {
         arena,
         school,
         schoolId: student.school,
+        heroId:student.heroId,
         rig: student.rig,
         runes: book.slots,
       }),

@@ -21,6 +21,7 @@ function join(code = "", school = 0) {
       school,
       schoolId: 4,
       rig: 14,
+      heroId: school === 1 ? "B14_09" : "invalid",
       arena: 2,
       code,
       runes: ["invalid", { rank: 5 }, "codex/absence"],
@@ -60,6 +61,8 @@ try {
   assert.equal(x.mages[0].rig, 1);
   assert.equal(x.mages[8].schoolId, 4);
   assert.equal(x.mages[8].rig, 14);
+  assert.equal(x.mages[8].heroId, "B14_09");
+  assert.equal(x.mages[0].heroId, "B14_02");
   assert.equal(x.mages[0].rune, null);
   assert.equal(x.mages[8].rune, null);
   room.match.mages[8].charge = 25;

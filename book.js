@@ -1,13 +1,7 @@
 import { icon } from "./icons.js";
-import { roster } from "./sim.js";
+import { heroes, heroById, firstHero } from "./painted-roster.js";
 import entries from "./grimoire.json" with { type: "json" };
-import {
-  schools,
-  schoolForRig,
-  schoolForElement,
-  unlocked,
-  enroll,
-} from "./schools.js";
+import { schools, schoolForElement, unlocked, enroll } from "./schools.js";
 import { profile, combination, passives } from "./inscription.js";
 // Four name/element pairs are shared by distinct records.
 const duplicates = new Set(),
@@ -43,8 +37,9 @@ export function grimoire(portrait, ledger, guide) {
     button = by("library");
   const body = by("bodyRig");
   body.replaceChildren();
-  body.setAttribute("aria-label", "Wizard and school");
-  roster.forEach((actor, i) => body.add(new Option(actor.name, i)));
+  body.setAttribute("aria-label", "Choose hero");
+  for (const hero of heroes) body.add(new Option(hero.name, hero.id));
+  by("rotate").textContent = "Rotate hero";
   const affiliation = document.createElement("select");
   affiliation.id = "schoolFilter";
   affiliation.setAttribute("aria-label", "School of magic");
@@ -92,7 +87,7 @@ export function grimoire(portrait, ledger, guide) {
     if (scheduled) return;
     scheduled = requestAnimationFrame(() => {
       scheduled = null;
-      if (dialog.open) portrait(model, Number(body.value), angle);
+      if (dialog.open) portrait(model, data.rig, angle, body.value);
     });
   }
 
@@ -243,26 +238,28 @@ export function grimoire(portrait, ledger, guide) {
   };
   function summary() {
     const current = schools[data.school];
-    for (const [i, option] of Array.from(body.options).entries()) {
-      const id = schoolForRig(i);
-      option.disabled = !unlocked(data, id);
-      option.text =
-        schools[id].name +
+    const active = heroById.get(data.heroId) ?? firstHero(data.school);
+    for (const [i, hero] of heroes.entries()) {
+      const school = schools[hero.school];
+      body.options[i].text =
+        hero.name +
         " · " +
-        roster[i].name +
-        " " +
-        String(i + 1).padStart(2, "0") +
-        (option.disabled
-          ? " · Locked until " +
-            schools[id].at +
-            (schools[id].at === 1 ? " finish" : " finishes")
-          : "");
+        school.name +
+        (unlocked(data, hero.school)
+          ? ""
+          : " at " + school.at + (school.at === 1 ? " finish" : " finishes"));
     }
-    body.value = String(data.rig < 0 ? current.rig : data.rig);
+    body.value = active.id;
+    body.style.color = active.color;
+    model.setAttribute("aria-label", active.name + " · drag to rotate");
+    const heroName = document.createElement("span");
+    heroName.style.color = active.color;
+    heroName.textContent = active.name;
     dialog.style.setProperty("--affinity", current.color);
     const schoolName = document.createElement("strong");
     schoolName.textContent = current.name + " school";
     lineage.replaceChildren(
+      heroName,
       schoolName,
       passives[data.school] + " on each inscription.",
     );
@@ -475,7 +472,6 @@ export function grimoire(portrait, ledger, guide) {
   }
   button.onclick = () => {
     daily = dailySlots(new Date().toISOString().slice(0, 10));
-    body.value = String(data.rig);
     selectSlot(schools[data.school].channel);
     dialog.showModal();
     centerSelection();
@@ -498,14 +494,13 @@ export function grimoire(portrait, ledger, guide) {
   by("clearRune").onclick = () => bind(null);
   by("cancelRune").onclick = () => dialog.close();
   body.onchange = () => {
-    const rig = Number(body.value);
-    const id = schoolForRig(rig);
-    if (!unlocked(data, id)) {
-      summary();
-      return;
-    }
-    enroll(data, id, rig);
+    const hero = heroById.get(body.value);
+    if (!hero) return summary();
+    const id = unlocked(data, hero.school) ? hero.school : data.school;
+    enroll(data, id);
+    data.heroId = hero.id;
     ledger.save();
+    angle = 0;
     selectSlot(schools[id].channel);
     draw();
   };

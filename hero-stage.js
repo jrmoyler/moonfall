@@ -1,6 +1,8 @@
-import { schools, schoolForRig, unlocked } from "./schools.js";
+import { heroes } from "./painted-roster.js";
+import { schools } from "./schools.js";
+import sheets from "./sheets.json" with { type: "json" };
 
-// The carousel and the book share a single saved school kit and avatar.
+// Keep the picker, controls and thumbnail rail in the same order as the artwork.
 export function heroStage(student, roster, select, portrait, forms) {
   const stage = document.createElement("section");
   stage.id = "heroStage";
@@ -11,44 +13,44 @@ export function heroStage(student, roster, select, portrait, forms) {
       <small aria-live="polite"></small>
       <div class="heroPicker">
         <button data-emblem="back" aria-label="Previous hero"></button>
-        <select aria-label="Choose hero" id="heroRig"></select>
+        <label><span aria-hidden="true"></span><select aria-label="Choose hero" id="heroRig"></select></label>
         <button data-emblem="next" aria-label="Next hero"></button>
       </div>
       <div class="heroTools">
         <button data-emblem="hero" aria-pressed="false">Portrait</button>
         <button data-emblem="crown">Creatures</button>
       </div>
-    </div>`;
+    </div>
+    <div class="heroRail" role="group" aria-label="Heroes"></div>`;
   document.getElementById("path").before(stage);
   const canvas = stage.querySelector("canvas"),
     list = stage.querySelector("select"),
+    rail = stage.querySelector(".heroRail"),
+    name = stage.querySelector(".heroPicker span"),
     [prev, next, zoom, equip] = stage.querySelectorAll("button");
-  const order = schools.flatMap((school, i) => {
-    const group = document.createElement("optgroup");
-    list.append(group);
-    const rigs = [
-      school.rig,
-      ...roster
-        .map((_, j) => j)
-        .filter((j) => schoolForRig(j) === i && j !== school.rig),
-    ];
-    for (const rig of rigs)
-      group.append(new Option(roster[rig].name.replace(/ Sorcerer$/, ""), rig));
-    return rigs;
-  });
-  function choose(rig) {
-    select(schoolForRig(rig), rig);
+  function choose(hero) {
+    select(hero.school, undefined, hero.id);
   }
-  list.onchange = () => choose(Number(list.value));
+  for (const hero of heroes) {
+    const thumb = document.createElement("button");
+    thumb.type = "button";
+    thumb.title = hero.name;
+    thumb.dataset.hero = hero.id;
+    thumb.setAttribute("aria-label", hero.name);
+    thumb.style.setProperty("--tint", hero.color);
+    const art = new Image();
+    art.alt = "";
+    art.src = sheets.find((sheet) => sheet.id === hero.id).thumb;
+    thumb.append(art);
+    thumb.onclick = () => choose(hero);
+    rail.append(thumb);
+    list.append(new Option(hero.name, hero.id));
+  }
+  list.onchange = () => choose(heroes[list.selectedIndex]);
   list.onkeydown = (e) => e.stopPropagation();
-  const available = () =>
-    order.filter((rig) => unlocked(student, schoolForRig(rig)));
   function step(delta) {
-    const heroes = available();
     choose(
-      heroes[
-        (heroes.indexOf(student.rig) + delta + heroes.length) % heroes.length
-      ],
+      heroes[(list.selectedIndex + delta + heroes.length) % heroes.length],
     );
   }
   prev.onclick = () => step(-1);
@@ -56,7 +58,7 @@ export function heroStage(student, roster, select, portrait, forms) {
   equip.onclick = forms;
 
   let angle = 0,
-    rig,
+    selected,
     pending = 0;
   function draw() {
     if (pending) return;
@@ -66,13 +68,18 @@ export function heroStage(student, roster, select, portrait, forms) {
         canvas.getClientRects().length &&
         !document.querySelector("dialog[open]")
       )
-        portrait(canvas, rig, angle);
+        portrait(canvas, student.rig, angle, selected.id);
     });
   }
-  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  let dragX = 0;
+  canvas.onpointerdown = (e) => {
+    dragX = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+  };
   canvas.onpointermove = (e) => {
     if (!canvas.hasPointerCapture(e.pointerId)) return;
-    angle -= e.movementX * 0.012;
+    angle -= (e.clientX - dragX) * 0.012;
+    dragX = e.clientX;
     draw();
   };
   zoom.onclick = () => {
@@ -83,36 +90,34 @@ export function heroStage(student, roster, select, portrait, forms) {
     draw();
   };
   function sync() {
-    if (rig !== student.rig) angle = 0;
-    rig = student.rig;
-    const school = schools[student.school];
-    stage.style.setProperty("--hero", school.color);
-    for (const [i, group] of Array.from(list.children).entries()) {
-      group.disabled = !unlocked(student, i);
-      group.label =
-        schools[i].name +
-        (group.disabled
-          ? " · " +
-            schools[i].at +
-            " solo finish" +
-            (schools[i].at === 1 ? "" : "es")
-          : "");
-    }
-    list.value = String(rig);
-    canvas.setAttribute("aria-label", roster[rig].name + " · drag to rotate");
+    const current =
+      heroes.find((h) => h.id === student.heroId) ??
+      heroes.find((h) => h.school === student.school) ??
+      heroes[0];
+    if (current !== selected) angle = 0;
+    selected = current;
+    stage.style.setProperty("--hero", selected.color);
+    list.value = selected.id;
+    name.textContent = selected.name;
+    name.classList.toggle("long", selected.name.length > 15);
+    canvas.setAttribute("aria-label", selected.name + " · drag to rotate");
     stage.querySelector("small").textContent =
       "Choose hero · " +
-      school.name +
+      schools[student.school].name +
       " · " +
-      available().length +
+      (list.selectedIndex + 1) +
       "/" +
-      order.length;
+      heroes.length;
+    for (const thumb of rail.children)
+      thumb.setAttribute("aria-pressed", thumb.dataset.hero === selected.id);
     draw();
   }
   stage.addEventListener("keydown", (e) => {
     if (e.code !== "ArrowLeft" && e.code !== "ArrowRight") return;
     e.stopPropagation();
+    e.preventDefault();
     step(e.code === "ArrowLeft" ? -1 : 1);
+    if (rail.contains(e.target)) rail.children[list.selectedIndex].focus();
   });
   return { sync, step };
 }

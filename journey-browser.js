@@ -52,7 +52,7 @@ try {
         qa.mode === "live" && qa.match.arena === index && qa.match.time > 0.05,
       i,
     );
-    assert.equal(await p.evaluate(() => qa.match.me.rig), Number(rig));
+    assert.equal(await p.evaluate(() => qa.match.me.heroId), rig);
     assert.equal(await p.evaluate(() => qa.match.me.focusId), focus);
     if (i === 1) await shot("ice");
     await p.evaluate(() => {

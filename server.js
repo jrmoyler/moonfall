@@ -1,3 +1,4 @@
+import {heroById,firstHero} from "./painted-roster.js";
 import { schools, schoolForRig } from "./schools.js";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -213,6 +214,7 @@ export function host() {
             ? msg.schoolId
             : msg.school;
         player = {
+          heroId:heroById.has(msg.heroId)?msg.heroId:firstHero(schoolId).id,
           schoolId,
           rig:
             Number.isInteger(msg.rig) && schoolForRig(msg.rig) === schoolId
@@ -245,6 +247,7 @@ export function host() {
             Object.assign(room.match.mages[p.id], {
               schoolId: p.schoolId,
               rig: p.rig,
+              heroId:p.heroId,name:heroById.get(p.heroId).name,
             }),
             p.runes,
           );

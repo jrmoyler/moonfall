@@ -1,11 +1,11 @@
 import entries from "./grimoire.json" with { type: "json" };
 import { motionScores } from "./rune-motion.js";
 const scores = motionScores(entries);
-const gestures = [null, ...entries.map((entry) => scores.get(entry.uid))];
+export const gestures = [null, ...entries.map((entry) => scores.get(entry.uid))];
 
 // Offset the shape's IK target in shoulder space. Keep the original contact
 // direction and let the existing elbow solver enforce the actual arm span.
-function articulate(goal, score, p, side) {
+export function articulate(goal, score, p, side) {
   const [path, gesture, strokes, cadence] = score;
   const arc = Math.sin(Math.PI * p);
   const phase =

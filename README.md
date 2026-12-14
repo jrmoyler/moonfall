@@ -8,9 +8,11 @@ A browser battle royale by Collective AI Inc. Sixteen combatants enter a collaps
 
 ## Choose a hero and travel
 
+[All nine heroes in combat](docs/painted/README.md)
+
 ![Hero selection and equipment](docs/hero-selection.jpg)
 
-Drag the hero to rotate, select a name or step through unlocked mages. Three schools are open initially. Five more unlock by finishing solo matches. **Creatures** opens all 24 playable forms. **Equipment** has 63 items across seven slots. **How to play** opens illustrated shortcuts and the complete controls.
+All nine B14 heroes are playable immediately. Select a thumbnail, choose a name or drag the hero to rotate. The previous 15 mages appear as rivals. Three schools are open initially. Five more unlock by finishing solo matches. **Creatures** opens all 24 playable forms. **Equipment** has 63 items across seven slots. **How to play** opens illustrated shortcuts and the complete controls.
 
 **Grimoire** starts in catalog order. Search by number (for example, #722) or change sorting. Each inscription drives a timed arm gesture on the mage and a linked arena effect. These procedural motions combine 12 paths, six gestures, stroke counts and cadence with the existing combat shapes. The illustrated previews play one frame at a time in row order.
 
@@ -32,9 +34,23 @@ Open **Field kit** and select **Enter solo** to bring a specific subject into th
 
 Use **Equip** to save a familiar, glider, focus, condition, bolt, Nova effect and mantle locally. Select the kit count in the guide to inspect or remove saved items. Enter solo overrides a matching slot for one encounter and its replays. Eclipse Hunt and Forty Nights use the saved kit and field encounters while keeping their own Wardens. Daily trials, private rooms and optional rune practice exclude the kit.
 
-In a battle, move, cast, blink, use Nova and switch channels in any order. The five actions grant up to 25 Crown and one second of guard once per match. Conditions trigger every fourth successful nonlethal projectile hit, bolts on the fourth primary cast, Nova effects on Nova, and mantles at deployment.
+In a battle, move, cast, blink, use Nova and switch channels in any order. The five actions grant up to 25 Crown and one second of guard once per match. Conditions trigger every fourth successful nonlethal projectile hit, the equipped bolt appears on every primary cast and applies its secondary effect every fourth cast, Nova effects on Nova, and mantles at deployment.
 
- The 118 articulated or animated Three.js models are stylized interpretations of the art. The other 36 sheets depict conditions, projectiles, area spells and wizard designs. These 36 plates supply combat effects and passive bonuses. Wizard mantles modify your chosen wizard and preserve its rig and school. The arena uses planar movement, so launch and lift interactions apply displacement and protection.
+Each of the 154 entries has a Three.js model or effect. **3D model** in the Field Guide shows the arena mesh. Drag to rotate, then switch to **Artwork** to compare the 16 original frames. The meshes are stylized reconstructions. Each uses a pigment ramp and relief sample from its own reference. Run `python patina.py` to regenerate those samples.
+
+The nine heroes have default conditions, projectiles, Novas and mantle passives in solo, Hunt and Forty Nights. The school controls your three inscription bindings. Selecting a hero with a locked affinity keeps your active school. Gear overrides the matching technique without changing your hero. The 27 spell models appear on their actual combat triggers. Daily trials and private rooms retain the chosen appearance with their standardized rules.
+
+| Hero | Condition | Bolt | Nova |
+| --- | --- | --- | --- |
+| Pyromancer | Burn | Pyroblast | Meteor Cataclysm |
+| Cryomancer | Freeze | Ice Lance | Glacial Tempest |
+| Stormweaver | Shock | Chain Lightning | Thunderstorm Tempest |
+| Voidwalker | Silence | Void Rift | Abyssal Singularity |
+| Earthshaper | Venom | Thorn Bramble | Bramble Overgrowth |
+| Chronomancer | Enrage | Chrono Bolt | Temporal Stasis |
+| Necromancer | Drain | Venom Glob | Toxic Miasma |
+| Lightbringer | Shield | Solar Smite | Divine Sanctuary |
+| Windrunner | Stun | Arcane Missiles | Arcane Nova |
 
 ![Forest Elder Ent encounter](docs/field-battle.jpg)
 ![Frost Wyrm in scored solo](docs/live-wyrm.jpg) ![Equipped kit](docs/live-kit.jpg)
@@ -58,7 +74,7 @@ Choose a school on the title screen. The highlighted binding is your opening spe
 | Light | 8 | Gain 3 Crown charge |
 | Void | 12 | Steal up to 5 charge from the nearest enemy within 10 metres |
 
-Each school remembers its own wizard and three bindings. Unlocks and ranks carry across schools. A completed solo battle counts even on defeat. Practice, private rooms and abandoned matches do not count. Previous solo finishes count automatically.
+Each school remembers its three bindings. Switching schools preserves your selected hero. Unlocks and ranks carry across schools. A completed solo battle counts even on defeat. Practice, private rooms and abandoned matches do not count. Previous solo finishes count automatically.
 
 All 722 inscriptions can go in any channel. Match all three elements for 10% more inscription power. A pair plus a different element recovers 0.3 seconds of Nova cooldown per trigger. Three different elements earn 2 Crown charge per trigger. Empty slots disable this bonus. The Grimoire previews the change before you equip.
 
@@ -130,11 +146,9 @@ Every solo match earns **moonstones** for kills, reactions, placement, wins and 
 
 Choose a tile to inspect its artwork, rank and trigger. Use arrow keys to move between tiles or Page Up and Page Down to turn pages. Bumpers move a page on a controller. The name selector jumps directly to any entry in the current filter. A corner badge shows the rank of each unlocked inscription.
 
-![The fifteen Moonfall sorcerers](docs/roster.webp)
+![The nine playable B14 heroes](docs/roster.webp)
 
-The Grimoire shows each wizard’s default costume. If several players choose the same wizard, seat order determines who keeps that costume. The others receive alternate headwear, shoulder armor and mantle cuts. Computer-controlled rivals choose last. These changes are cosmetic and preserve school abilities, gear and saved selections.
-
-Select **Rotate sorcerer** to inspect the outfit. Choose **Inspect face** to rotate the head at close range. The arena and Grimoire use the same 15 replacement heads, fitted to reshaped bodies on the Aetherion skeletons. The original GLBs remain source assets. Moonfall removes their old faces during assembly. New skinned lower bodies, boots, layered robes, school headgear and articulated armor replace the old outfit assemblies. The three Wardens carry new attachments on their existing rigs.
+The Grimoire and arena share the same hero model. Rotate the figure or switch to a close-up to inspect its hood, headpiece, shoulder armor and catalyst. Your hero selection persists across reloads and travel.
 
 Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or filter by school, family, element and ownership. Choose **Practice** to try a locked entry with full Crown charge in an unscored match. Esc, Menu or the touch pause button returns to the same entry. Practice does not change keys, ranks, scores or match history.
 
@@ -143,7 +157,7 @@ Open **Grimoire** on the title screen. Search all 722 entries by name or ID, or 
 3. Switch channels with Q, RB or Switch. Each slot retains its own primary cast countdown. Press **G**, **Y** or **Rune** to cast immediately for 25 Crown charge, resetting that countdown. Manual casts share a two-second cooldown.
 4. Finish a solo fight to bank activations. Ranks 2 through 5 require 4, 12, 24 and 40 cumulative activations. Alternatively spend 4, 8, 12 or 16 moonstones to reach the next threshold. Each rank adds eight percentage points to base damage, healing, guard or echo duration as applicable. Rank 5 also removes one cast from the trigger interval.
 
-**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their channels. Trials use the starting channel’s default school and wizard. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
+**Daily trials** lend three rank-one entries on a UTC rotation. The Daily loan filter lists their channels. Trials keep your hero and use the starting channel’s default school. Activate a loan and finish the trial to keep it. This scoring format has its own personal best. **Private rooms** accept equipped catalog IDs and resolve their effects at rank one on the server. They do not award progression. Ownership is local and cannot be verified by the room host.
 
 **Controller** Click the left stick to open the Grimoire. Change sorcerer with left or right, entries with up or down, pages with bumpers and slots with triggers. Y unlocks or upgrades, A equips, X clears, Menu starts practice and B closes.
 
@@ -172,7 +186,7 @@ After each of the first two wins, select a relic and confirm the next round. Bot
 
 ## Play
 
-**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep all five models-*.js files and the plates directory alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
 
 **Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
 
@@ -268,9 +282,9 @@ Run npm run capture for a 49-frame perspective take. Run python prepare.py with 
 
 ### Character production
 
-[All 15 close-ups](docs/faces.webp) · [Full roster](docs/roster.webp)
+[Nine hero close-ups](docs/faces.webp) · [Full roster](docs/roster.webp)
 
-To regenerate the head data, use the MakeHuman revision in NOTICE and unpack ara3d-data 1.3.0. With Python, NumPy, OpenCV and Pillow installed, run
+To regenerate rival head data, use the MakeHuman revision in NOTICE and unpack ara3d-data 1.3.0. With Python, NumPy, OpenCV and Pillow installed, run
 `python sculpt.py /path/to/makehuman/data /path/to/package/assets/web/textures`.
 The script crops the face textures, paints anatomical details in UV space, and packs a common index buffer with individual vertex positions. The resulting heads follow the head joint. They have separate eyes but no expression rig. The four long fingers share a control on the inherited hands.
 

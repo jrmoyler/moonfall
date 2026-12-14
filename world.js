@@ -1,4 +1,5 @@
-import {creatureActor,scenery} from "./expedition-view.js";
+import { displayCase } from "./display-case.js";
+import {heroActor,creatureActor,scenery} from "./expedition-view.js";
 import {prepareFaces,replaceHead} from "./faces.js";
 import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
@@ -163,6 +164,11 @@ function floor(cliff, atlas) {
     }
   }
   ctx.setTransform(1, 0, 0, 1, 1024, 1024);
+  // Blend the radial stone samples into continuous veining before the
+  // fine grain and astronomical inlays are painted over the surface.
+  ctx.filter = "blur(16px)";
+  ctx.drawImage(canvas,-1040,-1040,2080,2080);
+  ctx.filter = "none";
   ctx.globalCompositeOperation = "overlay";
   ctx.globalAlpha = 0.86;
   for (let a = -1; a <= 0; a++)
@@ -1061,7 +1067,7 @@ export async function makeWorld(canvas) {
       terrainEntities?.dispose();
       terrainEntities=scenery(scene,match);
       const looks = identities(match.mages);
-      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) :
+      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) : a.heroId ? heroActor(scene,a) :
         wizard(
           scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
           a.i === m.i, looks[i],
@@ -1268,6 +1274,7 @@ export async function makeWorld(canvas) {
       o.rotation.z = t * 5;
     }
     for (let a of match.shots) {
+      if(a.flightArt) continue;
       const o = get(
         effects.plane,
         colors[a.type],
@@ -1323,7 +1330,8 @@ export async function makeWorld(canvas) {
     get feel() {
       return vfx.stats;
     },
-    portrait: atelier(renderer, scene.environment, (stage, index, type, schoolId = schoolForRig(index) ?? type) => {
+    inspect3D: displayCase(renderer,scene.environment),
+    portrait: atelier(renderer, scene.environment, (stage, index, type, schoolId = schoolForRig(index) ?? type,heroId) => {
       const mage = {
         i: 0,
         x: 0,
@@ -1336,6 +1344,12 @@ export async function makeWorld(canvas) {
         cast: 0,
         moving: false,
       };
+      if(heroId) {
+        mage.heroId=heroId;
+        const actor=heroActor(stage,mage,true);
+        actor.animate(mage,0.5,0);
+        return actor;
+      }
       const actor = wizard(
         stage,
         mage,

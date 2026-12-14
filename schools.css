@@ -116,7 +116,7 @@
   position: static;
   width: auto;
   height: auto;
-  max-height: calc(100% - 9em);
+  max-height: calc(100% - 12.5em);
   max-width: 100%;
   aspect-ratio: 4/5;
   object-fit: contain;
@@ -151,24 +151,74 @@
 .heroPicker {
   margin: 0.25em 0;
 }
-#heroRig {
-  color: #fff1c8;
-  background: transparent;
-  font: 1.46em C;
-  cursor: pointer;
-  border: none;
-  text-align: center;
+
+.heroPicker label {
+  position: relative;
   width: 72%;
+  min-width: 0;
+  color: #fff1c8;
+  font: 1.42em/1.18 C;
+}
+.heroPicker label:focus-within {
+  outline: 2px solid var(--hero);
+}
+.heroPicker span.long {
+  font-size: 0.8em;
+}
+#heroRig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
   touch-action: auto;
 }
-#heroRig :is(option, optgroup) {
+#heroRig option {
   background: #08172b;
   color: #fff1c8;
   font: 16px S;
 }
-#heroRig optgroup:disabled,
-#heroRig optgroup:disabled option {
-  color: #8694a3;
+#heroStage .heroRail {
+  display: flex;
+  width: min(100%, 32em);
+  gap: 0.25em;
+  justify-content: center;
+  flex: none;
+  padding: 0.25em 0;
+}
+#heroStage .heroRail button {
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--tint) 55%, #142135);
+  background: #061021;
+  overflow: hidden;
+  border-radius: 50%;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+#heroStage .heroRail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.27);
+  transform-origin: 50% 22%;
+  pointer-events: none;
+}
+#heroStage .heroRail button[aria-pressed="true"] {
+  border-color: #fff1c8;
+  box-shadow:
+    0 0 0 2px #07121a,
+    0 0 0 3px var(--tint),
+    0 0 12px var(--tint);
+  transform: translateY(-0.2em);
+}
+#heroStage .heroRail button:hover {
+  border-color: white;
 }
 #heroStage button {
   padding: 0.45em 0.75em;
@@ -222,12 +272,13 @@
   #heroStage {
     position: static;
     width: 100%;
-    height: 18vh;
-    flex-direction: row;
+    height: auto;
+    flex-flow: row wrap;
     margin: 0 auto;
   }
   #heroStage canvas {
-    max-height: 100%;
+    height: 18vh;
+    max-height: 18vh;
     max-width: 38%;
   }
   .heroDetails {
@@ -238,7 +289,11 @@
   #heroStage small {
     letter-spacing: 0.04em;
   }
-  #heroRig {
+  #heroStage .heroRail {
+    width: 100%;
+    margin: 0.35em auto;
+  }
+  .heroPicker label {
     font-size: 1.06em;
     min-width: 0;
   }

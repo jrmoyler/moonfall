@@ -1,3 +1,4 @@
+import { heroKit } from "./painted-roster.js";
 import { applyKit, cleanKit, imprint } from "./field-kit.js";
 import { sheet } from "./mods.js";
 import sheets from "./sheets.json" with { type: "json" };
@@ -128,7 +129,7 @@ function transform(m, id) {
   m.pace = boss ? 0.84 : [0.85, 1, 1.38, 1.15, 1.1, 1.28, 1, 0.98, 0.9][i];
 }
 export function deploy(M, selected, possess = false, saved = {}) {
-  const kit = cleanKit(saved);
+  const kit = { ...heroKit(M.me.heroId), ...cleanKit(saved) };
   const p = M.me,
     g = groupOf(selected),
     i = selected ? rank(selected) : 0;

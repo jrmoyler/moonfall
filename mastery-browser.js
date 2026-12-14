@@ -1,3 +1,4 @@
+import { heroes } from "./painted-roster.js";
 import { schools, schoolForElement } from "./schools.js";
 import entries from "./grimoire.json" with { type: "json" };
 import chrome from "@sparticuz/chromium";
@@ -21,7 +22,22 @@ try {
   const initialCount = await p.evaluate(
     () => Object.keys(qa.ledger.data.book.xp).length,
   );
-  assert.equal(await p.locator("#bodyRig option:disabled").count(), 10);
+  assert.equal(heroes.length, 9);
+  assert.deepEqual(
+    await p
+      .locator("#bodyRig option:enabled")
+      .evaluateAll((opts) => opts.map((o) => o.value)),
+    heroes.map((h) => h.id),
+  );
+  const starter = await p.inputValue("#bodyRig");
+  const lockedAffinity = heroes.find((h) => schools[h.school].at > 0);
+  await p.selectOption("#bodyRig", lockedAffinity.id);
+  assert.equal(
+    await p.evaluate(() => qa.ledger.data.book.heroId),
+    lockedAffinity.id,
+  );
+  assert.equal(await p.evaluate(() => qa.ledger.data.book.school), 0);
+  await p.selectOption("#bodyRig", starter);
   assert.equal(
     await p.locator("#lineage strong").textContent(),
     "Frost school",
@@ -53,7 +69,23 @@ try {
     return ids;
   });
   assert.equal(visited.length, 722);
-  assert.equal(new Set(visited).size, 722);
+  assert.deepEqual(
+    visited,
+    entries.map((e) => e.uid),
+  );
+  await p.fill("#query", "#722");
+  assert.equal(await p.inputValue("#entries"), entries[721].uid);
+  await p.fill("#query", "");
+  await p.selectOption("#runeOrder", "element");
+  assert.deepEqual(
+    await p
+      .locator("#entries option")
+      .evaluateAll((opts) => opts.map((o) => o.value)),
+    [...entries]
+      .sort((a, b) => a.element.localeCompare(b.element, "en"))
+      .map((e) => e.uid),
+  );
+  await p.selectOption("#runeOrder", "book");
   await p.selectOption("#scope", "daily");
   assert.equal(await p.locator("#entries option").count(), 3);
   await p.selectOption("#scope", "all");
