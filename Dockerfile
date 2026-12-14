@@ -2,8 +2,9 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-COPY mastery.js grimoire.json mods.js bolt-designs.js seal-designs.js polish*.js ./
+COPY expedition.js sites.js sheets.json mastery.js grimoire.json mods.js bolt-designs.js seal-designs.js polish*.js ./
 COPY schools.js server.js inscription.js sim.js combat.js baked.json catalog.json models-*.js index.html ./
+COPY plates/ ./plates/
 COPY surface/ ./surface/
 USER node
 ENV PORT=8080

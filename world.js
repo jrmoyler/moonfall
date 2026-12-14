@@ -1,3 +1,4 @@
+import {creatureActor,scenery} from "./expedition-view.js";
 import {prepareFaces,replaceHead} from "./faces.js";
 import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
@@ -1030,7 +1031,7 @@ export async function makeWorld(canvas) {
   const vfx = makeVFX(scene, renderer, camera, reduceMotion);
   let framing = 0,
     framingSpeed = 0;
-  let actors = [],
+  let terrainEntities, actors = [],
     pool = [],
     vel = new V(),
     focus = new V(),
@@ -1057,8 +1058,10 @@ export async function makeWorld(canvas) {
       light.visible = !compact;
 
       actors.forEach((o) => o.dispose());
+      terrainEntities?.dispose();
+      terrainEntities=scenery(scene,match);
       const looks = identities(match.mages);
-      actors = match.mages.map((a,i) =>
+      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) :
         wizard(
           scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
           a.i === m.i, looks[i],
@@ -1173,6 +1176,7 @@ export async function makeWorld(canvas) {
       actor.animate(a, t, dt);
     }
     double.rotation.y = m.yaw;
+    terrainEntities?.update(t,w,view);
     let n = 0;
     function get(g, c, x, y, z) {
       if (!mats.has(c)) mats.set(c, new T.MeshBasicMaterial({ color: c }));
