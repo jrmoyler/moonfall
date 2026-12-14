@@ -4,13 +4,15 @@ A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing l
 
 ![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
 
+[Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
+
 ## Grimoire
 
 Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Body only** to keep the standard spell kit. For an extra effect in solo play or Hunt, search by name, family or element and select **Equip**. Each inscription fires automatically after the displayed number of primary casts. The RUNE counter shows casts remaining. Daily trials and network rooms use the standard kit.
 
 On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
 
-The 722 inscriptions adapt Ability Matrix records into shared effects for this arena. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
+The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
 
 ### Warden studies
 

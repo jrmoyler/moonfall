@@ -1,6 +1,21 @@
 import { roster } from "./sim.js";
 import entries from "./grimoire.json" with { type: "json" };
 import { profile } from "./inscription.js";
+// Four name/element pairs are shared by distinct records.
+const duplicates = new Set(),
+  seen = new Set();
+const title = (e) => e.label + "  ·  " + e.element;
+for (const entry of entries) {
+  const key = title(entry);
+  if (seen.has(key)) duplicates.add(key);
+  seen.add(key);
+}
+export function optionName(e) {
+  const key = title(e);
+  return duplicates.has(key)
+    ? key + " · " + (e.family === "shipped" ? e.uid.split("/")[0] : e.family)
+    : key;
+}
 export function grimoire() {
   const by = (id) => document.getElementById(id);
   const dialog = by("book"),
@@ -44,16 +59,19 @@ export function grimoire() {
       ),
     );
     list.replaceChildren(
-      ...filtered.map((e) => new Option(e.label + "  ·  " + e.element, e.uid)),
+      ...filtered.map((e) => new Option(optionName(e), e.uid)),
     );
-    list.selectedIndex = Math.max(0, filtered.indexOf(chosen));
+    list.selectedIndex = filtered.length
+      ? Math.max(0, filtered.indexOf(chosen))
+      : -1;
     show();
   }
   function equip(entry) {
     rig = Number(body.value);
     chosen = entry;
     button.textContent = entry
-      ? "Grimoire · " + entry.label
+      ? "Grimoire · " +
+        (duplicates.has(title(entry)) ? optionName(entry) : entry.label)
       : "Grimoire · " + entries.length;
     dialog.close();
   }

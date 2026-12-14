@@ -73,7 +73,7 @@ export function sigil(c, i, s) {
 export function paint(c, M, project, pad, mouse) {
   const W = c.canvas.width,
     H = c.canvas.height,
-    U = Math.min(W / 870, H / 710),
+    U = Math.min(W / (W < H ? 535 : 785), H / (H < 550 ? 520 : 710)),
     m = M.me,
     t = M.time,
     P = (o, y = 0) => project(o.x, y, o.z),
@@ -166,26 +166,6 @@ export function paint(c, M, project, pad, mouse) {
     let [x, y] = P(h);
     circle(x, y, scale * 3 * (1 - h.left / 1.75), "#ff491ccc", 3 * U, 0.668);
   }
-  for (let f of M.fields) {
-    let col = f.tint || colors[f.type],
-      r = f.radius * scale,
-      [x, y] = P(f);
-    rune(f, r, col, t * 0.62, Math.min(1, f.left * 3));
-    circle(x, y, (r * (f.age % 0.6)) / 0.6, col + "a1", 2.3 * U, 0.668);
-    if (f.type === 2)
-      for (let i = 0; i < 3; i++) {
-        let a = t * 1.8 + (i * tau) / 3,
-          u = x + sin(a) * r * 0.83,
-          v = y + cos(a) * r * 0.56;
-        for (let j = 0; j < 7; j++) {
-          let nx = u + sin(j * 34 + t * 50) * 11 * U,
-            ny = v - 12 * U;
-          line(u, v, nx, ny, 2 * U, col);
-          u = nx;
-          v = ny;
-        }
-      }
-  }
   for (let w of M.walls)
     if (w.hp > 0) {
       let [x, y] = P(w, 2.55);
@@ -230,50 +210,12 @@ export function paint(c, M, project, pad, mouse) {
   for (let s of M.shots) {
     let [x, y] = P(s, 1.12),
       col = s.tint || colors[s.type];
-    let [X, Y] = project(s.x - s.ax * 1.8, 1.12, s.z - s.az * 1.8);
-    for (let k = 0; k < 4; k++) {
-      let off = (k - 2) * 3;
-      if (s.type === 2) {
-        let u = X,
-          v = Y;
-        for (let i = 1; i <= 7; i++) {
-          let a = X + ((x - X) * i) / 7 + sin(i * 3.4 + t * 46) * 5,
-            b = Y + ((y - Y) * i) / 7 + cos(i * 5 + t * 42) * 5;
-          line(u, v, a, b, 1.2 * U, col);
-          u = a;
-          v = b;
-        }
-        break;
-      }
-      if (s.type === 0) {
-        line(X, Y, x, y, 3 * U, col);
-        for (let h of [-1, 1])
-          line(
-            x,
-            y,
-            x + (X - x) * 0.36 + h * (Y - y) * 0.12,
-            y + (Y - y) * 0.36 - h * (X - x) * 0.12,
-            2 * U,
-            col,
-          );
-        break;
-      }
-      line(X, Y, x + off, y - off, 2 * U, col + "9b");
-    }
-    glow(x, y, scale * 0.8, col);
-    circle(x, y, scale * 0.15, "white");
-    for (let j = 1; j < 10; j++)
-      circle(
-        x + ((X - x) * j) / 10 + sin(j * 7 + t * 13) * 6,
-        y + ((Y - y) * j) / 10 + cos(t * 20 + j) * 5,
-        1.4 * U,
-        col,
-      );
+    glow(x, y, scale * 0.48, col);
   }
   for (let e of M.fx) {
     let p = e.age / e.life,
       [x, y] = P(e, e.kind === "ground" || e.kind === "nova" ? 0.05 : 1),
-      col = colors[e.type],
+      col = e.tint || colors[e.type],
       r = scale * e.size * out(p);
     c.globalAlpha = 1 - p;
     if (e.kind === "number") continue;
@@ -387,24 +329,43 @@ export function paint(c, M, project, pad, mouse) {
     H * 0.18,
     W / 2,
     H / 2,
-    W * 0.65,
+    Math.hypot(W, H) * 0.57,
   );
   g.addColorStop(0, "#02051200");
-  g.addColorStop(1, outside || m.hit ? "#fe1749df" : "#020412b5");
+  g.addColorStop(1, outside || m.hit ? "#fe1749df" : "#02041270");
   c.fillStyle = g;
   c.fillRect(0, 0, W, H);
   c.save();
   c.scale(U, U);
   let w = W / U,
     h = H / U;
+  const portrait = W < H;
+  const tactile = !pad && !document.getElementById("touch").hidden;
+  // Chisel the corners and illuminate only the top rim to keep the field visible.
   function panel(x, y, a, b) {
-    c.fillStyle = "#050e1fdc";
-    c.fillRect(x, y, a, b);
-    c.strokeStyle = "#e2bf765f";
+    const glass = c.createLinearGradient(x, y, x, y + b);
+    glass.addColorStop(0, "#142234ed");
+    glass.addColorStop(1, "#010919c9");
+    c.beginPath();
+    c.moveTo(x + 8, y);
+    c.lineTo(x + a - 8, y);
+    c.lineTo(x + a, y + 8);
+    c.lineTo(x + a, y + b - 8);
+    c.lineTo(x + a - 8, y + b);
+    c.lineTo(x + 8, y + b);
+    c.lineTo(x, y + b - 8);
+    c.lineTo(x, y + 8);
+    c.closePath();
+    c.fillStyle = glass;
+    c.fill();
+    c.strokeStyle = "#e2bf7666";
     c.lineWidth = 1;
-    c.strokeRect(x, y, a, b);
+    c.stroke();
+    line(x + 12, y, x + a - 12, y, 1, "#ffe4a3ad");
   }
-  if (M.round) txt("HUNT  " + M.round + " / 3", w / 2, 87, 14, "#ffe2a3");
+  const clock = portrait ? 162 : 0;
+  if (M.round)
+    txt("HUNT  " + M.round + " / 3", w / 2, clock + 87, 14, "#ffe2a3");
   panel(23, 23, 222, 86);
   txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
@@ -417,7 +378,7 @@ export function paint(c, M, project, pad, mouse) {
     "J",
     "left",
   );
-  panel(w / 2 - 112, 22, 224, 42);
+  panel(w / 2 - 112, clock + 22, 224, 42);
   txt(
     outside
       ? "RETURN TO THE RING"
@@ -425,7 +386,7 @@ export function paint(c, M, project, pad, mouse) {
         ? "ECLIPSE IN  0:0" + Math.ceil(9 - t)
         : "ECLIPSE   " + Math.ceil(M.radius) + " m",
     w / 2,
-    49,
+    clock + 49,
     16,
     outside ? "#ff6d79" : "#f8df9a",
   );
@@ -433,6 +394,20 @@ export function paint(c, M, project, pad, mouse) {
     Y = 93;
   circle(X, Y, 70, "#07162ae5");
   circle(X, Y, 70, "#dec48c", 1);
+  circle(X, Y, 74, "#dec48c85", 1);
+  for (let j = 0; j < 32; j++) {
+    const a = (j * tau) / 32,
+      r = j % 4 === 0 ? 63 : 67;
+    line(
+      X + r * cos(a),
+      Y + r * sin(a),
+      X + 70 * cos(a),
+      Y + 70 * sin(a),
+      1,
+      "#edd09b99",
+    );
+  }
+  for (const r of [22, 44]) circle(X, Y, r, "#7dbfcd35", 1);
   circle(X, Y, M.radius * 2, "#ff769a", 1.5);
   for (let a of M.seals)
     if (!a.cooldown) txt("✦", X + a.x * 2, Y + a.z * 2 + 4, 12, "#ffd97d");
@@ -490,9 +465,19 @@ export function paint(c, M, project, pad, mouse) {
     c.fillRect(cx - 180, y, 165, 7);
     c.fillStyle = color;
     c.fillRect(cx - 180, y, 165 * f, 7);
+    line(cx - 180, y, cx - 180 + 165 * f, y, 1, "#ffffffb0");
+    for (let j = 1; j < 4; j++)
+      line(
+        cx - 180 + (165 * j) / 4,
+        y,
+        cx - 180 + (165 * j) / 4,
+        y + 7,
+        2,
+        "#02081f88",
+      );
   }
   txt(
-    (pad ? "LT" : "R") +
+    (tactile ? "" : pad ? "LT" : "R") +
       "  " +
       crowns[m.type].label.toUpperCase() +
       " " +
@@ -507,7 +492,14 @@ export function paint(c, M, project, pad, mouse) {
       k = [m.cd, m.blink, m.nova][i],
       max = [spells[m.type].cooldown, m.haste ? 2 : 3.3, 7][i],
       ink = i ? "#ffda93" : col;
+    if (k <= 0) {
+      const light = c.createRadialGradient(x, cy - 7, 14, x, cy - 7, 34);
+      light.addColorStop(0, ink + "66");
+      light.addColorStop(1, ink + "00");
+      circle(x, cy - 7, 34, light);
+    }
     circle(x, cy - 7, 26, "#081120");
+    circle(x, cy - 7, 22, ink + "40", 1);
     circle(x, cy - 7, 26, "#595064", 2);
     c.beginPath();
     c.arc(x, cy - 7, 26, -PI / 2, -PI / 2 + tau * Math.max(0, 1 - k / max));
@@ -516,14 +508,26 @@ export function paint(c, M, project, pad, mouse) {
     c.stroke();
     txt(k > 0 ? k.toFixed(1) : label, x, cy - 3, 13, k > 0 ? "#ccd6e8" : ink);
     txt(
-      (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
+      tactile
+        ? k > 0
+          ? label
+          : ""
+        : (pad ? ["RT", "B", "X"] : ["LMB", "SPACE", "E"])[i],
       x,
       h - 13,
       11,
       "#f7f2dd",
     );
   });
-  txt((pad ? "RB" : "Q") + "  SWITCH", 43, 101, 11, "#e3dcce", "J", "left");
+  txt(
+    tactile ? "SWITCH" : (pad ? "RB" : "Q") + "  SWITCH",
+    43,
+    101,
+    11,
+    "#e3dcce",
+    "J",
+    "left",
+  );
   if (outside) {
     let [x, y] = P(m);
     x /= U;
@@ -542,10 +546,12 @@ export function paint(c, M, project, pad, mouse) {
     c.restore();
   }
   if (M.alive === 2 && !outside && !M.round)
-    txt("FINAL DUEL", w / 2, 90, 18, "#ffe093", "C");
+    txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
   if (t < 5)
     txt(
-      "Hold gold seals for a Crown   •   Switch schools to combine strikes",
+      portrait
+        ? "Hold seals for a Crown  •  Switch to combine"
+        : "Hold gold seals for a Crown   •   Switch schools to combine strikes",
       w / 2,
       h - 121,
       17,

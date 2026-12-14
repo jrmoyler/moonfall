@@ -22,9 +22,14 @@ try {
       Buffer.from(png.split(",")[1], "base64"),
     );
   }
+  await p.screenshot({ path: "frames/title.jpg" });
   await p.click("#library");
   if ((await p.locator("#entries option").count()) !== 722)
     throw Error("Missing entries");
+  if (
+    new Set(await p.locator("#entries option").allTextContents()).size !== 722
+  )
+    throw Error("Ambiguous inscription");
   await p.selectOption("#bodyRig", "14");
   await p.fill("#query", "Absence Lance");
   await p.click("#equip");

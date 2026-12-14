@@ -144,12 +144,15 @@ export class Match {
     recipient.events.unshift({ text, t: this.time });
     recipient.events.length = Math.min(4, recipient.events.length);
   }
-  effect(x, z, type, kind = "impact", size = 1) {
+  effect(x, z, type, kind = "impact", size = 1, rune) {
     this.fx.push({
       x,
       z,
       type,
       kind,
+      ...(rune?.element
+        ? { element: rune.element, tint: rune.tint, engraving: rune.engraving }
+        : {}),
       size,
       age: 0,
       life: kind === "break" ? 1.8 : kind === "ground" ? 3 : 0.56,
@@ -617,6 +620,9 @@ export class Match {
             id: ++this.projectile,
             x: e.x,
             z: e.z,
+            ...(e.element
+              ? { element: e.element, tint: e.tint, engraving: e.engraving }
+              : {}),
             ax: u,
             az: v,
             type: m.type,
@@ -665,8 +671,8 @@ export class Match {
         this.hurt(m, s.damage, s.owner, s.type);
         imprint(this, s.owner, m, s.element);
       } else if (s.left > 0 && rad(s) < 32) return true;
-      this.effect(s.x, s.z, s.type);
-      this.effect(s.x, s.z, s.type, "ground", 1.5);
+      this.effect(s.x, s.z, s.type, "impact", 1, s);
+      this.effect(s.x, s.z, s.type, "ground", 1.5, s);
       this.surface.impact({
         eventId: "spell" + this.seq++,
         position: [s.x, 0, s.z],

@@ -1,6 +1,5 @@
-Moonfall • Eclipse Hunt
-Node v24.24.0 on Linux x64. Playwright and Chromium with software WebGL.
-d1528d6ee36b78d4567e4126fe3b0ed57b5cf6c53181df7565f3f5a3a5614a6e  Moonfall-Eclipse.html
+Moonfall • Eclipse Hunt | Visual review
+Node 24.24.0, Linux x64, Chromium software WebGL
 
 15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
 0 rank 1 kills 7 seconds 36.7
@@ -15,8 +14,9 @@ round 1 rank 1 kills 7 time 34.2
 round 2 rank 1 kills 5 time 38.5
 round 3 rank 1 kills 11 time 32.2
 722 inscription triggers and elemental payload checks passed
+722 unambiguous options and cast patterns verified across all 69 adapted family/element groups
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
+23 fields and 23 bolts rendered in Chromium
 Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
 Controller selection, play, cast, nova, pause, resume and blink passed
 Win, replay, death and return passed
@@ -24,14 +24,17 @@ Hunt victory screens, relic selection, carryover and completion passed
 Touch cast, keyboard motion and no browser exceptions passed
 Release HTML offline launch, storm selection, play, pause, resume and quit passed
 Two browsers joined, switched school, cast Crown and displayed separate results
+16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
+24 rendered, minimum changed pixels 1114
 
-The six quick matches and three Hunt rounds ran in simulation through placement.
-The browser checks used controlled eliminations for results and a simulated controller.
-The two-page Chromium check used Deck quality on localhost. A separate network test used 16 scripted clients.
-No physical Steam Deck, physical mobile, public hosting or WAN latency tests were performed.
-The 722-entry simulation test verifies triggers, effect creation and finite state. It does not establish individual visual approval or parity with Ability Matrix.
-c9705c6e936cd36ba7e71cf8e25e600acede2bd284faaef4ac6ad875f97af769  index.html
-c9705c6e936cd36ba7e71cf8e25e600acede2bd284faaef4ac6ad875f97af769  Moonfall.html
+The last 24 are the isolated summon and gate retest after flank placement changed.
+The camera and HUD browser checks include controlled results and a simulated gamepad.
+The Deck preset in a desktop browser does not measure physical hardware performance.
+AAA approval withheld. See docs/review for the rendered evidence and limitations.
+
+1f34078f5b1cefc9b005afe1e930eed6676f7e4e570c8c3294b1d59093e00b8f  Moonfall-Eclipse.html
+bac41e4127f69b6bddea10498b2cac1a2749a742b2ee8e32734e120d1028f1af  Moonfall.html
+bac41e4127f69b6bddea10498b2cac1a2749a742b2ee8e32734e120d1028f1af  index.html
 77eda6c8f25398a22a23d5af4ee9bcd25792be1f15c1f0baf1f2e4903de04210  models-1.js
 10508e7c6d865af526ad62e540d78df68fc1379a19370dd4af0bc33bdccb432f  models-2.js
 457d7b7c4d56eeac67ed971bd2eed1192a77468006bfbbce8313bbcc0c5c77d6  models-3.js

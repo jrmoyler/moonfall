@@ -3,7 +3,234 @@ const schools = [
   ["frost", "water", "crystal", "earth", "nature", "time", "gravity", "holy"],
   ["fire", "poison", "blood", "light", "tech", "force", "motion"],
 ];
+// Arena choreography for records that ship without a cast primitive.
+// Key by full content ID so title collisions and catalog reordering are harmless.
+const choreography = new Map();
+for (const [shape, ids] of Object.entries({
+  needle: [
+    "foundry/apsis-needle",
+    "foundry/copper-tap",
+    "foundry/bitter-needle",
+    "foundry/red-survey",
+    "foundry/shade-staple",
+    "foundry/cinder-tack",
+    "foundry/mass-pin",
+    "foundry/marrow-meter",
+    "foundry/foundry-semaphore",
+    "foundry/null-pupil",
+    "foundry/impact-key",
+    "foundry/second-lien",
+    "foundry/lens-suture",
+    "foundry/proof-mark",
+    "catalyst:holy:votive-chain",
+    "catalyst:shadow:blind-contact",
+    "catalyst:poison:nerve-latch",
+    "catalyst:nature:burr-line",
+    "catalyst:tech:trace-via",
+    "catalyst:frost:needle-seam",
+    "catalyst:time:seconds-hand",
+    "catalyst:crystal:facet-register",
+    "catalyst:motion:glancing-track",
+    "catalyst:void:hollow-rivet",
+    "catalyst:force:pressure-key",
+    "catalyst:light:sightline",
+    "earth/ballast-roll",
+    "tech/smart-seeker",
+    "light/lens-focus",
+  ],
+  gate: [
+    "foundry/dusk-transit",
+    "foundry/masque-of-doors",
+    "foundry/canopy-slip",
+    "foundry/leap-calendar",
+    "foundry/vector-slip",
+    "catalyst:illusion:whisper-copy",
+    "catalyst:shadow:penumbra-fold",
+    "catalyst:blood:clot-gate",
+    "catalyst:motion:slipstream",
+    "illusion/misdirection",
+    "shadow/umbral-slip",
+  ],
+  orbit: [
+    "foundry/satellite-choir",
+    "foundry/noon-orrery",
+    "cosmic/orbital-capture",
+  ],
+  ring: [
+    "foundry/bell-of-storms",
+    "foundry/rattle-moraine",
+    "foundry/censer-convocation",
+    "foundry/unfinished-canon",
+    "catalyst:motion:flywheel",
+    "holy/consecration-chorus",
+    "wind/shear-vortex",
+    "force/overpressure",
+    "cosmic/stellar-ignition",
+  ],
+  rain: [
+    "foundry/switchyard-rain",
+    "foundry/choir-of-ledges",
+    "foundry/hail-parliament",
+    "foundry/march-of-pylons",
+    "catalyst:cosmic:meteor-script",
+    "fire/ignition-front",
+  ],
+  weave: [
+    "foundry/bellwether-seam",
+    "foundry/blue-caliper",
+    "foundry/brine-stitch",
+    "foundry/pilgrim-loom",
+    "foundry/collapsed-exchange",
+    "foundry/switchback-bus",
+    "foundry/relay-of-arches",
+    "catalyst:holy:oath-stitch",
+    "catalyst:fire:wick-bridge",
+    "catalyst:water:capillary-stitch",
+    "catalyst:tech:bus-coupler",
+    "catalyst:sound:echo-bridge",
+    "catalyst:storm:stepping-arc",
+    "catalyst:wind:draft-stair",
+    "catalyst:light:truth-seam",
+    "catalyst:arcane:relay-script",
+    "storm/arc-relay",
+    "wind/carrier-current",
+    "fire/fuel-draft",
+    "arcane/spell-weave",
+  ],
+  counter: [
+    "foundry/quarter-rest",
+    "foundry/sluice-return",
+    "foundry/pressure-door",
+    "foundry/lee-notch",
+    "catalyst:fire:ash-shutter",
+    "catalyst:cosmic:eclipse-shunt",
+    "catalyst:nature:root-sieve",
+    "catalyst:tech:phase-scrambler",
+    "catalyst:sound:null-beat",
+    "catalyst:storm:grounding-comb",
+    "catalyst:wind:scent-shear",
+    "catalyst:time:interval-lock",
+    "catalyst:earth:vault-keystone",
+    "catalyst:void:rune-erasure",
+    "catalyst:force:impulse-sink",
+    "catalyst:arcane:unbinding",
+    "holy/absolution",
+    "water/undertow-recall",
+    "force/kinetic-bulwark",
+  ],
+  worldshape: [
+    "foundry/twelvefold-blight",
+    "foundry/confluence-house",
+    "foundry/court-of-eaves",
+    "foundry/counterweight-court",
+    "foundry/sunken-clock",
+    "foundry/sailing-cathedral",
+    "catalyst:gravity:vector-well",
+  ],
+  drain: [
+    "foundry/vapor-tithe",
+    "foundry/donor-knot",
+    "catalyst:blood:pulse-suture",
+    "poison/corrosive-decay",
+    "void/hollow-conversion",
+    "blood/hemophage",
+    "shadow/umbral-siphon",
+  ],
+  fan: [
+    "foundry/spindle-rime",
+    "foundry/borrowed-angle",
+    "foundry/glass-wedge",
+    "foundry/hollow-inflection",
+    "foundry/vane-ladder",
+    "foundry/prism-compass",
+    "catalyst:illusion:false-bearing",
+    "catalyst:poison:venom-ink",
+    "catalyst:water:tide-lens",
+    "catalyst:blood:marrow-braid",
+    "catalyst:frost:hoar-ladder",
+    "catalyst:crystal:split-prism",
+    "catalyst:void:lacuna-train",
+    "catalyst:gravity:tidal-pinion",
+    "gravity/lensing-topology",
+    "storm/leader-fork",
+    "crystal/facet-split",
+    "frost/rime-dendrite",
+    "motion/ricochet",
+  ],
+  summon: [
+    "foundry/feint-loom",
+    "foundry/crown-nursery",
+    "foundry/scarlet-consort",
+    "foundry/service-swarm",
+    "catalyst:illusion:afterimage-loom",
+    "catalyst:light:mirror-relay",
+    "catalyst:arcane:rune-doubler",
+    "tech/drone-fabrication",
+    "sound/echo-choir",
+    "illusion/mirror-decoys",
+  ],
+  scribe: [
+    "foundry/buried-assembly",
+    "foundry/mantle-of-kilns",
+    "foundry/mnemonic-array",
+    "catalyst:fire:kiln-rib",
+    "catalyst:shadow:ink-trellis",
+    "catalyst:storm:coil-heart",
+    "catalyst:force:rivet-plane",
+    "sound/standing-wave",
+    "crystal/harmonic-lattice",
+    "arcane/rune-amplifier",
+  ],
+  self: [
+    "foundry/mercy-seat",
+    "foundry/triage-moss",
+    "catalyst:holy:absolution",
+    "catalyst:nature:sap-splint",
+    "blood/sanguine-apotheosis",
+    "time/rewind-loop",
+    "nature/symbiosis",
+  ],
+  zone: [
+    "foundry/orchard-kiln",
+    "foundry/marsh-binding",
+    "foundry/diadem-quarry",
+    "foundry/missing-meridian",
+    "catalyst:cosmic:binary-anchor",
+    "catalyst:poison:bloom-blister",
+    "catalyst:water:brake-basin",
+    "catalyst:sound:choir-lock",
+    "catalyst:frost:cold-bearing",
+    "catalyst:wind:lift-pocket",
+    "catalyst:time:dwell-anchor",
+    "catalyst:crystal:seed-lattice",
+    "catalyst:earth:scree-brake",
+    "catalyst:gravity:mass-collar",
+    "gravity/accretion-merge",
+    "water/confluence",
+    "poison/miasma",
+    "void/entropic-sink",
+    "frost/hygroscopic-bloom",
+    "light/sightline-lock",
+    "time/temporal-decay",
+    "nature/rootbound-anchor",
+  ],
+  fault: [
+    "foundry/lenticular-fault",
+    "catalyst:earth:fault-zipper",
+    "earth/mudslide",
+  ],
+  rush: ["foundry/spindle-rush", "motion/terminal-velocity"],
+})) {
+  for (const id of ids) choreography.set(id, shape);
+}
 const names = {
+  needle: "Fire a fast long-range needle.",
+  orbit: "Send two staggered rings of four bolts.",
+  rain: "Strike three points across the target line.",
+  drain: "Restore 3 vitality and fire a lance.",
+  fault: "Tear a line of three fissures ahead.",
+  rush: "Fire a train of three bolts at different speeds.",
+  fan: "Split the cast into a three-bolt fan.",
   zone: "A pulsing field opens at your aim point.",
   worldshape: "A long-lived field opens at your aim point.",
   ring: "Eight bolts fly outward.",
@@ -11,32 +238,66 @@ const names = {
   stance: "Gain a shield and restore 6 vitality.",
   self: "Gain a shield and restore 6 vitality.",
   convergence: "Fire a fan across all three schools.",
-  weave: "Fire two crossing schools.",
-  catalyst: "Fire two crossing schools.",
-  metamorphosis: "Split the cast into a three-bolt fan.",
+  weave: "Fire two diverging schools.",
+
   summon: "A casting echo fights beside you for two seconds.",
   gate: "A casting echo fights beside you for two seconds.",
   scribe: "A pulsing field opens at your feet.",
-  foundry: "Fire a three-bolt fan.",
+
   line: "Launch an extra elemental lance.",
 };
+// Shape vocabulary for the inner seal. The true damage radius stays circular.
+function engraving(e, shape) {
+  if (shape === "self") return 6;
+  const label = e.label.toLowerCase();
+  if (/falcon|moth|wing|raven|drone|swarm|butterfly/.test(label)) return 7;
+  if (/cage|prison|lock|house|bastion|ward|shield|barrier/.test(label))
+    return 1;
+  if (/thorn|spire|eruption|bite|crown|spike|shard|fang/.test(label)) return 2;
+  if (/auger|vortex|spiral|whirl|maelstrom|eclipse|well/.test(label)) return 3;
+  if (/bell|carillon|echo|pulse|chime|wave|song/.test(label)) return 4;
+  if (/floor|bridge|fault|calving|wall|rift/.test(label)) return 5;
+  if (shape === "worldshape" || shape === "stance") return 6;
+  if (shape === "counter") return 8;
+  return (
+    {
+      codex: 3,
+      casting: 2,
+      handcast: 4,
+      "matrix-expansion": 6,
+      "matrix-atelier": 5,
+      foundry: 1,
+      catalyst: 8,
+    }[e.uid.split(/[/:]/)[0]] ?? 0
+  );
+}
 export function profile(e) {
-  const shape = names[e.family] ? e.family : e.cast;
+  const shape =
+    e.uid === "handcast/glacial"
+      ? "fan"
+      : (choreography.get(e.uid) ?? (names[e.family] ? e.family : e.cast));
+  if (!names[shape]) throw Error("Unmapped inscription " + e.uid);
   const type = schools[0].includes(e.element)
     ? 0
     : schools[1].includes(e.element)
       ? 1
       : 2;
   return {
+    engraving: engraving(e, shape),
+    uid: e.uid,
     shape,
     element: e.element,
     type,
     tint: e.accent,
     label: e.label,
     description: names[shape],
-    range: Math.max(8, Math.min(26, e.range || 17)),
+    range: shape === "needle" ? 24 : Math.max(8, Math.min(26, e.range || 17)),
     radius: Math.max(2, Math.min(5, e.radius || 3.2)),
-    period: Math.max(3, Math.min(7, Math.ceil(e.cooldown || 2) + 2)),
+    period:
+      ["rain", "fault", "worldshape", "summon", "gate"].includes(shape) &&
+      !e.cooldown
+        ? 6
+        : Math.max(3, Math.min(7, Math.ceil(e.cooldown || 2) + 2)),
   };
 }
 export function inscribe(game, m, ax, az, d) {
@@ -44,7 +305,7 @@ export function inscribe(game, m, ax, az, d) {
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
   game.event(label, m);
-  const shot = (angle, damage, school = type) =>
+  const shot = (angle, damage, school = type, speed = 21) =>
     game.shots.push({
       id: ++game.projectile,
       x: m.x,
@@ -53,29 +314,60 @@ export function inscribe(game, m, ax, az, d) {
       az: az * Math.cos(angle) + ax * Math.sin(angle),
       type: school,
       tint,
+      engraving: m.rune.engraving,
       element: m.rune.element,
       owner: m,
       left: range,
-      speed: 21,
+      speed,
       damage,
     });
+  const field = (reach, offset, size, life) =>
+    game.fields.push({
+      type,
+      tint,
+      engraving: m.rune.engraving,
+      element: m.rune.element,
+      x: m.x + reach * ax - offset * az,
+      z: m.z + reach * az + offset * ax,
+      radius: size,
+      age: 0,
+      left: life,
+      pulse: 0,
+      owner: m.i,
+    });
   switch (shape) {
+    case "rain":
+    case "fault": {
+      const along = shape === "fault";
+      const reach = along ? Math.min(range, 10) : Math.min(range, d, 10);
+      for (let i = -1; i <= 1; i++)
+        field(
+          along ? ((i + 2) * reach) / 3 : reach,
+          along ? 0 : i * 3.2,
+          1.65,
+          0.59,
+        );
+      break;
+    }
+    case "orbit":
+      for (let i = 0; i < 8; i++)
+        shot((i * Math.PI) / 4, 8, type, i % 2 ? 12 : 21);
+      break;
+    case "needle":
+      shot(0, 16, type, 29);
+      break;
+    case "rush":
+      for (const speed of [26, 19, 12]) shot(0, 6, type, speed);
+      break;
+    case "drain":
+      m.hp = Math.min(m.max, m.hp + 3);
+      shot(0, 13);
+      break;
     case "zone":
     case "worldshape":
     case "scribe": {
       const reach = shape === "scribe" ? 0 : Math.min(range, d, 10);
-      game.fields.push({
-        type,
-        tint,
-        element: m.rune.element,
-        x: m.x + reach * ax,
-        z: m.z + reach * az,
-        radius,
-        age: 0,
-        left: shape === "worldshape" ? 2.4 : 1.2,
-        pulse: 0,
-        owner: m.i,
-      });
+      field(reach, 0, radius, shape === "worldshape" ? 2.4 : 1.2);
       break;
     }
     case "counter":
@@ -87,17 +379,43 @@ export function inscribe(game, m, ax, az, d) {
           (s) => s.owner === m || Math.hypot(s.x - m.x, s.z - m.z) > radius,
         );
       else m.hp = Math.min(m.max, m.hp + 6);
-      game.effect(m.x, m.z, type, "nova", radius);
+      game.effect(m.x, m.z, type, "nova", radius, m.rune);
       break;
     case "summon":
     case "gate":
-      game.echo = m.echo = { x: m.x, z: m.z, until: game.time + 2 };
+      game.echo = m.echo = {
+        x: m.x,
+        z: m.z,
+        until: game.time + 2,
+        engraving: m.rune.engraving,
+        element: m.rune.element,
+        tint,
+      };
+      // Prefer a clear flank. Never project a copy through a pillar or
+      // outside the arena when the player casts next to a boundary.
+      for (const side of shape === "summon" ? [1, -1] : [-1, 1]) {
+        const x = m.x - az * side * 2.65,
+          z = m.z + ax * side * 2.65;
+        if (Math.hypot(x, z) > 31.7) continue;
+        if (
+          game.walls.some(
+            (w) =>
+              w.hp > 0 &&
+              Math.hypot(w.x - (m.x + x) / 2, w.z - (m.z + z) / 2) < 2.35,
+          )
+        )
+          continue;
+        if (game.mages.some((a) => a.hp && Math.hypot(a.x - x, a.z - z) < 1.45))
+          continue;
+        Object.assign(m.echo, { x, z });
+        break;
+      }
+      game.effect(m.echo.x, m.echo.z, type, "nova", 1.5, m.rune);
       break;
     case "ring":
       for (let i = 0; i < 8; i++) shot((i * Math.PI) / 4, 8);
       break;
     case "weave":
-    case "catalyst":
       shot(-0.055, 8);
       shot(0.055, 8, (type + 1) % 3);
       break;
@@ -107,7 +425,7 @@ export function inscribe(game, m, ax, az, d) {
     case "line":
       shot(0, 16);
       break;
-    default:
+    case "fan":
       for (const a of [-0.22, 0, 0.22]) shot(a, 9);
   }
 }
