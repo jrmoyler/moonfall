@@ -1,4 +1,5 @@
 import { inscribe, imprint } from "./inscription.js";
+import { castMove, moves as allMoves, moveById } from "./moves.js";
 import { createBiomeSurfaceLayer } from "./surface/index.mjs";
 import { segSeg, clamp } from "./combat.js";
 import map from "./baked.json" with { type: "json" };
@@ -124,6 +125,9 @@ export class Match {
         chainCount: 0,
         events: [],
         baseType: m.type,
+        moves: [null, null, null, null],
+        moveCd: [0, 0, 0, 0],
+        casting: null,
       });
       if (m.human) {
         m.type = m.baseType = players?.get(m.i) ?? school;
@@ -131,6 +135,24 @@ export class Match {
         m.cd = m.nova = 0;
         if (players) m.name = "Magus " + (m.i + 1);
         if (opts.playerHp) m.max = m.hp = opts.playerHp;
+        if (opts.loadout)
+          m.moves = [0, 1, 2, 3].map((k) => {
+            const v = opts.loadout[k];
+            return (typeof v === "string" ? moveById(v) : v) || null;
+          });
+        const tal = opts.talents;
+        if (tal) {
+          if (tal.hp) {
+            m.max += tal.hp;
+            m.hp += tal.hp;
+          }
+          if (tal.cdMul) m.moveHaste = tal.cdMul;
+          if (tal.dmgMul) m.movePower = tal.dmgMul;
+          if (tal.speedMul) m.speedMul = tal.speedMul;
+          if (tal.chargeMul) m.chargeMul = tal.chargeMul;
+          if (tal.blinkCd) m.blinkCut = tal.blinkCd;
+          if (tal.novaCd) m.novaCut = tal.novaCd;
+        }
       }
     }
     const present = new Set(
@@ -144,6 +166,22 @@ export class Match {
       if (!present.has(m.i))
         Object.assign(m, { absent: true, hp: 0, max: 104, place: 0 });
       else if (opts.rivalHp) m.max = m.hp = Math.round(m.max * opts.rivalHp);
+    }
+    // Rival skills: only when asked for. Passive matches never cast them.
+    const rivalMoves = clamp(Math.floor(opts.rivalMoves ?? 0), 0, 4);
+    if (rivalMoves && !this.passive) {
+      const pool = allMoves.filter((v) => v.tier <= (opts.rivalMoveTier ?? 3));
+      for (const m of this.mages) {
+        if (m.human || m.absent) continue;
+        const own = [];
+        while (own.length < rivalMoves) {
+          const v = pool[Math.floor(random() * pool.length)];
+          if (!own.includes(v)) own.push(v);
+        }
+        m.moves = [0, 1, 2, 3].map((k) => own[k] || null);
+        m.movePower = 0.75 * (opts.rivalDamage ?? 1);
+        m.moveAt = 2 + random() * 4;
+      }
     }
     this.alive = this.mages.filter((m) => !m.absent).length;
     this.events = this.me.events;
@@ -258,7 +296,7 @@ export class Match {
         let owner = this.mages[f.owner];
         for (let a of this.mages)
           if (a.hp && a !== owner && dist(a, f) < f.radius) {
-            this.hurt(a, [9, 13, 10][f.type], owner, f.type, true);
+            this.hurt(a, f.damage ?? [9, 13, 10][f.type], owner, f.type, true);
             imprint(this, owner, a, f.element);
             if (!a.guard && f.type === 0) a.slow = 1.8;
           }
@@ -308,7 +346,10 @@ export class Match {
     if (k && k !== m) {
       k.damage += Math.min(n, m.hp);
       if (!field && n > 4)
-        k.charge = Math.min(100, k.charge + Math.min(n, m.hp) * 0.74);
+        k.charge = Math.min(
+          100,
+          k.charge + Math.min(n, m.hp) * 0.74 * (k.chargeMul ?? 1),
+        );
     }
     m.hp = Math.max(0, m.hp - n);
     if (n > 4)
@@ -328,7 +369,7 @@ export class Match {
       if (k && k !== m) {
         k.kills++;
         if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 20);
-        k.charge = Math.min(100, k.charge + 22);
+        k.charge = Math.min(100, k.charge + 22 * (k.chargeMul ?? 1));
         if (k.human) this.event("Vanquished " + m.name, k);
       }
       this.effect(m.x, m.z, m.type, "death", 2.6);
@@ -422,6 +463,9 @@ export class Match {
         "stun",
       ])
         m[k] = Math.max(0, m[k] - dt);
+      const mc = m.moveCd;
+      for (let k = 0; k < 4; k++) if (mc[k]) mc[k] = Math.max(0, mc[k] - dt);
+      if (m.casting && m.casting.until < t) m.casting = null;
       if (m.burn > 0) {
         m.burn -= dt;
         this.hurt(m, dt * 4, m.source);
@@ -526,6 +570,30 @@ export class Match {
         let reach = Math.min(9, d);
         this.castCrown(m, m.x + ax * reach, m.z + az * reach);
       }
+      if (!m.swapping) {
+        let slot = -1;
+        if (m.human) {
+          const k = command.move;
+          if (Number.isInteger(k) && k >= 0 && k < 4) slot = k;
+        } else if (m.moveAt !== undefined && a && t >= m.moveAt) {
+          slot = m.moves.findIndex(
+            (v, k) =>
+              v &&
+              !m.moveCd[k] &&
+              (["zone", "worldshape", "rain", "fault"].includes(v.shape)
+                ? d <= Math.min(v.range, 10) + v.radius
+                : ["self", "stance", "counter"].includes(v.shape)
+                  ? d < 5
+                  : d < Math.min(14, v.range)),
+          );
+          if (slot >= 0) m.moveAt = t + 1.5 + this.rng() * 3;
+        }
+        const mv = slot >= 0 ? m.moves[slot] : null;
+        if (mv && !m.moveCd[slot]) {
+          castMove(this, m, mv, ax, az, d);
+          m.moveCd[slot] = mv.cooldown * (m.human ? (m.moveHaste ?? 1) : 1.6);
+        }
+      }
       m.moving = !!(x || z);
       if (m.moving) [x, z] = unit(x, z);
       let surface = this.surface.sample(m.x, m.z);
@@ -535,6 +603,7 @@ export class Match {
         z,
         dt *
           (m.human ? 5.9 : 3.55) *
+          (m.speedMul ?? 1) *
           (this.pools.some((p) => dist(p, m) < 3.5) ? 1.38 : 1) *
           (m.slow ? 0.56 : 1) *
           (1 - 0.35 * surface.ice),
@@ -546,6 +615,7 @@ export class Match {
           if (!m.i) this.echo = m.echo;
         }
         m.blink = m.haste ? 2 : m.human ? 3.3 : 8;
+        if (m.blinkCut) m.blink = Math.max(1, m.blink - m.blinkCut);
         m.guard = 0.39;
         for (let i = 0; i < 6; i++) {
           this.effect(m.x, m.z, m.type, "blink", 0.7);
@@ -554,6 +624,7 @@ export class Match {
       }
       if (nova && !m.nova) {
         m.nova = m.human ? 7 : 11;
+        if (m.novaCut) m.nova = Math.max(1, m.nova - m.novaCut);
         m.guard = 1.25;
         this.effect(m.x, m.z, m.type, "nova", 5);
         for (let b of this.mages)
@@ -670,7 +741,7 @@ export class Match {
             owner: m,
             left: spell.range,
             speed: 18,
-            damage: m.haste ? 16 : 8,
+            damage: e.damage ?? (m.haste ? 16 : 8),
           });
         }
       }

@@ -1,7 +1,7 @@
 import { sealDesign } from "./seal-designs.js";
 import { boltDesign } from "./bolt-designs.js";
 // A solo augmentation. Never installed on server or daily actors.
-const schools = [
+export const schools = [
   ["frost", "water", "crystal", "earth", "nature", "time", "gravity", "holy"],
   ["fire", "poison", "blood", "light", "tech", "force", "motion"],
 ];
@@ -303,10 +303,39 @@ export function profile(e) {
   };
 }
 export function inscribe(game, m, ax, az, d) {
-  const { shape, type, tint, label, range, radius, period } = m.rune;
+  const { label, period } = m.rune;
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
   game.event(label, m);
+  pattern(game, m, m.rune, ax, az, d);
+}
+// Pattern counts per tier for active moves (moves.js re-exports these).
+export const scaling = {
+  fan: (t) => [3, 3, 5, 5, 7][t - 1],
+  ring: (t) => 6 + 2 * t,
+  orbit: (t) => 6 + 2 * t,
+  rain: (t) => [3, 3, 4, 4, 5][t - 1],
+  fault: (t) => [3, 3, 4, 4, 5][t - 1],
+  rush: (t) => [3, 3, 4, 4, 5][t - 1],
+  lances: (t) => (t >= 3 ? 2 : 1),
+  rings: (t) => (t >= 4 ? 2 : 1),
+  pairs: (t) => (t >= 4 ? 2 : 1),
+  volleys: (t) => (t >= 5 ? 2 : 1),
+  shield: (t) => 0.65 + 0.25 * t,
+  heal: (t) => 6 + 3 * t,
+  echo: (t) => 2 + 0.5 * t,
+  field: (t) => 1 + 0.08 * t,
+};
+// Shared executor. `spec` is an inscription profile (passive rune) or an active
+// move. Without `active` this is the original passive behaviour, number for
+// number. With `active = { tier, power }` damage scales by power, fields grow
+// 8% per tier and higher tiers add more of the pattern.
+export function pattern(game, m, spec, ax, az, d, active) {
+  const { shape, type, tint, range, radius } = spec;
+  const t = active?.tier ?? 0,
+    k = active?.power ?? 1,
+    grow = active ? scaling.field(t) : 1,
+    count = (key, base) => (active ? scaling[key](t) : base);
   const shot = (angle, damage, school = type, speed = 21) =>
     game.shots.push({
       id: ++game.projectile,
@@ -316,83 +345,107 @@ export function inscribe(game, m, ax, az, d) {
       az: az * Math.cos(angle) + ax * Math.sin(angle),
       type: school,
       tint,
-      engraving: m.rune.engraving,
-      element: m.rune.element,
+      engraving: spec.engraving,
+      element: spec.element,
       owner: m,
       left: range,
       speed,
-      damage,
+      damage: damage * k,
     });
-  const field = (reach, offset, size, life) =>
+  const field = (reach, offset, size, life, scale = 1) =>
     game.fields.push({
       type,
       tint,
-      engraving: m.rune.engraving,
-      element: m.rune.element,
+      engraving: spec.engraving,
+      element: spec.element,
       x: m.x + reach * ax - offset * az,
       z: m.z + reach * az + offset * ax,
-      radius: size,
+      radius: size * grow,
       age: 0,
       left: life,
       pulse: 0,
       owner: m.i,
+      ...(active ? { damage: [9, 13, 10][type] * k * scale, tier: t } : {}),
     });
   switch (shape) {
     case "rain":
     case "fault": {
       const along = shape === "fault";
+      const n = count(shape, 3);
       const reach = along ? Math.min(range, 10) : Math.min(range, d, 10);
-      for (let i = -1; i <= 1; i++)
+      for (let i = 0; i < n; i++)
         field(
-          along ? ((i + 2) * reach) / 3 : reach,
-          along ? 0 : i * 3.2,
+          along ? ((i + 1) * reach) / 3 : reach,
+          along ? 0 : (i - (n - 1) / 2) * 3.2,
           1.65,
           0.59,
         );
       break;
     }
-    case "orbit":
-      for (let i = 0; i < 8; i++)
-        shot((i * Math.PI) / 4, 8, type, i % 2 ? 12 : 21);
+    case "orbit": {
+      const n = count("orbit", 8);
+      for (let i = 0; i < n; i++)
+        shot(active ? (i * Math.PI * 2) / n : (i * Math.PI) / 4, 8, type, i % 2 ? 12 : 21);
       break;
+    }
     case "needle":
       shot(0, 16, type, 29);
+      if (active && scaling.lances(t) > 1) shot(0, 16, type, 23);
       break;
-    case "rush":
-      for (const speed of [26, 19, 12]) shot(0, 6, type, speed);
+    case "rush": {
+      const n = count("rush", 3);
+      for (let i = 0; i < n; i++)
+        shot(0, 6, type, n === 3 ? [26, 19, 12][i] : 26 - (14 * i) / (n - 1));
       break;
+    }
     case "drain":
-      m.hp = Math.min(m.max, m.hp + 3);
+      m.hp = Math.min(m.max, m.hp + (active ? 3 + t : 3));
       shot(0, 13);
+      if (active && scaling.lances(t) > 1) shot(0, 13, type, 16);
       break;
     case "zone":
     case "worldshape":
     case "scribe": {
       const reach = shape === "scribe" ? 0 : Math.min(range, d, 10);
-      field(reach, 0, radius, shape === "worldshape" ? 2.4 : 1.2);
+      const life = shape === "worldshape" ? 2.4 : 1.2;
+      field(reach, 0, radius, life);
+      if (active && scaling.rings(t) > 1)
+        field(reach, 0, radius * 1.6, life + 0.6, 0.6);
       break;
     }
     case "counter":
     case "self":
     case "stance":
-      m.guard = Math.max(m.guard, 0.65);
+      m.guard = Math.max(m.guard, active ? scaling.shield(t) : 0.65);
       if (shape === "counter")
         game.shots = game.shots.filter(
-          (s) => s.owner === m || Math.hypot(s.x - m.x, s.z - m.z) > radius,
+          (s) =>
+            s.owner === m || Math.hypot(s.x - m.x, s.z - m.z) > radius * grow,
         );
-      else m.hp = Math.min(m.max, m.hp + 6);
-      game.effect(m.x, m.z, type, "nova", radius, m.rune);
+      else m.hp = Math.min(m.max, m.hp + (active ? scaling.heal(t) : 6));
+      // An active stance also pulses: nearby foes take a hit and the imprint.
+      if (active)
+        for (const a of game.mages)
+          if (a !== m && a.hp && Math.hypot(a.x - m.x, a.z - m.z) < radius * grow) {
+            game.hurt(a, 6 * k, m, type, true);
+            imprint(game, m, a, spec.element);
+          }
+      game.effect(m.x, m.z, type, "nova", radius * grow, spec);
       break;
     case "summon":
-    case "gate":
-      game.echo = m.echo = {
+    case "gate": {
+      const echo = {
         x: m.x,
         z: m.z,
-        until: game.time + 2,
-        engraving: m.rune.engraving,
-        element: m.rune.element,
+        until: game.time + (active ? scaling.echo(t) : 2),
+        engraving: spec.engraving,
+        element: spec.element,
         tint,
+        ...(active ? { damage: 8 * k } : {}),
       };
+      // An AI caster keeps its echo to itself; game.echo is the player's.
+      if (!active || !m.i) game.echo = echo;
+      m.echo = echo;
       // Prefer a clear flank. Never project a copy through a pillar or
       // outside the arena when the player casts next to a boundary.
       for (const side of shape === "summon" ? [1, -1] : [-1, 1]) {
@@ -412,23 +465,38 @@ export function inscribe(game, m, ax, az, d) {
         Object.assign(m.echo, { x, z });
         break;
       }
-      game.effect(m.echo.x, m.echo.z, type, "nova", m.rune.uid === "catalyst:shadow:penumbra-fold" ? .88 : 1.5, m.rune);
+      game.effect(m.echo.x, m.echo.z, type, "nova", (spec.uid ?? spec.id) === "catalyst:shadow:penumbra-fold" ? .88 : 1.5, spec);
       break;
-    case "ring":
-      for (let i = 0; i < 8; i++) shot((i * Math.PI) / 4, 8);
+    }
+    case "ring": {
+      const n = count("ring", 8);
+      for (let i = 0; i < n; i++)
+        shot(active ? (i * Math.PI * 2) / n : (i * Math.PI) / 4, 8);
       break;
+    }
     case "weave":
       shot(-0.055, 8);
       shot(0.055, 8, (type + 1) % 3);
+      if (active && scaling.pairs(t) > 1) {
+        shot(-0.16, 8, (type + 2) % 3);
+        shot(0.16, 8, type);
+      }
       break;
     case "convergence":
       for (let i = 0; i < 3; i++) shot((i - 1) * 0.16, 11, i);
+      if (active && scaling.volleys(t) > 1)
+        for (let i = 0; i < 3; i++) shot((i - 1) * 0.34 + 0.08, 11, (i + 1) % 3, 17);
       break;
     case "line":
       shot(0, 16);
+      if (active && scaling.lances(t) > 1) shot(0, 16, type, 16);
       break;
-    case "fan":
-      for (const a of [-0.22, 0, 0.22]) shot(a, 9);
+    case "fan": {
+      const n = count("fan", 3),
+        step = n > 3 ? 0.17 : 0.22;
+      if (!active) for (const a of [-0.22, 0, 0.22]) shot(a, 9);
+      else for (let i = 0; i < n; i++) shot((i - (n - 1) / 2) * step, 9);
+    }
   }
 }
 
@@ -441,7 +509,8 @@ export function imprint(game, source, target, element) {
     d = Math.hypot(dx, dz) || 1;
   const displace = (amount) => game.move(target, dx / d, dz / d, amount);
   const heal = (n) => (source.hp = Math.min(source.max, source.hp + n));
-  const charge = (n) => (source.charge = Math.min(100, source.charge + n));
+  const charge = (n) =>
+    (source.charge = Math.min(100, source.charge + n * (source.chargeMul ?? 1)));
   switch (element) {
     case "gravity":
       displace(-0.85);
