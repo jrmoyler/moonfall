@@ -3,8 +3,9 @@ import { heroKit } from "./painted-roster.js";
 import { applyKit, cleanKit, imprint } from "./field-kit.js";
 import { sheet } from "./mods.js";
 import sheets from "./sheets.json" with { type: "json" };
+import arena from "./sheets-arena.json" with { type: "json" };
 import { tickSite, siteHint } from "./sites.js";
-const titles = new Map(sheets.map((s) => [s.id, s.title]));
+const titles = new Map([...sheets, ...arena].map((s) => [s.id, s.title]));
 export const groupOf = (id) => Number(id?.slice(1, 3));
 const rank = (id) => Number(id.slice(-2)) - 1;
 const code = (g, i) => "B" + String(g).padStart(2, "0") + "_0" + (i + 1);
@@ -183,6 +184,8 @@ export function deploy(M, selected, possess = false, saved = {}) {
     n === 1 ? "B01_09" : pick(n),
   );
   pool.push(code(3, 6 + Math.floor(M.rng() * 3)));
+  // One arcane siege engine per field, matched to the realm when there is one.
+  pool.push(code(19, region ? [5, 2, 1][M.arena] ?? 0 : Math.floor(M.rng() * 9)));
   const ids = [
     feature || pool.splice(Math.floor(M.rng() * pool.length), 1)[0],
     ...pool.filter(

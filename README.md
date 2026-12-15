@@ -28,13 +28,21 @@ On a controller, use LB/RB for heroes, left stick click for Grimoire and right s
 
 ## Painted heroes in the arena
 
-The nine heroes now fight as their own illustrations. Each B14 plate is cut into 16 transparent frames (pedestal, navy backdrop and grid removed) and packed into `assets/sprite-B14_0N.webp`. In play the hero is a camera-facing card anchored at the boots: it idles on the calm frames, bobs and leans while running, plays the plate's wind-up → release → follow-through on every cast, sweeps the full sequence for Nova and Crown, flashes on hits, glows gold under guard and fades on defeat. It mirrors toward your aim, and aiming up or down the screen skips the sideways beam frames so the painted spell never points away from the real one.
+Everything that fights now fights as its own illustration. Each 16-frame plate is cut into transparent frames (pedestal, backdrop and grid removed) and packed into `assets/sprite-*.webp`, 60 sheets in all:
+
+- **Nine heroes.** Each hero is a camera-facing card standing on its boots. It idles on the calm frames and strides while running (the legs scissor and the cloak sways). On every cast it plays the plate's wind-up, release and follow-through, and Nova and Crown sweep the whole sequence. Hits flash it red, guard glows gold and defeat fades it out. It turns toward the aim with a quick card flip, and up or down aims skip the sideways beam frames.
+- **Rivals.** Rivals without a hero of their own fight as the painted hero of their school, with a red ring (allies get a pale ring).
+- **24 living forms.** Bosses, wildlife and familiars draw the exact attack and defeat frames the simulation asks for, at the size of the model they replace.
+- **Arcane siege engines (B19).** Mana Mortar, Catapult, Trebuchet, Ballista, Siege Ram, Light Cannon, Bramble Golem, Chrono Mortar and Bastion Breaker. One engine is deployed in every field (matched to the realm in Hunt). Stand at it to crew it: it fires at the nearest rival within 15 units with its own after-effect, then reloads.
+- **Traversal (B20).** Each blink plays the dash plate of the hero's element where the hero lands: Flame Dash, Frost Skate, Lightning Dash, Shadow Slip, Earth Slide or Bramble Grapple, Temporal Rewind, Celestial Leap and Arcane Blink.
+- **Arena disasters (B21).** Every telegraphed strike in the simulation draws a disaster plate under the fighters, building to the strike and settling into its aftermath. Storms use the Lightning Typhoon, Caldera meteors the Meteor Shower or Volcanic Fissure, Warden strikes the Void Eclipse, and other strikes use the realm's disaster or the caster's school. This is render-only, so rooms and replays are unchanged.
 
 ![Painted heroes in combat](docs/painted-arena.jpg)
+![Rivals, a crewed siege engine, a blink and disasters](docs/painted-field.jpg)
 
-Add `?art=3d` to the URL, or set `localStorage["moonfall.heroArt"] = "3d"`, to use the articulated 3D reconstructions instead. The hero picker keeps its 3D view.
+The 27 arena plates are registered in `sheets-arena.json`, apart from the 154 Field Guide sheets. Add `?art=3d` to the URL, or set `localStorage["moonfall.heroArt"] = "3d"`, to use the 3D reconstructions instead. The hero picker keeps its 3D view.
 
-Regenerate the cut-outs with `python tools/painted-sprites/build_frames.py B14_01 … B14_09 && python tools/painted-sprites/pack.py` (needs `rembg`, OpenCV and Pillow). `node sprite-browser.js /tmp/sprites` captures idle, run, cast and Nova for every hero.
+Regenerate the cut-outs with `python tools/painted-sprites/build_frames.py <sheet ids>` and then `python tools/painted-sprites/pack.py`. The tools need `rembg`, OpenCV and Pillow. `node sprite-browser.js` captures every hero idling, running and casting. `node painted-arena-browser.js` captures rivals, a siege engine, a blink and the disasters.
 
 ## Field Guide encounters
 

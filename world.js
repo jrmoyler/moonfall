@@ -1,6 +1,6 @@
 import { displayCase } from "./display-case.js";
 import {heroActor,creatureActor,scenery} from "./expedition-view.js";
-import { spriteHeroActor, hasPaintedSprite, paintedArt } from "./painted-sprite.js";
+import { spriteHeroActor, hasPaintedSprite, paintedArt, setSpriteFiles, rivalHero, disasterLayer } from "./painted-sprite.js";
 import {prepareFaces,replaceHead} from "./faces.js";
 import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
@@ -29,6 +29,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
+setSpriteFiles(files);
 import { makeVFX } from "./vfx.js";
 const tau = Math.PI * 2,
   { sin, cos } = Math,
@@ -990,6 +991,7 @@ export async function makeWorld(canvas) {
     1.5,
   );
   scene.add(phoenix, shrimp);
+  const disasters = disasterLayer(scene);
   let ghost = group(scene),
     mist = new T.MeshBasicMaterial({
       color: 0x84ffef,
@@ -1067,7 +1069,13 @@ export async function makeWorld(canvas) {
       terrainEntities?.dispose();
       terrainEntities=scenery(scene,match);
       const looks = identities(match.mages);
-      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) : a.heroId ? (paintedArt() && hasPaintedSprite(a.heroId) ? spriteHeroActor(scene,a) : heroActor(scene,a)) :
+      const painted = paintedArt();
+      // Rivals without a hero of their own fight as the painted hero of their school.
+      const tone = (a) => a.i === m.i ? 0x71e9dd : match.size && a.side === m.side ? 0x8fe8ff : 0xff725e;
+      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) :
+        a.heroId ? (painted && hasPaintedSprite(a.heroId) ? spriteHeroActor(scene,a,{ring:tone(a)}) : heroActor(scene,a)) :
+        painted && !a.warden && looks[i] && hasPaintedSprite(rivalHero(looks[i].house, looks[i].variant)) ?
+          spriteHeroActor(scene,a,{heroId:rivalHero(looks[i].house, looks[i].variant),ring:tone(a)}) :
         wizard(
           scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
           a.i === m.i, looks[i],
@@ -1276,6 +1284,7 @@ export async function makeWorld(canvas) {
         o.rotation.z = sin(angle) * 0.38;
       }
     }
+    disasters.update(match, t, dt);
     for (let h of match.hazards) {
       let o = get(orb, "#ff6538", h.x, h.left * 7, h.z);
       o.scale.set(1, 2.2, 1);

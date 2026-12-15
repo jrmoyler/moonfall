@@ -1,6 +1,7 @@
 import {finish} from "./forge-finish.js";
 import { heroShot } from "./hero-shots.js";
 import { paintedHero } from "./painted-hero.js";
+import { paintedArt, hasPaintedSprite, paintedCreature, paintedSite, paintedSpan } from "./painted-sprite.js";
 import { paintModel } from "./patina.js";
 import { spellObject } from "./spell-objects.js";
 import * as T from "three";
@@ -11,8 +12,21 @@ import { equipmentModel } from "./equipment-models.js";
 import { structureModel } from "./structure-models.js";
 import { totemModel } from "./totem-models.js";
 
+// Arena sheets (siege engines, traversal, disasters) exist only as painted
+// cards; without the sheets (node tests) they stand in as an empty marker.
+function arenaCard(id, g) {
+  if (hasPaintedSprite(id)) return g === 21 ? paintedSpan(id, 6) : paintedSite(id);
+  const root = new T.Group();
+  root.userData.tick = root.userData.frame = () => {};
+  return root;
+}
 export function instantiate(id) {
   const g = groupOf(id);
+  if (g >= 19) {
+    const root = arenaCard(id, g);
+    root.name = id;
+    return root;
+  }
   const build =
     g === 14
       ? paintedHero
@@ -37,6 +51,13 @@ export function instantiate(id) {
   });
   finish(root,id);
   return paintModel(root, id);
+}
+// Living forms (bosses, wildlife, familiars) fight as their painted plates
+// when the sheets are loaded; the 3D reconstruction only sizes the card.
+export function living(id) {
+  if (paintedArt() && hasPaintedSprite(id))
+    return paintedCreature(id, () => instantiate(id));
+  return instantiate(id);
 }
 export function release(root) {
   root.removeFromParent();
@@ -73,7 +94,7 @@ function actionFrame(a, t) {
 }
 export function creatureActor(scene, m) {
   const base = new T.Group(),
-    body = instantiate(m.form);
+    body = living(m.form);
   scene.add(base);
   base.add(body);
   const ring = signal(
@@ -199,7 +220,7 @@ export function scenery(scene, M) {
   const resonate = resonance(layer);
   const p = M.me,
     f = M.pet,
-    pet = instantiate(f.id),
+    pet = living(f.id),
     focus = instantiate(p.focusId),
     wing = instantiate(p.gliderId);
   layer.add(pet, focus, wing);

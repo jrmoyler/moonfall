@@ -16,8 +16,13 @@ def process(sid,out):
     freq=np.mean(stone,0); yy=np.arange(H)[:,None]*np.ones((1,W))
     hull=((freq>0.3)&(yy>H*0.55)).astype(np.uint8)
     n,lab,st,_=cv2.connectedComponentsWithStats(hull,8)
-    big=1+np.argmax(st[1:,4]); hull=(lab==big).astype(np.uint8)
-    pts=cv2.findNonZero(hull); hp=cv2.convexHull(pts)
+    big=1+np.argmax(st[1:,4]) if n>1 else 0
+    if n>1 and st[big,4]>2500:
+        hull=(lab==big).astype(np.uint8); hp=cv2.convexHull(cv2.findNonZero(hull))
+    else:
+        # snowed-over or hidden plinth: use the usual octagon footprint of the plates
+        cx,cy,rx,ry=W*0.5,H*0.8,W*0.22,H*0.17
+        hp=np.array([[[int(cx+rx*np.cos(a)),int(cy+ry*np.sin(a))]] for a in np.linspace(0,2*np.pi,8,endpoint=False)+np.pi/8],np.int32)
     hullm=np.zeros((H,W),np.uint8); cv2.fillConvexPoly(hullm,hp,1)
     hullm=cv2.dilate(hullm,np.ones((9,9),np.uint8))
     x,y,w,h=cv2.boundingRect(hp)
@@ -26,8 +31,22 @@ def process(sid,out):
     bx,by,bw,bh=cv2.boundingRect(hp)
     side=np.zeros((H,W),bool); side[int(by+bh*0.62):by+bh, bx+int(bw*0.2):bx+int(bw*0.8)]=True
     samp=np.concatenate([cv2.cvtColor(c,cv2.COLOR_RGB2LAB)[side & (hsv(c)[0]<0.25)] for _,c in cs]).astype(np.float32)
+    if len(samp)<50:
+        samp=np.concatenate([cv2.cvtColor(c,cv2.COLOR_RGB2LAB)[side] for _,c in cs]).astype(np.float32)
+    if len(samp)<50:
+        samp=np.array([[110,127,127]]*60,np.float32)+np.random.default_rng(1).normal(0,3,(60,3)).astype(np.float32)
     stone_lab=np.median(samp,0); sd=np.hypot(samp[:,1]-np.median(samp[:,1]),samp[:,2]-np.median(samp[:,2])); stone_t=float(np.clip(np.percentile(sd,80)+3,9,20)); stone_L=np.percentile(samp[:,0],[3,99])
     meta['stone']=stone_lab.tolist()
+    # Subjects painted in the same grey as the pedestal (golems, stone beetles)
+    # keep their stone; only the geometric cut below the feet applies to them.
+    c0=cs[0][1]; r0=np.array(remove(Image.fromarray(c0),session=sess,only_mask=True))>128
+    above=r0.copy(); above[by:,:]=False
+    l0=cv2.cvtColor(c0,cv2.COLOR_RGB2LAB).astype(np.float32); s00,_=hsv(c0)
+    greyish=(np.hypot(l0[...,1]-stone_lab[1],l0[...,2]-stone_lab[2])<stone_t+4)&(s00<0.22)
+    grey=bool(above.sum()>200 and greyish[above].mean()>0.35) and not sid.startswith('B20')
+    meta['grey']=grey
+    keepdais=sid.startswith('B21')
+    if keepdais: meta['dais']=True
     for i,c in cs:
         s0,v0=hsv(c)
         st1=((s0<0.17)&(v0>45)&(v0<200)&(yy>H*0.5)).astype(np.uint8)
@@ -45,7 +64,7 @@ def process(sid,out):
         a=rgba[...,3].astype(np.float32)/255
         ri=np.array(remove(Image.fromarray(c),session=sess,only_mask=True)).astype(np.float32)/255
         # trust neural matte for the body, but never for the pedestal
-        a=np.maximum(a,np.where(hullm_f>0,0,ri))
+        a=np.maximum(a,ri if keepdais else np.where(hullm_f>0,0,ri))
         s,v=hsv(c)
         f=c.astype(np.float32)
         lum=f.mean(2)
@@ -55,10 +74,20 @@ def process(sid,out):
         # bright glyphs/effects inside the pedestal survive
         lum=f.mean(2)
         keep=(s>0.32)&(v>110) | (lum>215)
-        if sid not in ('B14_02','B14_08','B14_09'):
+        hb0=cv2.boundingRect(cv2.findNonZero(hullm_f))
+        if sid in ('B14_02','B14_09'):
+            # frosted stone: cool grey, darker than the pale robes
+            stoneish=stoneish|((s<0.3)&(lum<175)&(hullm_f>0))
+            if sid=='B14_02':
+                # slate snow drifts heaped on the plinth
+                stoneish=stoneish|((s<0.46)&(lum<125)&(lum>40)&(hullm_f>0)&(yy>hb0[1]))
+        elif grey:
+            stoneish=np.zeros_like(stoneish)
+        elif sid!='B14_08':
             # lit stone: pale, unsaturated and inside the pedestal outline
             stoneish=stoneish|((s<0.42)&(lum>105)&(lum<235)&(hullm_f>0))
             keep=keep&~((s<0.42)&(lum<235))
+        if keepdais: stoneish=np.zeros_like(stoneish)
         kill=stoneish&~keep
         kill=cv2.morphologyEx(kill.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))>0
         a[kill]=0
@@ -71,11 +100,12 @@ def process(sid,out):
         # below the feet line only light/effects survive
         hb=cv2.boundingRect(cv2.findNonZero(hullm_f)) if hullm_f.any() else (0,H,W,0)
         feet=hb[1]+hb[3]*0.42
-        meta['feet'].append([float(hb[0]+hb[2]/2),float(feet)])
+        meta['feet'].append([float(hb[0]+hb[2]/2),float(hb[1]+hb[3]*0.8) if keepdais else float(feet)])
+        if keepdais: meta['span']=int(bw)
         below=yy>feet
         strong=((s>0.45)&(v>140))|(lum>232)
         ramp=np.clip((yy-feet)/14,0,1)
-        a=np.where(~strong,a*(1-ramp),a)
+        if not keepdais: a=np.where(~strong,a*(1-ramp),a)
         hard=(a>0.3).astype(np.uint8)
         thin=(hard>0)&(cv2.morphologyEx(hard,cv2.MORPH_OPEN,np.ones((4,4),np.uint8))==0)&(ri<0.3)&~glow
         a[thin]=0
@@ -105,4 +135,6 @@ def process(sid,out):
         Image.fromarray(np.dstack([col,a*255]).astype(np.uint8)).save(f'{out}/{i:02d}.png')
     json.dump(meta,open(f'{out}/meta.json','w'))
 for sid in sys.argv[1:]:
+    if os.path.exists(os.path.join(os.path.dirname(__file__),'frames',sid,'meta.json')) and '--force' not in sys.argv: print('skip',sid); continue
+    if sid.startswith('--'): continue
     process(sid,os.path.join(os.path.dirname(__file__),'frames',sid)); print(sid,flush=True)

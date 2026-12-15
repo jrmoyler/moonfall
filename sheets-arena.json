@@ -1,0 +1,407 @@
+[
+  {
+    "id": "B19_01",
+    "title": "Mana Mortar",
+    "category": "Siege engines",
+    "src": "plates/B19_01.webp",
+    "thumb": "plates/B19_01-t.webp",
+    "grid": [
+      118,
+      355,
+      534,
+      337,
+      497,
+      300
+    ]
+  },
+  {
+    "id": "B19_02",
+    "title": "Pyro-Clastic Catapult",
+    "category": "Siege engines",
+    "src": "plates/B19_02.webp",
+    "thumb": "plates/B19_02-t.webp",
+    "grid": [
+      91,
+      292,
+      546,
+      352,
+      515,
+      320
+    ]
+  },
+  {
+    "id": "B19_03",
+    "title": "Glacial Trebuchet",
+    "category": "Siege engines",
+    "src": "plates/B19_03.webp",
+    "thumb": "plates/B19_03-t.webp",
+    "grid": [
+      84,
+      315,
+      551,
+      349,
+      514,
+      311
+    ]
+  },
+  {
+    "id": "B19_04",
+    "title": "Storm-Coil Ballista",
+    "category": "Siege engines",
+    "src": "plates/B19_04.webp",
+    "thumb": "plates/B19_04-t.webp",
+    "grid": [
+      85,
+      299,
+      547,
+      348,
+      523,
+      324
+    ]
+  },
+  {
+    "id": "B19_05",
+    "title": "Abyssal Siege Ram",
+    "category": "Siege engines",
+    "src": "plates/B19_05.webp",
+    "thumb": "plates/B19_05-t.webp",
+    "grid": [
+      89,
+      302,
+      546,
+      348,
+      519,
+      321
+    ]
+  },
+  {
+    "id": "B19_06",
+    "title": "Celestial Light Cannon",
+    "category": "Siege engines",
+    "src": "plates/B19_06.webp",
+    "thumb": "plates/B19_06-t.webp",
+    "grid": [
+      106,
+      356,
+      540,
+      334,
+      503,
+      297
+    ]
+  },
+  {
+    "id": "B19_07",
+    "title": "Bramble Battering Golem",
+    "category": "Siege engines",
+    "src": "plates/B19_07.webp",
+    "thumb": "plates/B19_07-t.webp",
+    "grid": [
+      73,
+      282,
+      558,
+      358,
+      515,
+      320
+    ]
+  },
+  {
+    "id": "B19_08",
+    "title": "Chrono Temporal Mortar",
+    "category": "Siege engines",
+    "src": "plates/B19_08.webp",
+    "thumb": "plates/B19_08-t.webp",
+    "grid": [
+      91,
+      296,
+      545,
+      349,
+      518,
+      322
+    ]
+  },
+  {
+    "id": "B19_09",
+    "title": "Earth Bastion Breaker",
+    "category": "Siege engines",
+    "src": "plates/B19_09.webp",
+    "thumb": "plates/B19_09-t.webp",
+    "grid": [
+      82,
+      317,
+      549,
+      344,
+      524,
+      319
+    ]
+  },
+  {
+    "id": "B20_01",
+    "title": "Arcane Blink",
+    "category": "Traversal",
+    "src": "plates/B20_01.webp",
+    "thumb": "plates/B20_01-t.webp",
+    "grid": [
+      90,
+      355,
+      548,
+      337,
+      511,
+      300
+    ]
+  },
+  {
+    "id": "B20_02",
+    "title": "Flame Dash",
+    "category": "Traversal",
+    "src": "plates/B20_02.webp",
+    "thumb": "plates/B20_02-t.webp",
+    "grid": [
+      85,
+      299,
+      550,
+      351,
+      515,
+      315
+    ]
+  },
+  {
+    "id": "B20_03",
+    "title": "Frost Skate",
+    "category": "Traversal",
+    "src": "plates/B20_03.webp",
+    "thumb": "plates/B20_03-t.webp",
+    "grid": [
+      74,
+      317,
+      554,
+      346,
+      525,
+      314
+    ]
+  },
+  {
+    "id": "B20_04",
+    "title": "Lightning Dash",
+    "category": "Traversal",
+    "src": "plates/B20_04.webp",
+    "thumb": "plates/B20_04-t.webp",
+    "grid": [
+      109,
+      315,
+      538,
+      341,
+      503,
+      306
+    ]
+  },
+  {
+    "id": "B20_05",
+    "title": "Shadow Slip",
+    "category": "Traversal",
+    "src": "plates/B20_05.webp",
+    "thumb": "plates/B20_05-t.webp",
+    "grid": [
+      116,
+      338,
+      531,
+      338,
+      507,
+      308
+    ]
+  },
+  {
+    "id": "B20_06",
+    "title": "Celestial Leap",
+    "category": "Traversal",
+    "src": "plates/B20_06.webp",
+    "thumb": "plates/B20_06-t.webp",
+    "grid": [
+      107,
+      323,
+      538,
+      343,
+      507,
+      314
+    ]
+  },
+  {
+    "id": "B20_07",
+    "title": "Bramble Grapple",
+    "category": "Traversal",
+    "src": "plates/B20_07.webp",
+    "thumb": "plates/B20_07-t.webp",
+    "grid": [
+      91,
+      327,
+      547,
+      344,
+      512,
+      308
+    ]
+  },
+  {
+    "id": "B20_08",
+    "title": "Temporal Rewind",
+    "category": "Traversal",
+    "src": "plates/B20_08.webp",
+    "thumb": "plates/B20_08-t.webp",
+    "grid": [
+      117,
+      319,
+      533,
+      344,
+      502,
+      314
+    ]
+  },
+  {
+    "id": "B20_09",
+    "title": "Earth Slide",
+    "category": "Traversal",
+    "src": "plates/B20_09.webp",
+    "thumb": "plates/B20_09-t.webp",
+    "grid": [
+      118,
+      386,
+      534,
+      326,
+      497,
+      288
+    ]
+  },
+  {
+    "id": "B21_01",
+    "title": "Meteor Shower",
+    "category": "Arena disasters",
+    "src": "plates/B21_01.webp",
+    "thumb": "plates/B21_01-t.webp",
+    "grid": [
+      108,
+      359,
+      539,
+      334,
+      502,
+      297
+    ]
+  },
+  {
+    "id": "B21_02",
+    "title": "Glacial Blizzard",
+    "category": "Arena disasters",
+    "src": "plates/B21_02.webp",
+    "thumb": "plates/B21_02-t.webp",
+    "grid": [
+      91,
+      304,
+      546,
+      348,
+      515,
+      319
+    ]
+  },
+  {
+    "id": "B21_03",
+    "title": "Lightning Typhoon",
+    "category": "Arena disasters",
+    "src": "plates/B21_03.webp",
+    "thumb": "plates/B21_03-t.webp",
+    "grid": [
+      91,
+      325,
+      546,
+      343,
+      515,
+      312
+    ]
+  },
+  {
+    "id": "B21_04",
+    "title": "Void Eclipse",
+    "category": "Arena disasters",
+    "src": "plates/B21_04.webp",
+    "thumb": "plates/B21_04-t.webp",
+    "grid": [
+      74,
+      294,
+      553,
+      349,
+      528,
+      325
+    ]
+  },
+  {
+    "id": "B21_05",
+    "title": "Volcanic Fissure",
+    "category": "Arena disasters",
+    "src": "plates/B21_05.webp",
+    "thumb": "plates/B21_05-t.webp",
+    "grid": [
+      106,
+      338,
+      540,
+      337,
+      502,
+      298
+    ]
+  },
+  {
+    "id": "B21_06",
+    "title": "Spore Cloud",
+    "category": "Arena disasters",
+    "src": "plates/B21_06.webp",
+    "thumb": "plates/B21_06-t.webp",
+    "grid": [
+      82,
+      303,
+      551,
+      349,
+      518,
+      318
+    ]
+  },
+  {
+    "id": "B21_07",
+    "title": "Sandstorm Sinkhole",
+    "category": "Arena disasters",
+    "src": "plates/B21_07.webp",
+    "thumb": "plates/B21_07-t.webp",
+    "grid": [
+      74,
+      301,
+      556,
+      350,
+      517,
+      311
+    ]
+  },
+  {
+    "id": "B21_08",
+    "title": "Temporal Distortion",
+    "category": "Arena disasters",
+    "src": "plates/B21_08.webp",
+    "thumb": "plates/B21_08-t.webp",
+    "grid": [
+      74,
+      323,
+      554,
+      345,
+      525,
+      316
+    ]
+  },
+  {
+    "id": "B21_09",
+    "title": "Aether Aurora",
+    "category": "Arena disasters",
+    "src": "plates/B21_09.webp",
+    "thumb": "plates/B21_09-t.webp",
+    "grid": [
+      95,
+      334,
+      544,
+      341,
+      513,
+      310
+    ]
+  }
+]

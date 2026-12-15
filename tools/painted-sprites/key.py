@@ -2,7 +2,7 @@ import numpy as np, cv2, json, os, sys
 from PIL import Image
 import os
 REPO=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
-sheets={e['id']:e for e in json.load(open(f'{REPO}/sheets.json'))}
+sheets={e['id']:e for f in ('sheets.json','sheets-arena.json') for e in json.load(open(f'{REPO}/{f}'))}
 def cells(sid, inset=10):
     e=sheets[sid]; im=np.array(Image.open(f"{REPO}/{e['src']}").convert('RGB'))
     x,y,dx,dy,w,h=e['grid']

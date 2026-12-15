@@ -84,6 +84,18 @@ const trap = (hint, delay, radius, apply) => ({
   radius,
   trap: true,
 });
+const siege = (hint, delay, type, damage, after) =>
+  boon(
+    hint,
+    delay,
+    (g, s, m) => {
+      const target = g.nearest(s, 15, m);
+      if (!target) return charge(m, 5);
+      bolt(g, s, target, type, damage);
+      after(g, s, target);
+    },
+    { radius: 2.4 },
+  );
 const cover = (hint, delay, apply) => boon(hint, delay, apply, { solid: true });
 const forge = (hint, key, bonus, cap) =>
   boon(hint, 0, (g, s, m) => {
@@ -360,6 +372,35 @@ const effects = {
     { cost: 25 },
   ),
   B18_09: forge("Workbench · faster bolts", "shotSpeed", 0.2, 2),
+  // Arcane siege engines (bolt element 0 frost, 1 ember, 2 storm): stand at the engine to crew it. Each volley fires at
+  // the nearest rival in range, then the engine reloads.
+  B19_01: siege("Mana Mortar · arcane shell", 4, 2, 20, (g, s, t) =>
+    pulse(g, t, 2.5, (a) => a !== t && g.hurt(a, 8, g.me, 2, true)),
+  ),
+  B19_02: siege("Catapult · magma boulder", 5, 1, 22, (g, s, t) =>
+    field(g, t, 1, 2.6),
+  ),
+  B19_03: siege("Trebuchet · glacier drop", 6, 0, 26, (g, s, t) =>
+    (t.slow = Math.max(t.slow || 0, 1.5)),
+  ),
+  B19_04: siege("Ballista · storm bolt", 3, 2, 16, (g, s, t) => {
+    const next = g.nearest(t, 6, g.me);
+    if (next && next !== t) bolt(g, t, next, 2, 10);
+  }),
+  B19_05: siege("Siege ram · void charge", 5, 2, 18, (g, s, t) =>
+    shift(g, s, t, 3.5),
+  ),
+  B19_06: siege("Light cannon · radiant beam", 5, 1, 18, (g) => heal(g, 8)),
+  B19_07: siege("Bramble golem · root", 6, 0, 14, (g, s, t) =>
+    (t.stun = Math.max(t.stun, 0.9)),
+  ),
+  B19_08: siege("Chrono mortar · time shell", 5, 0, 16, (g, s, t) => {
+    t.slow = Math.max(t.slow || 0, 2);
+    g.me.cd = 0;
+  }),
+  B19_09: siege("Bastion breaker · seismic drill", 6, 1, 20, (g, s, t) =>
+    pulse(g, t, 3, (a) => (a.stun = Math.max(a.stun, 0.5))),
+  ),
 };
 export const siteHint = (id) => effects[id]?.hint;
 export function tickSite(g, s, dt) {
