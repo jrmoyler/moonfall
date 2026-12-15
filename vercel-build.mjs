@@ -9,5 +9,8 @@ for (const f of files) {
   if (!fs.existsSync(f)) throw Error("Missing build output " + f + " — run npm run build and commit it");
   fs.copyFileSync(f, "dist/" + f);
 }
+// The Ability Matrix spell layer (built by matrix-build.mjs, committed).
+if (fs.existsSync("matrix/layer.html")) fs.cpSync("matrix", "dist/matrix", { recursive: true });
+else console.warn("matrix/ missing: moves will use Moonfall's own effects");
 fs.writeFileSync("dist/health", JSON.stringify({ moonfall: 0, static: true }));
 console.log("Copied " + files.length + " files to dist/");

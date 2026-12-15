@@ -1295,6 +1295,7 @@ export function makeVFX(scene, effects) {
       for (const e of match.fx) {
         if (e.kind !== "cast" || seen.has(e)) continue;
         seen.add(e);
+        if (e.veiled) continue;
         if (match.mages?.[ownerIndex(e.owner)]?.absent) continue;
         startCast(e, match);
       }
@@ -1302,7 +1303,7 @@ export function makeVFX(scene, effects) {
       for (const f of match.fields) {
         if (seen.has(f)) continue;
         seen.add(f);
-        if (f.age > 0.5) continue;
+        if (f.age > 0.5 || f.veiled) continue;
         const o = ownerIndex(f.owner);
         const hint = recent.get(o);
         const shaped = f.shape === "rain" || f.shape === "fault";
@@ -1356,7 +1357,7 @@ export function makeVFX(scene, effects) {
       }
       // Elemental projectile trails.
       for (const s of match.shots) {
-        if (!s.element && !s.tint) continue;
+        if ((!s.element && !s.tint) || s.veiled) continue;
         let h = trails.get(s);
         if (!h) {
           const P = presets[s.element] || presets[schoolElement[s.type | 0]];

@@ -1345,11 +1345,11 @@ export async function makeWorld(canvas) {
       o.scale.setScalar(1);
       return o;
     }
-    ghost.visible = !!match.echo;
+    ghost.visible = !!match.echo && !match.echo.veiled;
     if (match.echo)
       ghost.position.set(match.echo.x, 0.04 + 0.04 * sin(9 * t), match.echo.z);
     for (let a of match.mages)
-      if (a !== m && !a.absent && a.echo && a.echo.until > t) {
+      if (a !== m && !a.absent && a.echo && a.echo.until > t && !a.echo.veiled) {
         let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
         orbGhost.scale.set(1, 2.6, 1);
       }
@@ -1366,7 +1366,7 @@ export async function makeWorld(canvas) {
       rune.scale.setScalar(2 * radius);
     }
     for (const e of match.fx)
-      if (e.kind === "nova" || e.kind === "reaction")
+      if ((e.kind === "nova" || e.kind === "reaction") && !e.veiled)
         sealFX(
           e.x,
           e.z,
@@ -1396,6 +1396,7 @@ export async function makeWorld(canvas) {
       }
     }
     for (let f of match.fields) {
+      if (f.veiled) continue;
       sealFX(f.x, f.z, f.type, f.radius, f.tint, f.element, f.engraving);
       for (let j = 0; j < (compact ? 8 : 16); j++) {
         let angle =
@@ -1424,6 +1425,7 @@ export async function makeWorld(canvas) {
       o.rotation.z = t * 5;
     }
     for (let a of match.shots) {
+      if (a.veiled) continue;
       const o = get(
         effects.plane,
         colors[a.type],
@@ -1519,6 +1521,16 @@ export async function makeWorld(canvas) {
       return {
         png: canvas.toDataURL("image/jpeg", 0.94),
         matrix: cam.matrixWorld.toArray(),
+      };
+    },
+    // The live lens, for layers drawn over the world (matrix.js).
+    lens() {
+      return {
+        p: camera.position.toArray(),
+        q: camera.quaternion.toArray(),
+        d: camera.position.distanceTo(focus),
+        view: camera.top - camera.bottom,
+        aspect: (camera.right - camera.left) / (camera.top - camera.bottom),
       };
     },
     project(x, y, z) {

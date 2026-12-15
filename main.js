@@ -17,6 +17,7 @@ import {
 import { createTutorial } from "./tutorial.js";
 import { loadoutMoves, talentMods } from "./skilltree.js";
 import { createArcanum } from "./arcanum.js";
+import { createMatrixLayer } from "./matrix.js";
 // The player's equipped moves and talents travel into every solo fight.
 const kit = () => ({
   loadout: loadoutMoves(profile),
@@ -1120,6 +1121,12 @@ function frame(now) {
       // Hit-stop freezes the simulation briefly; the outro runs it in slow motion.
       if (F0.stop > 0) F0.stop -= dt;
       else debt += dt * (F0.outro ? outroPace(F0, now) : 1);
+      if (match.drawsMove === undefined) {
+        // Moves play their Ability Matrix animation when the layer is up.
+        match.drawsMove = (m, mv, ax, az, d) =>
+          !online && matrixLayer.draws(match, m, mv, ax, az, d);
+        matrixLayer.warm(match.mages.flatMap((a) => a.moves ?? []));
+      }
       while (debt >= 1 / 60) {
         match.tick(1 / 60, { ...input, ...pending });
         pending = {};
@@ -1228,6 +1235,7 @@ function frame(now) {
       win: Fx.win,
       eclipse: Fx.eclipse,
     });
+    matrixLayer.frame(match, view.lens(), mode === "live" && !online && !!match.me);
     paint(
       c,
       match,
@@ -1268,9 +1276,11 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+const matrixLayer = createMatrixLayer({ before: $("hud") });
 makeWorld($("world"))
   .then((v) => {
     view = v;
+    matrixLayer.open();
     if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
     refreshMenu();

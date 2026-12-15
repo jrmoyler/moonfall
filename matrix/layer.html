@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moonfall · Ability Matrix layer</title>
+    <style>
+      /* Only the spell canvases show: Moonfall draws the arena underneath. */
+      html, body { background: transparent !important; overflow: hidden; }
+      body > :not(canvas) { display: none !important; }
+      canvas { background: transparent !important; pointer-events: none !important; }
+    </style>
+    <script type="module" crossorigin src="./assets/moonfall-embed-DpwlE8bd.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three.core-DmEIKn_3.js">
+    <link rel="modulepreload" crossorigin href="./assets/DistortionShader-DF1LIUZ9.js">
+    <link rel="modulepreload" crossorigin href="./assets/settings-BEnZvoAk.js">
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DK3Fl9T5.js">
+    <link rel="modulepreload" crossorigin href="./assets/color-DlDo3SbY.js">
+    <link rel="modulepreload" crossorigin href="./assets/noise.glsl-CrYxO3qP.js">
+    <link rel="modulepreload" crossorigin href="./assets/SkeletonUtils-CHxfGqZJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/BufferGeometryUtils-DG8TY50e.js">
+    <link rel="modulepreload" crossorigin href="./assets/sandbox-BHT5p6Ed.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-URXS7LvW.js">
+    <link rel="modulepreload" crossorigin href="./assets/DuelLoadout-PeorytHy.js">
+    <link rel="stylesheet" crossorigin href="./assets/moonfall-embed-rO5847F7.css">
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+    <div id="loader" class="loader"><div id="loader-fill"></div><p id="loader-status"></p></div>
+    <div id="hud" class="hud"></div>
+  </body>
+</html>
