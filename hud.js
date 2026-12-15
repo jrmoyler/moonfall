@@ -213,11 +213,15 @@ export function paint(c, M, project, pad, mouse) {
     c.restore();
   }
   for (let s of M.shots) {
+    // Move projectiles carry their own WebGL ribbon trail.
+    if (s.element) continue;
     let [x, y] = P(s, 1.12),
       col = s.tint || colors[s.type];
     glow(x, y, scale * 0.48, col);
   }
   for (let e of M.fx) {
+    // Move casts and camera shake are rendered in WebGL (vfx.js).
+    if (e.kind === "cast" || e.kind === "shake") continue;
     let p = e.age / e.life,
       [x, y] = P(e, e.kind === "ground" || e.kind === "nova" ? 0.05 : 1),
       col = e.tint || colors[e.type],
@@ -674,7 +678,7 @@ export function paint(c, M, project, pad, mouse) {
     );
   else if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5 && !M.objective && !M.coach && !(kit && portrait) && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
+  if (t < 5 && !(m.casting && t - (m.casting.until - 0.6) < 1.8) && !M.objective && !M.coach && !(kit && portrait) && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"

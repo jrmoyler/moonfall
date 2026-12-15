@@ -24,7 +24,7 @@ try {
   await page.waitForSelector("#coach:not([hidden])");
   assert.match(await page.textContent("#coachStep"), /Step 1 \/ 10/);
   await page.keyboard.down("KeyW");
-  await page.waitForFunction(() => /Step 2/.test(document.getElementById("coachStep").textContent), null, { timeout: 20000 });
+  await page.waitForFunction(() => /Step 2/.test(document.getElementById("coachStep").textContent), null, { timeout: 120000 });
   await page.keyboard.up("KeyW");
   await shot(page, "2-training");
   await page.click("#coachSkip");
@@ -42,7 +42,7 @@ try {
     const m = qa.match;
     m.mages.filter((a) => a.i && !a.absent).slice(0, 2).forEach((a) => m.hurt(a, 999, m.me, 0));
   });
-  await page.waitForFunction(() => qa.mode === "stageEnd", null, { timeout: 10000 });
+  await page.waitForFunction(() => qa.mode === "stageEnd", null, { timeout: 60000 });
   assert.equal(await page.textContent("#title"), "Trial passed");
   assert(await page.isVisible("#map"));
   await shot(page, "5-result");
@@ -68,9 +68,36 @@ try {
   await shot(page, "8-title-after");
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("moonfall.profile")));
   assert(saved.tutorial && saved.cleared.includes("1-1") && saved.played === 2 && saved.wins === 1, JSON.stringify(saved));
-  // Skirmish still works.
+  // Arcanum: shards earned, buy a tier-1 move, it auto-equips, then cast moves in a fight.
+  assert(saved.shards > 0, "shards " + saved.shards);
+  await page.click("#arcanumBtn");
+  await page.waitForSelector("#arcanum:not([hidden])");
+  await shot(page, "9-arcanum");
+  const node = page.locator(".arcNode:not(.owned)").first();
+  await node.click();
+  const buy = page.locator(".arcAct button", { hasText: "Unlock" });
+  await buy.click();
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("moonfall.profile")));
+  assert.equal(after.owned.length, 5);
+  assert(after.shards < saved.shards);
+  // Only two slots are open below level 4, both already filled.
+  assert.equal(after.loadout.filter(Boolean).length, 2, JSON.stringify(after.loadout));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#menu:not([hidden])");
+  // Skirmish carries the loadout; rivals have moves too.
   await page.click("#skirmish");
   await page.waitForFunction(() => qa.mode === "live" && !qa.match.stage && qa.match.alive === 16);
+  assert.equal(await page.evaluate(() => qa.match.me.moves.filter(Boolean).length), 2);
+  for (const key of ["Digit1", "Digit2"]) {
+    await page.keyboard.press(key);
+    // Software WebGL runs ~1 fps here: wait until the sim has consumed the press.
+    const slot = +key.at(-1) - 1;
+    await page.waitForFunction((i) => qa.match.me.moveCd[i] > 0, slot, { timeout: 60000 });
+  }
+  await shot(page, "10-moves");
+  assert.equal(await page.evaluate(() => qa.match.me.moveCd.filter((c) => c > 0).length), 2);
+  assert(await page.evaluate(() => qa.match.mages.some((a) => a.i && a.moves?.some(Boolean))));
+
   assert.deepEqual(errors, []);
   console.log("Flow: training, skip, stage win, Path, briefing, stage loss/retry, profile save, skirmish passed");
 } finally {

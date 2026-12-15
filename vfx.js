@@ -11,13 +11,14 @@ const tau = Math.PI * 2,
 const VIEW = new T.Vector3(0, 26, 29).normalize(),
   UP_Y = 29 / Math.hypot(26, 29),
   UP_Z = -26 / Math.hypot(26, 29);
+const kinetic = new Set(["ember", "spark", "debris", "drop", "dash"]);
 const MAX_PARTICLES = 3200,
   MAX_SEGMENTS = 1600;
 const schoolElement = ["frost", "fire", "storm"];
 // Per-element behaviour. b: particle behaviour, hot: highlight colour mixed
 // towards white-hot, arcs: crackle style (1 jagged, 2 circuit, 3 rays).
 const presets = {
-  fire: { b: "ember", hot: "#fff2b0", deep: "#5a0c00" },
+  fire: { b: "ember", hot: "#fff2b0", deep: "#5a0c00", n: 1.8 },
   frost: { b: "shard", hot: "#ffffff", deep: "#1d4dff" },
   water: { b: "drop", hot: "#e8ffff", deep: "#0a3a8a" },
   crystal: { b: "shard", hot: "#ffffff", deep: "#7a3cff", big: 1 },
@@ -114,7 +115,7 @@ void main(){
  float y=st.y;
  float body=pow(1.-y,1.4)*smoothstep(0.,.05,y);
  float flow=.5+.5*sin(st.x*56.5+seed*7.+y*16.-time*11.)*sin(st.x*25.1-seed*3.+y*7.-time*5.);
- float a=fade*body*(core>.5?.5:(.07+.85*rim*rim*rim))*(.45+.8*flow);
+ float a=fade*body*(core>.5?.5:(.1+1.05*rim*rim))*(.45+.8*flow);
  gl_FragColor=vec4(mix(color,vec3(1.),core>.5?.3:.18*rim),a);
 }`;
 const ringVertex = `
@@ -338,6 +339,11 @@ export function makeVFX(scene, effects) {
   ribbons.renderOrder = 3;
   scene.add(ribbons);
   let rv = 0;
+  function upload(attribute, size) {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, rv * size);
+    attribute.needsUpdate = true;
+  }
   const line = new Float32Array(64 * 3),
     offs = new Float32Array(64 * 3);
   // Draw a camera-facing strip through `count` points of `line`, tapering
@@ -579,10 +585,11 @@ export function makeVFX(scene, effects) {
       recent.set(r.owner, {
         until: clock + 4,
         preset: r.preset,
+        shape: r.shape,
         color: r.color.clone(),
         tier: r.tier,
       });
-    const count = (24 + 26 * r.tier) * quality;
+    const count = (24 + 26 * r.tier) * quality * (r.preset.n || 1);
     for (let k = 0; k < count; k++) spawn(r, true);
     if (r.shape === "summon" || r.shape === "gate")
       for (let k = 0; k < 18 * quality; k++) spawnAt(r, r.ex, r.ez, 0.8, true);
@@ -609,7 +616,7 @@ export function makeVFX(scene, effects) {
           tongue ? 5 + random() * 3 : 2 + random() * (burst ? 5.5 : 3),
           ca * random() * (burst ? 2.2 : 0.8),
           tongue ? 0.32 + random() * 0.2 : 0.7 + random() * 0.8,
-          tongue ? 0.75 : 0.24,
+          tongue ? 0.95 : 0.3,
           tongue ? 0.12 : 0.04,
           tongue ? r.hot : P.hotC,
           r.deep,
@@ -982,7 +989,8 @@ export function makeVFX(scene, effects) {
           line[count * 3 + 2] = z;
           count++;
         }
-        strip(count, 0.16, 0.06, r.color, fade, fade * 0.4);
+        strip(count, 0.24, 0.1, r.color, fade, fade * 0.5);
+        strip(count, 0.08, 0.04, white, fade, fade * 0.5);
       } else if (style === 3) {
         // light: straight rays climbing out of the sigil
         line[0] = r.x;
@@ -1061,14 +1069,16 @@ export function makeVFX(scene, effects) {
       const g = rings.take(),
         u = g.material.uniforms;
       u.color.value.copy(k % 2 ? r.hot : r.color);
-      u.fade.value = implode ? sin(Math.PI * q0) * 1.3 : (1 - q) * (1 - q) * 1.4;
-      u.width.value = 0.05;
+      u.fade.value = implode ? sin(Math.PI * q0) * 1.3 : (1 - q) * (1 - q) * 1.7;
+      u.width.value = 0.028;
       u.seed.value = r.seed + k;
       g.scale.setScalar(2 * (0.5 + (r.radius * 1.5 + k * 0.6) * (1 - (1 - q) ** 3)));
       g.position.set(r.x, 0.11 + k * 0.004, r.z);
       g.rotation.x = 0;
     }
-    for (let k = 1; k < tier; k++) {
+    // Rising halos belong to the radiant schools; kinetic ones skip them.
+    const halos = !kinetic.has(r.preset.b);
+    for (let k = 1; halos && k < tier; k++) {
       const t0 = 0.05 + k * 0.09,
         q = (age - t0) / 0.7;
       if (q <= 0 || q >= 1) continue;
@@ -1138,7 +1148,7 @@ export function makeVFX(scene, effects) {
     }
     // Sustained emission for the first half second.
     if (age < 0.55) {
-      r.emitted += dt * (36 + 26 * tier) * quality;
+      r.emitted += dt * (36 + 26 * tier) * quality * (r.preset.n || 1);
       while (r.emitted >= 1) {
         r.emitted--;
         spawn(r, false);
@@ -1155,19 +1165,28 @@ export function makeVFX(scene, effects) {
     }
   }
   function drawFall(f) {
-    const land = 0.16;
-    if (f.age < land + 0.08) {
-      const q = min(1, f.age / land);
-      const head = 15 * (1 - q) + 0.1;
-      line[0] = f.x + 1.2;
-      line[1] = head + 7;
-      line[2] = f.z - 0.6;
-      line[3] = f.x;
+    const land = 0.2,
+      many = f.shape !== "fault";
+    // Rain drops a volley of streaks; a fault drives one heavy spike.
+    for (let k = 0; k < (many ? 4 : 1); k++) {
+      const age = f.age - k * 0.045;
+      if (age < 0 || age >= land + 0.07) continue;
+      const q = min(1, age / land),
+        a = k * 2.4 + f.x,
+        d = k ? f.radius * 0.55 : 0;
+      const x = f.x + sin(a) * d,
+        z = f.z + cos(a) * d,
+        head = 9 * (1 - q) + 0.1;
+      line[0] = x + 0.9;
+      line[1] = head + 5;
+      line[2] = z - 0.45;
+      line[3] = x;
       line[4] = head;
-      line[5] = f.z;
-      const a = f.age < land ? 1 : 1 - (f.age - land) / 0.08;
-      strip(2, 0.05, 0.75, f.color, 0, a);
-      strip(2, 0.02, 0.25, white, 0, a);
+      line[5] = z;
+      const fade = age < land ? 1 : 1 - (age - land) / 0.07,
+        w = many ? 0.7 : 1.3;
+      strip(2, 0.05, w, f.color, 0, fade);
+      strip(2, 0.02, w * 0.35, white, 0, fade);
     }
     if (f.age >= land && !f.splashed) {
       f.splashed = true;
@@ -1311,6 +1330,7 @@ export function makeVFX(scene, effects) {
           radius: f.radius || 2,
           color: rec.color,
           rec,
+          shape: f.shape || src?.shape,
           splashed: false,
         });
       }
@@ -1401,15 +1421,9 @@ export function makeVFX(scene, effects) {
       points.visible = live > 0;
       rgeo.setDrawRange(0, rv);
       if (rv) {
-        for (const [a, size] of [
-          [rpA, 3],
-          [rcA, 4],
-          [rsA, 1],
-        ]) {
-          a.clearUpdateRanges();
-          a.addUpdateRange(0, rv * size);
-          a.needsUpdate = true;
-        }
+        upload(rpA, 3);
+        upload(rcA, 4);
+        upload(rsA, 1);
       }
       ribbons.visible = rv > 0;
       sigils.finish();
