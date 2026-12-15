@@ -26,6 +26,16 @@ After a solo match, travel from Mooncourt through Rime Gardens and Caldera or re
 
 On a controller, use LB/RB for heroes, left stick click for Grimoire and right stick click for equipment. Use the D-pad to select a slot and item, A to equip, Y to inspect and B to close. In the field guide use left/right to browse, A to enter solo, X to bind and Y to take a playable form.
 
+## Painted heroes in the arena
+
+The nine heroes now fight as their own illustrations. Each B14 plate is cut into 16 transparent frames (pedestal, navy backdrop and grid removed) and packed into `assets/sprite-B14_0N.webp`. In play the hero is a camera-facing card anchored at the boots: it idles on the calm frames, bobs and leans while running, plays the plate's wind-up → release → follow-through on every cast, sweeps the full sequence for Nova and Crown, flashes on hits, glows gold under guard and fades on defeat. It mirrors toward your aim, and aiming up or down the screen skips the sideways beam frames so the painted spell never points away from the real one.
+
+![Painted heroes in combat](docs/painted-arena.jpg)
+
+Add `?art=3d` to the URL, or set `localStorage["moonfall.heroArt"] = "3d"`, to use the articulated 3D reconstructions instead. The hero picker keeps its 3D view.
+
+Regenerate the cut-outs with `python tools/painted-sprites/build_frames.py B14_01 … B14_09 && python tools/painted-sprites/pack.py` (needs `rembg`, OpenCV and Pillow). `node sprite-browser.js /tmp/sprites` captures idle, run, cast and Nova for every hero.
+
 ## Field Guide encounters
 
 Open **Field kit** and select **Enter solo** to bring a specific subject into the arena. Search by name or sheet ID. A chosen boss or wild rival starts ahead of you. A selected site or pickup appears a few steps forward. Walk into range to use it. Familiar, glider and focus selections take effect on entry. Blink deploys the glider again. Focus items float beside the caster and modify combat stats.
