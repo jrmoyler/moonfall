@@ -150,8 +150,8 @@ export class Match {
           if (tal.dmgMul) m.movePower = tal.dmgMul;
           if (tal.speedMul) m.speedMul = tal.speedMul;
           if (tal.chargeMul) m.chargeMul = tal.chargeMul;
-          if (tal.blinkCd) m.blinkCut = tal.blinkCd;
-          if (tal.novaCd) m.novaCut = tal.novaCd;
+          if (tal.blinkCd) m.blinkCut = Math.abs(tal.blinkCd);
+          if (tal.novaCd) m.novaCut = Math.abs(tal.novaCd);
         }
       }
     }
