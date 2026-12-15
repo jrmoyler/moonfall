@@ -35,9 +35,9 @@ Verified 722 solo runs with a repeatable no-rune control
 All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
 Three sampled frames per entry. AAA art approval and hardware certification remain open.
 
-79b80a95b67a1cf8cbe87c13796a710f8838106fd3df75bcce7842f0705b1ade  Moonfall-Eclipse.html
-7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  Moonfall.html
-7f73919c8582997f4edc690ac3ee1fa282d941f0bf9c2a5f1d8795c57c44c12a  index.html
+cfd74b39e39b8511a3bb9228bdc0284b3b146deff36840c049ba1c9f5a8a5912  Moonfall-Eclipse.html
+76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  Moonfall.html
+76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  index.html
 64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
 eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
 339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js

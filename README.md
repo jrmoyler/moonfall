@@ -75,6 +75,16 @@ A Dockerfile is also included. Build with `docker build -t moonfall .` and run w
 
 ![Storm mage in Mooncourt](docs/storm.jpg)
 
+## Presentation
+
+- **The eclipse** — when the circle starts to close, a gong sounds and the light flares red. As the circle shrinks the arena slowly darkens toward blood-red dusk.
+- **Final duel** — when only you and one rival are left in a full royale, a banner names your opponent and the music doubles its pulse.
+- **Last Magus** — a won match ends in slow motion. Letterbox bars close in and the camera leans toward you as a shaft of moonlight falls on you. A loss gets the same pause and says who felled you.
+- **Feel** — kills land with a brief hit-stop and a light burst on the victim. Damage numbers pop in, and heavy hits show larger and gold. Lost health leaves a pale trail on the vitality bar. Below 30% health the bar turns red and a heartbeat plays, quickening as health drains.
+- **Sound** — every cast, hit, Nova, Blink, Crown and pickup is synthesised (`audio.js`) and runs through one compressed bus with a stone-hall reverb. Each arena has its own ambience (wind and bells, frost chimes, a breathing caldera), and the title screen has a quiet held chord.
+- **Title** — motes drift up in the selected school's colour and stars sometimes fall behind the castle (`titlefx.js`). Menu items stagger in, and result cards take the tone of the outcome.
+- **Rendering** — the High preset adds half-resolution bloom with hardware MSAA. Deck renders straight to the screen as before. Reduced-motion settings turn off camera shake, the outro lean and the menu animation.
+
 ## Combat
 
 Hold fire for repeated casts. Each primary hit marks an opponent for three seconds. Hit that target with another element before the mark fades. The order is up to you.

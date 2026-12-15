@@ -75,7 +75,7 @@ export function sigil(c, i, s) {
     ]);
   c.restore();
 }
-export function paint(c, M, project, pad, mouse) {
+export function paint(c, M, project, pad, mouse, F = null) {
   const W = c.canvas.width,
     H = c.canvas.height,
     U = Math.min(W / (W < H ? 535 : 785), H / (H < 550 ? 520 : 710)),
@@ -84,6 +84,8 @@ export function paint(c, M, project, pad, mouse) {
     P = (o, y = 0) => project(o.x, y, o.z),
     scale = project(1, 0, 0)[0] - project(0, 0, 0)[0];
   c.clearRect(0, 0, W, H);
+  // The outro is a clean frame: no panels, names or bars over the moment.
+  if (F?.outro) return cinema(c, M, F, P, U, scale);
   function txt(
     s,
     x,
@@ -324,14 +326,17 @@ export function paint(c, M, project, pad, mouse) {
     }
   for (let e of M.fx)
     if (e.kind === "number") {
+      // Numbers punch in with a short overshoot; heavy hits read larger.
       let [x, y] = P(e, 3.55 + e.age * 2);
+      const pop = 1 + 0.55 * Math.max(0, 1 - e.age / 0.14) ** 2,
+        heavy = e.value >= 20 ? 1.3 : 1;
       c.globalAlpha = Math.min(1, 3 * (1 - e.age / e.life));
       txt(
         "−" + e.value,
         x + 22 * U,
         y,
-        18 * U,
-        e.victim === m.i ? "#ff8877" : "#fff2a9",
+        Math.round(18 * U * pop * heavy),
+        e.victim === m.i ? "#ff8877" : heavy > 1 ? "#ffd36b" : "#fff2a9",
         "S",
       );
     }
@@ -490,13 +495,32 @@ export function paint(c, M, project, pad, mouse) {
   for (const sign of [-1, 1]) {
     line(cx, h - 103, cx + sign * 198, h - 103, 1, "#ebb97095");
   }
-  txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, "#fff9e8");
+  const vital = m.hp / m.max;
+  // Lost health lingers as a pale trail that drains after a beat.
+  if (F) {
+    const step = Math.max(0, Math.min(0.1, t - (F.trailT ?? t)));
+    F.trailT = t;
+    if ((F.trail ?? 0) < m.hp) {
+      F.trail = m.hp;
+      F.trailHold = 0;
+    } else if ((F.trailHold = (F.trailHold || 0) + step) > 0.45)
+      F.trail = Math.max(m.hp, F.trail - m.max * 0.9 * step);
+    c.fillStyle = "#fff1d8aa";
+    c.fillRect(cx - 180 + 165 * vital, h - 56, 165 * Math.max(0, (F.trail - m.hp) / m.max), 7);
+  }
+  const low = vital < 0.25 && m.hp > 0 && Math.sin(t * 9) > -0.2;
+  txt(Math.ceil(m.hp) + " / " + m.max, cx - 98, h - 65, 16, low ? "#ffb4a6" : "#fff9e8");
   for (const [y, f, color] of [
-    [h - 56, m.hp / m.max, "#48f5cb"],
+    [h - 56, vital, vital < 0.25 ? (low ? "#ff5d5d" : "#d84a55") : vital < 0.5 ? "#f2c35c" : "#48f5cb"],
     [h - 43, m.charge / 100, col],
   ]) {
-    c.fillStyle = "#40364a";
-    c.fillRect(cx - 180, y, 165, 7);
+    if (y === h - 56 && F) {
+      c.fillStyle = "#40364a";
+      c.fillRect(cx - 180 + 165 * Math.max(f, (F.trail - m.hp) / m.max + f), y, 165 * (1 - Math.max(f, (F.trail - m.hp) / m.max + f)), 7);
+    } else {
+      c.fillStyle = "#40364a";
+      c.fillRect(cx - 180, y, 165, 7);
+    }
     c.fillStyle = color;
     c.fillRect(cx - 180, y, 165 * f, 7);
     line(cx - 180, y, cx - 180 + 165 * f, y, 1, "#ffffffb0");
@@ -690,4 +714,117 @@ export function paint(c, M, project, pad, mouse) {
       "S",
     );
   c.restore();
+  if (F) cinema(c, M, F, P, U, scale);
 }
+const ease = (u) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
+// Presentation layer: elimination bursts, vital pulses, story banners and
+// the letterboxed outro. Drawn last so it sits above every HUD panel.
+function cinema(c, M, F, P, U, scale) {
+  const W = c.canvas.width,
+    H = c.canvas.height;
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (const f of F.flashes) {
+    const [x, y] = P(f, 1.2),
+      u = f.age / 0.6,
+      r = scale * (0.6 + 3.2 * ease(u));
+    c.globalAlpha = (1 - u) ** 2;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "#fffbe8");
+    g.addColorStop(0.35, f.tint + "aa");
+    g.addColorStop(1, f.tint + "00");
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(x, y, r, r * 0.75, 0, 0, tau);
+    c.fill();
+    c.strokeStyle = "#fff4d0";
+    c.lineWidth = 3 * U * (1 - u);
+    c.beginPath();
+    c.ellipse(x, y + scale, r * 1.1, r * 0.73, 0, 0, tau);
+    c.stroke();
+  }
+  c.globalCompositeOperation = "source-over";
+  c.globalAlpha = 1;
+  // Edge pulses for damage taken and a heartbeat at low vitality.
+  const me = M.me,
+    frail = me.hp > 0 && me.hp / me.max < 0.3 ? 1 - me.hp / me.max / 0.3 : 0;
+  const edge = Math.min(0.42, F.hurt * 0.3 + F.pulse * 0.26 + 0.05 + frail * 0.22) - 0.05;
+  if (edge > 0.01) {
+    const g = c.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, Math.hypot(W, H) * 0.56);
+    g.addColorStop(0, "#ff1e3c00");
+    g.addColorStop(1, "rgba(255,30,60," + edge + ")");
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+  }
+  c.scale(U, U);
+  const w = W / U,
+    h = H / U;
+  function spaced(s, x, y, size, col, font, track, alpha = 1) {
+    c.font = size + "px " + font;
+    c.textAlign = "center";
+    if ("letterSpacing" in c) c.letterSpacing = track + "px";
+    c.globalAlpha = alpha;
+    c.shadowColor = "#030912";
+    c.shadowBlur = 10;
+    c.fillStyle = col;
+    c.fillText(s, x + track / 2, y);
+    c.shadowBlur = 0;
+    if ("letterSpacing" in c) c.letterSpacing = "0px";
+    c.globalAlpha = 1;
+  }
+  function rule(x, y, len, col, alpha) {
+    const g = c.createLinearGradient(x - len, y, x + len, y);
+    g.addColorStop(0, col + "00");
+    g.addColorStop(0.5, col);
+    g.addColorStop(1, col + "00");
+    c.globalAlpha = alpha;
+    c.fillStyle = g;
+    c.fillRect(x - len, y, len * 2, 1.2);
+    c.save();
+    c.translate(x, y + 0.6);
+    c.rotate(Math.PI / 4);
+    c.fillStyle = col;
+    c.fillRect(-3, -3, 6, 6);
+    c.restore();
+    c.globalAlpha = 1;
+  }
+  if (F.outro) {
+    const u = F.phase,
+      bar = ease(u * 2.4) * h * 0.1;
+    c.fillStyle = "#02050c";
+    c.fillRect(0, 0, w, bar);
+    c.fillRect(0, h - bar, w, bar);
+    const a = ease((u - 0.12) * 3),
+      col = F.win ? "#ffe6a8" : "#ffb3a6";
+    const ty = h * 0.8;
+    spaced(F.title.toUpperCase(), w / 2, ty, 50, col, "C", 6 + 10 * a, a);
+    rule(w / 2, ty + 20, 60 + 160 * a, col, a);
+    spaced(
+      (F.sub || "").toUpperCase(),
+      w / 2,
+      ty + 46,
+      12,
+      F.win ? "#cfe8ff" : "#d9a6b8",
+      "J",
+      7,
+      a * 0.85,
+    );
+    c.restore();
+    return;
+  }
+  if (F.banner) {
+    const b = F.banner,
+      a = ease(b.age / 0.45) * (1 - ease((b.age - 2.7) / 0.7)),
+      y = h * 0.3 - 10 * (1 - ease(b.age / 0.5));
+    spaced(b.title.toUpperCase(), w / 2, y, 42, "#fff1cf", "C", 4 + 6 * ease(b.age / 1.2), a);
+    rule(w / 2, y + 16, 40 + 150 * ease(b.age / 0.8), b.tint || "#ffe1a0", a);
+    spaced(b.sub.toUpperCase(), w / 2, y + 42, 12, b.tint || "#ffe1a0", "J", 5, a * 0.9);
+  }
+  if (F.toast) {
+    const a = ease(F.toast.age / 0.2) * (1 - ease((F.toast.age - 1.7) / 0.5)),
+      y = h - 260 + 8 * (1 - ease(F.toast.age / 0.25));
+    spaced("✦  " + F.toast.text.toUpperCase() + "  ✦", w / 2, y, 14, "#ffe6a8", "J", 3, a);
+  }
+  c.restore();
+}
+
