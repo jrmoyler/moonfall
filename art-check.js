@@ -1,3 +1,4 @@
+import { veteran } from "./veteran.js";
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -7,6 +8,7 @@ const b = await chromium.launch({
 });
 try {
   let p = await b.newPage();
+  await p.addInitScript(veteran);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (msg) => {

@@ -1,3 +1,4 @@
+import { veteran } from "./veteran.js";
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -10,13 +11,14 @@ try {
     viewport: { width: 1280, height: 800 },
     offline: true,
   });
+  await page.addInitScript(veteran);
   let errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   await page.goto("file://" + process.cwd() + "/Moonfall.html");
   await page.waitForFunction(() => !document.getElementById("start").disabled);
   assert(await page.evaluate(() => window.qa === undefined));
   await page.click("#schools button:nth-child(3)");
-  await page.click("#start");
+  await page.click("#skirmish");
   await page.keyboard.down("KeyF");
   await page.keyboard.down("KeyW");
   await page.keyboard.press("Space");

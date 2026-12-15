@@ -343,10 +343,6 @@ function finishStage() {
     stars = win ? rate(stage, match) : 0,
     score =
       match.me.kills * 100 + Math.floor(match.me.damage) + match.me.combo * 40;
-  wins += win ? 1 : 0;
-  played++;
-  profile.wins = wins;
-  profile.played = played;
   const r = record(profile, stage, {
     won: win,
     stars,
@@ -356,6 +352,8 @@ function finishStage() {
     time: match.time,
     score,
   });
+  wins = profile.wins;
+  played = profile.played;
   saveProfile(profile);
   const next = win && index + 1 < stages.length;
   campaign.after = next ? index + 1 : index;
@@ -384,18 +382,16 @@ function finishStage() {
 function end() {
   if (coach) return finishTutorial();
   if (campaign) return finishStage();
-  played++;
-  if (match.place === 1) wins++;
-  profile.wins = wins;
-  profile.played = played;
   const skirmish =
-    online || trial || (hunt && !(match.place === 1 && hunt.round < 3))
+    hunt && match.place === 1 && hunt.round < 3
       ? null
       : recordSkirmish(profile, {
           won: match.place === 1,
           kills: match.me.kills,
           combo: match.me.combo,
         });
+  wins = profile.wins;
+  played = profile.played;
   saveProfile(profile);
   let win = match.place === 1;
   let score =

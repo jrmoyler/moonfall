@@ -1,3 +1,4 @@
+import { veteran } from "./veteran.js";
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright";
 import { host } from "./server.js";
@@ -15,6 +16,7 @@ try {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   });
+  await context.addInitScript(veteran);
   async function open(path = "") {
     let p = await context.newPage();
     p.on("pageerror", (e) => {

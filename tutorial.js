@@ -15,7 +15,13 @@ const clearOfWalls = (match, x, z, pad = WALL + 0.6) =>
 const segDist = (w, a, b) => {
   const dx = b.x - a.x,
     dz = b.z - a.z,
-    t = Math.max(0, Math.min(1, ((w.x - a.x) * dx + (w.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    t = Math.max(
+      0,
+      Math.min(
+        1,
+        ((w.x - a.x) * dx + (w.z - a.z) * dz) / (dx * dx + dz * dz || 1),
+      ),
+    );
   return Math.hypot(a.x + dx * t - w.x, a.z + dz * t - w.z);
 };
 
@@ -39,7 +45,8 @@ export class Coach {
           "Walk around with the left stick.",
           "Drag on the left side of the screen to walk.",
         ),
-        enter: (m, s) => Object.assign(s, { px: m.me.x, pz: m.me.z, walked: 0 }),
+        enter: (m, s) =>
+          Object.assign(s, { px: m.me.x, pz: m.me.z, walked: 0 }),
         check: (m, input, s) => {
           s.walked += Math.hypot(m.me.x - s.px, m.me.z - s.pz);
           s.px = m.me.x;
@@ -236,7 +243,10 @@ function placeDummies(match, dummies) {
     for (const range of [8, 7.5, 8.5, 7, 9])
       for (const off of offsets) {
         if (spot) break;
-        const p = { x: me.x + Math.sin(base + off) * range, z: me.z + Math.cos(base + off) * range };
+        const p = {
+          x: me.x + Math.sin(base + off) * range,
+          z: me.z + Math.cos(base + off) * range,
+        };
         if (
           clearOfWalls(match, p.x, p.z) &&
           match.walls.every((w) => w.hp <= 0 || segDist(w, me, p) > 1.5) &&
@@ -246,7 +256,10 @@ function placeDummies(match, dummies) {
       }
     spot ??= { x: me.x * 0.7, z: me.z * 0.7 };
     taken.push(spot);
-    Object.assign(d, spot, { yaw: Math.atan2(me.x - spot.x, me.z - spot.z), moving: false });
+    Object.assign(d, spot, {
+      yaw: Math.atan2(me.x - spot.x, me.z - spot.z),
+      moving: false,
+    });
   }
 }
 

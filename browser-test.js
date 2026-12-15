@@ -1,3 +1,4 @@
+import { veteran } from "./veteran.js";
 import chrome from "@sparticuz/chromium";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -10,6 +11,7 @@ try {
     viewport: { width: 1280, height: 800 },
     hasTouch: true,
   });
+  await p.addInitScript(veteran);
   let errors = [];
   p.on("pageerror", (e) => {
     errors.push(e.message);
@@ -45,6 +47,9 @@ try {
       await new Promise(requestAnimationFrame);
     }, n);
   await press(15);
+  // A on the title opens The Path, A picks the focused stage, A begins it.
+  await press(0);
+  await press(0);
   await press(0);
   assert.equal(await p.evaluate(() => qa.match.me.type), 1);
   await press(7);
@@ -63,6 +68,10 @@ try {
   );
   await p.evaluate(() => {
     connected = false;
+    qa.home();
+  });
+  await p.click("#skirmish");
+  await p.evaluate(() => {
     qa.match.mages.slice(1).forEach((m) => qa.match.hurt(m, 300, qa.match.me));
   });
   await p.waitForFunction(() => qa.mode === "end");
@@ -97,7 +106,7 @@ try {
     "Hunt victory screens, relic selection, carryover and completion passed",
   );
   await p.setViewportSize({ width: 844, height: 390 });
-  await p.tap("#start");
+  await p.tap("#skirmish");
   await p.dispatchEvent("#tf", "pointerdown", {
     pointerId: 2,
     pointerType: "touch",
@@ -108,7 +117,7 @@ try {
   await p.keyboard.press("Escape");
   await p.click("#back");
   await p.setViewportSize({ width: 1280, height: 800 });
-  await p.click("#start");
+  await p.click("#skirmish");
   await p.evaluate(() => (document.getElementById("touch").hidden = true));
   await p.keyboard.down("KeyF");
   await p.keyboard.down("KeyW");

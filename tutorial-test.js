@@ -2,16 +2,35 @@ import assert from "node:assert/strict";
 import { Match } from "./sim.js";
 import { createTutorial, Coach } from "./tutorial.js";
 
-const seeded = (v = 14) => () => (v = (v * 16807) % 2147483647) / 2147483647;
+const seeded =
+  (v = 14) =>
+  () =>
+    (v = (v * 16807) % 2147483647) / 2147483647;
 
 // Every step has non-empty copy for every device.
-const ids = ["move", "cast", "switch", "combo", "blink", "nova", "shards", "crown", "fight"];
+const ids = [
+  "move",
+  "cast",
+  "switch",
+  "combo",
+  "blink",
+  "nova",
+  "shards",
+  "crown",
+  "fight",
+];
 const probe = new Coach();
-assert.deepEqual(probe.steps.map((s) => s.id), ids);
+assert.deepEqual(
+  probe.steps.map((s) => s.id),
+  ids,
+);
 for (const step of probe.steps)
   for (const device of ["keyboard", "pad", "touch"]) {
     const text = step.text(device);
-    assert.ok(typeof text === "string" && text.length > 10, `${step.id}/${device}`);
+    assert.ok(
+      typeof text === "string" && text.length > 10,
+      `${step.id}/${device}`,
+    );
   }
 
 const { match, coach } = createTutorial(Match, seeded());
@@ -44,7 +63,8 @@ const live = () => match.mages.filter((m) => m.i && !m.absent && m.hp > 0);
 const nearest = () =>
   live().sort(
     (a, b) =>
-      Math.hypot(a.x - match.me.x, a.z - match.me.z) - Math.hypot(b.x - match.me.x, b.z - match.me.z),
+      Math.hypot(a.x - match.me.x, a.z - match.me.z) -
+      Math.hypot(b.x - match.me.x, b.z - match.me.z),
   )[0];
 
 while (!coach.done && match.time < 300) {
@@ -70,7 +90,10 @@ while (!coach.done && match.time < 300) {
   if (step === "blink" && frames % 20 === 0) input.blink = true;
   if (step === "nova" && frames % 20 === 0) input.nova = true;
   if (step === "shards") {
-    const shard = match.loot.find((l) => !l.used && l.kind === "power" && Math.hypot(l.x - me.x, l.z - me.z) < 6);
+    const shard = match.loot.find(
+      (l) =>
+        !l.used && l.kind === "power" && Math.hypot(l.x - me.x, l.z - me.z) < 6,
+    );
     if (shard) Object.assign(input, { x: shard.x - me.x, z: shard.z - me.z });
   }
   if (step === "crown" && frames % 20 === 0) input.crown = true;
@@ -78,7 +101,10 @@ while (!coach.done && match.time < 300) {
     input.fire = true;
     const d = Math.hypot(aim.x, aim.z);
     // Close in to ~6 m, dodge sideways, Nova when crowded.
-    Object.assign(input, { x: d > 6 ? aim.x : -aim.z, z: d > 6 ? aim.z : aim.x });
+    Object.assign(input, {
+      x: d > 6 ? aim.x : -aim.z,
+      z: d > 6 ? aim.z : aim.x,
+    });
     if (d < 4) input.nova = true;
     if (me.charge >= 100) input.crown = true;
   }
@@ -109,4 +135,6 @@ const other = createTutorial(Match, seeded(99));
 other.coach.skip();
 assert.ok(other.coach.done && other.coach.update(other.match, {}, "pad").done);
 
-console.log(`tutorial-test: ${order.length} steps in ${match.time.toFixed(1)}s of play, ok`);
+console.log(
+  `tutorial-test: ${order.length} steps in ${match.time.toFixed(1)}s of play, ok`,
+);
