@@ -282,6 +282,43 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
  #touch .move{width:37px;height:37px;font-size:1em}
  #touch #m0{right:25.5%;bottom:9.6%}#touch #m1{right:23.9%;bottom:27%}#touch #m2{right:19.4%;bottom:42.2%}#touch #m3{right:12.7%;bottom:51.7%}
 }
+
+/* ---------- Living title, motion and micro-interactions ---------- */
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#menu.rest *,#menu.rest *:before,#menu.rest *:after{animation-play-state:paused!important}
+#menu:before{z-index:0}#home{position:relative}
+#home>*{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+#home>h1{animation:titleIn 1.6s cubic-bezier(.16,.84,.24,1) both}
+#home>.tag{animation-delay:.35s}#home>#schools{animation-delay:.5s}#home>#desc{animation-delay:.58s}#home>#library{animation-delay:.64s}#home>#choice{animation-delay:.7s}#home>#detail{animation-delay:.74s}#home>#start{animation-delay:.84s}#home>#modes{animation-delay:.94s}#home>#profile,#home>#shards{animation-delay:1.04s}
+header,footer{animation:fadeIn 1.4s .9s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes titleIn{from{opacity:0;letter-spacing:.12em;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+#home h1{background:linear-gradient(100deg,#ffedc0 40%,#fffaf0 50%,#ffedc0 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleIn 1.6s cubic-bezier(.16,.84,.24,1) both,sheen 9s 2.4s ease-in-out infinite}
+@keyframes sheen{0%,70%{background-position:100% 0}100%{background-position:-50% 0}}
+#start{position:relative;overflow:hidden;transition:transform .12s,filter .2s,box-shadow .2s}
+#start:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fffbe9cc 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#start:hover:after,#start:focus-visible:after{transform:translateX(120%)}
+#start:active,.primary:active{transform:scale(.975)}
+#start:disabled{background:linear-gradient(90deg,#c9b28a,#efdcb0,#c9b28a) 0 0/200% 100%;animation:rise .9s .84s both,loading 1.6s linear infinite}
+@keyframes loading{to{background-position:-200% 0}}
+#modes button,#schools button,header button{transition:background .2s,color .2s,transform .15s}
+#modes button:not(:disabled):hover{transform:translateY(-1px)}
+#schools button:hover canvas{transform:scale(1.07)}#schools canvas{transition:transform .3s cubic-bezier(.2,1.4,.4,1),filter .3s}
+#schools .selected canvas{filter:drop-shadow(0 0 7px var(--ink));animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 13px var(--ink))}}
+#overlay article{animation:card .5s cubic-bezier(.2,.9,.25,1) both;position:relative}
+@keyframes card{from{opacity:0;transform:translateY(18px) scale(.97)}}
+#overlay article:before{content:"";position:absolute;inset:6px;border:1px solid #f7d39922;pointer-events:none}
+#overlay[data-tone=win] article{border-color:#e9c77d;box-shadow:0 20px 100px #030509,0 0 60px #ffcf7a1f}
+#overlay[data-tone=win] h2{color:#ffe6a8;text-shadow:0 0 28px #ffc35a66;animation:glowIn 1.2s both}
+#overlay[data-tone=loss] h2{color:#ffd9d2;text-shadow:0 0 24px #ff5a6a40}
+#overlay[data-tone=loss] article{border-color:#8f6a73}
+@keyframes glowIn{from{text-shadow:0 0 60px #ffe6a8;letter-spacing:.08em}}
+#overlay h2:after{content:"";display:block;width:5em;height:1px;margin:.35em auto 0;background:linear-gradient(90deg,transparent,#dcae69,transparent)}
+.primary{transition:filter .2s,transform .12s,background .2s}
+#coach{animation:rise .5s both}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button><button id="guide">How to play</button></header>

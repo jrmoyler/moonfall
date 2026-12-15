@@ -17,6 +17,10 @@ import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
 import { makeVFX } from "./vfx.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const tau = Math.PI * 2,
   { sin, cos } = Math,
   V = T.Vector3;
@@ -772,7 +776,8 @@ export async function makeWorld(canvas) {
   scene.background = new T.Color("#122437");
   scene.fog = new T.FogExp2("#235170", 0.004);
   observatoryLight(scene, renderer);
-  scene.add(new T.HemisphereLight(0xc4e4ff, 0x785980, 1.08));
+  const sky = new T.HemisphereLight(0xc4e4ff, 0x785980, 1.08);
+  scene.add(sky);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   let sun = new T.DirectionalLight(0xffe1b1, 3.15);
@@ -1045,6 +1050,88 @@ export async function makeWorld(canvas) {
   rim.position.set(9, 3, 10);
   scene.add(rim);
   const vfx = makeVFX(scene, effects);
+  // The moon answers the last mage standing: a pale shaft of light with
+  // motes rising through it. Hidden until the victory outro.
+  const beam = new T.Mesh(
+    new T.CylinderGeometry(1.4, 2.2, 30, 48, 1, true),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+      uniforms: { time: { value: 0 }, power: { value: 0 }, tint: { value: new T.Color("#cfe8ff") } },
+      vertexShader: `varying vec2 v;varying float rim;void main(){v=uv;
+ vec3 n=normalize(normalMatrix*normal);
+ rim=abs(n.z);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 v;varying float rim;uniform float time,power;uniform vec3 tint;
+ float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+ void main(){
+  float soft=pow(rim,3.);
+  float rise=smoothstep(0.,.05,v.y)*pow(1.-v.y,1.6);
+  float ray=.75+.25*sin(v.x*37.7+time*.6)*sin(v.x*12.6-time*.4);
+  vec2 g=vec2(floor(v.x*120.),floor((v.y-time*.08)*70.));
+  float mote=step(.988,h(g))*(1.-v.y)*rim;
+  float a=(pow(rim,1.5)*rise*ray*.5+mote*.9)*power;
+  gl_FragColor=vec4(tint*(1.+mote*1.5),a);}`,
+    }),
+  );
+  beam.position.y = 15;
+  beam.visible = false;
+  beam.frustumCulled = false;
+  // A soft pool of moonlight where the beam meets the floor.
+  const halo = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      uniforms: { power: { value: 0 }, tint: beam.material.uniforms.tint },
+      vertexShader:
+        "varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: `varying vec2 v;uniform float power;uniform vec3 tint;void main(){
+ float r=length(v)*2.;
+ float a=(exp(-r*r*3.)*.55+exp(-pow((r-.72)*14.,2.))*.5)*power*(1.-smoothstep(.9,1.,r));
+ gl_FragColor=vec4(tint,a);}`,
+    }),
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.visible = false;
+  // Bloom is reserved for the High preset; Deck renders straight to screen.
+  let composer = null,
+    bloom = null;
+  function post(W, H) {
+    if (!composer) {
+      // Keep hardware MSAA through the bloom chain; software rasterisers
+      // (SwiftShader, llvmpipe) stall on multisampled float targets.
+      const gl = renderer.getContext(),
+        info = gl.getExtension("WEBGL_debug_renderer_info"),
+        name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      composer = new EffectComposer(
+        renderer,
+        new T.WebGLRenderTarget(W, H, {
+          type: T.HalfFloatType,
+          samples: /swiftshader|llvmpipe|software/i.test(name) ? 0 : 4,
+        }),
+      );
+      composer.addPass(new RenderPass(scene, camera));
+      bloom = new UnrealBloomPass(new T.Vector2(W, H), 0.38, 0.32, 0.9);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+    }
+    if (composer._w !== W || composer._h !== H) {
+      composer.setSize(W, H);
+      composer._w = W;
+      composer._h = H;
+    }
+    return composer;
+  }
+  const baseFog = new T.Color(),
+    baseSun = new T.Color(),
+    dusk = new T.Color("#3b1534"),
+    blood = new T.Color("#ff8f86");
+  let eclipseFlash = 0,
+    eclipseSeen = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let framing = 0,
     framingSpeed = 0;
@@ -1057,7 +1144,7 @@ export async function makeWorld(canvas) {
     current;
   let rock = geo("rock", () => new T.BoxGeometry(0.59, 0.59, 0.59)),
     orb = geo("orb", () => new T.OctahedronGeometry(0.34));
-  function render(match, W, H, dt, compact = false) {
+  function render(match, W, H, dt, compact = false, cine = {}) {
     let m = match.me,
       t = match.time;
     if (current !== match) {
@@ -1070,6 +1157,10 @@ export async function makeWorld(canvas) {
       rim.color.set(biome.sky);
       scene.fog.color.set(["#235170", "#32617a", "#83343c"][match.arena]);
       sun.color.set(["#ffe1b1", "#ccefff", "#ffb460"][match.arena]);
+      baseFog.copy(scene.fog.color);
+      baseSun.copy(sun.color);
+      eclipseSeen = false;
+      eclipseFlash = 0;
       pillars.forEach((p, i) =>
         p.position.set(match.walls[i].x, 0, match.walls[i].z),
       );
@@ -1123,10 +1214,14 @@ export async function makeWorld(canvas) {
       danger ? 0.14 : 0.48,
       dt,
     );
-    const view = Math.max(
+    const baseView = Math.max(
       12.3 + framing * 2.5,
       Math.min(21.4 + framing * 1.6, 14.4 + 5 * aspect) / aspect,
     );
+    // Outro: ease the lens toward the player.
+    const phase = cine.phase || 0,
+      lean = reduceMotion.matches ? 0 : 1 - (1 - Math.min(1, phase * 1.6)) ** 3;
+    const view = baseView * (1 - (cine.win ? 0.3 : 0.18) * lean);
     const w = view * aspect;
     if (canvas.width !== W || canvas.height !== H)
       renderer.setSize(W, H, false);
@@ -1161,6 +1256,33 @@ export async function makeWorld(canvas) {
           quake * (cos(shakeClock * 63.9) + 0.5 * sin(shakeClock * 117.2)),
         ),
       );
+    // The world darkens and reddens as the eclipse swallows the arena.
+    const ec =
+      match.eclipse === false ? 0 : Math.min(1, Math.max(0, (32 - match.radius) / 30));
+    if (cine.eclipse && !eclipseSeen) {
+      eclipseSeen = true;
+      eclipseFlash = 1;
+    }
+    eclipseFlash = Math.max(0, eclipseFlash - dt * 0.7);
+    const spot = cine.win ? Math.min(1, phase * 2.2) : 0;
+    sun.intensity =
+      3.15 * (1 - 0.34 * ec) * (1 - 0.45 * spot) * (1 - 0.3 * Math.min(1, phase * 2) * !cine.win) +
+      2.2 * eclipseFlash * eclipseFlash;
+    sun.color.copy(baseSun).lerp(blood, 0.38 * ec + 0.4 * eclipseFlash);
+    sky.intensity = 1.08 * (1 - 0.28 * ec) * (1 - 0.35 * spot);
+    scene.fog.color.copy(baseFog).lerp(dusk, 0.5 * ec);
+    beam.visible = halo.visible = spot > 0;
+    if (spot > 0) {
+      // Added on first use so room warm-up compiles nothing extra.
+      if (!beam.parent) scene.add(beam, halo);
+      beam.position.set(m.x, 15, m.z);
+      beam.material.uniforms.power.value = spot;
+      beam.material.uniforms.time.value = t;
+      beam.material.uniforms.tint.value.set(colors[m.type]).lerp(new T.Color("#ffffff"), 0.6);
+      halo.position.set(m.x, 0.06, m.z);
+      halo.material.uniforms.power.value = spot;
+      halo.scale.setScalar(5.2 + 0.3 * sin(t * 3) + 4 * (1 - spot));
+    }
     light.color.set(colors[m.type]);
     light.position.set(m.x, 2.95, m.z);
     light.intensity = 6 + m.cast * 38 + m.guard * 6;
@@ -1350,7 +1472,12 @@ export async function makeWorld(canvas) {
     dust.material.uniforms.time.value = t;
     dust.material.uniforms.realm.value = match.arena;
     dust.position.set(focus.x * 0.45, 0, focus.z * 0.45);
-    renderer.render(scene, camera);
+    if (compact) renderer.render(scene, camera);
+    else {
+      const fx = post(W, H);
+      bloom.strength = 0.38 + 0.15 * spot + 0.3 * eclipseFlash;
+      fx.render(dt);
+    }
   }
   return {
     render,

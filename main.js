@@ -36,8 +36,16 @@ import { Match, spells, colors, arenas, crowns } from "./sim.js";
 import { makeWorld } from "./world.js";
 import { paint, sigil } from "./hud.js";
 import { files } from "./resources.js";
+import { createAudio } from "./audio.js";
+import { titleSky } from "./titlefx.js";
+const sfx = createAudio();
 const $ = (id) => document.getElementById(id),
   c = $("hud").getContext("2d");
+// The sky rests under overlays and dialogs so their backdrop blur stays cheap.
+const sky = titleSky(
+  $("menu"),
+  () => !$("overlay").hidden || $("book").open || mode !== "home",
+);
 let mode = "home",
   school = 0,
   match,
@@ -60,23 +68,13 @@ wins = profile.wins || 0;
 played = profile.played || 0;
 let click = new Audio("data:audio/wav;base64," + files.click2);
 click.volume = 0.26;
+// Every voice now runs through one compressed, reverberant bus (audio.js).
 function tone(f, end, d = 0.22, v = 0.07, wave = "sine") {
-  if (!sound || !ctx) return;
-  let o = ctx.createOscillator(),
-    g = ctx.createGain(),
-    t = ctx.currentTime;
-  o.type = wave;
-  o.frequency.value = f;
-  o.frequency.exponentialRampToValueAtTime(end, t + d);
-  g.gain.value = v;
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g);
-  g.connect(ctx.destination);
-  o.start();
-  o.stop(t + d);
+  if (sound) sfx.tone(f, end, d, v, wave);
 }
 function select(i) {
   school = (i + 3) % 3;
+  sky.tint(colors[school]);
   [...$("schools").children].forEach((b, j) => {
     b.classList.toggle("selected", school === j);
     b.setAttribute("aria-pressed", school === j);
@@ -197,6 +195,9 @@ function home() {
   $("again").disabled = false;
   $("guide").textContent = "How to play";
   mode = "home";
+  document.title = "Moonfall • The Last Magus";
+  sfx.stopAmbience();
+  if (sound) sfx.titlePad(true);
   $("menu").hidden = false;
   $("overlay").hidden = $("touch").hidden = true;
   $("record").textContent = wins + " victories  /  " + played + " matches";
@@ -218,6 +219,17 @@ function overlay(type, sub, title, copy, action) {
   finger = null;
   for (let [k, v] of Object.entries({ sub, title, copy, again: action }))
     $(k).innerHTML = v;
+  // Results take the tone of the outcome; the card re-enters each time.
+  const said = String(title) + " " + String(sub);
+  $("overlay").dataset.tone = /Fallen/.test(said)
+    ? "loss"
+    : /Last Magus|Trial passed|moon is yours|conquered|ready|Victory/.test(said)
+      ? "win"
+      : "";
+  const card = $("overlay").firstElementChild;
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "";
   $("back").hidden = type === "guide";
   $("map").hidden = true;
   $("coach").hidden = true;
@@ -234,6 +246,8 @@ function help() {
 function resume() {
   pending = {};
   mode = "live";
+  sfx.titlePad(false);
+  if (sound && match) sfx.ambience(match.arena);
   $("home")
     .querySelectorAll("button")
     .forEach((b) => b.blur());
@@ -252,10 +266,7 @@ function randomDay(seed) {
   return () => (v = (v * 16807) % 2147483647) / 2147483647;
 }
 function wake() {
-  try {
-    ctx ??= new AudioContext();
-    ctx.resume();
-  } catch {}
+  ctx = sfx.wake();
 }
 function startTutorial() {
   if (!view) return;
@@ -404,7 +415,6 @@ function finishStage() {
     next ? "Next · " + stages[index + 1].id + " " + stages[index + 1].title : win ? "Replay finale" : "Retry",
   );
   $("map").hidden = false;
-  tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
 }
 function end() {
   if (coach) return finishTutorial();
@@ -493,7 +503,6 @@ function end() {
     mode = "finished";
     $("back").hidden = true;
   }
-  tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
 }
 function drawRelics() {
   const list = hunt.choices;
@@ -780,9 +789,28 @@ $("again").onclick = () => {
 };
 $("audio").onclick = () => {
   $("audio").textContent = (sound = !sound) ? "Sound on" : "Sound off";
+  sfx.enabled = sound;
+  if (mode === "home") sfx.titlePad(sound);
 };
 document.addEventListener("click", () => {
   if (sound) click.play().catch(() => {});
+});
+// Audio may only start after a gesture: the first touch on the title
+// raises a slow, quiet chord under the moon.
+const firstGesture = () => {
+  sfx.wake();
+  setTimeout(() => sound && mode === "home" && sfx.titlePad(true), 60);
+  removeEventListener("pointerdown", firstGesture);
+  removeEventListener("keydown", firstGesture);
+};
+addEventListener("pointerdown", firstGesture);
+addEventListener("keydown", firstGesture);
+let hoverAt = 0;
+document.addEventListener("pointerover", (e) => {
+  const b = e.target.closest?.("button:not(:disabled)");
+  if (!b || !sound || e.pointerType !== "mouse" || performance.now() - hoverAt < 70) return;
+  hoverAt = performance.now();
+  sfx.ui("hover");
 });
 function confirmAction() {
   if (mode === "home") $("start").click();
@@ -925,6 +953,52 @@ function controls() {
     nova: keys.KeyE || down(2),
   };
 }
+// Per-match presentation state: hit-stop, banners, flashes and the outro.
+function feelOf(m) {
+  return (m.feel ??= {
+    stop: 0,
+    outro: 0,
+    outroLen: 0,
+    win: false,
+    damage: m.me?.damage || 0,
+    level: m.me?.level || 0,
+    banner: null,
+    toast: null,
+    flashes: [],
+    fallen: new Set(),
+    duel: false,
+    eclipse: false,
+    beat: 0,
+    pulse: 0,
+    hurt: 0,
+    comboPop: 0,
+  });
+}
+// The last moment of a match lingers: slow motion, the camera leans in and
+// the moon answers the winner. Reduced motion keeps the pause, not the lens.
+function beginOutro(F, now) {
+  F.win = match.place === 1 || !!match.objectiveWon;
+  F.outro = now;
+  F.outroLen = F.win ? 2300 : 1700;
+  F.title = F.win
+    ? campaign
+      ? "Trial Passed"
+      : hunt && hunt.round < 3
+        ? "Round Won"
+        : "Last Magus"
+    : "Fallen";
+  F.sub = F.win
+    ? "The moon answers"
+    : match.cause
+      ? "Felled by " + match.cause
+      : "The eclipse takes another";
+  if (sound) F.win ? sfx.victory() : sfx.defeat();
+  if (F.win) document.title = "✦ " + F.title + " · Moonfall";
+}
+function outroPace(F, now) {
+  const u = Math.min(1, (now - F.outro) / F.outroLen);
+  return 0.28 + 0.5 * u * u;
+}
 function frame(now) {
   let dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -1042,27 +1116,35 @@ function frame(now) {
     } else {
       for (const k of ["fire", "blink", "nova"])
         if (input[k]) pending[k] = true;
-      debt += dt;
+      const F0 = feelOf(match);
+      // Hit-stop freezes the simulation briefly; the outro runs it in slow motion.
+      if (F0.stop > 0) F0.stop -= dt;
+      else debt += dt * (F0.outro ? outroPace(F0, now) : 1);
       while (debt >= 1 / 60) {
         match.tick(1 / 60, { ...input, ...pending });
         pending = {};
         debt -= 1 / 60;
       }
     }
-    if (charge > m.charge) {
-      tone(70, 34, 1, 0.2);
-      tone(1250, 280, 0.85, 0.08, "triangle");
-    }
-    if (charge < 100 && m.charge >= 100) {
-      tone(660, 880, 0.5);
-      tone(990, 1320, 0.6);
-    }
+    const F = feelOf(match);
+    if (charge > m.charge && sound) sfx.crown(m.type);
+    if (charge < 100 && m.charge >= 100 && sound) sfx.crownReady();
     if (!$("touch").hidden)
       $("tr").textContent =
         m.charge >= 100 ? "Crown" : Math.floor(m.charge) + "%";
-    if (m.cd > cd) tone([900, 370, 640][m.type], 85, 0.22, 0.052, "triangle");
+    if (sound) {
+      if (m.cd > cd) sfx.cast(m.type);
+      if (m.damage > F.damage + 0.5) sfx.hit(m.type, m.damage - F.damage >= 20);
+      if (m.hp < hp - 3) sfx.hurt(hp - m.hp >= 20);
+      if (m.hp > hp + 20 && m.hp > 0) sfx.pickup(true);
+      if (m.level > F.level) sfx.pickup(false);
+      if (m.nova > n) sfx.nova();
+      if (m.blink > b) sfx.blink();
+    }
+    F.damage = m.damage;
+    F.level = m.level;
     if (m.hp < hp - 3) {
-      tone(130, 34, 0.31, 0.12, "triangle");
+      F.hurt = 1;
       pad?.vibrationActuator
         ?.playEffect?.("dual-rumble", {
           duration: 80,
@@ -1071,33 +1153,88 @@ function frame(now) {
         })
         ?.catch(() => {});
     }
-    if (m.nova > n) tone(90, 820, 0.7, 0.12);
-    if (m.blink > b) tone(380, 1160, 0.27);
     if (m.combo > (match.lastCombo || 0)) {
-      tone(370, 740, 0.29, 0.06, "triangle");
-      tone(553, 1106, 0.38, 0.046);
+      if (sound) sfx.combo();
+      F.comboPop = 1;
       match.lastCombo = m.combo;
     }
     if (m.kills > (match.lastKill || 0)) {
-      tone(220, 440, 0.7, 0.08);
-      tone(329, 659, 0.55, 0.06);
+      if (sound) sfx.kill();
+      // A breath of hit-stop sells the elimination without hiding the fight.
+      if (!online) F.stop = 0.085;
+      const victim = match.mages.find(
+        (a) => a !== m && !a.hp && !F.fallen.has(a.i) && a.cause === m.name,
+      );
+      if (victim) {
+        F.flashes.push({ x: victim.x, z: victim.z, age: 0, tint: colors[m.type] });
+      }
       match.lastKill = m.kills;
     }
-
+    for (const a of match.mages) if (!a.hp) F.fallen.add(a.i);
+    // Story beats: the eclipse closing and the last two mages standing.
+    if (
+      match.eclipse !== false &&
+      !F.eclipse &&
+      match.time >= (match.eclipseDelay ?? 9) &&
+      !coach
+    ) {
+      F.eclipse = true;
+      F.banner = { title: "The Eclipse", sub: "The circle begins to close", age: 0, tint: "#ff8aa8" };
+      if (sound) sfx.eclipse();
+    }
+    const field = match.mages.filter((a) => !a.absent).length;
+    if (!F.duel && field >= 6 && match.alive === 2 && m.hp > 0 && !match.place) {
+      F.duel = true;
+      const rival = match.mages.find((a) => a !== m && a.hp > 0 && !a.absent);
+      F.banner = {
+        title: "Final Duel",
+        sub: "You  ·  " + (rival?.name || "Rival"),
+        age: 0,
+        tint: colors[m.type],
+      };
+      if (sound) sfx.duel();
+    }
+    // Low vitality: a heartbeat that quickens as health drains.
+    const vital = m.hp / (m.max || 110);
+    if (m.hp > 0 && vital < 0.3 && !match.place) {
+      F.beat -= dt;
+      if (F.beat <= 0) {
+        if (sound) sfx.heartbeat(1.3 - vital);
+        F.pulse = 1;
+        F.beat = 0.5 + vital * 2;
+      }
+    }
     if (Math.floor(t * 2) !== Math.floor(match.time * 2)) {
       let j = Math.floor(match.time * 2);
       let f = [146.83, 220, 293.66, 349.23, 329.63, 220, 174.61, 196][j % 8];
       tone(f, f * 0.99, 1.25, 0.019);
-      if (j % 4 === 0) tone(j % 16 < 8 ? 73.42 : 58.27, 54, 2.8, 0.07);
+      if (j % 4 === 0 || (feelOf(match).duel && j % 2 === 0))
+        tone(j % 16 < 8 ? 73.42 : 58.27, 54, 2.8, 0.07);
     }
     match.aim = input.ax || input.az ? Math.atan2(input.ax, input.az) : null;
-    view.render(match, W, H, dt, compact);
+    {
+      const F = feelOf(match);
+      F.phase = F.outro ? Math.min(1, (now - F.outro) / F.outroLen) : 0;
+      if (F.banner && (F.banner.age += dt) > 3.4) F.banner = null;
+      if (F.toast && (F.toast.age += dt) > 2.2) F.toast = null;
+      F.flashes = F.flashes.filter((f) => (f.age += dt) < 0.6);
+      F.pulse = Math.max(0, F.pulse - dt * 2.2);
+      F.hurt = Math.max(0, F.hurt - dt * 3);
+      F.comboPop = Math.max(0, F.comboPop - dt * 1.6);
+    }
+    const Fx = feelOf(match);
+    view.render(match, W, H, dt, compact, {
+      phase: Fx.phase,
+      win: Fx.win,
+      eclipse: Fx.eclipse,
+    });
     paint(
       c,
       match,
       view.project,
       pad,
       mouse && mouse.map((x) => (x * W) / innerWidth),
+      Fx,
     );
     if (coach) {
       const p = coach.update(match, input, pad ? "pad" : touch ? "touch" : "keyboard");
@@ -1122,7 +1259,12 @@ function frame(now) {
         match.ended = true;
       } else if (r.state === "lost" && !match.place) match.place = match.alive + 1;
     }
-    if (match.place) end();
+    if (match.place) {
+      const F = feelOf(match);
+      if (coach || !view) end();
+      else if (!F.outro) beginOutro(F, now);
+      else if (now - F.outro >= F.outroLen) end();
+    }
   }
   requestAnimationFrame(frame);
 }
