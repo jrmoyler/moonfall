@@ -1,0 +1,116 @@
+#arrival {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 10vmin var(--sky);
+}
+#choice #realm {
+  color: var(--sky);
+  text-shadow: 0 0 1.4em color-mix(in srgb, var(--sky) 55%, transparent);
+}
+#crossing,
+.chapter {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 1em;
+  padding: 0.65em;
+  border-block: 1px solid #ba945950;
+  background: linear-gradient(90deg, #17314b80, transparent);
+  color: #c7d7e7;
+  font: 0.91em/1.45 S;
+}
+#crossing img,
+.chapter img {
+  width: 31%;
+  aspect-ratio: 1.26;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse, #000 40%, transparent 75%);
+}
+#crossing small {
+  margin: 0;
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+}
+#crossing strong,
+.chapter strong {
+  display: block;
+  color: #ffe3a8;
+  font: 1.32em C;
+}
+#overlay #retryRealm {
+  color: #a5e4e7;
+}
+#overlay article * {
+  touch-action: pan-y;
+}
+#overlay article.wide #copy {
+  display: flex;
+  flex-direction: column;
+}
+#overlay .chapter {
+  width: 100%;
+  border-bottom: 0;
+  font-size: 1em;
+  padding: 0.5em;
+  letter-spacing: 0;
+}
+#overlay .chapter img {
+  width: 21%;
+}
+#overlay .chapter:hover {
+  background: #23415d;
+}
+#overlay .chapter::before {
+  flex: none;
+}
+#copy details {
+  text-align: left;
+  margin: 0.65em auto;
+  font-size: 0.9em;
+}
+#copy summary {
+  cursor: pointer;
+  color: #edce92;
+  padding: 0.45em 0;
+}
+#overlay article:has(.chapter) {
+  width: min(38em, 95vw);
+}
+#overlay article:has(.chapter) h2 {
+  font-size: 1.9em;
+}
+#overlay article:has(.chapter) #again {
+  margin-top: 0.2em;
+}
+
+#exchange{background:#081322;color:#f8edd8;border:1px solid #957849;width:min(880px,96vw);max-height:94dvh;padding:clamp(10px,2vw,26px);overflow:auto;touch-action:pan-y}
+#exchange::backdrop{background:#020610dd}
+#exchange *{touch-action:pan-y}
+#exchange .exBar,.exFilters{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#exchange h2{font:clamp(18px,3vw,32px) C;color:#ffe1a4}
+.exBar strong{margin-left:auto;color:#ffd487;white-space:nowrap}
+#exchange :is(select,input,button){font:14px S;min-height:40px;letter-spacing:0;background:#101f33;color:#fff0cf;border:1px solid #465365;padding:8px;min-width:0}
+#exchange input{flex:1;user-select:text}
+#exchange button:hover,#exchange button[aria-pressed=true]{background:#214363;border-color:#ffdc91}
+#exchange .exBody,.exRanks{display:grid;grid-template-columns:40% 1fr;gap:12px}
+#exchange .exList{overflow:auto;max-height:min(52dvh,490px);min-height:210px}
+#exchange .exList button{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+#exchange .exList img{width:30%;max-width:86px}
+#exchange section{text-align:center;min-width:0;background:radial-gradient(ellipse at top,#17304a,transparent 70%);padding:8px}
+#exchange section :is(img,canvas){display:block;position:static;width:auto;max-width:100%;height:min(16dvh,155px);object-fit:contain;margin:auto}
+#exchange h3{font:clamp(15px,2vw,24px) C;margin:4px}
+#exchange p,#exchange output{display:block;font:14px/1.4 S;margin:6px 0;color:#c7dcec}
+#exchange output{padding:10px;color:#88e7db;border-top:1px solid #826746}
+#exchange section button{margin:3px;border-color:#b38e56}
+#exchange .exRanks{grid-template-columns:1fr 1fr}
+#meta{gap:.25em}
+#meta #ladder,#meta #store{color:#ffe2a4;border-color:#ab8853}
+@media(max-width:520px){
+ #exchange .exList button{display:block;font-size:12px}
+ #exchange .exList img{width:96%;display:block;margin:auto}
+ #exchange .exBody{grid-template-columns:32% 1fr;gap:5px}
+ #meta button{font-size:11px;padding:.5em .32em}
+ #meta button::before{display:none}
+}

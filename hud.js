@@ -1,3 +1,5 @@
+import {allied} from "./squads.js";
+import {emblem} from "./emblems.js";
 import {lesson,titleOf} from "./field-kit.js";
 import { invocationFrame,fieldFrame } from "./plates.js";
 import { icon } from "./icons.js";
@@ -162,7 +164,7 @@ export function paint(c, M, project, pad, mouse) {
         13 * U,
         "#ffda83",
       );
-    else txt("✦", x, y + 8 * U, 25 * U, "#ffd46d");
+
   }
   for (let h of M.hazards) {
     rune(h, scale * 3, "#ff3929", t, 1);
@@ -216,7 +218,7 @@ export function paint(c, M, project, pad, mouse) {
     glow(x, y, scale * 0.48, col);
     // Project the approach onto the player's plane. Suppress near misses,
     // outgoing shots and the player's own shots in both snapshot formats.
-    if ((s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
+    if (allied(m,M.mages[s.owner?.i ?? s.owner]) || (s.owner?.i ?? s.owner) === m.i || !m.hp || (m.blink && m.nova))
       continue;
     const dx = s.x - m.x,
       dz = s.z - m.z,
@@ -327,7 +329,7 @@ export function paint(c, M, project, pad, mouse) {
       }
       c.fillStyle = "#020915";
       c.fillRect(x - w / 2 - 2, y - 2, w + 4, 8 * U);
-      c.fillStyle = a !== m ? "#ff7368" : "#41ffe4";
+      c.fillStyle = a !== m && !allied(a,m) ? "#ff7368" : "#41ffe4";
       c.fillRect(x - w / 2, y, (w * a.hp) / a.max, 4 * U);
       if (a !== m && (x < 0 || x > W || y < 0 || y > H) && dist(m, a) < 13) {
         let angle = Math.atan2(y - H / 2, x - W / 2);
@@ -338,7 +340,7 @@ export function paint(c, M, project, pad, mouse) {
         let u = W / 2 + cos(angle) * d,
           v = H / 2 + sin(angle) * d;
         circle(u, v, 7 * U, "#160d1adc");
-        circle(u, v, 5 * U, "#ff7a64", 2 * U);
+        circle(u, v, 5 * U, allied(a,m)?"#41ffe4":"#ff7a64", 2 * U);
         continue;
       }
       if (m.weave?.target === a.i && m.weave.until > M.time) {
@@ -458,7 +460,7 @@ export function paint(c, M, project, pad, mouse) {
     }
   }
   panel(23, 23, 222, m.rune ? 112 : 86);
-  txt(M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
+  txt(M.size ? M.mages.filter(a=>a.hp&&allied(a,m)).length+" vs "+M.mages.filter(a=>a.hp&&!allied(a,m)).length : M.alive + " LEFT", 42, 51, 19, "#fff4da", "C", "left");
   txt(m.kills + " KILLS", 227, 51, 15, "#f6ca88", "J", "right");
   txt(
     "RANK " + m.level + "   /   " + spells[m.type].label.toUpperCase(),
@@ -508,7 +510,7 @@ export function paint(c, M, project, pad, mouse) {
         X + a.x * 2,
         Y + a.z * 2,
         a === m ? 5 : a.kind ? 1.8 : 3,
-        a === m
+        a === m || allied(a,m)
           ? "#6affff"
           : a.kind
             ? a.kind === "heal"
@@ -528,7 +530,7 @@ export function paint(c, M, project, pad, mouse) {
     txt(newest.text, w / 2, eventY + 18, 14, "#ffe6a8", "S");
   }
   if (m.rune) {
-    if (!invocationFrame(c, m)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
+    if (!invocationFrame(c, m, M.time)) c.drawImage(icon(m.rune.uid), 250, 78, 54, 54);
     const key = tactile ? "RUNE" : pad ? "Y" : "G";
     txt(
       key + " · " + (m.invokeCd > 0 ? m.invokeCd.toFixed(1) + "s" : "25 CROWN"),
@@ -670,11 +672,19 @@ export function paint(c, M, project, pad, mouse) {
     "J",
     "left",
   );
-  if (outside) {
+  const seekingSeal = M.heroGoal?.bonus===12 && !m.seals;
+  let beacon;
+  if(seekingSeal && !outside){
+    const range=a=>Math.hypot(a.x-m.x,a.z-m.z);
+    for(const s of M.seals)
+      if(!s.cooldown && Math.hypot(s.x,s.z)<M.radius && (!beacon || range(s)<range(beacon))) beacon=s;
+    if(beacon && range(beacon)<3) beacon=null;
+  }
+  if (outside || beacon) {
     let [x, y] = P(m);
     x /= U;
     y /= U;
-    let angle = Math.atan2(-m.z * 0.668, -m.x);
+    let angle = Math.atan2(((beacon?.z??0)-m.z) * 0.668, (beacon?.x??0)-m.x);
     c.save();
     c.translate(x, y);
     c.rotate(angle);
@@ -687,20 +697,35 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside && !M.round)
+  if (M.size && !m.hp) txt("SPECTATING",w/2,clock+90,16,"#74fff4","C");
+  else if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  const task=lesson(M,tactile,pad);
+  const task=M.learning || M.lessons?.complete || t<12 ? lesson(M,tactile,pad) : null;
   c.save();
   if(tactile && portrait)c.translate(0,492-h);
   const flare=M.flare;
-  if(flare && t-flare.at<1.25){
+  if(flare && !M.size && !task && t-flare.at<1.25){
     panel(w/2-126,h-207,252,48);
     fieldFrame(c,flare.id,t-flare.at,w/2-120,h-203,40);
     txt(titleOf(flare.id),w/2+20,h-178,14,"#ffe3a3","S");
   }
+  const trialWindow = !task || (!M.learning && !M.lessons?.complete && t<4);
+  if (M.heroGoal && trialWindow && !M.goalMet && !(flare && t-flare.at<1.25) && (t<16 || t%30<4)) {
+    panel(w/2-165,h-149,330,36);
+    const cue = seekingSeal ? "Follow gold · Hold a seal for 1.25s" :
+      M.heroGoal.bonus===12 ? (m.charge>=100 ? (tactile?"Tap Crown":pad?"Press LT":"Press R") + " to cast Crown" : "Deal damage to refill Crown") : M.heroGoal.label;
+    txt(cue,w/2,h-126,15,"#ffe1a6","S");
+    c.restore();
+    c.restore();
+    return;
+  }
   if(task && (M.learning||M.lessons.complete||t<12)){
-    panel(w/2-172,h-146,344,36);
-    txt(task,w/2,h-122,16,"#ffecbf","S");
+    const next = ["move","cast","blink","nova","switch"].find((_,i)=>!(M.lessons.steps & (1 << i)));
+    panel(w/2-193,h-149,386,39);
+    c.drawImage(emblem(next || "crown"),w/2-185,h-144,28,28);
+    c.font="16px S";
+    const size = Math.min(16, 16 * 334 / c.measureText(task).width);
+    txt(task,w/2+15,h-124,size,"#ffecbf","S");
     for(let i=0;i<5;i++)line(w/2-156+i*63,h-111,w/2-96+i*63,h-111,2,M.lessons.steps&(1<<i)?"#64ffd4":"#786746");
     c.restore();
     c.restore();

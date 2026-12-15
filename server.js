@@ -1,3 +1,4 @@
+import {heroById,firstHero} from "./painted-roster.js";
 import { schools, schoolForRig } from "./schools.js";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -7,6 +8,7 @@ import { install, catalog } from "./mastery.js";
 import { Match } from "./sim.js";
 import { pathToFileURL } from "node:url";
 
+import {teams} from "./squads.js";
 const seats = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 const validSchool = (n) => Number.isInteger(n) && n >= 0 && n <= 2;
 function send(ws, object) {
@@ -51,6 +53,8 @@ function snapshot(m) {
       type,
       owner,
       empowered,
+      flightArt,
+      launchAt,
       tint,
       sigil,
       engraving,
@@ -62,6 +66,8 @@ function snapshot(m) {
       element,
       id,
       empowered,
+      flightArt,
+      launchAt,
       x,
       z,
       ax,
@@ -72,7 +78,7 @@ function snapshot(m) {
   );
   return JSON.stringify(
     {
-      type: "state",
+      type: "state", size:m.size,
       time,
       radius,
       arena,
@@ -86,6 +92,7 @@ function snapshot(m) {
       pools,
       mages,
       shots,
+      spellBursts:m.spellBursts,
     },
     (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v),
   );
@@ -141,7 +148,7 @@ export function host() {
         host: r.users.keys().next().value === ws,
         code: r.code,
         arena: r.arena,
-        count: r.users.size,
+        count: r.users.size, size:r.size,
       });
   };
   function stop(r) {
@@ -197,14 +204,14 @@ export function host() {
           } while (rooms.has(code));
           rooms.set(code, {
             code,
-            arena: msg.arena,
+            arena: msg.arena, size:[1,3].includes(msg.size)?msg.size:0,
             users: new Map(),
             inputs: new Map(),
             created: now,
           });
         }
         let r = rooms.get(code);
-        if (!r || r.match || r.users.size >= 16)
+        if (!r || r.match || r.users.size >= (r.size*2||16))
           return reject("Room unavailable");
         room = r;
         const schoolId =
@@ -213,6 +220,7 @@ export function host() {
             ? msg.schoolId
             : msg.school;
         player = {
+          heroId:heroById.has(msg.heroId)?msg.heroId:firstHero(schoolId).id,
           schoolId,
           rig:
             Number.isInteger(msg.rig) && schoolForRig(msg.rig) === schoolId
@@ -224,7 +232,7 @@ export function host() {
               ? msg.runes[i]
               : null,
           ),
-          id: seats.find((i) => ![...r.users.values()].some((p) => p.id === i)),
+          id: (r.size?[0,1,2,3,4,5].slice(0,r.size*2):seats).find((i) => ![...r.users.values()].some((p) => p.id === i)),
           last: now,
         };
         room.users.set(ws, player);
@@ -245,9 +253,11 @@ export function host() {
             Object.assign(room.match.mages[p.id], {
               schoolId: p.schoolId,
               rig: p.rig,
+              heroId:p.heroId,name:heroById.get(p.heroId).name,
             }),
             p.runes,
           );
+        if(room.size)teams(room.match,room.size);
         room.begin = now + 3000;
         room.frame = 0;
         for (let client of room.users.keys())

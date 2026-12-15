@@ -28,6 +28,64 @@ try {
   await p.evaluate(() => {
     qa.ledger.data.book.finishes = 3;
   });
+  await p.click("#openFieldGuide");
+  await p.selectOption("#fieldGuide [aria-label=Category]", "kit");
+  if ((await p.locator("#fieldGuide .fgList button").count()) !== 63)
+    throw Error("Equipment filter");
+  await p.selectOption("#fieldGuide [aria-label=Category]", "forms");
+  if ((await p.locator("#fieldGuide .fgList button").count()) !== 24)
+    throw Error("Playable forms filter");
+  await p.fill("#fieldGuide input", "B03_02");
+  await p.waitForSelector("#fieldGuide .fgPaper canvas");
+  const ordered = await p.evaluate(() => {
+    const canvas = document.querySelector("#fieldGuide .fgPaper canvas");
+    const frames = [Number(canvas.dataset.frame)];
+    return new Promise((resolve) => {
+      const watch = new MutationObserver(() => {
+        frames.push(Number(canvas.dataset.frame));
+        if (frames.length === 17) {
+          watch.disconnect();
+          resolve(frames.every((v, i) => v === (frames[0] + i) % 16));
+        }
+      });
+      watch.observe(canvas, {
+        attributes: true,
+        attributeFilter: ["data-frame"],
+      });
+      setTimeout(() => {
+        watch.disconnect();
+        resolve(false);
+      }, 8000);
+    });
+  });
+  if (!ordered) throw Error("Guide frame order");
+  await p.click("#fieldGuide [data-play]");
+  await p.click("#fieldGuide [data-zoom]");
+  if (
+    await p
+      .locator(
+        "#fieldGuide .fgPaper img, #fieldGuide img:not([src$='-t.webp'])",
+      )
+      .count()
+  )
+    throw Error("Uncropped guide image");
+  await p.click("#fieldGuide [data-compare]");
+  await p.waitForSelector(".fgPaper canvas[data-model]");
+  await p.fill("#fieldGuide [data-scrub]", "8");
+  const aligned = await p
+    .locator(".fgPaper canvas")
+    .evaluateAll(
+      (pair) => pair.length === 2 && pair.every((c) => c.dataset.frame === "7"),
+    );
+  if (!aligned) throw Error("Guide pair desynchronized");
+  await p.click("#fieldGuide button[data-model]");
+  if (
+    (await p
+      .locator(".fgPaper canvas[data-model]")
+      .getAttribute("data-frame")) !== "7"
+  )
+    throw Error("Guide model lost selected pose");
+  await p.click("#fieldGuide [data-close]");
   await p.click("#library");
   if ((await p.locator("#entries option").count()) !== 722)
     throw Error("Missing entries");
@@ -35,7 +93,7 @@ try {
     new Set(await p.locator("#entries option").allTextContents()).size !== 722
   )
     throw Error("Ambiguous inscription");
-  await p.selectOption("#bodyRig", "14");
+  await p.selectOption("#bodyRig", "B14_05");
   await p.fill("#query", "Absence Lance");
   await p.click("#upgrade");
   await p.click("#equip");
@@ -51,7 +109,7 @@ try {
   if (
     !(await p.evaluate(
       () =>
-        qa.match.me.rig === 14 &&
+        qa.match.me.heroId === "B14_05" &&
         qa.match.me.schoolId === 4 &&
         qa.match.me.rune.uid === "codex/absence",
     ))

@@ -5,7 +5,7 @@ const read = (x) => fs.readFileSync(x, "utf8"),
 const files = Object.fromEntries(
   fs
     .readdirSync("assets")
-    .filter((s) => /glb|wav|jpg/.test(s))
+    .filter((s) => /glb|wav|jpg/.test(s) || /^sprite-.*\.webp$/.test(s))
     .map((s) => [s.split(".")[0], base(s)]),
 );
 const noise = Array.from(
@@ -28,7 +28,7 @@ fs.writeFileSync(
 );
 let html = read("template.html").replace(
   "/*ACADEMY*/",
-  read("schools.css") + read("book.css") + read("guide.css"),
+  read("schools.css") + read("book.css") + read("guide.css") + read("armory.css") + read("journey.css"),
 );
 for (let [key, prefix] of Object.entries({
   cinzelFont: "cinzel",

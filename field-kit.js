@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 import sheets from "./sheets.json" with { type: "json" };
 const names = new Map(sheets.map((s) => [s.id, s.title]));
 export const titleOf = (id) => names.get(id);
@@ -78,6 +79,7 @@ export function cleanKit(raw) {
 }
 export function applyKit(M, kit) {
   M.kit = cleanKit(kit);
+  M.spellBursts = [];
   const id = M.kit[14];
   if (id) {
     const [, key, value] = traits[index(id)];
@@ -89,6 +91,12 @@ export function applyKit(M, kit) {
 function flash(M, id, x, z) {
   M.flare = { id, x, z, at: M.time };
   M.effect(x, z, M.me.type, "reaction", 1.65);
+}
+// Keep simultaneous condition, bolt and Nova cues independent of the HUD flare.
+function burst(M, id, at, duration, extra = {}) {
+  const queue = (M.spellBursts ??= []);
+  if (queue.length >= 12) queue.shift();
+  queue.push({ id, x: at.x, z: at.z, start: M.time, duration, ...extra });
 }
 function heal(M, n) {
   const p = M.me;
@@ -109,7 +117,7 @@ function pull(M, a, p) {
 function arc(M, a, p) {
   const b = M.mages.find(
     (b) =>
-      b !== p &&
+      b !== p && !allied(b,p) &&
       b !== a &&
       b.hp &&
       !b.guard &&
@@ -121,11 +129,12 @@ function arc(M, a, p) {
   }
 }
 export function empower(M, s) {
-  const id = M.kit?.[9];
+  const id = M.kit && (M.kit[9] || M.me.heroId);
   if (!id) return;
   s.imprint = id;
+  s.flightArt ??= id;
   if (index(id) === 1) s.pierce = (s.pierce || 0) + 1;
-  if (index(id) === 3)
+  if (group(id) === 9 && index(id) === 3)
     for (const r of [-0.23, 0.23])
       M.shots.push({
         ...s,
@@ -137,12 +146,24 @@ export function empower(M, s) {
       });
   flash(M, id, s.x, s.z);
 }
+export function impactArt(M, s) {
+  if (s.flightArt)
+    burst(M, s.flightArt, s, 0.38, { yaw: Math.atan2(s.ax, s.az) });
+}
 export function strike(M, s, a) {
   const p = M.me;
   if (!M.kit || s.owner !== p || a.guard || !a.hp || M.ended) return;
   const id = M.kit[8];
   if (id && (p.fieldHits = (p.fieldHits || 0) + 1) % 4 === 0) {
     flash(M, id, a.x, a.z);
+    const target = [4, 7, 8].includes(index(id)) ? p : a;
+    burst(
+      M,
+      id,
+      target,
+      [2, 2, 0.45, 0.82, 0.65, 1.6, 0.6, 0.64, 0.86][index(id)],
+      { follow: M.mages.indexOf(target) },
+    );
     [
       () => burn(a, p, 2),
       () => (a.slow = 2),
@@ -158,7 +179,43 @@ export function strike(M, s, a) {
   if (!s.imprint || !a.hp || M.ended) return;
   const n = index(s.imprint);
   flash(M, s.imprint, a.x, a.z);
+  const native = group(s.imprint) === 14;
   s.imprint = null;
+  if (native) {
+    switch (n) {
+      case 0:
+        burn(a, p, 2);
+        break;
+      case 1:
+        a.slow = Math.max(a.slow, 1.8);
+        break;
+      case 2:
+        arc(M, a, p);
+        break;
+      case 3:
+        pull(M, a, p);
+        break;
+      case 4:
+        a.stun = Math.max(a.stun, 0.45);
+        break;
+      case 5:
+        delay(a, 1.25);
+        a.nova = Math.max(a.nova, 3);
+        break;
+      case 6:
+        M.hurt(a, 9, p, -1);
+        if (p.hp) heal(M, 5);
+        break;
+      case 7:
+        p.charge = Math.min(100, p.charge + 10);
+        break;
+      case 8:
+        for (let i = 0; i < 5; i++) M.move(a, s.ax, s.az, 0.4);
+        a.slow = Math.max(a.slow, 1);
+        break;
+    }
+    return;
+  }
   [
     () => M.hurt(a, 10, p, 1),
     () => (a.slow = 1.8),
@@ -176,12 +233,13 @@ export function novaArt(M, reach) {
     p = M.me;
   if (!id) return;
   flash(M, id, p.x, p.z);
+  burst(M, id, p, 1.05, { reach });
   const n = index(id);
   if (n === 3) p.charge = Math.min(100, p.charge + 14);
   if (n === 6) heal(M, 12);
   for (const a of M.mages) {
     if (M.ended) break;
-    if (a === p || !a.hp || a.guard || Math.hypot(a.x - p.x, a.z - p.z) > reach)
+    if (a === p || allied(a,p) || !a.hp || a.guard || Math.hypot(a.x - p.x, a.z - p.z) > reach)
       continue;
     [
       () => burn(a, p, 2.5),

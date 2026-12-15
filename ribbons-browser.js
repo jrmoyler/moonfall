@@ -5,7 +5,7 @@ import chrome from "@sparticuz/chromium";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 
-function sample(T, castRibbons, entries, profile, inscribe, Match) {
+function sample(T, castRibbons, entries, profile, inscribe, Match, mono) {
   const renderer = new T.WebGLRenderer({
     antialias: true,
     preserveDrawingBuffer: true,
@@ -22,6 +22,23 @@ function sample(T, castRibbons, entries, profile, inscribe, Match) {
     bytes = new Uint8Array(width * height * 4);
   const hashes = new Set();
   const missing = [];
+  const still = [];
+  // Remove tint, surface shading and background. Check changing geometry
+  // rather than counting recolors of a shared silhouette.
+  if (mono)
+    scene.children[0].material.fragmentShader =
+      "varying vec4 enamel; void main(){if(enamel.a<.055)discard;gl_FragColor=vec4(1.);}";
+  const pose = () => {
+    renderer.render(scene, camera);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    let h = 0;
+    for (let i = 0; i < bytes.length; i += 4)
+      h = Math.imul(
+        h ^ (bytes[i] + 256 * bytes[i + 1] + 65536 * bytes[i + 2]),
+        16777619,
+      );
+    return h;
+  };
   for (const entry of entries) {
     const match = new Match(0, () => 0.5);
     Object.assign(match.me, { x: 0, z: 0, rune: profile(entry), remaining: 1 });
@@ -35,18 +52,16 @@ function sample(T, castRibbons, entries, profile, inscribe, Match) {
     }
     if (!update(match, false, false))
       throw Error("Empty geometry for " + entry.uid);
-    renderer.render(scene, camera);
-    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-    let h = 0;
-    for (let i = 0; i < bytes.length; i += 4)
-      h = Math.imul(
-        h ^ (bytes[i] + bytes[i + 1] * 256 + bytes[i + 2] * 65536),
-        16777619,
-      );
-    if (!h) missing.push(entry.uid);
-    hashes.add(h);
+    const first = pose();
+    match.time = 0.27;
+    for (const e of [...match.fields, ...match.fx]) e.age = 0.27;
+    update(match, false, false);
+    const second = pose();
+    if (!first || !second) missing.push(entry.uid);
+    if (first === second) still.push(entry.uid);
+    hashes.add(first + "." + second);
   }
-  return { missing, count: hashes.size };
+  return { missing, still, count: hashes.size };
 }
 const js = (
   await build({
@@ -57,7 +72,7 @@ const js = (
     import entries from "./grimoire.json" with {type:"json"};
     import {profile,inscribe} from "./inscription.js";
     import {Match} from "./sim.js";
-    window.sample=()=> (${sample})(T,castRibbons,entries,profile,inscribe,Match);`,
+    window.sample=(mono)=> (${sample})(T,castRibbons,entries,profile,inscribe,Match,mono);`,
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -75,10 +90,14 @@ try {
     if (m.type() === "error") errors.push(m.text());
   });
   await page.addScriptTag({ content: js });
-  const result = await page.evaluate(() => window.sample());
-  assert.deepEqual(errors, []);
-  assert.deepEqual(result, { missing: [], count: 722 });
-  console.log("722 unique nonempty inscription ribbon frames in Chromium");
+  for (const mode of [false, true]) {
+    const result = await page.evaluate((mono) => window.sample(mono), mode);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(result, { missing: [], still: [], count: 722 });
+  }
+  console.log(
+    "722 distinct moving inscription silhouettes across 2,888 color and monochrome Chromium captures",
+  );
 } finally {
   await browser.close();
 }

@@ -1,3 +1,4 @@
+import {allied} from "./squads.js";
 import grimoire from "./grimoire.json" with { type: "json" };
 // Carry the original cast identity through travel, reflection and contact.
 // A one-based wire index keeps room packets small. Zero means uninscribed.
@@ -358,7 +359,7 @@ function resonance(game, m) {
     case 1:
       for (const foe of game.mages) {
         if (
-          foe === m ||
+          foe === m || allied(foe,m) ||
           foe.hp <= 0 ||
           foe.guard > 0 ||
           Math.hypot(foe.x - m.x, foe.z - m.z) > 5
@@ -390,7 +391,7 @@ function resonance(game, m) {
       let nearest,
         distance = Infinity;
       for (const foe of game.mages) {
-        if (foe === m || foe.hp <= 0 || foe.guard > 0) continue;
+        if (foe === m || allied(foe,m) || foe.hp <= 0 || foe.guard > 0) continue;
         const d = Math.hypot(foe.x - m.x, foe.z - m.z);
         if (d <= 10 && d < distance) {
           distance = d;
@@ -422,7 +423,8 @@ export function inscribe(game, m, ax, az, d) {
   const { shape, type, tint, label, range, radius, period } = m.rune;
   if ((m.remaining = (m.remaining ?? period) - 1) > 0) return;
   m.remaining = period;
-  m.gesture = { at: game.time, shape, type };
+  m.gesture = { at: game.time, shape, type, sigil: m.rune.sigil };
+  m.lastInscription = { at: game.time, sigil: m.rune.sigil };
   game.event(label, m);
   const power = (m.rune.power ?? 1) * resonance(game, m);
   if (m.runeUses) m.runeUses[m.rune.uid] = (m.runeUses[m.rune.uid] ?? 0) + 1;

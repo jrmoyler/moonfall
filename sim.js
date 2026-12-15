@@ -1,4 +1,7 @@
-import {advance,empower,novaArt,strike} from "./field-kit.js";
+import {allied,elimination} from "./squads.js";
+import {heroById} from "./painted-roster.js";
+import {beastAttack,tickAttacks} from "./beast-attacks.js";
+import {advance,empower,novaArt,strike,impactArt} from "./field-kit.js";
 import {tickExpedition,launchGlider} from "./expedition.js";
 import { activate } from "./mastery.js";
 import { inscribe, imprint } from "./inscription.js";
@@ -238,6 +241,13 @@ export class Match {
         }
       };
     const aim = a ? Math.atan2(a.x - m.x, a.z - m.z) : 0;
+    if (m.form?.startsWith("B03")) {
+      const yaw=m.human?m.yaw:aim;
+      beastAttack(this,m,Math.sin(yaw),Math.cos(yaw),power*1.6,true);
+      m.strongUntil=this.time+m.actionDuration;
+      m.cd = Math.max(m.cd,m.actionDuration);
+      return;
+    }
     switch (m.pattern) {
       case "spiral":
         m.burst = {
@@ -330,7 +340,7 @@ export class Match {
           this.move(m, 0, 0, 0);
           this.effect(m.x, m.z, m.type, "nova", 5);
           for (const b of this.mages)
-            if (b !== m && b.hp && dist(m, b) < 4.6) {
+            if (b !== m && !allied(b,m) && b.hp && dist(m, b) < 4.6) {
               const [p, q] = unitOf(b.x - m.x, b.z - m.z);
               this.move(b, p, q, 2.4);
               this.hurt(b, power * 1.3, m, -1);
@@ -451,7 +461,7 @@ export class Match {
         f.pulse += 0.6;
         let owner = this.mages[f.owner];
         for (let a of this.mages)
-          if (a.hp && a !== owner && dist(a, f) < f.radius) {
+          if (a.hp && a !== owner && !allied(a,owner) && dist(a, f) < f.radius) {
             this.hurt(
               a,
               [9, 13, 10][f.type] * (f.power ?? 1) * stat(owner, "crownDmg"),
@@ -464,14 +474,14 @@ export class Match {
           }
         if (f.type === 0)
           this.shots = this.shots.filter(
-            (s) => s.owner === owner || dist(s, f) > f.radius,
+            (s) => s.owner === owner || allied(s.owner,owner) || dist(s, f) > f.radius,
           );
       }
       return f.left > 0;
     });
   }
   hurt(m, n, k, element = -1, field = false, meteor = false) {
-    if (this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
+    if (allied(m,k) || this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
     if (k && !k.human) n *= this.rules.enemyDmg;
     const M = k && k !== m ? k.mods : null;
     if (M && !field && element >= 0) {
@@ -542,6 +552,13 @@ export class Match {
         m.marked = 0;
         n += M?.combo || 0;
         k.combo++;
+        // A linked familiar responds to channel combos. Respect its current
+        // contact frame, so rapid combos cannot erase an attack in progress.
+        if(k===this.me && this.bond?.reasons.length>=2 && this.pet){
+          const f=this.pet;
+          f.ready=Math.max(this.time+.18,(f.actionAt??0)+(f.actionDuration??0),f.ready-.35*this.bond.level);
+          f.assistUntil=this.time+2.8;
+        }
         (k.reactions ??= [0, 0, 0, 0])[pair]++;
         if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 12);
         if (k.star) k.charge = Math.min(100, k.charge + 35);
@@ -633,8 +650,9 @@ export class Match {
         z: m.z,
         kind: this.rng() < 0.52 ? "heal" : "power",
       });
-      m.place = this.alive + 1;
+      if (!this.size) m.place = this.alive + 1;
       m.cause = k ? k.name : meteor ? "Meteor fall" : "The eclipse";
+      if(this.size){elimination(this,m);return;}
       if (!m.i && !this.network) {
         this.place = m.place;
         this.cause = m.cause;
@@ -659,7 +677,7 @@ export class Match {
         let near = null,
           best = 5;
         for (const a of this.mages)
-          if (a.hp > 0 && !seen.includes(a) && dist(from, a) < best) {
+          if (a.hp > 0 && !seen.includes(a) && !allied(a,k) && dist(from, a) < best) {
             near = a;
             best = dist(from, a);
           }
@@ -686,12 +704,12 @@ export class Match {
   clash() {
     let any = false;
     for (const s of this.shots) {
-      if (s.dead || !s.owner?.human) continue;
+      if (s.dead || s.launchAt>this.time || !s.owner?.human) continue;
       for (const o of this.shots)
         if (
           o !== s &&
-          !o.dead &&
-          o.owner !== s.owner &&
+          !o.dead && !(o.launchAt>this.time) &&
+          o.owner !== s.owner && !allied(o.owner,s.owner) &&
           Math.abs(o.x - s.x) < 0.62 &&
           Math.abs(o.z - s.z) < 0.62 &&
           dist(o, s) < 0.62
@@ -709,7 +727,7 @@ export class Match {
   nearest(m, max = 1e3, skip) {
     let best;
     for (let a of this.mages)
-      if (a.hp > 0 && a !== m && a !== skip && dist(m, a) < max) {
+      if (a.hp > 0 && a !== m && !allied(a,m) && a !== skip && dist(m, a) < max) {
         best = a;
         max = dist(m, a);
       }
@@ -739,6 +757,8 @@ export class Match {
   tick(dt, input = {}) {
     if (this.ended || this.place) return;
     this.time += dt;
+    if(this.spellBursts)this.spellBursts=this.spellBursts.filter(b=>b.start+b.duration>this.time);
+    tickAttacks(this,dt);
     let t = this.time;
     const R = this.rules;
     this.radius = clamp(32 - (t - 9) * 0.36 * R.shrink, 0, 32);
@@ -845,7 +865,7 @@ export class Match {
           );
         let hazard =
           this.hazards.find((h) => dist(m, h) < 3.4) ||
-          this.fields.find((f) => f.owner !== m.i && dist(m, f) < f.radius);
+          this.fields.find((f) => f.owner !== m.i && !allied(m,this.mages[f.owner]) && dist(m, f) < f.radius);
         if (hazard && m.i % 3 !== 1 && rad(m) < this.radius - 3) {
           [x, z] = unit(m.x - hazard.x, m.z - hazard.z);
           if (!x && !z) [x, z] = unit(-m.x, -m.z);
@@ -894,7 +914,7 @@ export class Match {
           m.human &&
           this.shots.some(
             (s) =>
-              s.owner !== m &&
+              s.owner !== m && !allied(s.owner,m) &&
               dist(s, m) < 2.1 &&
               (s.x - m.x) * s.ax + (s.z - m.z) * s.az < 0,
           );
@@ -943,11 +963,11 @@ export class Match {
           this.effect(echo.x, echo.z, m.type, "echoNova", 3.5);
           this.event("Echo nova", m);
           for (const b of this.mages)
-            if (b !== m && b.hp && dist(m, b) >= reach && dist(echo, b) < 3.5)
+            if (b !== m && !allied(b,m) && b.hp && dist(m, b) >= reach && dist(echo, b) < 3.5)
               this.hurt(b, 22 * stat(m, "novaDmg"), m, m.type);
         }
         for (let b of this.mages)
-          if (b !== m && b.hp && dist(m, b) < reach) {
+          if (b !== m && !allied(b,m) && b.hp && dist(m, b) < reach) {
             let [u, v] = unit(b.x - m.x, b.z - m.z);
             this.move(b, u, v, 2);
             let execute =
@@ -964,7 +984,7 @@ export class Match {
           }
         this.shots = this.shots.filter((s) => {
           const distance = dist(m, s);
-          if (s.owner === m || distance > reach) return true;
+          if (s.owner === m || allied(s.owner,m) || distance > reach) return true;
           // Only a close, incoming shot can be returned. Outer shots dissipate.
           if (
             !m.human ||
@@ -1041,7 +1061,7 @@ export class Match {
         inscribe(this, m, ax, az, d);
         if (m.countdowns) m.countdowns[m.type] = m.remaining;
       }
-      if (fire && !m.cd && !m.windup) {
+      if (fire && !m.cd && !m.windup && !(m.strongUntil > t)) {
         m.cd =
           spell.cooldown *
           (!m.human ? (1.95 + this.rng()) * R.enemyCast : stat(m, "cdr"));
@@ -1075,18 +1095,29 @@ export class Match {
           this.effect(m.x + ax, m.z + az, m.type, "empower", 1.4);
         }
         const primary=this.shots.at(-1);
-        if (m.split) {
-          const shot = primary;
-          for (const angle of [-0.19, 0.19])
-            this.shots.push({
-              ...shot,
-              id: ++this.projectile,
-              ax: ax * Math.cos(angle) - az * Math.sin(angle),
-              az: az * Math.cos(angle) + ax * Math.sin(angle),
-              damage: shot.damage * 0.48,
-            });
+        if (m.form) {
+          this.shots.pop();
+          beastAttack(this,m,ax,az,primary.damage);
+        } else {
+          primary.flightArt = (m===this.me && this.kit?.[9]) || m.heroId;
+          if(m.heroId) {
+            // The projectile leaves the casting hand at the extension key.
+            const key=heroById.get(m.heroId).releaseFrame;
+            primary.launchAt=t+key*.29/15;
+          }
+          if (m.split) {
+            const shot = primary;
+            for (const angle of [-0.19, 0.19])
+              this.shots.push({
+                ...shot,
+                id: ++this.projectile,
+                ax: ax * Math.cos(angle) - az * Math.sin(angle),
+                az: az * Math.cos(angle) + ax * Math.sin(angle),
+                damage: shot.damage * 0.48,
+              });
+          }
+          if(primary.empowered && m===this.me)empower(this,primary);
         }
-        if(primary.empowered && m===this.me)empower(this,primary);
         if (m.rune && !invoke) {
           inscribe(this, m, ax, az, d);
           if (m.countdowns) m.countdowns[m.type] = m.remaining;
@@ -1132,6 +1163,12 @@ export class Match {
         }
     }
     this.shots = this.shots.filter((s) => {
+      if (s.launchAt>t) {
+        if(!s.owner.hp)return false;
+        s.x=s.owner.x;
+        s.z=s.owner.z;
+        return true;
+      }
       let start = [s.x, 0, s.z],
         step = s.speed * dt;
       s.x += s.ax * step;
@@ -1143,7 +1180,7 @@ export class Match {
       let wall = this.walls.find((w) => w.hp > 0 && hit(w, 1.12)) ||
         this.sites?.find(w=>w.solid && w.hp>0 && hit(w,1.05)),
         m = this.mages.find(
-          (b) => b !== s.owner && b.hp && hit(b, b.form && b.patterns ? 1.18 : 0.72) && !s.hits?.includes(b),
+          (b) => b !== s.owner && !allied(b,s.owner) && b.hp && hit(b, b.form && b.patterns ? 1.18 : 0.72) && !s.hits?.includes(b),
         );
       if (wall) {
         wall.hp -= s.damage;
@@ -1155,6 +1192,7 @@ export class Match {
           return true;
         }
         this.hurt(m, s.damage, s.owner, s.type);
+        impactArt(this,s);
         strike(this,s,m);
         imprint(this, s.owner, m, s.element);
         if (s.pierce > 0) {
@@ -1165,6 +1203,7 @@ export class Match {
         }
       } else if (s.left > 0 && rad(s) < 32) return true;
       this.effect(s.x, s.z, s.type, "impact", 1, s);
+      if(!m || wall)impactArt(this,s);
       this.effect(s.x, s.z, s.type, "ground", 1.5, s);
       this.surface.impact({
         eventId: "spell" + this.seq++,

@@ -1,4 +1,6 @@
-import {creatureActor,scenery} from "./expedition-view.js";
+import { displayCase } from "./display-case.js";
+import {heroActor,creatureActor,scenery} from "./expedition-view.js";
+import { spriteHeroActor, hasPaintedSprite, paintedArt, setSpriteFiles, rivalHero, disasterLayer } from "./painted-sprite.js";
 import {prepareFaces,replaceHead} from "./faces.js";
 import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
@@ -27,6 +29,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
+setSpriteFiles(files);
 import { makeVFX } from "./vfx.js";
 const tau = Math.PI * 2,
   { sin, cos } = Math,
@@ -163,6 +166,11 @@ function floor(cliff, atlas) {
     }
   }
   ctx.setTransform(1, 0, 0, 1, 1024, 1024);
+  // Blend the radial stone samples into continuous veining before the
+  // fine grain and astronomical inlays are painted over the surface.
+  ctx.filter = "blur(16px)";
+  ctx.drawImage(canvas,-1040,-1040,2080,2080);
+  ctx.filter = "none";
   ctx.globalCompositeOperation = "overlay";
   ctx.globalAlpha = 0.86;
   for (let a = -1; a <= 0; a++)
@@ -740,7 +748,7 @@ export async function makeWorld(canvas) {
   await Promise.all([prepareFaces(files),atlas.decode(), cliff.decode()]);
   let [seal, tree, lantern, phoenix, shrimp, gate, fern, moss] =
     await Promise.all([
-      model("seal", 1.19),
+      model("luna", 1.65),
       model("tree", 6),
       model("light", 1.04),
       model("phoenix", 4.5),
@@ -951,9 +959,8 @@ export async function makeWorld(canvas) {
     roughness: 0.34,
     metalness: 0.45,
   });
-  seal.traverse((o) => {
-    if (o.isMesh) o.material = brass;
-  });
+  // Blender's XY face exports upward. Tip it toward the fixed camera.
+  seal.rotation.x = .74;
   const shrines = Array.from({ length: 4 }, () => {
     const o = seal.clone();
     scene.add(o);
@@ -984,6 +991,7 @@ export async function makeWorld(canvas) {
     1.5,
   );
   scene.add(phoenix, shrimp);
+  const disasters = disasterLayer(scene);
   let ghost = group(scene),
     mist = new T.MeshBasicMaterial({
       color: 0x84ffef,
@@ -1061,7 +1069,13 @@ export async function makeWorld(canvas) {
       terrainEntities?.dispose();
       terrainEntities=scenery(scene,match);
       const looks = identities(match.mages);
+      const painted = paintedArt();
+      // Rivals without a hero of their own fight as the painted hero of their school.
+      const tone = (a) => a.i === m.i ? 0x71e9dd : match.size && a.side === m.side ? 0x8fe8ff : 0xff725e;
       actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) :
+        a.heroId ? (painted && hasPaintedSprite(a.heroId) ? spriteHeroActor(scene,a,{ring:tone(a)}) : heroActor(scene,a)) :
+        painted && !a.warden && looks[i] && hasPaintedSprite(rivalHero(looks[i].house, looks[i].variant)) ?
+          spriteHeroActor(scene,a,{heroId:rivalHero(looks[i].house, looks[i].variant),ring:tone(a)}) :
         wizard(
           scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
           a.i === m.i, looks[i],
@@ -1070,11 +1084,18 @@ export async function makeWorld(canvas) {
       if (double) {
         ghost.remove(double);
         double.traverse((o) => o.skeleton?.dispose());
+        if (double.userData.paintedGhost) double.material.dispose();
       }
-      double = clone(actors[m.i].body);
-      double.traverse((o) => {
-        if (o.isMesh) o.material = mist;
-      });
+      if (actors[m.i].painted) {
+        double = actors[m.i].body.userData.ghost();
+        double.userData.paintedGhost = true;
+      }
+      else {
+        double = clone(actors[m.i].body);
+        double.traverse((o) => {
+          if (o.isMesh) o.material = mist;
+        });
+      }
       ghost.add(double);
       vel.set(0, 0, 0);
       focus.set(m.x * 0.94, 0, m.z * 0.94);
@@ -1113,12 +1134,13 @@ export async function makeWorld(canvas) {
       bottom: -zoomed / 2 + feel.y,
     });
     camera.updateProjectionMatrix();
+    const follow=match.size && !m.hp ? match.mages.find(a=>a.hp&&a.side===m.side)??m : m;
     const pull = Math.min(0.068, Math.max(0, (rad(m) - 18) * 0.01));
     for (let k of ["x", "z"]) {
       [focus[k], vel[k]] = spring(
         focus[k],
         vel[k],
-        m[k] * (1 - pull) +
+        follow[k] * (1 - pull) +
           (k === "x" ? sin(m.yaw) : cos(m.yaw)) *
             (reduceMotion.matches ? 0 : 1.25),
         0.115,
@@ -1148,8 +1170,8 @@ export async function makeWorld(canvas) {
     shrines.forEach((o, i) => {
       const seal = match.seals[i];
       o.visible = !seal.cooldown;
-      o.position.set(seal.x, 0.09 + seal.progress * 0.45, seal.z);
-      o.rotation.y = t * 0.52;
+      o.position.set(seal.x, .73 + .08*sin(t*2+i) + seal.progress * .45, seal.z);
+      o.rotation.y = .24*sin(t*1.7+i) + seal.progress*5;
     });
     pillars.forEach((o, i) => {
       o.visible = match.walls[i].hp > 0;
@@ -1262,12 +1284,14 @@ export async function makeWorld(canvas) {
         o.rotation.z = sin(angle) * 0.38;
       }
     }
+    disasters.update(match, t, dt);
     for (let h of match.hazards) {
       let o = get(orb, "#ff6538", h.x, h.left * 7, h.z);
       o.scale.set(1, 2.2, 1);
       o.rotation.z = t * 5;
     }
     for (let a of match.shots) {
+      if(a.flightArt) continue;
       const o = get(
         effects.plane,
         colors[a.type],
@@ -1323,7 +1347,8 @@ export async function makeWorld(canvas) {
     get feel() {
       return vfx.stats;
     },
-    portrait: atelier(renderer, scene.environment, (stage, index, type, schoolId = schoolForRig(index) ?? type) => {
+    inspect3D: displayCase(renderer,scene.environment),
+    portrait: atelier(renderer, scene.environment, (stage, index, type, schoolId = schoolForRig(index) ?? type,heroId) => {
       const mage = {
         i: 0,
         x: 0,
@@ -1336,6 +1361,12 @@ export async function makeWorld(canvas) {
         cast: 0,
         moving: false,
       };
+      if(heroId) {
+        mage.heroId=heroId;
+        const actor=heroActor(stage,mage,true);
+        actor.animate(mage,0.5,0);
+        return actor;
+      }
       const actor = wizard(
         stage,
         mage,

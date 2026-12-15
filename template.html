@@ -17,7 +17,7 @@ article{max-height:94vh;overflow:auto;touch-action:pan-y;width:min(32em,94vw);pa
 [hidden]{display:none!important}#hud{pointer-events:none}#touch{pointer-events:none;z-index:4}#touch button{pointer-events:auto;border:1px solid #ffe6a7;background:#0d163dd9;position:absolute;bottom:14%;right:4%;border-radius:50%;width:4.8em;height:4.8em;padding:0}#touch #tn{right:16%;bottom:9%}#touch #tb{bottom:36%}#touch #tp{top:4%;right:42%;width:3em;height:3em}#stick{position:absolute;width:22vh;height:22vh;border-radius:50%;border:1px solid #fff7;background:#101a3077;bottom:10%;left:6%}
 
 #choice{display:flex;align-items:center;justify-content:center;gap:1em;margin-top:2.1vh;color:#ffdf9d}
-#realm{width:10.4em;font:1.16em C}
+#realm{width:min(20em,65%);font:1em C}
 #choice button{font:1.65em C;padding:0 .5em}
 #detail{font-size:.88em;color:#bfd4e0}
 #options{margin-left:auto}
@@ -196,13 +196,13 @@ article.wide #copy .status{grid-column:1/-1}
 #book #folio canvas{max-width:12vh}
 }
 /*ACADEMY*/</style></head><body>
-<canvas id="world"></canvas><canvas id="hud"></canvas>
+<canvas id="world"></canvas><div id="arrival"></div><canvas id="hud"></canvas>
 <div id="menu"><header><span>Collective AI Inc.</span><button id="options">Quality · High</button><button id="audio">Sound on</button><button id="guide">How to play</button></header>
 <div id="home"><h1>Moonfall</h1><div class="tag">The Last Magus</div>
 <div id="path"></div><div id="schools" aria-label="Wizard schools"></div><p id="desc" aria-live="polite"></p><div id="kit"></div><div id="bonus"></div><button id="library">Grimoire · 722</button><div id="choice"><button id="prev" aria-label="Previous arena">‹</button><span id="realm" aria-live="polite"></span><button id="next" aria-label="Next arena">›</button></div><p id="detail"></p><button class="primary" id="start" disabled>Awakening…</button><div id="modes"><button id="nights" disabled>Forty Nights</button><button id="hunt" disabled>Eclipse Hunt</button><button id="daily">Daily trial</button><button id="online" hidden>Private room</button></div><div id="meta"><button id="observatory">Observatory</button><button id="feats">Feats</button><span id="stones"></span></div></div>
 <footer><span>Solo royale &nbsp; / &nbsp; 16 mages</span><span id="record"></span></footer></div>
-<div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ti" hidden>Rune</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp">II</button></div>
-<div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Title screen</button></article></div>
+<div id="touch" hidden><div id="stick"></div><button id="tf">Cast</button><button id="tn">Nova</button><button id="tb">Blink</button><button id="ti" hidden>Rune</button><button id="ts">Switch</button><button id="tr">Crown</button><button id="tp" aria-label="Pause">II</button></div>
+<div id="overlay" hidden><article><small id="sub"></small><h2 id="title"></h2><p id="copy"></p><button class="primary" id="again"></button><button id="back">Hero selection</button></article></div>
 <dialog id="book" aria-label="Grimoire"><figure><canvas width="400" height="500" id="portrait" aria-label="Selected sorcerer. Drag to rotate."></canvas><button id="rotate">Rotate sorcerer</button></figure><section><small>Grimoire <span id="balance"></span></small>
 <select id="bodyRig" aria-label="Sorcerer model"><option value="-1">Sorcerer · Match school</option></select><div id="bindings" aria-label="School slots"><button></button><button></button><button></button></div>
 <div id="filters"><select id="scope" aria-label="Collection"><option value="all">All</option><option value="owned">Unlocked</option><option value="new">Locked</option><option value="daily">Daily loan</option><option value="max">Mastered</option></select><select id="family" aria-label="Family"><option value="">All families</option></select><select id="element" aria-label="Element"><option value="">All elements</option></select></div>

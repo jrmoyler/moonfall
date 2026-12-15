@@ -1,3 +1,4 @@
+import { sitePoses } from "./site-poses.js";
 // Active poses from the seventh panels. Rigid assemblies are baked per joint
 // so the moving rings, jaws and conduits can animate without per-part draws.
 import * as T from "three";
@@ -207,6 +208,9 @@ export function totemModel(id) {
     },
     pi / 8,
   );
+  const assembly = new T.Group();
+  root.add(assembly);
+  current = assembly;
   if (b === 3) {
     if (n === 7) {
       for (let i = -4; i <= 4; i++) {
@@ -698,8 +702,74 @@ export function totemModel(id) {
         (g, t) => (g.rotation.y = t * 0.9),
       );
       column(1.72);
-    } else if (n === 2 || n === 5 || n === 9) {
-      const h = n === 2 ? 0.45 : n === 5 ? 1.14 : 0.71;
+    } else if (n === 5) {
+      // Eight locking plates unfold from tangential hinges to release the cache.
+      const panels = [],
+        steel = 0x97a8bb,
+        edge = 0xc8d1db;
+      cone(0, 0.314, 0, 0.68, 0.74, 0.17, iron);
+      ring(0, 0.403, 0, 0.56, 0.037, brass, 0, pi / 2, 0, 8);
+      around(8, 0.58, (x, z, a) => {
+        box(x * 1.2, 0.29, z * 1.2, 0.19, 0.13, 0.31, brass, 0, 0, a);
+        box(x * 1.2, 0.366, z * 1.2, 0.125, 0.034, 0.24, gold, 0, 0, a);
+        const plate = new T.Group();
+        assembly.add(plate);
+        plate.position.set(x, 0.395, z);
+        plate.rotation.order = "YXZ";
+        plate.rotation.y = a;
+        panels.push(plate);
+        current = plate;
+        cone(0, 0, 0, 0.073, 0.073, 0.399, brass, 0, 8, pi / 2);
+        for (const side of [-1, 1]) {
+          cone(side * 0.18, 0, 0, 0.088, 0.088, 0.047, gold, 0, 8, pi / 2);
+          box(side * 0.149, 0.254, 0, 0.043, 0.49, 0.154, edge);
+          box(side * 0.125, 0.592, 0, 0.038, 0.224, 0.16, edge, 0, side * 0.19);
+          for (const y of [0.105, 0.44])
+            orb(side * 0.127, y, 0.088, 0.023, brass);
+        }
+        box(0, 0.26, 0, 0.326, 0.51, 0.132, steel);
+        box(0, 0.591, 0, 0.245, 0.23, 0.142, steel);
+        box(0, 0.28, 0.076, 0.21, 0.324, 0.026, iron);
+        box(0, 0.288, 0.092, 0.142, 0.239, 0.019, 0x53627a);
+        box(0, 0.62, 0.079, 0.096, 0.038, 0.024, c, 1);
+        box(0, 0.32, -0.082, 0.168, 0.524, 0.035, brass);
+        box(0, 0.33, -0.104, 0.069, 0.411, 0.025, gold);
+        current = assembly;
+      });
+      cone(0, 0.513, 0, 0.37, 0.41, 0.22, brass);
+      ring(0, 0.6, 0, 0.336, 0.04, gold);
+      for (const x of [-0.175, 0.175]) {
+        gear(x, 0.75, 0.182, 0.117);
+        gear(x, 0.75, -0.182, 0.117);
+      }
+      box(0, 0.734, 0, 0.521, 0.324, 0.422, 0x804322);
+      box(0, 0.906, 0, 0.544, 0.046, 0.448, gold);
+      box(0, 0.931, 0, 0.453, 0.018, 0.369, c, 1);
+      for (const x of [-0.215, 0.215])
+        box(x, 0.751, 0, 0.049, 0.321, 0.449, gold);
+      const lid = new T.Group();
+      assembly.add(lid);
+      lid.position.set(0, 0.937, -0.218);
+      current = lid;
+      box(0, 0.074, 0.218, 0.541, 0.148, 0.436, iron);
+      box(0, 0.142, 0.218, 0.501, 0.06, 0.396, steel);
+      for (const x of [-0.216, 0.216])
+        box(x, 0.087, 0.218, 0.055, 0.186, 0.457, brass);
+      ring(0, 0.183, 0.218, 0.117, 0.024, gold);
+      cone(0, 0.189, 0.218, 0.074, 0.097, 0.041, c, 1);
+      current = assembly;
+      assembly.userData.openPod = (f) => {
+        panels.forEach((plate, i) => {
+          const delay = (i % 2) * 0.42;
+          plate.rotation.x =
+            -0.308 +
+            0.61 * T.MathUtils.smoothstep(f, 5.8 + delay, 7.15 + delay) +
+            1.13 * T.MathUtils.smoothstep(f, 7.15 + delay, 9.22 + delay);
+        });
+        lid.rotation.x = -1.89 * T.MathUtils.smoothstep(f, 9, 11.4);
+      };
+    } else if (n === 2 || n === 9) {
+      const h = n === 2 ? 0.45 : 0.71;
       cone(0, (0.226 + h) / 2, 0, 0.36, 0.436, h - 0.226, iron);
       ring(0, h, 0, 0.312, 0.05, gold);
       around(6, 0.465, (x, z, a) => {
@@ -719,16 +789,6 @@ export function totemModel(id) {
         );
       });
       if (n === 2) column(1.794);
-      if (n === 5) {
-        cone(0, 1.231, 0, 0.266, 0.328, 0.155, c, 1);
-        joint(
-          0,
-          1.35,
-          0,
-          () => cone(0, 0, 0, 0.186, 0.309, 0.168, rock),
-          (g, t, a) => (g.position.y = 1.35 + 0.032 * Math.sin(t) + 0.251 * a),
-        );
-      }
       if (n === 9) {
         cone(0, 0.967, 0, 0.031, 0.078, 0.548, iron);
         for (let i = 0; i < 3; i++)
@@ -853,6 +913,7 @@ export function totemModel(id) {
     mats[1].color.setScalar(1.13 + 0.24 * Math.sin(t * 3) + 1.24 * attack);
     mats[2].opacity = 0.226 + 0.036 * Math.sin(t * 2) + 0.216 * attack;
   };
+  sitePoses(root, assembly, id);
   root.userData.tick(0);
   return root;
 }

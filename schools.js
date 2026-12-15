@@ -1,3 +1,4 @@
+import {heroById,firstHero} from "./painted-roster.js";
 // A school owns a wizard and a remembered deck. Channels stay compatible with
 // existing reaction, Crown and campaign saves.
 export const schools = [
@@ -116,6 +117,7 @@ export function restoreSchools(data, raw, finishes) {
     : unlocked(data, old)
       ? old
       : 0;
+  data.heroId = heroById.has(raw?.heroId) ? raw.heroId : firstHero(data.school).id;
   if (old !== data.school) data.rig = schools[data.school].rig;
   if (raw?.school === undefined && !data.slots.some(Boolean)) return;
   data.kits[data.school] = { rig: data.rig, slots: data.slots };

@@ -1,3 +1,4 @@
+import { settleTrials } from "./trials.js";
 import { restoreSchools } from "./schools.js";
 // Persistent progress: moonstones, Observatory talents, lifetime statistics and
 // the forty feats. Storage is optional; the game runs when it is blocked.
@@ -236,8 +237,9 @@ export class Ledger {
         (me.hp > 0 || match.cleared)
       )
         L.wardens.push(a.name);
+    const bonus = kind === "quick" ? settleTrials(this.data, match) : 0;
     const stones = this.grant(
-      me.kills * 2 +
+      bonus + me.kills * 2 +
         me.combo +
         Math.max(0, 9 - match.place) +
         (win ? 20 : 0) +
@@ -246,7 +248,7 @@ export class Ledger {
     const mastery = award(this.data.book, me);
     const feats = this.check({ kind, match, win, school });
     this.save();
-    return { stones, feats, mastery };
+    return { stones, feats, mastery, bonus };
   }
   recordNight(run, node, result) {
     const L = this.data.life;

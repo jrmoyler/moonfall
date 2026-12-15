@@ -8,8 +8,8 @@ await once(server, "listening");
 const timeout = setTimeout(() => {
   console.error("Test timed out");
   process.exit(1);
-}, 14000);
-function join(code = "", school = 0) {
+}, 24000);
+function join(code = "", school = 0, size=0) {
   const socket = new WebSocket(
     "ws://127.0.0.1:" + server.address().port + "/arena",
   );
@@ -17,10 +17,11 @@ function join(code = "", school = 0) {
   socket.sendJSON = (o) => socket.send(JSON.stringify(o));
   socket.on("open", () =>
     socket.sendJSON({
-      type: "join",
+      type: "join", size,
       school,
       schoolId: 4,
       rig: 14,
+      heroId: school === 1 ? "B14_09" : "invalid",
       arena: 2,
       code,
       runes: ["invalid", { rank: 5 }, "codex/absence"],
@@ -39,6 +40,32 @@ function join(code = "", school = 0) {
 try {
   assert.equal(command({ x: 10 }).x, 1);
   assert.equal(command({ az: Infinity }).az, 0);
+  for(const size of [1,3]){
+    const captain=join("",0,size);
+    const info=await captain.next("lobby");
+    assert.equal(info.size,size);
+    const party=[captain];
+    for(let i=1;i<size*2;i++){
+      const guest=join(info.code);
+      assert.equal((await guest.next("lobby")).id,i);
+      party.push(guest);
+    }
+    assert.equal((await join(info.code).next("error")).reason,"Room unavailable");
+    captain.sendJSON({type:"start"});
+    await captain.next("starting");
+    const active=rooms.get(info.code);
+    active.begin=performance.now()-60;
+    const frame=await captain.next("state");
+    assert.equal(frame.size,size);
+    assert.equal(frame.mages.length,size*2);
+    const g=active.match;
+    for(const m of g.mages.filter(a=>a.side===1)){
+      g.hurt(m,5000,g.me);
+      if(!g.ended)assert.equal(m.place,0);
+    }
+    for(const [i,client] of party.entries())assert.equal((await client.next("result")).place,1+i%2);
+  }
+  console.log("Private 1v1 and 3v3 seats, capacity, state and all results passed");
   const a = join(),
     lobby = await a.next("lobby"),
     b = join(lobby.code, 1);
@@ -60,6 +87,8 @@ try {
   assert.equal(x.mages[0].rig, 1);
   assert.equal(x.mages[8].schoolId, 4);
   assert.equal(x.mages[8].rig, 14);
+  assert.equal(x.mages[8].heroId, "B14_09");
+  assert.equal(x.mages[0].heroId, "B14_02");
   assert.equal(x.mages[0].rune, null);
   assert.equal(x.mages[8].rune, null);
   room.match.mages[8].charge = 25;

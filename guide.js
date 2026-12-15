@@ -1,9 +1,11 @@
+import { referenceYaw } from "./frame-audit-fit.js";
+import { armory } from "./armory.js";
 import { slots, cleanKit, titleOf } from "./field-kit.js";
 import { deployment, beast, groupOf } from "./expedition.js";
 import { frameRect } from "./plates.js";
 import sheets from "./sheets.json";
 
-export function fieldGuide(enter) {
+export function fieldGuide(enter, inspect3D, defaults) {
   const trigger = document.createElement("button");
   trigger.textContent = "Field kit";
   trigger.id = "openFieldGuide";
@@ -14,15 +16,24 @@ export function fieldGuide(enter) {
   dialog.setAttribute("aria-label", "Illustrated field guide");
   dialog.innerHTML = `
     <div class="fgBar"><strong>Field guide</strong><select data-kit aria-label="Equipped field kit"></select>
-      <input type="search" aria-label="Search plates" placeholder="Search plates">
-      <select aria-label="Category"><option value="">All categories</option></select>
+      <input type="search" aria-label="Find an item or creature" placeholder="Find an item or creature">
+      <select aria-label="Category"><option value="">All categories</option><option value="kit">Equipment</option><option value="forms">Playable creatures</option></select>
       <button data-close>Close</button>
     </div>
-    <div class="fgList"></div>
-    <div class="fgPaper" tabindex="0"></div>
+    <div class="fgBody">
+      <div class="fgList"></div>
+      <div class="fgPaper" tabindex="0"></div>
+    </div>
+    <div class="fgTimeline">
+      <button data-model data-emblem="hero">3D model</button>
+      <button data-compare data-emblem="map" aria-pressed="false">Compare</button>
+      <button data-play>Play</button>
+      <input type="range" aria-label="Animation frame" min="1" max="16" step="1" value="1" data-scrub>
+      <span data-position>01 / 16</span>
+    </div>
     <div class="fgBar">
       <button data-prev>Previous</button><output></output>
-      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-play>Play</button><button data-zoom>Zoom</button><button data-next>Next</button>
+      <button data-bind></button><button data-deploy>Solo</button><button data-form>Play as</button><button data-zoom>Zoom</button><button data-next>Next</button>
     </div>`;
   document.body.append(dialog);
   const find = (sel) => dialog.querySelector(sel);
@@ -30,7 +41,7 @@ export function fieldGuide(enter) {
     category = find("select:not([data-kit])"),
     list = find(".fgList"),
     paper = find(".fgPaper");
-  for (const name of new Set(sheets.map((s) => s.category)))
+  for (const name of [...new Set(sheets.map((s) => s.category))].sort())
     category.add(new Option(name, name));
   let results = [],
     current;
@@ -77,46 +88,138 @@ export function fieldGuide(enter) {
     }
   };
   binding();
+  function inspect(sheet) {
+    search.value = category.value = "";
+    dialog.showModal();
+    filter(sheet);
+  }
+  const equipment = armory({
+    getKit: () => kit,
+    setKit: (next) => {
+      kit = cleanKit(next);
+      binding();
+    },
+    inspect,
+    defaults,
+  });
   function launch(asForm) {
-    if (enter(current.id, asForm)) dialog.close();
+    if (enter(current.id, asForm)) {
+      dialog.close();
+      equipment.close();
+    }
   }
   deploy.onclick = () => launch(false);
   form.onclick = () => launch(true);
-  let timer;
+  // Keep the source image detached, even while loading, pausing and zooming.
+  const toggle = find("[data-model]"),
+    compare = find("[data-compare]"),
+    slider = find("[data-scrub]"),
+    counter = find("[data-position]");
+  let mode = "art",
+    frame = 0,
+    angle = 0.28,
+    draw,
+    timer,
+    request = 0;
+  let autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function stop() {
     clearInterval(timer);
+    timer = null;
     play.textContent = "Play";
-    paper.querySelector("canvas")?.remove();
-    const image = paper.querySelector("img");
-    if (image) image.style.display = "";
   }
-  dialog.addEventListener("close", stop);
-  play.onclick = () => {
-    if (paper.querySelector("canvas")) return stop();
-    const image = paper.querySelector("img");
-    if (!image?.naturalWidth) return;
-    paper.classList.remove("magnify");
-    find("[data-zoom]").textContent = "Zoom";
-    const canvas = document.createElement("canvas");
-    const [, , width, height] = frameRect(current, 0);
-    canvas.width = width;
-    canvas.height = height;
-    canvas.setAttribute("aria-label", current.title + " animation");
-    const ctx = canvas.getContext("2d");
-    let frame = 0;
-    function draw() {
-      ctx.drawImage(image, ...frameRect(current, frame), 0, 0, width, height);
+  function resume() {
+    if (timer || !draw || !dialog.open) return;
+    timer = setInterval(() => {
       frame = (frame + 1) % 16;
-    }
-    draw();
-    image.style.display = "none";
-    paper.append(canvas);
-    play.textContent = "Sheet";
-    timer = setInterval(draw, 100);
+      draw();
+    }, 100);
+    play.textContent = "Pause";
+  }
+  function switchMode(next) {
+    if (next === "art") inspect3D(null, null);
+    mode = next;
+    show(current, false);
+  }
+  toggle.onclick = () => switchMode(mode === "model" ? "art" : "model");
+  compare.onclick = () => switchMode(mode === "compare" ? "art" : "compare");
+  slider.oninput = () => {
+    autoplay = false;
+    stop();
+    frame = Number(slider.value) - 1;
+    draw?.();
   };
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    stop();
+    if (mode !== "art") inspect3D(null, null);
+    mode = "art";
+    request++;
+    draw = null;
+    paper.replaceChildren();
+  });
+  play.onclick = () => {
+    autoplay = !timer;
+    if (autoplay) resume();
+    else stop();
+  };
+  function animate(art, sheet) {
+    const panels = document.createElement("div");
+    panels.className = "fgPanels";
+    let paint, render;
+    if (art) {
+      const canvas = document.createElement("canvas");
+      const [, , w, h] = frameRect(sheet, 0);
+      canvas.width = w;
+      canvas.height = h;
+      canvas.setAttribute("aria-label", sheet.title + " artwork");
+      const ctx = canvas.getContext("2d");
+      paint = () => {
+        ctx.drawImage(art, ...frameRect(sheet, frame), 0, 0, w, h);
+        canvas.dataset.frame = frame;
+      };
+      panels.append(canvas);
+    }
+    if (mode !== "art") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 448;
+      canvas.style.cssText =
+        "cursor:grab;pointer-events:auto;touch-action:none";
+      canvas.setAttribute("aria-label", sheet.title + " · drag to rotate");
+      render = () => inspect3D(canvas, sheet.id, angle, frame);
+      canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+      canvas.onpointermove = (e) => {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          angle -= e.movementX * 0.014;
+          render();
+        }
+      };
+      panels.append(canvas);
+    }
+    draw = () => {
+      paint?.();
+      render?.();
+      slider.value = frame + 1;
+      counter.textContent = String(frame + 1).padStart(2, "0") + " / 16";
+    };
+    paper.replaceChildren(panels);
+    draw();
+    play.disabled = slider.disabled = false;
+    if (autoplay) resume();
+  }
   function show(sheet, scroll = true) {
     stop();
-    play.disabled = true;
+    const token = ++request;
+    draw = null;
+    play.disabled = slider.disabled = true;
+    if (scroll) {
+      frame = 0;
+      angle = referenceYaw(sheet?.id);
+    }
+    if (!sheet && mode !== "art") inspect3D(null, null);
+    paper.dataset.mode = mode;
+    toggle.textContent = mode === "model" ? "Artwork" : "3D model";
+    compare.setAttribute("aria-pressed", String(mode === "compare"));
     current = sheet;
     binding();
     const index = results.indexOf(sheet);
@@ -131,48 +234,61 @@ export function fieldGuide(enter) {
     paper.replaceChildren();
     paper.classList.remove("magnify");
     find("[data-zoom]").textContent = "Zoom";
-    for (const key of ["prev", "next", "zoom"])
+    for (const key of ["prev", "next", "zoom", "model", "compare"])
       find("[data-" + key + "]").disabled = !sheet;
     find("output").textContent = sheet
       ? `${index + 1} / ${results.length} · ${sheet.title}`
-      : "No matching plates";
+      : "No matches";
     const hint = deployment(sheet?.id);
     deploy.hidden = !hint;
-    form.hidden = !hint || !beast(sheet.id);
+    form.hidden = !hint || (!beast(sheet.id) && groupOf(sheet.id) !== 14);
+    if (groupOf(sheet?.id) === 14) deploy.hidden = true;
     if (hint) {
       find("output").textContent += " · " + hint;
       deploy.textContent = "Enter solo";
-      form.textContent = "Play as";
+      form.textContent = groupOf(sheet.id) === 14 ? "Play as hero" : "Play as";
       form.title = "Solo royale · Earn mastery and moonstones";
     }
     if (!sheet) return;
+    if (mode === "model") return animate(null, sheet);
     const art = new Image();
-    art.alt = sheet.title;
+    paper.textContent = "Loading " + sheet.title + "…";
     art.onerror = () => {
-      if (art.parentNode === paper)
-        paper.textContent = "Unable to load this plate.";
+      if (token === request) paper.textContent = "Artwork unavailable.";
     };
     art.onload = () => {
-      if (art.parentNode === paper) play.disabled = false;
+      if (token === request && dialog.open) animate(art, sheet);
     };
     art.src = sheet.src;
-    paper.append(art);
+
     paper.scrollTo(0, 0);
   }
   function filter(selected) {
     const term = search.value.toLowerCase().trim();
-    results = sheets.filter(
-      (s) =>
-        (!category.value || category.value === s.category) &&
-        [s.id, s.title, s.category].join(" ").toLowerCase().includes(term),
-    );
+    results = sheets
+      .filter(
+        (s) =>
+          (!category.value ||
+            category.value === s.category ||
+            (category.value === "kit" && slots[groupOf(s.id)]) ||
+            (category.value === "forms" && beast(s.id))) &&
+          [s.id, s.title, s.category, slots[groupOf(s.id)]]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
+      )
+      .sort(
+        (a, b) =>
+          a.category.localeCompare(b.category) ||
+          a.title.localeCompare(b.title),
+      );
     list.replaceChildren(
       ...results.map((sheet) => {
         const button = document.createElement("button"),
           thumb = new Image();
         thumb.loading = "lazy";
         thumb.alt = "";
-        thumb.src = sheet.thumb || sheet.src;
+        thumb.src = sheet.thumb;
         button.append(thumb, sheet.title);
         button.onclick = () => show(sheet);
         return button;
@@ -190,14 +306,13 @@ export function fieldGuide(enter) {
   }
   trigger.onclick = () => {
     dialog.showModal();
-    if (!current) filter();
+    filter(current);
   };
   search.oninput = category.onchange = filter;
   find("[data-prev]").onclick = () => move(-1);
   find("[data-next]").onclick = () => move(1);
   find("[data-close]").onclick = () => dialog.close();
   find("[data-zoom]").onclick = () => {
-    stop();
     if (current)
       find("[data-zoom]").textContent = paper.classList.toggle("magnify")
         ? "Fit"
@@ -205,7 +320,12 @@ export function fieldGuide(enter) {
   };
   dialog.onkeydown = (e) => {
     e.stopPropagation();
-    if (e.target === search || e.target === category || e.target === preview)
+    if (
+      e.target === slider ||
+      e.target === search ||
+      e.target === category ||
+      e.target === preview
+    )
       return;
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
@@ -214,18 +334,49 @@ export function fieldGuide(enter) {
   };
   const index = new Map(sheets.map((sheet) => [sheet.id, sheet]));
   return {
+    pad(hit) {
+      if (equipment.open) {
+        for (const [i, key] of [
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ].entries())
+          if (hit(i + 12))
+            equipment.dispatchEvent(new KeyboardEvent("keydown", { key }));
+        if (hit(0)) equipment.querySelector("[data-equip]").click();
+        if (hit(3)) equipment.querySelector("[data-inspect]").click();
+        return;
+      }
+      if (hit(14) || hit(4)) move(-1);
+      if (hit(15) || hit(5)) move(1);
+      if (hit(0) && !deploy.hidden) deploy.click();
+      else if (hit(3) && !form.hidden) form.click();
+      else if (hit(2) && !bind.hidden) bind.click();
+    },
+    forms() {
+      search.value = "";
+      category.value = "forms";
+      dialog.showModal();
+      filter();
+    },
+    equip(id) {
+      kit=cleanKit({...kit,[groupOf(id)]:id});
+      binding();
+      try {localStorage.setItem("moonfall.kit",JSON.stringify(kit))} catch {}
+    },
     get kit() {
       return { ...kit };
     },
     get open() {
-      return dialog.open;
+      return dialog.open || equipment.open;
     },
-    close: () => dialog.close(),
+    close: () => {
+      dialog.close();
+      equipment.close();
+    },
     lookup: (id) => index.get(id),
-    inspect(sheet) {
-      search.value = category.value = "";
-      dialog.showModal();
-      filter(sheet);
-    },
+    inspect,
+    defaults,
   };
 }
