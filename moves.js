@@ -227,10 +227,23 @@ export const starterMoves = [...starterLoadout, "linear/ice", "linear-ext/fire"]
 // Cast a move now. No period counting: the caller owns cooldowns.
 export function castMove(game, m, move, ax, az, d) {
   if (!move) return false;
+  // The Ability Matrix layer (matrix.js) may draw this cast with the record's
+  // own animation; then Moonfall's shots, fields and cast circle stay hidden.
+  // A veil token (truthy) when the Ability Matrix layer draws this cast.
+  const veiled = game.drawsMove?.(m, move, ax, az, d) || false;
+  const shots = game.shots.length,
+    fields = game.fields.length,
+    fx = game.fx.length;
   pattern(game, m, move, ax, az, d, {
     tier: move.tier,
     power: move.power * (m.movePower || 1),
   });
+  if (veiled) {
+    for (let i = shots; i < game.shots.length; i++) game.shots[i].veiled = veiled;
+    for (let i = fields; i < game.fields.length; i++) game.fields[i].veiled = veiled;
+    for (let i = fx; i < game.fx.length; i++) game.fx[i].veiled = veiled;
+    if (["summon", "gate"].includes(move.shape) && m.echo) m.echo.veiled = veiled;
+  }
   const size = move.radius
     ? move.radius * scaling.field(move.tier)
     : 2 + 0.4 * move.tier;
@@ -248,6 +261,7 @@ export function castMove(game, m, move, ax, az, d) {
     age: 0,
     life: 0.9,
     owner: m.i,
+    veiled,
   });
   if (move.tier >= 4)
     game.fx.push({ kind: "shake", amount: 0.15 * move.tier, age: 0, life: 0.35 });

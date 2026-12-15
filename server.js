@@ -82,6 +82,36 @@ export function host() {
         return res.writeHead(404).end();
       }
     }
+    // The Ability Matrix spell layer (matrix.js), built by matrix-build.mjs.
+    let file = null;
+    try {
+      file = decodeURIComponent(path);
+    } catch {}
+    if (file?.startsWith("/matrix/") && !file.includes("..") && !file.includes("\\")) {
+      try {
+        const data = readFileSync(new URL("." + file, import.meta.url));
+        const type =
+          {
+            html: "text/html; charset=utf-8",
+            js: "text/javascript",
+            css: "text/css",
+            json: "application/json",
+            txt: "text/plain; charset=utf-8",
+            wasm: "application/wasm",
+            png: "image/png",
+            jpg: "image/jpeg",
+            webp: "image/webp",
+            svg: "image/svg+xml",
+          }[path.split(".").pop()] || "application/octet-stream";
+        res.writeHead(200, {
+          "Content-Type": type,
+          "Cache-Control": "public, max-age=3600",
+        });
+        return res.end(data);
+      } catch {
+        return res.writeHead(404).end();
+      }
+    }
     if (req.url === "/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end('{"moonfall":2}');

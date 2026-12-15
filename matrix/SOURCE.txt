@@ -1,0 +1,2 @@
+Built from https://github.com/jrmoyler/Ability-Matrix cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d
+by matrix-build.mjs with matrix-embed/.

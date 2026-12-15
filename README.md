@@ -16,7 +16,15 @@ Open **Grimoire** on the title screen to choose any of 15 sorcerers. Choose **Bo
 
 On a controller, click the left stick to open the Grimoire. Left and right choose the body. Up and down select an inscription. Bumpers move 15 places. A equips both, X applies only the body and B cancels.
 
-The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. The source simulation and individual VFX graphs are not embedded. Different entries can play alike.
+The 722 inscriptions adapt Ability Matrix records into 19 arena patterns and 23 elemental shader motifs. The 184 Catalyst, Foundry and Metamorphosis records have explicit pattern assignments. Summons and gates prefer opposite flanks, falling back to the caster if neither side is clear. For example, convergence fires three schools together, counter removes nearby enemy shots, and worldshape places a persistent field. Elemental hits can also move targets, alter cooldowns or transfer charge. Moonfall's simulation decides damage, hits and statuses.
+
+Each move plays its own Ability Matrix animation through the **Ability Matrix spell layer** (`matrix.js`). This is the Matrix's own engine, built into `matrix/` and drawn on a transparent page over the arena. It shares Moonfall's camera, and its caster and target bodies stand where Moonfall's mages stand.
+
+- **Your casts**: all four families (abilities, mechanics, Foundry and Catalyst spells, and mutations, which are cast on their carrier ability) play the matching Matrix animation.
+- **Rival casts**: abilities cast by rivals on screen play the matching Matrix animation too.
+- **Fallback**: a move that the layer cannot play keeps Moonfall's own effect. This covers three `linear-ext` records with no castable in the Matrix, rivals' mechanic and lab moves, and any cast that fails.
+
+The layer needs a served page (http or https). Opening the single file from disk, online rooms, and `?matrix=0` use Moonfall's own effects.
 
 ### Warden studies
 
@@ -46,7 +54,16 @@ The repository deploys to Vercel as a static site with no configuration in the d
 1. Import the repo in Vercel (Framework preset: **Other** — `vercel.json` already sets everything).
 2. Deploy. `vercel.json` skips `npm install` and runs `node vercel-build.mjs`, which copies the committed build (`index.html` + `models-*.js`) into `dist/`.
 
-After changing any source file, run `npm ci && npm run build` locally and commit the regenerated `index.html` and `models-*.js` — Vercel serves what is committed. Private rooms need the WebSocket server (`npm start` / Docker) and are hidden automatically on Vercel; every offline mode works.
+After changing any source file, run `npm ci && npm run build` locally and commit the regenerated `index.html` and `models-*.js` — Vercel serves what is committed.
+
+To rebuild the Ability Matrix spell layer:
+
+1. Check out Ability Matrix next to this repository, or set `MATRIX=/path/to/Ability-Matrix`.
+2. Run `npm ci` in its `packs/sandbox`.
+3. Run `node matrix-build.mjs`.
+4. Commit `matrix/`.
+
+`vercel-build.mjs` copies `matrix/` into `dist/`. `matrix/SOURCE.txt` records the Ability Matrix commit that was built. Private rooms need the WebSocket server (`npm start` / Docker) and are hidden automatically on Vercel; every offline mode works.
 
 ## The Path of the Magus
 

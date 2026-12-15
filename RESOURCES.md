@@ -6,7 +6,7 @@ All 41 requested entries are tracked here. A port means selected math or data wa
 
 | Repository and revision | Shipped scope |
 |---|---|
-| [Ability Matrix](https://github.com/jrmoyler/Ability-Matrix) cc2b508 | The 722 Ascendant records supply the Grimoire, with labels and cast parameters from the four preset catalogs where available. Six catalog records in catalog.json supply primary spell data and Crown labels and radii. Spell simulation and effects are local implementations. |
+| [Ability Matrix](https://github.com/jrmoyler/Ability-Matrix) cc2b508 | The 722 Ascendant records supply the Grimoire, with labels and cast parameters from the four preset catalogs where available. Six catalog records in catalog.json supply primary spell data and Crown labels and radii. Spell simulation is a local implementation. The spell animations are the Matrix's own, built from this commit into `matrix/` by `matrix-build.mjs` (see README). |
 | [Character Forge](https://github.com/jrmoyler/charcater-forge) 1da1a15 | Names and heights for all 15 sorcerers. Aetherion 43fcba61 supplies all 15 sorcerer rigs, drake-oath-01, spider and wraith-oath-09. Moonfall adds joint-following Blender hats, animated brocade cloaks and GLSL effects. |
 | [Combat Dynamics](https://github.com/jrmoyler/combat-dynamics) 3e82488 | combat.js supplies swept segment collision, clamping and casting pose interpolation. |
 | [Arsenal Forge](https://github.com/jrmoyler/Aresenal-Forge) 651e380 | Crystal staff LOD2 GLB on animated casting arm. |

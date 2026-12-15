@@ -735,6 +735,7 @@ export class Match {
             ...(e.element
               ? { element: e.element, tint: e.tint, engraving: e.engraving }
               : {}),
+            ...(e.veiled ? { veiled: e.veiled } : {}),
             ax: u,
             az: v,
             type: m.type,

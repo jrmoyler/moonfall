@@ -1,0 +1,1 @@
+import{_ as e}from"./three.core-DmEIKn_3.js";var t=new Map;function n(n){let r=t.get(n);return r||(r=new e(n),t.set(n,r)),r}function r(e,t){return e.copy(n(t)),e}export{n,r as t};
