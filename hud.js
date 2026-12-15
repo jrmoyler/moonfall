@@ -2,6 +2,8 @@ import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
 const { PI, sin, cos } = Math,
   tau = 2 * PI;
+const countdown = (n) =>
+  Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 export function sigil(c, i, s) {
   c.save();
   c.translate(s / 2, s / 2);
@@ -186,7 +188,7 @@ export function paint(c, M, project, pad, mouse) {
       txt(l.kind === "heal" ? "+" : "✦", x, y + 5, 18);
     }
   for (let a of M.mages)
-    if (a.hp) {
+    if (a.hp && !a.absent) {
       let [x, y] = P(a, 2);
       if (a.hit) glow(x, y, scale * 1.4, "#ff5e42");
       if (a.burn > 0) glow(x, y + scale, scale, "#ff6200");
@@ -263,7 +265,7 @@ export function paint(c, M, project, pad, mouse) {
   c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
   for (let a of M.mages)
-    if (a.hp) {
+    if (a.hp && !a.absent) {
       let [x, y] = P(a, a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
       if (a.windup) {
@@ -387,9 +389,11 @@ export function paint(c, M, project, pad, mouse) {
   txt(
     outside
       ? "RETURN TO THE RING"
-      : t < 9
-        ? "ECLIPSE IN  0:0" + Math.ceil(9 - t)
-        : "ECLIPSE   " + Math.ceil(M.radius) + " m",
+      : M.eclipse === false
+        ? M.banner || "TRAINING GROUNDS"
+        : t < (M.eclipseDelay ?? 9)
+          ? "ECLIPSE IN  " + countdown(Math.ceil((M.eclipseDelay ?? 9) - t))
+          : "ECLIPSE   " + Math.ceil(M.radius) + " m",
     w / 2,
     clock + 49,
     16,
@@ -417,7 +421,7 @@ export function paint(c, M, project, pad, mouse) {
   for (let a of M.seals)
     if (!a.cooldown) txt("✦", X + a.x * 2, Y + a.z * 2 + 4, 12, "#ffd97d");
   for (let a of [...M.loot, ...M.mages])
-    if (!a.used && a.hp !== 0)
+    if (!a.used && a.hp !== 0 && !a.absent)
       circle(
         X + a.x * 2,
         Y + a.z * 2,
@@ -551,9 +555,18 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside && !M.round)
+  if (M.objective)
+    txt(
+      M.objective + (M.objectiveProgress ? " · " + M.objectiveProgress : ""),
+      w / 2,
+      clock + 86,
+      14,
+      "#ffe093",
+      "C",
+    );
+  else if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
+  if (t < 5 && !M.objective && !M.coach && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"

@@ -1151,6 +1151,7 @@ export async function makeWorld(canvas) {
     for (const a of match.mages) {
       const actor = actors[a.i];
       if (
+        a.absent ||
         Math.abs(a.x - focus.x) > w * 0.5 + 3 ||
         Math.abs(a.z - focus.z) > view * 0.76 + 5
       ) {
@@ -1176,7 +1177,7 @@ export async function makeWorld(canvas) {
     if (match.echo)
       ghost.position.set(match.echo.x, 0.04 + 0.04 * sin(9 * t), match.echo.z);
     for (let a of match.mages)
-      if (a !== m && a.echo && a.echo.until > t) {
+      if (a !== m && !a.absent && a.echo && a.echo.until > t) {
         let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
         orbGhost.scale.set(1, 2.6, 1);
       }

@@ -4,6 +4,21 @@ const book = grimoire((canvas, rig, angle) =>
   view?.portrait(canvas, rig, school, angle),
 );
 import { Hunt } from "./hunt.js";
+import { acts, stages, createStage, track, rate } from "./campaign.js";
+import {
+  loadProfile,
+  saveProfile,
+  level as levelOf,
+  unlocked,
+  record,
+  recordSkirmish,
+  completeTutorial,
+} from "./profile.js";
+import { createTutorial } from "./tutorial.js";
+let profile = loadProfile(),
+  campaign = null,
+  coach = null,
+  coachShown = -1;
 let hunt,
   selection = 0;
 const invite = new URLSearchParams(location.search).get("room")?.toUpperCase();
@@ -34,9 +49,8 @@ let mode = "home",
   last = performance.now(),
   debt = 0,
   touch = navigator.maxTouchPoints > 0;
-try {
-  [wins, played] = JSON.parse(localStorage.getItem("moonfall1") || "[0,0]");
-} catch {}
+wins = profile.wins || 0;
+played = profile.played || 0;
 let click = new Audio("data:audio/wav;base64," + files.click2);
 click.volume = 0.26;
 function tone(f, end, d = 0.22, v = 0.07, wave = "sine") {
@@ -88,10 +102,54 @@ let arena = 0,
   trial = "",
   day = "",
   netPrev = null;
+const arenaOpen = (n) => unlocked(profile).arenas.includes(n);
 function choose(n) {
   arena = (n + 3) % 3;
-  $("realm").textContent = arenas[arena].name;
-  $("detail").textContent = arenas[arena].detail;
+  const open = arenaOpen(arena);
+  $("realm").textContent = (open ? "" : "🔒 ") + arenas[arena].name;
+  $("detail").textContent = open
+    ? arenas[arena].detail
+    : "Clear Act " + arena + " of The Path to unlock this arena.";
+  if (view) refreshMenu();
+}
+function nextStage() {
+  return Math.min(unlocked(profile).stage, stages.length - 1);
+}
+function refreshMenu() {
+  const u = unlocked(profile),
+    lv = levelOf(profile.xp),
+    n = nextStage(),
+    stars = Object.values(profile.stars).reduce((a, b) => a + b, 0),
+    ready = !!view;
+  $("start").disabled = !ready;
+  $("start").textContent = !ready
+    ? "Awakening…"
+    : !profile.tutorial
+      ? "Begin your training"
+      : profile.cleared.length >= stages.length
+        ? "The Path · Replay"
+        : "Continue · " + stages[n].id + " " + stages[n].title;
+  $("hunt").disabled = !ready || !u.hunt;
+  $("hunt").title = u.hunt ? "" : "Clear stage 1-4 to unlock";
+  $("daily").disabled = !u.daily;
+  $("daily").title = u.daily ? "" : "Finish the training to unlock";
+  $("skirmish").disabled = !ready || !arenaOpen(arena);
+  $("pathBtn").disabled = !profile.tutorial;
+  $("library").disabled = !u.grimoire;
+  if (!u.grimoire) $("library").textContent = "Grimoire · clear stage 1-2";
+  else if ($("library").textContent.includes("clear"))
+    $("library").textContent = "Grimoire · 722";
+  $("profile").innerHTML =
+    "Level <b>" +
+    lv.level +
+    "</b> &nbsp;·&nbsp; ★ <b>" +
+    stars +
+    "</b> / " +
+    stages.length * 3 +
+    '<span class="xp"><i style="width:' +
+    Math.round((100 * lv.into) / lv.need) +
+    '%"></i></span>';
+  $("record").textContent = wins + " victories  /  " + played + " matches";
 }
 $("prev").onclick = () => choose(arena - 1);
 $("next").onclick = () => choose(arena + 1);
@@ -117,6 +175,11 @@ function disconnect() {
 }
 function home() {
   hunt = null;
+  campaign = null;
+  coach = null;
+  $("coach").hidden = true;
+  $("path").hidden = true;
+  $("map").hidden = true;
   disconnect();
   trial = "";
   $("again").disabled = false;
@@ -126,6 +189,7 @@ function home() {
   $("overlay").hidden = $("touch").hidden = true;
   $("record").textContent = wins + " victories  /  " + played + " matches";
   select(school);
+  choose(arena);
 }
 home();
 function overlay(type, sub, title, copy, action) {
@@ -143,6 +207,8 @@ function overlay(type, sub, title, copy, action) {
   for (let [k, v] of Object.entries({ sub, title, copy, again: action }))
     $(k).innerHTML = v;
   $("back").hidden = type === "guide";
+  $("map").hidden = true;
+  $("coach").hidden = true;
 }
 function help() {
   overlay(
@@ -159,7 +225,9 @@ function resume() {
   $("home")
     .querySelectorAll("button")
     .forEach((b) => b.blur());
-  $("overlay").hidden = $("menu").hidden = true;
+  $("overlay").hidden = $("menu").hidden = $("path").hidden = true;
+  $("coach").hidden = !coach || coach.done;
+  coachShown = -1;
   $("touch").hidden = !touch || !!pad;
   mouse = null;
   last = performance.now();
@@ -169,12 +237,39 @@ function randomDay(seed) {
   let v = Number(seed.replaceAll("-", ""));
   return () => (v = (v * 16807) % 2147483647) / 2147483647;
 }
-function start(daily = false, run = null) {
-  if (!view) return;
+function wake() {
   try {
     ctx ??= new AudioContext();
     ctx.resume();
   } catch {}
+}
+function startTutorial() {
+  if (!view) return;
+  wake();
+  hunt = campaign = null;
+  trial = "";
+  ({ match, coach } = createTutorial(Match));
+  if (book.rig >= 0) match.me.rig = book.rig;
+  resume();
+  tone(147, 294, 0.9);
+}
+function startStage(index) {
+  if (!view) return;
+  wake();
+  hunt = coach = null;
+  trial = "";
+  campaign = { index, stage: stages[index] };
+  match = createStage(stages[index], school);
+  if (book.rig >= 0) match.me.rig = book.rig;
+  if (book.rune && unlocked(profile).grimoire) match.me.rune = book.rune;
+  resume();
+  tone(147, 294, 0.9);
+  tone(220, 440, 0.86);
+}
+function start(daily = false, run = null) {
+  if (!view) return;
+  wake();
+  campaign = coach = null;
   trial = daily ? "daily" : "";
   day = new Date().toISOString().slice(0, 10);
   let random = daily ? randomDay(day) : Math.random;
@@ -214,12 +309,94 @@ function pause() {
     );
   else if (mode === "paused") resume();
 }
+function rewards(r) {
+  const lv = levelOf(profile.xp);
+  return (
+    "<br><br>+" +
+    r.xp +
+    " XP" +
+    (r.levelUp ? " &nbsp;·&nbsp; <b>Level " + r.newLevel + "!</b>" : "") +
+    '<span class="xpbar"><i style="width:' +
+    Math.round((100 * lv.into) / lv.need) +
+    '%"></i></span>' +
+    r.unlocks.map((u) => '<span class="unlock">Unlocked · ' + u + "</span>").join("")
+  );
+}
+function finishTutorial() {
+  const r = completeTutorial(profile);
+  saveProfile(profile);
+  coach = null;
+  overlay(
+    "trained",
+    "Training complete",
+    "You are ready",
+    "Move, cast, combine schools, Blink, Nova and Crown — that is the whole art. Now walk the Path: twelve trials across three arenas, each harder than the last." +
+      rewards(r),
+    "Begin stage 1-1",
+  );
+  $("back").hidden = false;
+  tone(220, 880, 1.4, 0.15);
+}
+function finishStage() {
+  const { stage, index } = campaign,
+    win = match.place === 1 || match.objectiveWon,
+    stars = win ? rate(stage, match) : 0,
+    score =
+      match.me.kills * 100 + Math.floor(match.me.damage) + match.me.combo * 40;
+  wins += win ? 1 : 0;
+  played++;
+  profile.wins = wins;
+  profile.played = played;
+  const r = record(profile, stage, {
+    won: win,
+    stars,
+    kills: match.me.kills,
+    damage: match.me.damage,
+    combo: match.me.combo,
+    time: match.time,
+    score,
+  });
+  saveProfile(profile);
+  const next = win && index + 1 < stages.length;
+  campaign.after = next ? index + 1 : index;
+  overlay(
+    "stageEnd",
+    "Stage " + stage.id + " · " + acts[stage.act].name,
+    win ? (index + 1 === stages.length ? "The moon is yours" : "Trial passed") : "Fallen",
+    (win
+      ? '<span class="stars">' + "★".repeat(stars) + "☆".repeat(3 - stars) + "</span><br>"
+      : "Defeated by " + (match.cause || "the eclipse") + ".<br>") +
+      stage.objective.label +
+      (stage.starHint ? "<br><small>" + stage.starHint + "</small>" : "") +
+      "<br>" +
+      match.me.kills +
+      " kills &nbsp;·&nbsp; " +
+      match.me.combo +
+      " combos &nbsp;·&nbsp; " +
+      Math.floor(match.time) +
+      " s" +
+      rewards(r),
+    next ? "Next · " + stages[index + 1].id + " " + stages[index + 1].title : win ? "Replay finale" : "Retry",
+  );
+  $("map").hidden = false;
+  tone(win ? 220 : 180, win ? 880 : 40, 1.4, 0.15);
+}
 function end() {
+  if (coach) return finishTutorial();
+  if (campaign) return finishStage();
   played++;
   if (match.place === 1) wins++;
-  try {
-    localStorage.setItem("moonfall1", JSON.stringify([wins, played]));
-  } catch {}
+  profile.wins = wins;
+  profile.played = played;
+  const skirmish =
+    online || trial || (hunt && !(match.place === 1 && hunt.round < 3))
+      ? null
+      : recordSkirmish(profile, {
+          won: match.place === 1,
+          kills: match.me.kills,
+          combo: match.me.combo,
+        });
+  saveProfile(profile);
   let win = match.place === 1;
   let score =
       match.me.kills * 100 +
@@ -268,9 +445,10 @@ function end() {
   }
   const wasOnline = online;
   disconnect();
+  const field = match.mages.filter((m) => !m.absent).length || 16;
   overlay(
     "end",
-    "Placement  " + match.place + " / 16",
+    "Placement  " + match.place + " / " + field,
     win ? (hunt ? "Eclipse conquered" : "Last Magus") : "Fallen",
     (win ? "You claimed the moon." : "Defeated by " + match.cause) +
       "<br><br>" +
@@ -284,7 +462,8 @@ function end() {
       " damage · " +
       match.me.combo +
       " combos" +
-      extra,
+      extra +
+      (skirmish ? rewards(skirmish) : ""),
     wasOnline ? "Return to title" : hunt ? "New hunt" : "Play again",
   );
   if (wasOnline) {
@@ -313,8 +492,73 @@ function drawRelics() {
     );
 }
 $("hunt").onclick = () => start(false, new Hunt(arena, school));
-$("start").onclick = () => start();
+$("skirmish").onclick = () => arenaOpen(arena) && start();
+$("start").onclick = () => {
+  if (!profile.tutorial) return startTutorial();
+  if (profile.cleared.length >= stages.length) return openPath();
+  openPath(nextStage());
+};
 $("daily").onclick = () => start(true);
+$("pathBtn").onclick = () => openPath();
+function openPath(brief) {
+  mode = "path";
+  $("menu").hidden = true;
+  $("overlay").hidden = true;
+  $("path").hidden = false;
+  const u = unlocked(profile);
+  $("pathStars").textContent =
+    "★ " + Object.values(profile.stars).reduce((a, b) => a + b, 0) + " / " + stages.length * 3;
+  $("acts").innerHTML = "";
+  acts.forEach((act, a) => {
+    const box = document.createElement("div"),
+      list = stages.map((s, i) => [s, i]).filter(([s]) => s.act === a);
+    box.className = "act" + (list[0][1] > u.stage ? " locked" : "");
+    box.innerHTML =
+      "<header><small>Act " + (a + 1) + " · " + arenas[act.arena].name + "</small><h3>" + act.name + "</h3><p>" + act.intro + "</p></header>";
+    for (const [s, i] of list) {
+      const b = document.createElement("button"),
+        st = profile.stars[s.id] || 0;
+      b.className = "node" + (i === u.stage && !profile.cleared.includes(s.id) ? " next" : "") + (profile.cleared.includes(s.id) ? " done" : "");
+      b.disabled = i > u.stage;
+      b.innerHTML = "<b>" + s.id + "</b><span>" + (i > u.stage ? "🔒 " : "") + s.title + "</span><em>" + "★".repeat(st) + "☆".repeat(3 - st) + "</em>";
+      b.onclick = () => briefing(i);
+      box.append(b);
+    }
+    $("acts").append(box);
+  });
+  $("brief").hidden = true;
+  if (brief !== undefined) briefing(brief);
+  else $("acts").querySelector(".node.next, .node:not(:disabled)")?.focus();
+}
+let briefed = 0;
+function briefing(i) {
+  briefed = i;
+  const s = stages[i];
+  mode = "brief";
+  $("briefAct").textContent = "Stage " + s.id + " · " + acts[s.act].name;
+  $("briefTitle").textContent = s.title;
+  $("briefStory").textContent = s.story;
+  const facts = [
+    ["Objective", s.objective.label],
+    ["Arena", arenas[s.arena].name],
+    ["Rivals", s.rivals + (s.warden ? " · Warden" : "")],
+    ["Eclipse", s.eclipse === false ? "Held back" : "Closes after " + (s.eclipseDelay ?? 9) + " s"],
+    ["Stars", s.starHint || "Win to earn stars"],
+    ["Best", "★".repeat(profile.stars[s.id] || 0) || "—"],
+  ];
+  $("briefFacts").innerHTML = facts.map(([k, v]) => "<li><b>" + k + "</b>" + v + "</li>").join("");
+  $("brief").hidden = false;
+  $("briefGo").focus();
+}
+$("briefGo").onclick = () => startStage(briefed);
+$("briefBack").onclick = () => openPath();
+$("pathClose").onclick = home;
+$("map").onclick = () => openPath();
+$("coachSkip").onclick = () => {
+  if (!coach) return;
+  coach.skip();
+  finishTutorial();
+};
 if (location.protocol.startsWith("http"))
   fetch("/health")
     .then((r) => r.json())
@@ -492,6 +736,8 @@ $("again").onclick = () => {
     hunt.gifts.push(hunt.choices[selection]);
     return start(false, hunt);
   }
+  if (mode === "trained") return startStage(0);
+  if (mode === "stageEnd") return startStage(campaign.after);
   if (mode === "end")
     return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
   if (mode === "guide" || mode === "finished") home();
@@ -503,7 +749,9 @@ document.addEventListener("click", () => {
   if (sound) click.play().catch(() => {});
 });
 function confirmAction() {
-  if (mode === "home") start();
+  if (mode === "home") $("start").click();
+  else if (mode === "brief") startStage(briefed);
+  else if (mode === "path") document.activeElement?.click?.();
   else if (mode !== "live") $("again").click();
 }
 onkeydown = (e) => {
@@ -525,7 +773,11 @@ onkeydown = (e) => {
     drawRelics();
   }
   if (e.code === "Escape")
-    !["live", "paused", "leave"].includes(mode) ? home() : pause();
+    mode === "brief"
+      ? openPath()
+      : !["live", "paused", "leave"].includes(mode)
+        ? home()
+        : pause();
   if (e.code === "Enter")
     document.activeElement?.matches("button:focus-visible") &&
     mode !== "live" &&
@@ -536,7 +788,8 @@ onkeydown = (e) => {
     if (e.code === "ArrowUp") choose(arena - 1);
     if (e.code === "ArrowDown") choose(arena + 1);
     if (e.code === "KeyH") $("hunt").click();
-    if (e.code === "KeyT") start(true);
+    if (e.code === "KeyT") $("daily").click();
+    if (e.code === "KeyK") $("skirmish").click();
     if (e.code === "ArrowRight") select(school + 1);
     if (e.code === "ArrowLeft") select(school - 1);
   }
@@ -662,7 +915,7 @@ function frame(now) {
       if (hit(6) && !$("online").hidden) $("online").click();
       else if (hit(7)) $("hunt").click();
       else if (hit(3)) help();
-      else if (hit(2)) start(true);
+      else if (hit(2)) $("daily").click();
       else if (hit(8)) quality(!compact);
     }
     if (mode === "draft" && (hit(12) || hit(13))) {
@@ -688,7 +941,14 @@ function frame(now) {
     }
     if (hit(0)) confirmAction();
     if (hit(9)) pause();
-    if (hit(1) && mode !== "live") home();
+    if (mode === "path") {
+      const nodes = [...$("acts").querySelectorAll(".node:not(:disabled)")],
+        k = nodes.indexOf(document.activeElement);
+      if (hit(12) || hit(14)) nodes[Math.max(0, k - 1)]?.focus();
+      if (hit(13) || hit(15)) nodes[Math.min(nodes.length - 1, k + 1)]?.focus();
+    }
+    if (hit(1) && mode === "brief") openPath();
+    else if (hit(1) && mode !== "live") home();
     previous = pad.buttons.map((a) => a.pressed);
     if (mode === "home") {
       $("daily").textContent = "X · Trial";
@@ -791,6 +1051,29 @@ function frame(now) {
       pad,
       mouse && mouse.map((x) => (x * W) / innerWidth),
     );
+    if (coach) {
+      const p = coach.update(match, input, pad ? "pad" : touch ? "touch" : "keyboard");
+      if (p.index !== coachShown || p.celebrate !== $("coach").classList.contains("yay")) {
+        coachShown = p.index;
+        $("coachStep").textContent = "Training · Step " + (p.index + 1) + " / " + p.total;
+        $("coachTitle").textContent = p.celebrate ? "✓ Nice" : p.title;
+        $("coachText").textContent = p.text;
+        $("coachBar").firstChild.style.width = Math.round((100 * p.index) / p.total) + "%";
+        $("coach").classList.toggle("yay", !!p.celebrate);
+        if (p.justAdvanced) tone(523, 1046, 0.35, 0.06, "triangle");
+      }
+      if (p.done && !match.place) {
+        match.place = 1;
+        match.ended = true;
+      }
+    } else if (campaign && !match.place) {
+      const r = track(match);
+      if (r.state === "won") {
+        match.objectiveWon = true;
+        match.place = 1;
+        match.ended = true;
+      } else if (r.state === "lost" && !match.place) match.place = match.alive + 1;
+    }
     if (match.place) end();
   }
   requestAnimationFrame(frame);
@@ -800,8 +1083,7 @@ makeWorld($("world"))
     view = v;
     if (book.open) book.draw();
     if (mode === "room") $("again").disabled = false;
-    $("start").disabled = $("hunt").disabled = false;
-    $("start").textContent = "Enter the arena";
+    refreshMenu();
     requestAnimationFrame(frame);
   })
   .catch((e) => {

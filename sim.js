@@ -32,8 +32,18 @@ export const arenas = [
   },
 ];
 export class Match {
-  constructor(school, random = Math.random, arena = 0, players = null) {
+  constructor(
+    school,
+    random = Math.random,
+    arena = 0,
+    players = null,
+    opts = {},
+  ) {
     this.rng = random;
+    this.opts = opts;
+    this.passive = !!opts.passive;
+    this.eclipse = opts.eclipse ?? true;
+    this.eclipseDelay = opts.eclipseDelay ?? 9;
     this.arena = arena;
     this.network = !!players;
     this.ended = false;
@@ -120,8 +130,22 @@ export class Match {
         m.max = m.hp = 110;
         m.cd = m.nova = 0;
         if (players) m.name = "Magus " + (m.i + 1);
+        if (opts.playerHp) m.max = m.hp = opts.playerHp;
       }
     }
+    const present = new Set(
+      [8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15].slice(
+        0,
+        clamp(Math.floor(opts.rivals ?? 15), 0, 15),
+      ),
+    );
+    for (const m of this.mages) {
+      if (m.human) continue;
+      if (!present.has(m.i))
+        Object.assign(m, { absent: true, hp: 0, max: 104, place: 0 });
+      else if (opts.rivalHp) m.max = m.hp = Math.round(m.max * opts.rivalHp);
+    }
+    this.alive = this.mages.filter((m) => !m.absent).length;
     this.events = this.me.events;
     if (arena === 1)
       for (const w of this.walls) {
@@ -208,7 +232,7 @@ export class Match {
         this.event("Seal claimed • Crown ready", a);
       }
     }
-    if (this.arena === 2 && this.time >= this.nextRain) {
+    if (this.arena === 2 && this.eclipse && this.time >= this.nextRain) {
       this.nextRain += 5;
       for (let a of this.mages
         .filter((m) => m.hp)
@@ -247,7 +271,8 @@ export class Match {
     });
   }
   hurt(m, n, k, element = -1, field = false, meteor = false) {
-    if (this.ended || m.hp <= 0 || (m.guard > 0 && (k || meteor))) return;
+    if (this.ended || m.absent || m.hp <= 0 || (m.guard > 0 && (k || meteor)))
+      return;
     if (element >= 0 && k && !field) {
       if (m.marked > 0 && m.mark !== element) {
         const pair = m.mark + element;
@@ -351,7 +376,7 @@ export class Match {
   nearest(m, max = 1e3, skip) {
     let best;
     for (let a of this.mages)
-      if (a.hp > 0 && a !== m && a !== skip && dist(m, a) < max) {
+      if (a.hp > 0 && !a.absent && a !== m && a !== skip && dist(m, a) < max) {
         best = a;
         max = dist(m, a);
       }
@@ -376,7 +401,9 @@ export class Match {
     if (this.ended || this.place) return;
     this.time += dt;
     let t = this.time;
-    this.radius = clamp(32 - (t - 9) * 0.36, 0, 32);
+    this.radius = this.eclipse
+      ? clamp(32 - (t - this.eclipseDelay) * 0.36, 0, 32)
+      : 32;
     this.surface.update(dt, { temperature: this.arena === 1 ? -5 : 12 });
     this.advanceArena(dt);
     this.fx = this.fx.filter((e) => (e.age += dt) < e.life);
@@ -399,7 +426,7 @@ export class Match {
         m.burn -= dt;
         this.hurt(m, dt * 4, m.source);
       }
-      if (m.hp && (rad(m) > this.radius || !this.radius))
+      if (m.hp && this.eclipse && (rad(m) > this.radius || !this.radius))
         this.hurt(m, (t > 100 ? 32 : 11) * dt, null);
       if (!m.hp) continue;
       if (m.stun > 0 || this.ended) continue;
@@ -417,6 +444,11 @@ export class Match {
         swap,
         crown,
       } = command;
+      if (!m.human && this.passive) {
+        if (a) m.yaw = Math.atan2(a.x - m.x, a.z - m.z);
+        m.moving = false;
+        continue;
+      }
       if (!m.human) {
         swap =
           !!a &&
@@ -532,7 +564,12 @@ export class Match {
               b.burn > 0 ||
               b.slow > 0 ||
               this.surface.sample(b.x, b.z).charge > 0.05;
-            this.hurt(b, !m.human ? 16 : execute ? 52 : 34, m, m.type);
+            this.hurt(
+              b,
+              !m.human ? 16 * (this.opts.rivalDamage ?? 1) : execute ? 52 : 34,
+              m,
+              m.type,
+            );
             if (execute && m.human) this.event("Resonance  +18", m);
           }
         this.shots = this.shots.filter((s) => {
@@ -587,7 +624,9 @@ export class Match {
         }
       } else if (m.windup) m.windup = 0;
       if (fire && !m.cd && !m.windup) {
-        m.cd = spell.cooldown * (!m.human ? 1.95 + this.rng() : 1);
+        m.cd =
+          spell.cooldown *
+          (!m.human ? (1.95 + this.rng()) / (this.opts.rivalTempo ?? 1) : 1);
         m.cast = 0.21;
         this.shots.push({
           id: ++this.projectile,
@@ -599,7 +638,9 @@ export class Match {
           owner: m,
           left: spell.range,
           speed: !m.human ? 13 : 20,
-          damage: (!m.human ? 14 : 18) * (1 + 0.14 * (m.level - 1)),
+          damage:
+            (!m.human ? 14 * (this.opts.rivalDamage ?? 1) : 18) *
+            (1 + 0.14 * (m.level - 1)),
         });
         if (m.split) {
           const shot = this.shots.at(-1);
