@@ -111,10 +111,16 @@ for (const st of stages)
 
 export const stageById = (id) => stages.find((st) => st.id === id);
 
-export function createStage(stage, school, random = Math.random) {
+// Rivals learn moves as the Path deepens: none in act 1 (bar the Ashkeeper's
+// court), one in act 2, two in act 3, with stronger tiers later.
+const rivalMoveFor = (st) =>
+  st.act === 0 ? (st.warden ? 1 : 0) : st.act === 1 ? 1 : 2;
+export function createStage(stage, school, random = Math.random, extra = {}) {
   const { rivals, rivalHp, rivalDamage, rivalTempo, eclipse, eclipseDelay } = stage;
   const match = new Match(school, random, stage.arena, null, {
     rivals, rivalHp, rivalDamage, rivalTempo, eclipse, eclipseDelay,
+    rivalMoves: rivalMoveFor(stage), rivalMoveTier: stage.act + 2,
+    ...extra,
   });
   if (stage.warden) {
     const w = stage.warden, boss = match.mages[8];

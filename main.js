@@ -15,6 +15,13 @@ import {
   completeTutorial,
 } from "./profile.js";
 import { createTutorial } from "./tutorial.js";
+import { loadoutMoves, talentMods } from "./skilltree.js";
+import { createArcanum } from "./arcanum.js";
+// The player's equipped moves and talents travel into every solo fight.
+const kit = () => ({
+  loadout: loadoutMoves(profile),
+  talents: talentMods(profile),
+});
 let profile = loadProfile(),
   campaign = null,
   coach = null,
@@ -135,6 +142,7 @@ function refreshMenu() {
   $("daily").title = u.daily ? "" : "Finish the training to unlock";
   $("skirmish").disabled = !ready || !arenaOpen(arena);
   $("pathBtn").disabled = !profile.tutorial;
+  $("arcanumBtn").disabled = !profile.tutorial;
   $("library").disabled = !u.grimoire;
   if (!u.grimoire) $("library").textContent = "Grimoire · clear stage 1-2";
   else if ($("library").textContent.includes("clear"))
@@ -146,6 +154,9 @@ function refreshMenu() {
     stars +
     "</b> / " +
     stages.length * 3 +
+    " &nbsp;·&nbsp; ◈ <b>" +
+    (profile.shards || 0) +
+    "</b>" +
     '<span class="xp"><i style="width:' +
     Math.round((100 * lv.into) / lv.need) +
     '%"></i></span>';
@@ -174,6 +185,7 @@ function disconnect() {
   old?.close();
 }
 function home() {
+  if (typeof arcanum !== "undefined" && arcanum.isOpen) arcanum.close();
   hunt = null;
   campaign = null;
   coach = null;
@@ -229,6 +241,8 @@ function resume() {
   $("coach").hidden = !coach || coach.done;
   coachShown = -1;
   $("touch").hidden = !touch || !!pad;
+  for (let i = 0; i < 4; i++)
+    if ($("m" + i)) $("m" + i).hidden = !match?.me?.moves?.[i];
   mouse = null;
   last = performance.now();
   debt = 0;
@@ -248,7 +262,13 @@ function startTutorial() {
   wake();
   hunt = campaign = null;
   trial = "";
-  ({ match, coach } = createTutorial(Match));
+  ({ match, coach } = createTutorial(
+    class extends Match {
+      constructor(a, b, c, d, opts) {
+        super(a, b, c, d, { ...opts, ...kit() });
+      }
+    },
+  ));
   if (book.rig >= 0) match.me.rig = book.rig;
   resume();
   tone(147, 294, 0.9);
@@ -259,7 +279,7 @@ function startStage(index) {
   hunt = coach = null;
   trial = "";
   campaign = { index, stage: stages[index] };
-  match = createStage(stages[index], school);
+  match = createStage(stages[index], school, Math.random, kit());
   if (book.rig >= 0) match.me.rig = book.rig;
   if (book.rune && unlocked(profile).grimoire) match.me.rune = book.rune;
   resume();
@@ -275,8 +295,14 @@ function start(daily = false, run = null) {
   let random = daily ? randomDay(day) : Math.random;
   hunt = run;
   match = hunt
-    ? hunt.enter()
-    : new Match(school, random, daily ? Math.floor(random() * 3) : arena);
+    ? hunt.enter(Math.random, kit())
+    : daily
+      ? new Match(school, random, Math.floor(random() * 3))
+      : new Match(school, random, arena, null, {
+          ...kit(),
+          rivalMoves: 1,
+          rivalMoveTier: 2 + arena,
+        });
   if (!daily && book.rig >= 0) match.me.rig = book.rig;
   if (!daily && book.rune) match.me.rune = book.rune;
   match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
@@ -315,6 +341,7 @@ function rewards(r) {
     "<br><br>+" +
     r.xp +
     " XP" +
+    (r.shards ? ' &nbsp;·&nbsp; <span class="shardgain">+' + r.shards + " ◈</span>" : "") +
     (r.levelUp ? " &nbsp;·&nbsp; <b>Level " + r.newLevel + "!</b>" : "") +
     '<span class="xpbar"><i style="width:' +
     Math.round((100 * lv.into) / lv.need) +
@@ -496,6 +523,19 @@ $("start").onclick = () => {
 };
 $("daily").onclick = () => start(true);
 $("pathBtn").onclick = () => openPath();
+const arcanum = createArcanum({
+  getProfile: () => profile,
+  save: () => saveProfile(profile),
+  onClose: () => {
+    arcanum.close();
+    home();
+  },
+});
+$("arcanumBtn").onclick = () => {
+  mode = "arcanum";
+  $("menu").hidden = true;
+  arcanum.open();
+};
 function openPath(brief) {
   mode = "path";
   $("menu").hidden = true;
@@ -751,7 +791,7 @@ function confirmAction() {
   else if (mode !== "live") $("again").click();
 }
 onkeydown = (e) => {
-  if (book.open) return;
+  if (book.open || mode === "arcanum") return;
   if (e.target.id === "joincode" && e.code !== "Escape" && e.code !== "Enter")
     return;
   if (e.code === "Space" || e.code === "Enter") e.preventDefault();
@@ -763,6 +803,8 @@ onkeydown = (e) => {
     if (e.code === "KeyE") pending.nova = true;
     if (e.code === "Space") pending.blink = true;
     if (e.code === "KeyF") pending.fire = true;
+    const slot = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code);
+    if (slot >= 0) pending.move = slot;
   }
   if (mode === "draft" && ["ArrowUp", "ArrowDown"].includes(e.code)) {
     selection += e.code === "ArrowUp" ? -1 : 1;
@@ -845,6 +887,7 @@ onpointerdown = (e) => {
       held.set(e.pointerId, key);
     }
     if (e.target.id === "ts") pending.swap = 1;
+    if (/^m[0-3]$/.test(e.target.id)) pending.move = +e.target.id[1];
     if (e.target.id === "tr") pending.crown = true;
     if (e.target.id === "tp") pause();
   }
@@ -897,6 +940,12 @@ function frame(now) {
   }
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
+    if (mode === "arcanum") {
+      arcanum.pad(hit);
+      previous = pad.buttons.map((a) => a.pressed);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (mode === "home" && (book.open || hit(10))) {
       book.pad(hit);
       previous = pad.buttons.map((a) => a.pressed);
@@ -934,6 +983,9 @@ function frame(now) {
       if (hit(4)) pending.swap = -1;
       if (hit(5)) pending.swap = 1;
       if (hit(6)) pending.crown = true;
+      // D-pad up/right/down/left cast move slots 1-4.
+      for (const [button, slot] of [[12, 0], [15, 1], [13, 2], [14, 3]])
+        if (hit(button)) pending.move = slot;
     }
     if (hit(0)) confirmAction();
     if (hit(9)) pause();
