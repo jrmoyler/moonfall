@@ -39,6 +39,25 @@ After each of the first two wins, select a relic and confirm the next round. Bot
 | Afterimage | Two-second Blink cooldown and double echo damage |
 | Star eater | Start with a full Crown and earn 35 charge per combo |
 
+## Deploy to Vercel
+
+The repository deploys to Vercel as a static site with no configuration in the dashboard:
+
+1. Import the repo in Vercel (Framework preset: **Other** — `vercel.json` already sets everything).
+2. Deploy. `vercel.json` skips `npm install` and runs `node vercel-build.mjs`, which copies the committed build (`index.html` + `models-*.js`) into `dist/`.
+
+After changing any source file, run `npm ci && npm run build` locally and commit the regenerated `index.html` and `models-*.js` — Vercel serves what is committed. Private rooms need the WebSocket server (`npm start` / Docker) and are hidden automatically on Vercel; every offline mode works.
+
+## The Path of the Magus
+
+First launch opens an interactive **training** (move, cast, switch, combo, Blink, Nova, shards, Crown, a real fight) that can be skipped. After that the main button continues the campaign: twelve stages over three acts (one per arena), each with its own objective — defeat N rivals, survive, chain combos, claim seals, slay a Warden, or be the last mage standing — and up to three stars. Clearing stages earns XP and levels and unlocks the rest of the game: the Grimoire (1-2), Eclipse Hunt (1-4), Rime Gardens and Caldera for skirmish (act finales) and the Daily trial (after training). Progress is saved in the browser.
+
+## Moves and the Arcanum
+
+All 722 grimoire entries are active moves. Equip up to four (keys **1–4**, D-pad **up/right/down/left**, or the numbered touch buttons) and cast them on demand alongside your primary, Blink, Nova and Crown. Each move has a pattern (lances, fans, rings, meteor rain, fault lines, fields, shields, echo summons and more), a tier from I to V that adds projectiles, fields, size and power, an element whose on-hit effect matches it (gravity pulls, crystal encases, time slows cooldowns…), a cooldown, a cast animation and its own spell effect.
+
+Every match, stage and the training pay **Moonshards ◈**. Spend them in the **Arcanum** (title screen): 23 elemental constellations in three schools, five tiers each. Higher tiers need a player level and two moves from the tier below in the same element. The Talents tab buys passive growth: health, move cooldown and damage, speed, Crown charge, faster Blink and Nova, and *Fourfold mind*, which opens slots 3 and 4 early (they otherwise open at levels 4 and 8). Rivals learn moves too from Act 2, in Eclipse Hunt and in Skirmish. The Daily trial and private rooms keep the standard kit.
+
 ## Play
 
 **Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.

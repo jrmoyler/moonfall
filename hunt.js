@@ -36,11 +36,13 @@ export class Hunt {
   get choices() {
     return relics.filter((r) => !this.gifts.includes(r));
   }
-  enter(random = Math.random) {
+  enter(random = Math.random, extra) {
     const match = new Match(
       this.school,
       random,
       (this.arena + this.round - 1) % 3,
+      null,
+      extra && { rivalMoves: this.round, rivalMoveTier: 2 + this.round, ...extra },
     );
     match.round = this.round;
     for (const r of this.gifts) match.me[r.key] = true;

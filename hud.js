@@ -1,7 +1,12 @@
 import { particle, out } from "./adapt.js";
 import { colors, spells, rad, dist, crowns } from "./sim.js";
+import { glyph } from "./arcanum-preview.js";
 const { PI, sin, cos } = Math,
   tau = 2 * PI;
+// Last move cast by the local mage, kept here so its name can linger after m.casting clears.
+let lastCast = null;
+const countdown = (n) =>
+  Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 export function sigil(c, i, s) {
   c.save();
   c.translate(s / 2, s / 2);
@@ -186,7 +191,7 @@ export function paint(c, M, project, pad, mouse) {
       txt(l.kind === "heal" ? "+" : "✦", x, y + 5, 18);
     }
   for (let a of M.mages)
-    if (a.hp) {
+    if (a.hp && !a.absent) {
       let [x, y] = P(a, 2);
       if (a.hit) glow(x, y, scale * 1.4, "#ff5e42");
       if (a.burn > 0) glow(x, y + scale, scale, "#ff6200");
@@ -208,11 +213,15 @@ export function paint(c, M, project, pad, mouse) {
     c.restore();
   }
   for (let s of M.shots) {
+    // Move projectiles carry their own WebGL ribbon trail.
+    if (s.element) continue;
     let [x, y] = P(s, 1.12),
       col = s.tint || colors[s.type];
     glow(x, y, scale * 0.48, col);
   }
   for (let e of M.fx) {
+    // Move casts and camera shake are rendered in WebGL (vfx.js).
+    if (e.kind === "cast" || e.kind === "shake") continue;
     let p = e.age / e.life,
       [x, y] = P(e, e.kind === "ground" || e.kind === "nova" ? 0.05 : 1),
       col = e.tint || colors[e.type],
@@ -263,7 +272,7 @@ export function paint(c, M, project, pad, mouse) {
   c.globalAlpha = 1;
   c.globalCompositeOperation = "source-over";
   for (let a of M.mages)
-    if (a.hp) {
+    if (a.hp && !a.absent) {
       let [x, y] = P(a, a.warden ? 4.2 : 3.5),
         w = U * (a !== m ? 48 : 70);
       if (a.windup) {
@@ -387,9 +396,11 @@ export function paint(c, M, project, pad, mouse) {
   txt(
     outside
       ? "RETURN TO THE RING"
-      : t < 9
-        ? "ECLIPSE IN  0:0" + Math.ceil(9 - t)
-        : "ECLIPSE   " + Math.ceil(M.radius) + " m",
+      : M.eclipse === false
+        ? M.banner || "TRAINING GROUNDS"
+        : t < (M.eclipseDelay ?? 9)
+          ? "ECLIPSE IN  " + countdown(Math.ceil((M.eclipseDelay ?? 9) - t))
+          : "ECLIPSE   " + Math.ceil(M.radius) + " m",
     w / 2,
     clock + 49,
     16,
@@ -417,7 +428,7 @@ export function paint(c, M, project, pad, mouse) {
   for (let a of M.seals)
     if (!a.cooldown) txt("✦", X + a.x * 2, Y + a.z * 2 + 4, 12, "#ffd97d");
   for (let a of [...M.loot, ...M.mages])
-    if (!a.used && a.hp !== 0)
+    if (!a.used && a.hp !== 0 && !a.absent)
       circle(
         X + a.x * 2,
         Y + a.z * 2,
@@ -430,7 +441,24 @@ export function paint(c, M, project, pad, mouse) {
               : "#ffc15e"
             : "#ff7066",
       );
-  const newest = M.events.find((e) => t - e.t < 2.5);
+  const kit = Array.isArray(m.moves) && m.moves.some(Boolean) ? m.moves : null;
+  if (m.casting && m.casting.until > t) {
+    const key = m.casting.id + "@" + m.casting.until;
+    if (!lastCast || lastCast.key !== key) {
+      const mv = (kit || []).find((x) => x && x.id === m.casting.id);
+      lastCast = {
+        key,
+        at: t,
+        id: m.casting.id,
+        name: (mv && mv.name) || m.casting.name || "",
+        tint: m.casting.tint || (mv && mv.tint) || colors[m.type],
+      };
+    }
+  }
+  if (lastCast && (t < lastCast.at || t - lastCast.at > 1.6)) lastCast = null;
+  const newest = M.events.find(
+    (e) => t - e.t < 2.5 && !(lastCast && e.text === lastCast.name),
+  );
   if (newest) {
     const width = Math.min(
       w - 40,
@@ -525,6 +553,94 @@ export function paint(c, M, project, pad, mouse) {
       "#f7f2dd",
     );
   });
+  if (kit) {
+    // Equipped Arcanum moves: a row of four badges above the ribbon, fixed by slot.
+    const by = h - 131;
+    const back = c.createLinearGradient(0, by - 30, 0, h - 104);
+    back.addColorStop(0, "#03091800");
+    back.addColorStop(1, "#030918c8");
+    c.fillStyle = back;
+    c.beginPath();
+    c.ellipse(cx, h - 104, 150, 54, 0, PI, tau);
+    c.fill();
+    kit.forEach((mv, i) => {
+      if (!mv) return;
+      const x = cx + (i - 1.5) * 54,
+        ink = mv.tint || colors[mv.type ?? m.type],
+        max = mv.cooldown || 1,
+        k = Math.max(0, (m.moveCd && m.moveCd[i]) || 0),
+        f = Math.min(1, k / max),
+        flash =
+          lastCast && lastCast.id === mv.id ? Math.max(0, 1 - (t - lastCast.at) / 0.5) : 0;
+      if (k <= 0) {
+        const light = c.createRadialGradient(x, by, 12, x, by, 30);
+        light.addColorStop(0, ink + "55");
+        light.addColorStop(1, ink + "00");
+        circle(x, by, 30, light);
+      }
+      circle(x, by, 19, "#081120f2");
+      c.save();
+      c.translate(x, by);
+      c.globalAlpha = k > 0 ? 0.45 : 1;
+      if (k <= 0) {
+        c.shadowColor = ink;
+        c.shadowBlur = 6;
+      }
+      glyph(c, mv.shape, 10.5, ink);
+      c.restore();
+      if (k > 0) {
+        // Remaining cooldown as a darkened sweep, clearing clockwise from the top.
+        c.beginPath();
+        c.moveTo(x, by);
+        c.arc(x, by, 18, -PI / 2 + tau * (1 - f), -PI / 2 + tau);
+        c.closePath();
+        c.fillStyle = "#01050dc4";
+        c.fill();
+        circle(x, by, 19, "#595064", 1.6);
+        c.beginPath();
+        c.arc(x, by, 19, -PI / 2, -PI / 2 + tau * (1 - f));
+        c.strokeStyle = ink;
+        c.lineWidth = 2;
+        c.stroke();
+        txt(k < 10 ? k.toFixed(1) : String(Math.ceil(k)), x, by + 5, 13, "#e6edf7");
+      } else {
+        circle(x, by, 19, ink, 2);
+        circle(x, by, 15.5, ink + "55", 1);
+      }
+      for (let j = 0; j < mv.tier; j++) {
+        const a = -PI / 2 + (j - (mv.tier - 1) / 2) * 0.32;
+        circle(x + cos(a) * 22.5, by + sin(a) * 22.5, 1.6, "#ffe1a0");
+      }
+      if (flash) circle(x, by, 19 + (1 - flash) * 14, "#fff6dd", 2.5 * flash);
+      if (!tactile) {
+        const label = pad ? ["↑", "→", "↓", "←"][i] : String(i + 1);
+        c.fillStyle = "#0b1424";
+        c.strokeStyle = "#e2bf7699";
+        c.lineWidth = 1;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(x - 8, by + 13, 16, 13, 3);
+        else c.rect(x - 8, by + 13, 16, 13);
+        c.fill();
+        c.stroke();
+        txt(label, x, by + 23.5, pad ? 11 : 10, "#f7f2dd");
+      }
+    });
+  }
+  if (lastCast && lastCast.name) {
+    const age = t - lastCast.at,
+      a = Math.min(1, age / 0.12) * Math.min(1, (1.6 - age) / 0.5);
+    c.globalAlpha = Math.max(0, a);
+    const size = 30 - 4 * Math.min(1, age / 0.3);
+    c.save();
+    c.shadowColor = lastCast.tint;
+    c.shadowBlur = 18;
+    c.fillStyle = lastCast.tint;
+    c.font = size + "px C";
+    c.textAlign = "center";
+    c.fillText(lastCast.name, w / 2, h - 200 - age * 8);
+    c.restore();
+    c.globalAlpha = 1;
+  }
   txt(
     tactile ? "SWITCH" : (pad ? "RB" : "Q") + "  SWITCH",
     43,
@@ -551,15 +667,24 @@ export function paint(c, M, project, pad, mouse) {
     c.fill();
     c.restore();
   }
-  if (M.alive === 2 && !outside && !M.round)
+  if (M.objective)
+    txt(
+      M.objective + (M.objectiveProgress ? " · " + M.objectiveProgress : ""),
+      w / 2,
+      clock + 86,
+      14,
+      "#ffe093",
+      "C",
+    );
+  else if (M.alive === 2 && !outside && !M.round)
     txt("FINAL DUEL", w / 2, clock + 90, 18, "#ffe093", "C");
-  if (t < 5 && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
+  if (t < 5 && !(m.casting && t - (m.casting.until - 0.6) < 1.8) && !M.objective && !M.coach && !(kit && portrait) && !(m.rune && m.events.some(e=>e.text===m.rune.label && t-e.t<2.5)))
     txt(
       portrait
         ? "Hold seals for a Crown  •  Switch to combine"
         : "Hold gold seals for a Crown   •   Switch schools to combine strikes",
       w / 2,
-      h - 121,
+      kit ? h - 238 : h - 121,
       17,
       "#fff8da",
       "S",
