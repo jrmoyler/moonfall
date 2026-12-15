@@ -1,5 +1,6 @@
 import { displayCase } from "./display-case.js";
 import {heroActor,creatureActor,scenery} from "./expedition-view.js";
+import { spriteHeroActor, hasPaintedSprite, paintedArt } from "./painted-sprite.js";
 import {prepareFaces,replaceHead} from "./faces.js";
 import {sculptBody} from "./anatomy.js";
 import { identities, signature } from "./identities.js";
@@ -1066,7 +1067,7 @@ export async function makeWorld(canvas) {
       terrainEntities?.dispose();
       terrainEntities=scenery(scene,match);
       const looks = identities(match.mages);
-      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) : a.heroId ? heroActor(scene,a) :
+      actors = match.mages.map((a,i) => a.form ? creatureActor(scene,a) : a.heroId ? (paintedArt() && hasPaintedSprite(a.heroId) ? spriteHeroActor(scene,a) : heroActor(scene,a)) :
         wizard(
           scene, a, rigs[a.warden ? 14 + a.warden : looks[i].rig],
           a.i === m.i, looks[i],
@@ -1075,11 +1076,18 @@ export async function makeWorld(canvas) {
       if (double) {
         ghost.remove(double);
         double.traverse((o) => o.skeleton?.dispose());
+        if (double.userData.paintedGhost) double.material.dispose();
       }
-      double = clone(actors[m.i].body);
-      double.traverse((o) => {
-        if (o.isMesh) o.material = mist;
-      });
+      if (actors[m.i].painted) {
+        double = actors[m.i].body.userData.ghost();
+        double.userData.paintedGhost = true;
+      }
+      else {
+        double = clone(actors[m.i].body);
+        double.traverse((o) => {
+          if (o.isMesh) o.material = mist;
+        });
+      }
       ghost.add(double);
       vel.set(0, 0, 0);
       focus.set(m.x * 0.94, 0, m.z * 0.94);
