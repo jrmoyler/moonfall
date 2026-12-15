@@ -15,6 +15,7 @@ const ids = [
   "combo",
   "blink",
   "nova",
+  "moves",
   "shards",
   "crown",
   "fight",
@@ -50,7 +51,7 @@ for (const d of dummies) {
 // Undefined input / missing match fields must not throw.
 let p = coach.update(match, undefined, "touch");
 assert.equal(p.id, "move");
-assert.equal(p.total, 9);
+assert.equal(p.total, 10);
 
 const order = [];
 let frames = 0,

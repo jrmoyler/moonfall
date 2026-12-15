@@ -16,6 +16,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
 import { frameAt } from "./sakuga.js";
 import { files, noise, lut } from "./resources.js";
+import { makeVFX } from "./vfx.js";
 const tau = Math.PI * 2,
   { sin, cos } = Math,
   V = T.Vector3;
@@ -455,7 +456,8 @@ function wizard(root, m, source, local, hat, raiment) {
   const clips = Object.fromEntries(
     source.animations.map((clip) => [clip.name, mixer.clipAction(clip)]),
   );
-  let active;
+  let active,
+    restart = false;
   function play(name, duration) {
     if (m.warden)
       name =
@@ -468,9 +470,13 @@ function wizard(root, m, source, local, hat, raiment) {
           backpedal: "walk",
         }[name] || name;
     const next = clips[name];
-    if (next === active) return;
-    if (active) active.fadeOut(0.085);
-    next.reset().fadeIn(0.085).play();
+    if (next === active && !restart) return;
+    if (next === active) next.reset().play();
+    else {
+      if (active) active.fadeOut(0.085);
+      next.reset().fadeIn(0.085).play();
+    }
+    restart = false;
     if (duration) {
       next.setLoop(T.LoopOnce, 1);
       next.clampWhenFinished = true;
@@ -543,7 +549,10 @@ function wizard(root, m, source, local, hat, raiment) {
   );
   let lastX = m.x,
     lastZ = m.z,
-    fallen = 0;
+    fallen = 0,
+    casting = null,
+    castLength = 0.5,
+    castClip = "cast_projectile";
   function animate(a, t, dt) {
     if (!a.hp) fallen += dt;
     base.visible = fallen < 0.68;
@@ -558,7 +567,18 @@ function wizard(root, m, source, local, hat, raiment) {
       along = dx * sin(a.yaw) + dz * cos(a.yaw);
     lastX = a.x;
     lastZ = a.z;
+    const spell = a.casting && a.casting.until > t ? a.casting : null;
+    if (spell && spell !== casting) {
+      // A fresh move restarts its pose even when the clip repeats.
+      casting = spell;
+      castLength = Math.min(1.1, Math.max(0.26, spell.until - t));
+      castClip = clips[spell.clip] || m.warden ? spell.clip : "cast_aoe";
+      restart = true;
+    }
+    if (!spell) casting = null;
     if (!a.hp) play("death", 0.65);
+    else if (spell && a.hit > 0.06) play("hit", 0.16);
+    else if (spell) play(castClip, castLength);
     else if (a.windup) play("roar", 0.95);
     else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
     else if (a.cast > 0) play("cast_projectile", 0.23);
@@ -576,6 +596,22 @@ function wizard(root, m, source, local, hat, raiment) {
       );
     mixer.update(dt);
     body.rotation.x = pose(a.moving ? 0.07 : 0, -0.08, a.cast * 4);
+    body.scale.setScalar(scale);
+    if (spell && a.hp) {
+      // Upper-body accent over the clip: lunge for bolts, sink-and-lift for
+      // areas, a rising flare for roars. Weight follows a half-sine.
+      const phase = 1 - (spell.until - t) / castLength,
+        w = sin(Math.PI * Math.min(1, Math.max(0, phase)));
+      const clip = castClip;
+      if (clip === "roar") {
+        base.position.y += 0.34 * w;
+        body.rotation.x -= 0.16 * w;
+        body.scale.setScalar(scale * (1 + 0.07 * w));
+      } else if (clip === "cast_aoe") {
+        base.position.y += 0.18 * Math.max(0, sin(Math.PI * (phase * 1.4 - 0.3)));
+        body.rotation.x += 0.1 * w * (phase < 0.35 ? 1 : -0.6);
+      } else body.rotation.x += 0.15 * w;
+    }
     outfit?.update(a, t, dt);
     ward.material.uniforms.ink.value.set(colors[a.type]);
     charge.value = a.windup ? Math.max(0, 1 - (a.windup - t)) : 0;
@@ -1008,9 +1044,12 @@ export async function makeWorld(canvas) {
   const rim = new T.DirectionalLight(0x93e8ff, 1.84);
   rim.position.set(9, 3, 10);
   scene.add(rim);
+  const vfx = makeVFX(scene, effects);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let framing = 0,
     framingSpeed = 0;
+  let shakeClock = 0;
+  const shakeOffset = new V();
   let actors = [],
     pool = [],
     vel = new V(),
@@ -1063,6 +1102,7 @@ export async function makeWorld(canvas) {
         if (o.isMesh) o.material = mist;
       });
       ghost.add(double);
+      vfx.reset(match, actors[m.i].body, compact);
       vel.set(0, 0, 0);
       focus.set(m.x * 0.94, 0, m.z * 0.94);
       framing = framingSpeed = 0;
@@ -1111,6 +1151,16 @@ export async function makeWorld(canvas) {
     }
     camera.position.set(focus.x, 26, focus.z + 29);
     camera.lookAt(focus);
+    shakeClock += dt;
+    const quake = reduceMotion.matches ? 0 : vfx.shake(match, compact);
+    if (quake)
+      camera.position.add(
+        shakeOffset.set(
+          quake * (sin(shakeClock * 71.3) + 0.5 * sin(shakeClock * 133.7)),
+          quake * 0.6 * sin(shakeClock * 57.1 + 1.3),
+          quake * (cos(shakeClock * 63.9) + 0.5 * sin(shakeClock * 117.2)),
+        ),
+      );
     light.color.set(colors[m.type]);
     light.position.set(m.x, 2.95, m.z);
     light.intensity = 6 + m.cast * 38 + m.guard * 6;
@@ -1296,6 +1346,7 @@ export async function makeWorld(canvas) {
           }
       }
     for (let i = n; i < pool.length; i++) pool[i].visible = false;
+    vfx.update(match, dt, H / view);
     dust.material.uniforms.time.value = t;
     dust.material.uniforms.realm.value = match.arena;
     dust.position.set(focus.x * 0.45, 0, focus.z * 0.45);
@@ -1328,6 +1379,7 @@ export async function makeWorld(canvas) {
     }),
     async warm(match, compact) {
       // Force the first shader and texture work before the room clock starts.
+      vfx.prime();
       render(match, 320, 180, 0, compact);
       await renderer.compileAsync(scene, camera);
     },

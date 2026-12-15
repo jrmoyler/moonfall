@@ -112,6 +112,18 @@ export class Coach {
         check: (m) => m.me.nova > 0,
       },
       {
+        id: "moves",
+        title: "Your moves",
+        text: say(
+          "Press 1 and 2 to cast your equipped moves. Earn Moonshards to unlock more of the 722 moves in the Arcanum.",
+          "Press D-pad up and right to cast your equipped moves. Earn Moonshards to unlock more of the 722 moves in the Arcanum.",
+          "Tap the numbered move buttons to cast your equipped moves. Earn Moonshards to unlock more in the Arcanum.",
+        ),
+        enter: (m, s) => (s.moveCasts = 0),
+        // Without a loadout (tests, old saves) the step passes immediately.
+        check: (m) => !m.me.moves?.some(Boolean) || m.me.moveCd.some((c, i) => m.me.moves[i] && c > 0),
+      },
+      {
         id: "shards",
         title: "Shards",
         text: say(

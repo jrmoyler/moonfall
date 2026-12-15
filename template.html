@@ -156,7 +156,7 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 #arcBack{justify-self:start;border:1px solid #ead4a94f;background:#050d1b9e}
 .arcTitle{text-align:center}.arcTitle small{display:block;color:#9fc4cf}.arcTitle h2{font-size:2em;color:#ffedc0;letter-spacing:.02em;text-shadow:0 2px 22px #ffb73b35}
 #arcRight{justify-self:end;display:flex;align-items:center;gap:1.4em}#arcPurse{text-align:right}
-#arcShards{display:block;font:1.35em J;color:#ffe1a0;letter-spacing:.06em;text-shadow:0 0 14px #ffcf7a55}
+#arcShards{display:block;white-space:nowrap;font:1.35em J;color:#ffe1a0;letter-spacing:.06em;text-shadow:0 0 14px #ffcf7a55}
 #arcShards.bump{animation:arcBump .5s}@keyframes arcBump{40%{color:#fff;transform:scale(1.08)}}
 #arcLevel{display:block;color:#9fc4cf}
 #arcTabs{display:flex;border:1px solid #ead4a94f;background:#050d1b9e}
@@ -168,7 +168,7 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 .arcSlot .num{position:absolute;top:-.1em;left:.35em;font:.62em J;color:#7f97a9;letter-spacing:.1em}
 .arcSlot img,.arcGlyph{width:2.7em;height:2.7em;flex:none;border-radius:50%;background:radial-gradient(circle,#0a1526 55%,color-mix(in srgb,var(--tint,#ffe1a0) 30%,transparent));box-shadow:0 0 0 1.5px var(--tint,#ffe1a0),0 0 14px color-mix(in srgb,var(--tint,#ffe1a0) 35%,transparent)}
 .arcSlot span{flex:1;min-width:0}.arcSlot b{display:block;font:normal .95em C;color:#ffe7b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arcSlot i{display:block;font:normal .7em J;letter-spacing:.08em;color:#9fc4cf;margin-top:.15em}
+.arcSlot i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:normal .7em J;letter-spacing:.08em;color:#9fc4cf;margin-top:.15em}
 .arcSlot.target{border-color:#ffe1a0;box-shadow:0 0 18px #ffcf7a33,inset 0 0 0 1px #ffe1a055;background:linear-gradient(#1d2e47,#13223a)}
 .arcSlot.target:after{content:"EQUIP TARGET";position:absolute;right:.5em;top:-.75em;font:.55em J;letter-spacing:.14em;color:#1c1715;background:#ffe1a0;padding:.15em .45em}
 .arcSlot.empty b{color:#7d8b9c;font-style:italic}.arcSlot.empty img{opacity:.35}
@@ -234,38 +234,41 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 .arcAct button:disabled{opacity:.4;cursor:default;filter:none}
 #arcTalents{display:block;position:relative}
 #arcTree{position:relative;display:flex;flex-direction:column;gap:2.6em;align-items:center;padding:1em 0}
-.arcRow{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2em}
+.arcRow{display:flex;flex-wrap:wrap;justify-content:center;gap:1em}.arcTalent .learn:focus-visible{outline:0;filter:brightness(1.12)}
 .arcRowHead{font:.72em J;letter-spacing:.2em;color:#9fc4cf;text-transform:uppercase;margin-bottom:-1.6em}
-.arcTalent{position:relative;width:15em;text-align:left;border:1px solid #39465a;background:linear-gradient(#11223a,#0a1628);padding:.8em .9em .85em;display:flex;flex-direction:column;gap:.35em}
+.arcTalent{position:relative;width:13.6em;text-align:left;border:1px solid #39465a;background:linear-gradient(#11223a,#0a1628);padding:.8em .9em .85em;display:flex;flex-direction:column;gap:.35em}
 .arcTalent b{font:normal 1.2em C;color:#ffe7b3}
 .arcTalent .rank{display:flex;gap:.3em}.arcTalent .rank i{width:.7em;height:.7em;transform:rotate(45deg);border:1px solid #ffe1a088}.arcTalent .rank i.on{background:#ffe1a0;box-shadow:0 0 8px #ffcf7a}
 .arcTalent p{margin:0;font-size:.85em;color:#c3d6e1;line-height:1.4}.arcTalent p.next{color:#7ff0d8;font-size:.8em}
 .arcTalent small{color:#8ea6b6;font-size:.68em}.arcTalent small.bad{color:#ff9e8a}
-.arcTalent .learn{margin-top:.3em;background:linear-gradient(#ffedba,#eac07c);color:#1c1715;font-family:C;letter-spacing:.05em;padding:.5em}
+.arcTalent .learn{margin-top:auto;white-space:nowrap;background:linear-gradient(#ffedba,#eac07c);color:#1c1715;font-family:C;letter-spacing:.05em;padding:.5em}
 .arcTalent .learn:disabled{background:#1a2638;color:#7d8b9c;cursor:default}
 .arcTalent.maxed{border-color:#7ff0d888}.arcTalent.ready{border-color:#ffe1a0aa;box-shadow:0 0 16px #ffcf7a22}
 .arcTalent.sel{outline:2px solid #ffe2a1;outline-offset:3px}
 .arcTalent.locked{opacity:.55}
 #arcToast{position:fixed;left:50%;bottom:5vh;transform:translate(-50%,1em);opacity:0;pointer-events:none;padding:.7em 1.4em;background:#091528f2;border:1px solid #ffe1a0;color:#ffe7b3;font:1em C;letter-spacing:.04em;box-shadow:0 10px 40px #000a;transition:opacity .2s,transform .2s;z-index:8;white-space:nowrap}
 #arcToast.show{opacity:1;transform:translate(-50%,0)}#arcToast.bad{border-color:#ff8f7a;color:#ffc3b5}
-#touch .move{width:clamp(36px,9.5vh,50px)!important;height:clamp(36px,9.5vh,50px)!important;font:1em J;color:#fff2c4;border-color:var(--tint,#ffe6a7)}
+#touch .move{width:50px;height:50px;font:1.05em J;color:#fff2c4;border-color:var(--tint,#ffe6a7)}#touch .move:disabled{opacity:.45}
 #touch .move[hidden]{display:none}
-#touch #m0{right:calc(4% + 7.6em);bottom:12%}#touch #m1{right:calc(4% + 7em);bottom:calc(14% + 4.6em)}#touch #m2{right:calc(4% + 4.3em);bottom:calc(14% + 8.2em)}#touch #m3{right:calc(4% + .4em);bottom:calc(14% + 9.6em)}
+#touch #m0{right:29.1%;bottom:17.8%}#touch #m1{right:26.6%;bottom:29.8%}#touch #m2{right:19.8%;bottom:40.6%}#touch #m3{right:11.1%;bottom:46.4%}
 @media(max-aspect-ratio:1/1){
  #arcanum{overflow:auto;display:block;padding:2vh 3.5vw 8vh}
  #arcHead{grid-template-columns:auto 1fr auto;gap:.6em}
  .arcTitle h2{font-size:1.5em}.arcTitle small{display:none}
  #arcRight{grid-column:1/-1;justify-self:stretch;justify-content:space-between}
- #arcPurse{text-align:left;display:flex;gap:1em;align-items:baseline}
+ #arcPurse{text-align:left;display:flex;gap:.8em;align-items:baseline}
+ #arcLevel{font-size:.62em;letter-spacing:.08em}
  #arcLoadout{grid-template-columns:1fr 1fr;margin:1.2vh 0}
  .arcBody{display:block}
  #arcRail,#arcSky,#arcDetail,#arcTalents{overflow:visible;margin-bottom:1.2vh}
- #arcSchools{display:grid;grid-template-columns:1fr 1fr;gap:.1em .4em}
+ #arcSchools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 .4em}
+ .arcEl{font-size:.8em;padding:.35em .3em;gap:.35em}
  .arcSchool{grid-column:1/-1}
  .arcNode{width:6.9em}
  #arcDetail{scroll-margin-top:2vh}
  .arcTalent{width:100%}
- #touch #m0{right:calc(26% + 1.2em);bottom:7%}#touch #m1{right:calc(4% + 4.6em);bottom:4%}#touch #m2{right:calc(4% + 9.2em);bottom:30%}#touch #m3{right:calc(4% + 5.2em);bottom:44%}
+ #touch .move{width:46px;height:46px}
+ #touch #m0{right:42.8%;bottom:41%}#touch #m1{right:30%;bottom:43.7%}#touch #m2{right:16.7%;bottom:45.1%}#touch #m3{right:3%;bottom:45.6%}
 }
 @media(max-height:550px) and (orientation:landscape){
  #arcanum{padding:1.5vh 2vw;gap:1vh}
@@ -276,7 +279,8 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
  #arcDetail{padding:.6em;gap:.3em}
  #arcInfo h3{font-size:1.2em}#arcInfo p{margin:.3em 0;font-size:.85em}#arcInfo dl{margin:.3em 0}
  .arcEl{padding:.3em .4em}
- #touch #m0{right:calc(16% + 5.4em);bottom:7%}#touch #m1{right:calc(16% + 1.4em);bottom:calc(8% + 5.2em)}#touch #m2{right:calc(4% + 5.9em);bottom:calc(29% + 5.6em)}#touch #m3{right:calc(4% + .6em);bottom:calc(29% + 6.2em)}
+ #touch .move{width:37px;height:37px;font-size:1em}
+ #touch #m0{right:25.5%;bottom:9.6%}#touch #m1{right:23.9%;bottom:27%}#touch #m2{right:19.4%;bottom:42.2%}#touch #m3{right:12.7%;bottom:51.7%}
 }
 </style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
@@ -289,7 +293,7 @@ header button{background:#050d1b9e;border:1px solid #ead4a94f;margin-left:.6em}
 <section id="path" hidden aria-label="The Path of the Magus"><div id="pathHead"><button id="pathClose">‹ Title</button><div><small>Campaign</small><h2>The Path of the Magus</h2></div><span id="pathStars"></span></div><div id="acts"></div><aside id="brief" hidden><small id="briefAct"></small><h2 id="briefTitle"></h2><p id="briefStory"></p><ul id="briefFacts"></ul><button class="primary" id="briefGo">Begin</button><button id="briefBack">Back</button></aside></section>
 <section id="arcanum" hidden aria-label="The Arcanum"><div id="arcHead"><button id="arcBack">‹ Back</button><div class="arcTitle"><small>Moonshard reliquary</small><h2>The Arcanum</h2></div><div id="arcRight"><div id="arcPurse"><span id="arcShards">◈ 0</span><small id="arcLevel">Level 1</small></div><div id="arcTabs" role="tablist"><button role="tab" data-tab="moves">Moves</button><button role="tab" data-tab="talents">Talents</button></div></div></div>
 <div id="arcLoadout" aria-label="Loadout"></div>
-<div id="arcMoves" class="arcBody"><nav id="arcRail"><input id="arcSearch" type="search" placeholder="Search 722 moves" aria-label="Search moves" autocomplete="off"><div id="arcSchools"></div></nav><div id="arcSky"><div id="arcSkyIn"><canvas id="arcLines"></canvas><div id="arcTitleRow"></div><div id="arcTiers"></div></div></div><aside id="arcDetail"><canvas id="arcPreview" width="520" height="320" aria-hidden="true"></canvas><div id="arcInfo"></div></aside></div>
+<div id="arcMoves" class="arcBody"><nav id="arcRail"><input id="arcSearch" type="search" placeholder="Search moves" aria-label="Search moves" autocomplete="off"><div id="arcSchools"></div></nav><div id="arcSky"><div id="arcSkyIn"><canvas id="arcLines"></canvas><div id="arcTitleRow"></div><div id="arcTiers"></div></div></div><aside id="arcDetail"><canvas id="arcPreview" width="520" height="320" aria-hidden="true"></canvas><div id="arcInfo"></div></aside></div>
 <div id="arcTalents" class="arcBody" hidden><div id="arcTreeIn"><canvas id="arcTreeLines"></canvas><div id="arcTree"></div></div></div>
 <div id="arcToast" role="status" aria-live="polite"></div></section>
 <div id="coach" hidden><small id="coachStep"></small><strong id="coachTitle"></strong><p id="coachText"></p><div id="coachBar"><i></i></div><button id="coachSkip">Skip tutorial</button></div>

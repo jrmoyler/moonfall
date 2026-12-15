@@ -22,7 +22,7 @@ try {
   await shot(page, "1-title");
   await page.click("#start");
   await page.waitForSelector("#coach:not([hidden])");
-  assert.match(await page.textContent("#coachStep"), /Step 1 \/ 9/);
+  assert.match(await page.textContent("#coachStep"), /Step 1 \/ 10/);
   await page.keyboard.down("KeyW");
   await page.waitForFunction(() => /Step 2/.test(document.getElementById("coachStep").textContent), null, { timeout: 20000 });
   await page.keyboard.up("KeyW");
