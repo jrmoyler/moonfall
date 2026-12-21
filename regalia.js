@@ -21,10 +21,21 @@ export function wardrobe(rigs, deck) {
   });
   for (const map of [loom.map, loom.normalMap, loom.roughnessMap])
     map.anisotropy = 4;
+  loom.emissiveIntensity = 0.65;
   loom.onBeforeCompile = (s) => {
+    // Relief finer than a pixel turns into gloss loss, not white sparks.
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <lights_physical_fragment>",
+      `
+      #include <lights_physical_fragment>
+      material.roughness = min(1.,material.roughness+min(.5,length(fwidth(normal))*.6));
+      `,
+    );
     s.fragmentShader = s.fragmentShader.replace(
       "#include <opaque_fragment>",
       `
+      // Lit surfaces stay under the bloom knee, so only gems and spells glow.
+      outgoingLight = min(outgoingLight-totalEmissiveRadiance,vec3(.92))+totalEmissiveRadiance;
       float grazing = pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
       outgoingLight += grazing*mix(diffuseColor.rgb*.85+.012,vec3(.10,.14,.19),metalnessFactor);
       #include <opaque_fragment>
@@ -121,6 +132,13 @@ export function embroideredMantle() {
       #include <emissivemap_fragment>
       totalEmissiveRadiance += crest*(.24+pulse*2.)*(enamel+vec3(.4))+
         thread*vec3(.19,.095,.024);
+    `,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `
+      outgoingLight = min(outgoingLight-totalEmissiveRadiance,vec3(.92))+totalEmissiveRadiance;
+      #include <opaque_fragment>
     `,
         );
   };
