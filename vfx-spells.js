@@ -94,6 +94,10 @@ const loots = {
   swift: { slot: 3, color: SWIFT, body: ink("#8fd8c8"), sides: 3 },
 };
 const WALL_INK = ["#7fe9ff", "#a8f0ff", "#ffb066"].map(ink);
+// What each arena's pillars are made of (arena-props.js), and where their light floats.
+const MASON = ["#56678a", "#76889a", "#473a3f"].map((c) => new T.Color(c)),
+  GRIT = ["#7c8496", "#a3b0bd", "#5f5250"].map((c) => new T.Color(c)),
+  LAMP = [2.72, 2.78, 2.42];
 const back = (x) => {
   const c = 1.5;
   x = min(1, max(0, x));
@@ -691,8 +695,8 @@ export function makeSpells(scene, host) {
     }
   }
   function wallBreak(e) {
-    spray(26, e.x, 1, e.z, 2, 7, 1, 7, 1.1, 0.2, 0.16, -14, 0.7, 5, DUST, STONE);
-    smoke(12, e.x, 0.3, e.z, 1.5, 2.3, 1.7, DUST);
+    spray(26, e.x, 1, e.z, 2, 7, 1, 7, 1.1, 0.2, 0.16, -14, 0.7, 5, GRIT[match.arena], MASON[match.arena]);
+    smoke(12, e.x, 0.3, e.z, 1.5, 2.3, 1.7, GRIT[match.arena]);
     // The crown crystal is the last thing to go.
     spray(14, e.x, 2.4, e.z, 1.5, 5, 1, 5, 0.8, 0.28, 0.14, -10, 0.8, 1, PALE, WALL_INK[match.arena] || WALL_INK[0], 0.03);
     act("break", 0.6, e.x, 0, e.z, 0, 2.6, WALL_INK[match.arena] || WALL_INK[0]);
@@ -1294,7 +1298,7 @@ export function makeSpells(scene, host) {
       if (glint > 0.05) B(air, 6, l.x + 0.25, y + 0.4, l.z + 0.1, 1.5 * glint, 1.5 * glint, 0, k.color, glint, 0, 0, 4);
     });
   }
-  function drawArena(pillars) {
+  function drawArena() {
     const c = WALL_INK[match.arena] || WALL_INK[0];
     match.seals.forEach((s, i) => {
       if (!near(s.x, s.z)) return;
@@ -1312,21 +1316,23 @@ export function makeSpells(scene, host) {
         spark(s.x + sin(a) * 1.8, 0.1, s.z + cos(a) * 1.8, -sin(a) * 1.4, 1.6 + rnd(), -cos(a) * 1.4, 0.8, 0.22, 0.04, 0.4, 0.8, 3, PALE, rival ? THREAT : GOLD);
       }
     });
+    // The ice itself is in the floor (arena-ground.js); this is only its passing sheen.
     match.pools.forEach((p, i) => {
-      if (near(p.x, p.z, 4)) G(ground, 9, p.x, p.z, 3.5, 0, SCHOOL[0], 0.95, 0, 0, 0, 0, i, 0.06);
+      if (near(p.x, p.z, 4)) G(ground, 9, p.x, p.z, 3.5, 0, SCHOOL[0], 0.32, 0, 0, 0, 0, i, 0.06);
     });
     match.walls.forEach((w, i) => {
       const was = wallHp[i];
       wallHp[i] = w.hp;
       if (!near(w.x, w.z)) return;
       const q = 1 - max(0, min(1, w.hp / wallMax)),
-        h = pillars?.[i]?.scale.y ?? 1;
+        // Pillars duck when they would hide the player (arena-props.js).
+        h = me && abs(w.x - me.x) < 1.55 && w.z - me.z > 0.2 && w.z - me.z < 4 ? 0.32 : 1;
       if (was !== undefined && w.hp < was - 0.5 && was > 0) {
-        spray(10, w.x, 1.2 * h, w.z, 2, 5.5, 0.5, 5, 0.7, 0.15, 0.12, -14, 0.8, 5, DUST, STONE);
-        smoke(3, w.x, 0.9 * h, w.z, 0.7, 1.1, 0.8, DUST);
+        spray(10, w.x, 1.2 * h, w.z, 2, 5.5, 0.5, 5, 0.7, 0.15, 0.12, -14, 0.8, 5, GRIT[match.arena], MASON[match.arena]);
+        smoke(3, w.x, 0.9 * h, w.z, 0.7, 1.1, 0.8, GRIT[match.arena]);
       }
       if (w.hp <= 0) return;
-      B(air, 16, w.x, 2.62 * h, w.z, 2.1, 2.1, 0, c, q > 0.6 ? 0.75 : 0.95, 0, q, 0, 0, i);
+      B(air, 16, w.x, LAMP[match.arena] * h, w.z, 2.1, 2.1, 0, c, q > 0.6 ? 0.75 : 0.95, 0, q, 0, 0, i);
       if (q > 0.02) G(ground, 15, w.x, w.z, 2.7, i, q > 0.6 ? SCHOOL[1] : c, 1, 0, q, 0, 0, i);
     });
   }
@@ -1494,12 +1500,12 @@ export function makeSpells(scene, host) {
             w = 0.58 + 0.95 * ((i * 0.618) % 1),
             brass = i % 5 === 2,
             size = g * (0.62 + 0.62 * ((i * 0.382 + 0.3) % 1)) * (brass ? 0.6 : 1);
-          rocks.add(e.x + b[0], b[1] * (0.8 + 0.2 * w), e.z + b[2], size / w, b[3], b[4], b[5], b[6], brass ? BRASS : STONE, 1, size * w, 0, brass ? 3 : 1, 0);
+          rocks.add(e.x + b[0], b[1] * (0.8 + 0.2 * w), e.z + b[2], size / w, b[3], b[4], b[5], b[6], brass ? BRASS : MASON[match.arena], 1, size * w, 0, brass ? 3 : 1, 0);
           if (quality < 1) continue;
           // Each block sheds a splinter that tumbles beside it.
           const a = i * GOLDEN,
             o = 0.25 + 0.5 * e.age;
-          rocks.add(e.x + b[0] + sin(a) * o, max(0.06, b[1] * 0.7), e.z + b[2] + cos(a) * o, size * 0.3, b[6], b[3], b[5], b[4], STONE, 1, size * 0.5, 0, 1, 0);
+          rocks.add(e.x + b[0] + sin(a) * o, max(0.06, b[1] * 0.7), e.z + b[2] + cos(a) * o, size * 0.3, b[6], b[3], b[5], b[4], MASON[match.arena], 1, size * 0.5, 0, 1, 0);
         }
     }
   }
@@ -1552,7 +1558,7 @@ export function makeSpells(scene, host) {
     prime() {
       priming = true;
     },
-    // ctx: { pillars, halfX, halfZ, calm }
+    // ctx: { halfX, halfZ, calm }
     update(next, dt, ctx = {}) {
       match = next;
       me = match.me;
@@ -1568,7 +1574,7 @@ export function makeSpells(scene, host) {
       drawHazards(dt); // before listen(): a landed meteor claims its nova
       listen();
       drawResidue(dt);
-      drawArena(ctx.pillars);
+      drawArena();
       drawFields(dt);
       drawLoot();
       drawFolk(dt);

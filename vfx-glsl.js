@@ -171,11 +171,11 @@ void main(){
   float s8=fold(a,8.)*r,arrow=r-.7-s8*.9; // barbed marks pointing at the centre
   float tri=(dn(.018,.03,abs(arrow-.02))+dn(.012,.022,abs(arrow-.1)))*dn(.1,.13,s8);
   float alarm=q>.6?.82+.18*sin(time*14.):1.;
-  float shade=max((.46+.16*n)*dn(.93,.96,r),.62*key(r));
+  float shade=max((.26+.12*n+.14*smoothstep(.55,.95,r))*dn(.93,.96,r),.62*key(r));
   o=vec4(vec3(.05,.002,.002)*shade,shade)*A;
   vec3 hot=mix(ink,vec3(1.,.62,.3),.2+.5*q);
-  o.rgb+=(ink*band*1.4+EDGE*wire(r-.955,.009)+hot*lead*1.1+ink*full*(.12+.26*hatch)+hot*crack*(.35+.8*q)+vec3(1.,.5,.34)*tri*(.45+.45*alarm))*A;
-  o.rgb+=hot*bell(r,.1+.14*q)*q*q*alarm*A;
+  o.rgb+=(ink*band*1.4+EDGE*wire(r-.955,.009)+hot*lead*1.1+ink*full*(.04+.13*hatch)+hot*crack*(.22+.4*q)+vec3(1.,.5,.34)*tri*(.45+.45*alarm))*A;
+  o.rgb+=hot*bell(r,.1+.14*q)*q*q*.6*alarm*A;
   o.a=min(1.,o.a+(band*.5+tri*.4)*A);
  }else if(kind==6){ // starfall: silver dotted ring, gold eight-point star, soft and calm
   float s8=fold(a+.3927,8.),s4=fold(a,4.);
@@ -351,7 +351,7 @@ void main(){
   float rim=wire(r-.955,.012)+bell(r-.945,.025)*.4;
   float pull=pow(vn(vec2(vn(u*4.+seed)*3.+seed,0.)+u*9.),2.5)*(.4+.6*bell(fract(r*1.6+time*2.2+3.*h1(floor(a*6.)))-.5,.22));
   float lead=bell(r-R+wob,.028+.02*(1.-q))*dn(.955,.99,r);
-  float n=fbm(st*3.4+seed),shade=max((.38+.18*n)*dn(.93,.96,r),.62*key(r));
+  float n=fbm(st*3.4+seed),shade=max((.24+.14*n+.14*smoothstep(.55,.95,r))*dn(.93,.96,r),.62*key(r));
   o=vec4(vec3(.05,.002,.004)*shade,shade)*A;
   vec3 hot=mix(ink,vec3(1.,.6,.34),.15+.45*q);
   o.rgb+=(ink*rim*1.3+EDGE*wire(r-.955,.007)+hot*lead*(.7+.7*q)+ink*full*(.03+.17*n)*(.5+.5*q)+ink*pull*smoothstep(.12,.4,r)*.75*(1.-.45*q)+hot*bell(r,.1+.1*q)*q*.7)*A;
