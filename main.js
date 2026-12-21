@@ -989,6 +989,8 @@ function feelOf(m) {
     pulse: 0,
     hurt: 0,
     comboPop: 0,
+    omen: false,
+    steps: m.me?.moonsteps || 0,
   });
 }
 // The last moment of a match lingers: slow motion, the camera leans in and
@@ -1150,6 +1152,12 @@ function frame(now) {
       }
     }
     const F = feelOf(match);
+    // Hit-stop is kept for moments that matter, never for an ordinary hit, and
+    // never in rooms, where the simulation is not ours to hold.
+    const hold = (seconds) => {
+      if (!online && !F.outro) F.stop = Math.max(F.stop, seconds);
+    };
+    if (sound) sfx.scene(match);
     if (charge > m.charge && sound) sfx.crown(m.type);
     if (charge < 100 && m.charge >= 100 && sound) sfx.crownReady();
     if (!$("touch").hidden)
@@ -1167,7 +1175,11 @@ function frame(now) {
     F.damage = m.damage;
     F.level = m.level;
     if (m.hp < hp - 3) {
-      F.hurt = 1;
+      // The red wash rises at most three times a second (WCAG 2.3.1).
+      if (match.time - (F.hurtAt ?? -9) > 0.34) {
+        F.hurt = 1;
+        F.hurtAt = match.time;
+      }
       pad?.vibrationActuator
         ?.playEffect?.("dual-rumble", {
           duration: 80,
@@ -1177,24 +1189,42 @@ function frame(now) {
         ?.catch(() => {});
     }
     if (m.combo > (match.lastCombo || 0)) {
-      if (sound) sfx.combo();
+      const name = match.events.find((e) => ["Thermal shock", "Conductive ice", "Plasma flare"].includes(e.text))?.text;
+      if (sound) sfx.combo(name, m.chain || 1);
       F.comboPop = 1;
+      hold(0.045);
       match.lastCombo = m.combo;
     }
+    if ((m.moonsteps || 0) > F.steps) {
+      if (sound) sfx.moonstep();
+      hold(0.05);
+    }
+    F.steps = m.moonsteps || 0;
+    if (match.star?.landed && !F.starLanded && Math.hypot(match.star.x - m.x, match.star.z - m.z) < 9) hold(0.06);
+    F.starLanded = !!match.star?.landed;
     if (m.kills > (match.lastKill || 0)) {
       if (sound) sfx.kill();
-      // A breath of hit-stop sells the elimination without hiding the fight.
-      if (!online) F.stop = 0.085;
       const victim = match.mages.find(
         (a) => a !== m && !a.hp && !F.fallen.has(a.i) && a.cause === m.name,
       );
       if (victim) {
         F.flashes.push({ x: victim.x, z: victim.z, age: 0, tint: colors[m.type] });
       }
+      // A breath of hit-stop sells the elimination without hiding the fight.
+      const streak = match.time < (m.streakUntil ?? 0) ? m.streak || 0 : 0;
+      hold(victim?.warden ? 0.18 : streak >= 3 || victim?.elite ? 0.11 : 0.085);
+      if (sound && streak > 1) sfx.streak(streak);
       match.lastKill = m.kills;
     }
     for (const a of match.mages) if (!a.hp) F.fallen.add(a.i);
-    // Story beats: the eclipse closing and the last two mages standing.
+    // Story beats: tonight's omen, the eclipse closing, the last two standing.
+    if (match.omen && !F.omen && !coach) {
+      F.omen = true;
+      if (match.time < 3) {
+        F.banner = { title: match.omen.name, sub: match.omen.text, age: 0, tint: match.omen.tint };
+        if (sound) sfx.omen();
+      }
+    }
     if (
       match.eclipse !== false &&
       !F.eclipse &&
@@ -1229,10 +1259,7 @@ function frame(now) {
     }
     if (Math.floor(t * 2) !== Math.floor(match.time * 2)) {
       let j = Math.floor(match.time * 2);
-      let f = [146.83, 220, 293.66, 349.23, 329.63, 220, 174.61, 196][j % 8];
-      tone(f, f * 0.99, 1.25, 0.019);
-      if (j % 4 === 0 || (feelOf(match).duel && j % 2 === 0))
-        tone(j % 16 < 8 ? 73.42 : 58.27, 54, 2.8, 0.07);
+      if (sound) sfx.score(j, F.duel);
     }
     match.aim = input.ax || input.az ? Math.atan2(input.ax, input.az) : null;
     {
