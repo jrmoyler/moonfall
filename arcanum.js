@@ -97,7 +97,10 @@ export function createArcanum({ getProfile, save, onClose }) {
     if (st.slot >= 4) st.slot = 0;
     $("arcShards").textContent = SHARD + " " + fmt(view.shards);
     $("arcLevel").textContent = "Level " + view.level + " · " + view.owned + "/" + view.total + " moves";
-    for (const b of $("arcTabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === st.tab));
+    for (const b of $("arcTabs").children) {
+      b.setAttribute("aria-selected", String(b.dataset.tab === st.tab));
+      b.tabIndex = b.dataset.tab === st.tab ? 0 : -1;
+    }
     $("arcMoves").hidden = st.tab !== "moves";
     $("arcTalents").hidden = st.tab !== "talents";
     renderLoadout(p);
@@ -134,7 +137,8 @@ export function createArcanum({ getProfile, save, onClose }) {
       else
         b.innerHTML =
           '<span class="num">' + (i + 1) + '</span><img alt="" src="' + glyphURL("zone", "#6f7c8c") +
-          '"><span><b>Empty slot</b><i>Select a move to equip</i></span>';
+          '"><span><b>Empty slot</b><i>Pick a move</i></span>';
+      if (!locked) b.setAttribute("aria-pressed", String(i === st.slot));
       b.title = locked ? "Opens at level " + SLOT_LEVEL[i] : "Slot " + (i + 1) + (m ? " · " + m.name : "");
       b.onclick = () => selectSlot(i, true);
       box.append(b);
@@ -153,6 +157,7 @@ export function createArcanum({ getProfile, save, onClose }) {
       for (const e of s.elements) {
         const b = document.createElement("button");
         b.className = "arcEl" + (e.element === st.element && !st.query ? " on" : "");
+        if (e.element === st.element && !st.query) b.setAttribute("aria-current", "true");
         b.style.setProperty("--ink", schoolInk[s.school]);
         b.style.setProperty("--tint", elementInk[e.element]);
         b.dataset.el = e.element;
@@ -185,7 +190,7 @@ export function createArcanum({ getProfile, save, onClose }) {
     b.title = n.name + (n.owned ? "" : n.buy.ok ? " · unlock for " + n.price + " " + SHARD : " · " + n.buy.reason);
     b.onclick = () => {
       select(n.id, false);
-      if (matchMedia("(max-aspect-ratio:1/1)").matches) $("arcDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (matchMedia("(max-aspect-ratio:1/1)").matches) $("arcDetail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     };
     b.ondblclick = () => primary();
     return b;
@@ -646,6 +651,14 @@ export function createArcanum({ getProfile, save, onClose }) {
       return;
     }
     const nodeFocus = document.activeElement?.closest?.(".arcNode, .arcTalent");
+    if (nodeFocus === null && document.activeElement?.closest?.("#arcTabs") && /^Arrow(Left|Right)$/.test(k)) {
+      e.preventDefault();
+      e.stopPropagation();
+      st.tab = st.tab === "moves" ? "talents" : "moves";
+      render();
+      root.querySelector("#arcTabs [aria-selected=true]").focus();
+      return;
+    }
     const otherButton =
       document.activeElement?.tagName === "BUTTON" && root.contains(document.activeElement) && !nodeFocus;
     let used = true;
