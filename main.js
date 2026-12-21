@@ -39,6 +39,27 @@ import { paint, sigil } from "./hud.js";
 import { files } from "./resources.js";
 import { createAudio } from "./audio.js";
 import { titleSky } from "./titlefx.js";
+import { DefaultLoadingManager } from "three";
+import { settings, onSettings } from "./settings.js";
+import { faviconHref } from "./art.js";
+import { hydrate, paintVista, prepareArt, trapTab, steer, wireTabs, focusables, scene, esc } from "./menu-ui.js";
+import { settingsHTML, bindSettings } from "./menu-settings.js";
+import { guideHTML } from "./menu-guide.js";
+import {
+  peaks,
+  statsHTML,
+  highlightsHTML,
+  starsHTML,
+  placeHTML,
+  fallenHTML,
+  rewardsHTML,
+  tipHTML,
+  heldHTML,
+  draftHTML,
+  pauseHTML,
+  reveal,
+} from "./menu-results.js";
+import { treeView } from "./skilltree.js";
 const sfx = createAudio();
 const $ = (id) => document.getElementById(id),
   c = $("hud").getContext("2d");
@@ -68,7 +89,14 @@ let mode = "home",
 wins = profile.wins || 0;
 played = profile.played || 0;
 let click = new Audio("data:audio/wav;base64," + files.click2);
-click.volume = 0.26;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function applySettings() {
+  click.volume = 0.26 * settings.volume;
+  sfx.setVolume?.(settings.volume, settings.ambience);
+  document.documentElement.classList.toggle("hc", settings.contrast);
+}
+applySettings();
+onSettings(applySettings);
 // Every voice now runs through one compressed, reverberant bus (audio.js).
 function tone(f, end, d = 0.22, v = 0.07, wave = "sine") {
   if (sound) sfx.tone(f, end, d, v, wave);
@@ -80,25 +108,72 @@ function select(i) {
     b.classList.toggle("selected", school === j);
     b.setAttribute("aria-pressed", school === j);
   });
+  const s = spells[school];
   $("desc").textContent =
-    spells[school].label +
-    "  ·  " +
-    [
-      "Slow enemies with each strike",
-      "Set enemies ablaze",
-      "Arc between nearby enemies",
-    ][school];
+    s.label + " · " + s.range + " m · every " + s.cooldown + " s · Crown: " + crowns[school].label;
 }
 for (let i = 0; i < 3; i++) {
   let b = document.createElement("button"),
     a = document.createElement("canvas");
   a.width = a.height = 144;
   sigil(a.getContext("2d"), i, 144);
-  b.append(a, ["Frost", "Ember", "Storm"][i]);
+  a.setAttribute("aria-hidden", "true");
+  const name = document.createElement("b"),
+    what = document.createElement("span");
+  name.textContent = ["Frost", "Ember", "Storm"][i];
+  what.textContent = ["Slows enemies", "Burns enemies", "Hits two"][i];
+  b.append(a, name, what);
   b.style.setProperty("--ink", colors[i]);
   b.onclick = () => select(i);
   $("schools").append(b);
 }
+// ---------- Loading ----------
+// The world opens in one promise, so progress counts the textures and models
+// three.js reports, against the total of a full load.
+const LOAD_ITEMS = 80;
+let loaded = 0,
+  glFailed = false;
+function showLoad(f, text) {
+  loaded = Math.max(loaded, Math.min(1, f));
+  const pct = Math.round(loaded * 100);
+  $("loadBar").setAttribute("aria-valuenow", pct);
+  $("loadBar").firstChild.style.setProperty("--p", Math.max(0.03, loaded));
+  text ??=
+    loaded < 0.3 ? "Waking your rivals" : loaded < 0.7 ? "Raising the arena" : "Lighting the moon";
+  if ($("loadText").textContent !== text) $("loadText").textContent = text;
+}
+DefaultLoadingManager.onProgress = (url, done) => {
+  if (!view && !glFailed) showLoad((0.95 * done) / LOAD_ITEMS);
+};
+function loadFailed(e) {
+  glFailed = true;
+  const gl = webgl2();
+  $("start").disabled = true;
+  $("start").textContent = gl ? "Could not start" : "WebGL 2 required";
+  $("load").hidden = true;
+  $("glfail").hidden = false;
+  $("glfail").innerHTML = gl
+    ? "<strong>The arena did not load</strong><p>" + esc(e?.message || "Unknown error") + "</p><p>Reload the page. If it fails again, close other tabs to free graphics memory.</p>"
+    : "<strong>This browser cannot draw Moonfall</strong><p>The game needs WebGL 2, and it is missing or switched off here.</p><p>Turn on hardware acceleration in the browser settings, or open the game in a current version of Chrome, Edge, Firefox or Safari.</p>";
+  const again = document.createElement("button");
+  again.textContent = "Reload";
+  again.onclick = () => location.reload();
+  $("glfail").append(again);
+}
+function webgl2() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
+  } catch {
+    return false;
+  }
+}
+hydrate($("home"));
+prepareArt();
+document.head.append(
+  Object.assign(document.createElement("link"), { rel: "icon", href: faviconHref() }),
+);
 let arena = 0,
   compact = false,
   online = false,
@@ -112,11 +187,20 @@ const arenaOpen = (n) => unlocked(profile).arenas.includes(n);
 function choose(n) {
   arena = (n + 3) % 3;
   const open = arenaOpen(arena);
-  $("realm").textContent = (open ? "" : "🔒 ") + arenas[arena].name;
+  $("realm").textContent = arenas[arena].name + (open ? "" : " (locked)");
   $("detail").textContent = open
     ? arenas[arena].detail
     : "Clear Act " + arena + " of The Path to unlock this arena.";
-  if (view) refreshMenu();
+  $("arenaCard").classList.toggle("locked", !open);
+  paintVista($("arenaView"), arena);
+  refreshMenu();
+}
+// One mode tile: what it is, or what opens it.
+function tile(id, open, what, need, ready = true) {
+  const b = $(id);
+  b.disabled = !open || !ready;
+  b.classList.toggle("locked", !open);
+  b.querySelector("span").textContent = open ? what : need;
 }
 function nextStage() {
   return Math.min(unlocked(profile).stage, stages.length - 1);
@@ -127,38 +211,43 @@ function refreshMenu() {
     n = nextStage(),
     stars = Object.values(profile.stars).reduce((a, b) => a + b, 0),
     ready = !!view;
-  $("start").disabled = !ready;
-  $("start").textContent = !ready
-    ? "Awakening…"
+  if (!glFailed) {
+    $("start").disabled = !ready;
+    $("start").textContent = !ready
+      ? "Awakening…"
+      : !profile.tutorial
+        ? "Begin your training"
+        : profile.cleared.length >= stages.length
+          ? "The Path · Replay"
+          : "Continue · " + stages[n].id + " " + stages[n].title;
+    $("load").hidden = ready;
+  }
+  $("startHint").textContent = !ready
+    ? ""
     : !profile.tutorial
-      ? "Begin your training"
+      ? "Learn every control in one short match. You can skip it."
       : profile.cleared.length >= stages.length
-        ? "The Path · Replay"
-        : "Continue · " + stages[n].id + " " + stages[n].title;
-  $("hunt").disabled = !ready || !u.hunt;
-  $("hunt").title = u.hunt ? "" : "Clear stage 1-4 to unlock";
-  $("daily").disabled = !u.daily;
-  $("daily").title = u.daily ? "" : "Finish the training to unlock";
-  $("skirmish").disabled = !ready || !arenaOpen(arena);
-  $("pathBtn").disabled = !profile.tutorial;
-  $("arcanumBtn").disabled = !profile.tutorial;
-  $("library").disabled = !u.grimoire;
-  if (!u.grimoire) $("library").textContent = "Grimoire · clear stage 1-2";
-  else if ($("library").textContent.includes("clear"))
-    $("library").textContent = "Grimoire · 722";
+        ? "Every stage is cleared. Return for the missing stars."
+        : "Objective: " + stages[n].objective.label;
+  tile("pathBtn", profile.tutorial, "12 stages in 3 acts", "Finish the training to unlock");
+  tile("skirmish", arenaOpen(arena), "You against 15 AI mages", "Arena locked: clear Act " + arena, ready);
+  tile("hunt", u.hunt, "3 rounds, 3 Wardens, one life", "Clear stage 1-4 to unlock", ready);
+  tile("daily", u.daily, "Same match for everyone today", "Finish the training to unlock", ready);
+  tile("arcanumBtn", profile.tutorial, "Spend ◈ on moves and talents", "Finish the training to unlock");
+  tile("library", u.grimoire, book.label, "Clear stage 1-2 to unlock");
   $("profile").innerHTML =
-    "Level <b>" +
-    lv.level +
-    "</b> &nbsp;·&nbsp; ★ <b>" +
-    stars +
-    "</b> / " +
-    stages.length * 3 +
-    " &nbsp;·&nbsp; ◈ <b>" +
-    (profile.shards || 0) +
-    "</b>" +
-    '<span class="xp"><i style="width:' +
+    '<span class="lvl">Level<span class="crest" style="--xp:' +
     Math.round((100 * lv.into) / lv.need) +
-    '%"></i></span>';
+    '%" role="img" aria-label="Level ' + lv.level + ", " + lv.into + " of " + lv.need +
+    ' XP"><b>' +
+    lv.level +
+    "</b></span></span><span>★ <b>" +
+    stars +
+    "</b>/" +
+    stages.length * 3 +
+    '<span class="sr"> stars</span></span><span>◈ <b>' +
+    (profile.shards || 0) +
+    '</b><span class="sr"> Moonshards</span></span>';
   $("record").textContent = wins + " victories  /  " + played + " matches";
 }
 $("prev").onclick = () => choose(arena - 1);
@@ -166,6 +255,7 @@ $("next").onclick = () => choose(arena + 1);
 function quality(low) {
   compact = low;
   $("options").textContent = low ? "Quality · Deck" : "Quality · High";
+  document.documentElement.classList.toggle("deck", low);
   try {
     localStorage.setItem("moonfall.low", String(low));
   } catch {}
@@ -183,6 +273,7 @@ function disconnect() {
   netPrev = null;
   old?.close();
 }
+let leftFrom = null; // the title control that opened a full screen
 function home() {
   if (typeof arcanum !== "undefined" && arcanum.isOpen) arcanum.close();
   hunt = null;
@@ -194,8 +285,9 @@ function home() {
   disconnect();
   trial = "";
   $("again").disabled = false;
-  $("guide").textContent = "How to play";
+  if (mode !== "home") veil();
   mode = "home";
+  $("menu").inert = $("path").inert = false;
   document.title = "Moonfall • The Last Magus";
   sfx.stopAmbience();
   if (sound) sfx.titlePad(true);
@@ -204,22 +296,62 @@ function home() {
   $("record").textContent = wins + " victories  /  " + played + " matches";
   select(school);
   choose(arena);
+  leftFrom?.focus({ preventScroll: true });
+  leftFrom = null;
 }
 home();
-function overlay(type, sub, title, copy, action) {
+// A short curtain between screens. It never takes input, any key or press
+// clears it, and reduced motion leaves it out.
+function veil(kind = "") {
+  const el = $("veil");
+  if (still.matches) return;
+  el.hidden = true;
+  el.className = kind;
+  void el.offsetWidth;
+  el.hidden = false;
+}
+$("veil").onanimationend = () => ($("veil").hidden = true);
+for (const type of ["keydown", "pointerdown"])
+  addEventListener(type, () => ($("veil").hidden = true), true);
+
+const panels = ["guide", "settings"],
+  endings = ["end", "stageEnd", "trained", "finished"];
+let opener = null, // the control that gets focus back
+  panelFrom = "home",
+  shownAt = 0,
+  tabs = null,
+  skipReveal = null,
+  refreshSettings = null;
+// Results ignore Enter, Space and A for a moment, so a key still held from
+// the fight cannot start the next one.
+const settling = () => endings.includes(mode) && performance.now() - shownAt < 450;
+function overlay(type, sub, title, copy, action, extras = []) {
   if (online && type === "leave" && ws.readyState === 1)
     ws.send(JSON.stringify({ type: "input" }));
+  if ($("overlay").hidden) opener = document.activeElement;
   mode = type;
+  shownAt = performance.now();
+  tabs = skipReveal = refreshSettings = null;
   $("again").disabled = false;
   held.clear();
   $("overlay").hidden = false;
+  $("overlay").dataset.mode = type;
   $("touch").hidden = true;
+  $("menu").inert = $("path").inert = true;
   firing = false;
   keys = {};
   joy = [0, 0];
   finger = null;
   for (let [k, v] of Object.entries({ sub, title, copy, again: action }))
     $(k).innerHTML = v;
+  $("extras").replaceChildren(
+    ...extras.map(([label, act]) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = act;
+      return b;
+    }),
+  );
   // Results take the tone of the outcome; the card re-enters each time.
   const said = String(title) + " " + String(sub);
   $("overlay").dataset.tone = /Fallen/.test(said)
@@ -231,28 +363,61 @@ function overlay(type, sub, title, copy, action) {
   card.style.animation = "none";
   void card.offsetWidth;
   card.style.animation = "";
-  $("back").hidden = type === "guide";
+  $("back").hidden = panels.includes(type);
   $("map").hidden = true;
   $("coach").hidden = true;
+  const body = $("copy");
+  hydrate(body);
+  body.scrollTop = 0;
+  // Text that scrolls must be reachable without a pointer.
+  body.tabIndex = body.scrollHeight > body.clientHeight + 1 && !focusables(body).length ? 0 : -1;
+  $("again").focus({ preventScroll: true });
 }
-function help() {
-  overlay(
-    "guide",
-    "Field guide",
-    "Outlast the circle",
-    "Outlast 15 rivals inside the eclipse. Green shards heal, gold raises spell power. Break pillars to open sightlines. Time Nova within 2.8 m of an incoming bolt to send it back.<br><br>Eclipse Hunt (H / RT) spans three arenas. Survive each Warden and choose a relic with up/down and Enter or A. One loss ends the hunt.<br><br>Move with WASD or the left stick. Aim with mouse or right stick. Hold left click or RT to cast. Hold F or use RT with a centered stick for auto-aim.<br><br>Q / RB switches spells. Hit a marked rival with another school within 3s to trigger a combo. Space / B blinks and leaves a casting echo. E / X fires a protective Nova.<br><br>Deal damage or hold a gold seal alone for 1.25s. At full charge press R / LT for your school’s Crown. Esc / Menu pauses solo. On touch, drag left and hold Cast.",
-    "Return",
-  );
+const device = () => (pad ? "pad" : touch ? "hands" : "keys");
+// Settings and the guide open over the title or a pause and return there.
+function openPanel(kind) {
+  if (!panels.includes(mode)) panelFrom = mode;
+  if (kind === "guide") {
+    overlay("guide", "Field guide", "How to play", guideHTML(device()), "Return");
+    tabs = wireTabs($("copy"), (i) => {
+      hydrate($("guidePage" + i));
+      $("copy").scrollTop = 0;
+    });
+  } else {
+    overlay("settings", "Saved on this device", "Settings", settingsHTML(device()), "Done");
+    refreshSettings = bindSettings($("copy"), {
+      deck: { get: () => compact, set: quality },
+      sound: {
+        get: () => sound,
+        set: (on) => on !== sound && $("audio").click(),
+      },
+    });
+  }
+  focusables($("copy"))[0]?.focus({ preventScroll: true });
+}
+function closePanel() {
+  const was = mode;
+  if (panelFrom === "paused" || panelFrom === "leave") {
+    panelFrom === "paused" ? showPause() : showLeave();
+    $("extras").children[was === "settings" ? 0 : 1]?.focus();
+    return;
+  }
+  mode = "home";
+  $("overlay").hidden = true;
+  $("menu").inert = false;
+  (opener?.isConnected ? opener : $(was === "settings" ? "settingsBtn" : "guide")).focus();
+  opener = null;
 }
 function resume() {
   pending = {};
   mode = "live";
   sfx.titlePad(false);
   if (sound && match) sfx.ambience(match.arena);
-  $("home")
-    .querySelectorAll("button")
-    .forEach((b) => b.blur());
+  document.activeElement?.blur?.();
+  if (!$("overlay").hidden && match?.time > 0) veil();
+  else veil("moon");
   $("overlay").hidden = $("menu").hidden = $("path").hidden = true;
+  opener = null;
   $("coach").hidden = !coach || coach.done;
   coachShown = -1;
   $("touch").hidden = !touch || !!pad;
@@ -341,41 +506,75 @@ function start(daily = false, run = null) {
 }
 function pause() {
   if (online) {
-    if (mode === "live")
-      overlay(
-        "leave",
-        "Live match",
-        "Leave arena?",
-        "Other players keep fighting. Leaving gives your mage to an AI rival.",
-        "Keep playing",
-      );
+    if (mode === "live") showLeave();
     else if (mode === "leave") resume();
     return;
   }
 
-  if (mode === "live")
-    overlay(
-      "paused",
-      "Moonfall",
-      "Paused",
-      "Your match is suspended.<br>Choose Resume or press Esc to return.",
-      "Resume",
-    );
+  if (mode === "live") showPause();
   else if (mode === "paused") resume();
 }
-function rewards(r) {
-  const lv = levelOf(profile.xp);
-  return (
-    "<br><br>+" +
-    r.xp +
-    " XP" +
-    (r.shards ? ' &nbsp;·&nbsp; <span class="shardgain">+' + r.shards + " ◈</span>" : "") +
-    (r.levelUp ? " &nbsp;·&nbsp; <b>Level " + r.newLevel + "!</b>" : "") +
-    '<span class="xpbar"><i style="width:' +
-    Math.round((100 * lv.into) / lv.need) +
-    '%"></i></span>' +
-    r.unlocks.map((u) => '<span class="unlock">Unlocked · ' + u + "</span>").join("")
+const panelButtons = () => [
+  ["Settings", () => openPanel("settings")],
+  ["How to play", () => openPanel("guide")],
+];
+function showLeave() {
+  overlay(
+    "leave",
+    "Live match",
+    "Leave arena?",
+    "Other players keep fighting. Leaving gives your mage to an AI rival.",
+    "Keep playing",
+    panelButtons(),
   );
+}
+function showPause() {
+  let sure = 0;
+  overlay(
+    "paused",
+    arenas[match.arena].name + (campaign ? " · Stage " + campaign.stage.id : hunt ? " · Round " + hunt.round + " of 3" : trial ? " · Daily trial" : ""),
+    "Paused",
+    pauseHTML(match, { hunt, coach }),
+    "Resume",
+    [
+      ...panelButtons(),
+      [
+        hunt ? "Restart hunt" : "Restart",
+        (e) => {
+          // The first press asks, so a slip never costs a run.
+          if (!sure++) {
+            e.currentTarget.textContent = "Restart now? Progress is lost";
+            return;
+          }
+          restart();
+        },
+      ],
+    ],
+  );
+}
+function restart() {
+  if (coach) return startTutorial();
+  if (campaign) return startStage(campaign.index);
+  if (hunt) return start(false, new Hunt(hunt.arena, hunt.school));
+  start(!!trial);
+}
+// Results share one body: verdict, figures, highlights, rewards, then a tip.
+function results(...parts) {
+  return parts.filter(Boolean).join("");
+}
+function showRewards() {
+  skipReveal = reveal($("copy"), {
+    still: still.matches,
+    onLevel: () => tone(440, 1320, 0.7, 0.08, "triangle"),
+  });
+}
+// Point to the Arcanum only when something there is affordable.
+function spendButton() {
+  if (!profile.tutorial) return [];
+  const can = treeView(profile).schools.some((s) =>
+    s.elements.some((e) => e.tiers.some((t) => t.some((n) => n.buy.ok))),
+  );
+  return can ? [["Spend ◈ " + profile.shards, () => (home(), $("arcanumBtn").click())]] : [];
 }
 function finishTutorial() {
   const r = completeTutorial(profile);
@@ -385,17 +584,17 @@ function finishTutorial() {
     "trained",
     "Training complete",
     "You are ready",
-    "Move, cast, combine schools, Blink, Nova and Crown — that is the whole art. Now walk the Path: twelve trials across three arenas, each harder than the last." +
-      rewards(r),
+    '<p class="lead">You know every spell you need. Next is The Path: twelve stages across three arenas.</p>' +
+      rewardsHTML(r, profile.xp),
     "Begin stage 1-1",
   );
-  $("back").hidden = false;
+  showRewards();
   tone(220, 880, 1.4, 0.15);
 }
 function finishStage() {
   const { stage, index } = campaign,
     win = match.place === 1 || match.objectiveWon,
-    stars = win ? rate(stage, match) : 0,
+    stars = win ? Math.max(1, rate(stage, match)) : 0,
     score =
       match.me.kills * 100 + Math.floor(match.me.damage) + match.me.combo * 40;
   const r = record(profile, stage, {
@@ -416,22 +615,24 @@ function finishStage() {
     "stageEnd",
     "Stage " + stage.id + " · " + acts[stage.act].name,
     win ? (index + 1 === stages.length ? "The moon is yours" : "Trial passed") : "Fallen",
-    (win
-      ? '<span class="stars">' + "★".repeat(stars) + "☆".repeat(3 - stars) + "</span><br>"
-      : "Defeated by " + (match.cause || "the eclipse") + ".<br>") +
-      stage.objective.label +
-      (stage.starHint ? "<br><small>" + stage.starHint + "</small>" : "") +
-      "<br>" +
-      match.me.kills +
-      " kills &nbsp;·&nbsp; " +
-      match.me.combo +
-      " combos &nbsp;·&nbsp; " +
-      Math.floor(match.time) +
-      " s" +
-      rewards(r),
+    results(
+      win
+        ? starsHTML(stars, stars < 3 ? stage.starHint : "Every star earned")
+        : fallenHTML(defeat()),
+      '<p class="goal"><small>Objective</small>' +
+        esc(stage.objective.label) +
+        (!win && match.objectiveProgress ? " <b>" + esc(match.objectiveProgress) + "</b>" : "") +
+        "</p>",
+      statsHTML(match),
+      highlightsHTML(match),
+      !win && tipHTML(match),
+      rewardsHTML(r, profile.xp),
+    ),
     next ? "Next · " + stages[index + 1].id + " " + stages[index + 1].title : win ? "Replay finale" : "Retry",
+    spendButton(),
   );
   $("map").hidden = false;
+  showRewards();
 }
 function end() {
   if (coach) return finishTutorial();
@@ -463,7 +664,7 @@ function end() {
       );
       localStorage.setItem("moonfall.day." + day, best);
     } catch {}
-    extra = "<br>Daily score " + score + " · Best " + best;
+    extra = scoreHTML("Daily score", score, best);
   }
   if (hunt) {
     hunt.score += score;
@@ -473,22 +674,17 @@ function end() {
       localStorage.setItem("moonfall.hunt", best);
     } catch {}
     extra =
-      "<br>Hunt " +
-      hunt.round +
-      "/3 · " +
-      hunt.score +
-      " points · Best " +
-      best;
+      scoreHTML("Hunt score", hunt.score, best) + (hunt.gifts.length ? heldHTML(hunt.gifts) : "");
     if (win && hunt.round < 3) {
       selection = 0;
       overlay(
         "draft",
         "Victory  ·  " + hunt.score + " points",
         "Choose a relic",
-        "",
+        draftHTML(hunt, selection),
         "Enter round " + (hunt.round + 1),
       );
-      drawRelics();
+      wireRelics();
       tone(220, 880, 1.4, 0.15);
       return;
     }
@@ -498,47 +694,45 @@ function end() {
   const field = match.mages.filter((m) => !m.absent).length || 16;
   overlay(
     "end",
-    "Placement  " + match.place + " / " + field,
+    (hunt ? "Eclipse Hunt · Round " + hunt.round : trial ? "Daily trial" : wasOnline ? "Private room" : "Skirmish") +
+      " · " + arenas[match.arena].name,
     win ? (hunt ? "Eclipse conquered" : "Last Magus") : "Fallen",
-    (win ? "You claimed the moon." : "Defeated by " + match.cause) +
-      "<br><br>" +
-      match.me.kills +
-      " kills &nbsp; · &nbsp; Rank " +
-      match.me.level +
-      " &nbsp; · &nbsp; " +
-      Math.floor(match.time) +
-      " seconds<br>" +
-      Math.floor(match.me.damage) +
-      " damage · " +
-      match.me.combo +
-      " combos" +
-      extra +
-      (skirmish ? rewards(skirmish) : ""),
+    results(
+      placeHTML(
+        match.place,
+        field,
+        win ? (hunt ? "All three Wardens have fallen." : "You outlasted every rival.") : defeat(),
+      ),
+      statsHTML(match),
+      highlightsHTML(match),
+      extra,
+      !win && tipHTML(match),
+      skirmish && rewardsHTML(skirmish, profile.xp),
+    ),
     wasOnline ? "Return to title" : hunt ? "New hunt" : "Play again",
+    wasOnline ? [] : spendButton(),
   );
+  showRewards();
   if (wasOnline) {
     mode = "finished";
     $("back").hidden = true;
   }
 }
-function drawRelics() {
-  const list = hunt.choices;
-  selection = (selection + list.length) % list.length;
-  $("copy").innerHTML = list
-    .map(
-      (r, i) =>
-        `<button class="gift" aria-pressed="${i === selection}"><strong>${r.name}</strong>${r.text}</button>`,
-    )
-    .join("");
-  $("copy")
-    .querySelectorAll("button")
-    .forEach(
-      (button, i) =>
-        (button.onclick = () => {
-          selection = i;
-          drawRelics();
-        }),
-    );
+const defeat = () => "Defeated by " + esc((match.cause || "the eclipse").replace(/^The /, "the "));
+const scoreHTML = (label, score, best) =>
+  '<p class="best">' + label + " " + score + (score >= best ? " · New best" : " · Best " + best) + "</p>";
+// Selection changes in place, so focus and the card art survive it.
+function wireRelics() {
+  const cards = [...$("copy").querySelectorAll(".gift")];
+  cards.forEach((card, i) => (card.onclick = () => pickRelic(i)));
+}
+function pickRelic(i, focus = false) {
+  const cards = [...$("copy").querySelectorAll(".gift")];
+  selection = (i + cards.length) % cards.length;
+  cards.forEach((card, j) => card.setAttribute("aria-pressed", String(j === selection)));
+  if (!focus) return;
+  cards[selection].focus({ preventScroll: true });
+  cards[selection].scrollIntoView({ block: "nearest" });
 }
 $("hunt").onclick = () => start(false, new Hunt(arena, school));
 $("skirmish").onclick = () => arenaOpen(arena) && start();
@@ -558,13 +752,19 @@ const arcanum = createArcanum({
   },
 });
 $("arcanumBtn").onclick = () => {
+  leftFrom = $("arcanumBtn");
+  veil();
   mode = "arcanum";
   $("menu").hidden = true;
   arcanum.open();
 };
 function openPath(brief) {
+  const from = mode === "brief" ? briefed : -1;
+  if (mode === "home") leftFrom = document.activeElement?.closest("#home button") ?? $("pathBtn");
+  if (mode !== "brief") veil();
   mode = "path";
   $("menu").hidden = true;
+  $("path").inert = false;
   $("overlay").hidden = true;
   $("path").hidden = false;
   const u = unlocked(profile);
@@ -572,25 +772,44 @@ function openPath(brief) {
     "★ " + Object.values(profile.stars).reduce((a, b) => a + b, 0) + " / " + stages.length * 3;
   $("acts").innerHTML = "";
   acts.forEach((act, a) => {
-    const box = document.createElement("div"),
+    const box = document.createElement("section"),
+      nodes = document.createElement("div"),
       list = stages.map((s, i) => [s, i]).filter(([s]) => s.act === a);
     box.className = "act" + (list[0][1] > u.stage ? " locked" : "");
     box.innerHTML =
-      "<header><small>Act " + (a + 1) + " · " + arenas[act.arena].name + "</small><h3>" + act.name + "</h3><p>" + act.intro + "</p></header>";
+      '<div class="actTop">' + scene(act.arena) + "<div><small>Act " + (a + 1) + " · " + arenas[act.arena].name + "</small><h3>" + act.name + "</h3></div></div><p>" + act.intro + "</p>";
+    nodes.className = "nodes";
     for (const [s, i] of list) {
       const b = document.createElement("button"),
-        st = profile.stars[s.id] || 0;
-      b.className = "node" + (i === u.stage && !profile.cleared.includes(s.id) ? " next" : "") + (profile.cleared.includes(s.id) ? " done" : "");
-      b.disabled = i > u.stage;
-      b.innerHTML = "<b>" + s.id + "</b><span>" + (i > u.stage ? "🔒 " : "") + s.title + "</span><em>" + "★".repeat(st) + "☆".repeat(3 - st) + "</em>";
+        st = profile.stars[s.id] || 0,
+        done = profile.cleared.includes(s.id),
+        shut = i > u.stage,
+        next = i === u.stage && !done;
+      b.className = "node" + (next ? " next" : "") + (done ? " done" : "") + (s.warden ? " warden" : "");
+      b.disabled = shut;
+      b.dataset.stage = i;
+      b.innerHTML =
+        "<b><u>" + s.id + "</u></b><span>" + s.title + "<small>" +
+        (shut ? "Clear " + stages[i - 1].id + " to unlock" : s.objective.label) +
+        "</small></span><em>" +
+        (next ? "Next" : shut ? "Locked" : '<span aria-hidden="true">' + "★".repeat(st) + "☆".repeat(3 - st) + '</span><span class="sr">' + st + " of 3 stars</span>") +
+        "</em>";
       b.onclick = () => briefing(i);
-      box.append(b);
+      nodes.append(b);
     }
+    box.append(nodes);
     $("acts").append(box);
   });
-  $("brief").hidden = true;
+  hydrate($("acts"));
+  $("briefWrap").hidden = true;
+  $("pathHead").inert = $("acts").inert = false;
   if (brief !== undefined) briefing(brief);
-  else $("acts").querySelector(".node.next, .node:not(:disabled)")?.focus();
+  else
+    (
+      $("acts").querySelector('.node[data-stage="' + from + '"]:not(:disabled)') ??
+      $("acts").querySelector(".node.next") ??
+      $("acts").querySelector(".node:not(:disabled)")
+    )?.focus();
 }
 let briefed = 0;
 function briefing(i) {
@@ -606,10 +825,14 @@ function briefing(i) {
     ["Rivals", s.rivals + (s.warden ? " · Warden" : "")],
     ["Eclipse", s.eclipse === false ? "Held back" : "Closes after " + (s.eclipseDelay ?? 9) + " s"],
     ["Stars", s.starHint || "Win to earn stars"],
-    ["Best", "★".repeat(profile.stars[s.id] || 0) || "—"],
+    ["Best", "★".repeat(profile.stars[s.id] || 0) || "Not cleared yet"],
+    ["Reward", s.xp + " XP on the first clear"],
   ];
   $("briefFacts").innerHTML = facts.map(([k, v]) => "<li><b>" + k + "</b>" + v + "</li>").join("");
-  $("brief").hidden = false;
+  $("briefWrap").hidden = false;
+  $("pathHead").inert = $("acts").inert = true;
+  paintVista($("briefView"), s.arena);
+  $("brief").scrollTop = 0;
   $("briefGo").focus();
 }
 $("briefGo").onclick = () => startStage(briefed);
@@ -627,7 +850,7 @@ if (location.protocol.startsWith("http"))
     .then((d) => {
       if (d.moonfall === 2) {
         $("online").hidden = false;
-        if (invited) $("online").textContent = "Join " + invite;
+        if (invited) $("online").querySelector("b").textContent = "Join " + invite;
       }
     })
     .catch(() => {});
@@ -636,7 +859,7 @@ $("online").onclick = () => {
     "room",
     "Private royale",
     "Gather mages",
-    'Enter a six-character room code to join friends, or leave it empty to host.<br>Gamepad • X adds a digit, up/down changes it, Y deletes.<br><br><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="ROOM CODE">',
+    '<p>Enter a six-character code to join friends. Leave it empty to host.</p><input id="joincode" maxlength="6" autocomplete="off" aria-label="Room code" placeholder="Room code"><p class="hint">Gamepad: X adds a digit, up/down changes it, Y deletes it.</p>',
     "Host room",
   );
   $("again").disabled = !view;
@@ -649,6 +872,7 @@ $("online").onclick = () => {
     $("joincode").value = invite;
     $("joincode").oninput();
   }
+  if (!touch) $("joincode").focus();
 };
 function fail(reason) {
   disconnect();
@@ -787,7 +1011,8 @@ async function connect() {
   };
 }
 
-$("guide").onclick = help;
+$("guide").onclick = () => openPanel("guide");
+$("settingsBtn").onclick = () => openPanel("settings");
 $("back").onclick = home;
 $("again").onclick = () => {
   if (mode === "room") return connect();
@@ -802,11 +1027,14 @@ $("again").onclick = () => {
   if (mode === "stageEnd") return startStage(campaign.after);
   if (mode === "end")
     return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
-  if (mode === "guide" || mode === "finished") home();
+  if (panels.includes(mode)) return closePanel();
+  if (mode === "finished") home();
 };
 $("audio").onclick = () => {
   $("audio").textContent = (sound = !sound) ? "Sound on" : "Sound off";
+  $("audio").classList.toggle("off", !sound);
   sfx.enabled = sound;
+  refreshSettings?.();
   if (mode === "home") sfx.titlePad(sound);
 };
 document.addEventListener("click", () => {
@@ -829,18 +1057,106 @@ document.addEventListener("pointerover", (e) => {
   hoverAt = performance.now();
   sfx.ui("hover");
 });
+// The dialog that owns focus right now, if any.
+const dialog = () =>
+  !$("overlay").hidden ? $("overlay").firstElementChild : mode === "brief" ? $("brief") : null;
+// Esc and B do the same thing everywhere: one step back.
+function goBack() {
+  if (mode === "home") return;
+  if (mode === "brief") return openPath();
+  if (panels.includes(mode)) return closePanel();
+  if (["live", "paused", "leave"].includes(mode)) return pause();
+  home();
+}
 function confirmAction() {
-  if (mode === "home") $("start").click();
-  else if (mode === "brief") startStage(briefed);
-  else if (mode === "path") document.activeElement?.click?.();
-  else if (mode !== "live") $("again").click();
+  if (settling()) return skipReveal?.();
+  if (mode === "home") {
+    // The stick can walk to any title control; otherwise A plays.
+    if (walked && walked === document.activeElement) walked.click();
+    else $("start").click();
+  } else if (mode === "brief" || mode === "path") {
+    const at = document.activeElement;
+    if (mode === "brief" && !$("brief").contains(at)) startStage(briefed);
+    else at?.click?.();
+  } else if (mode !== "live") $("again").click();
+}
+let walked = null,
+  stickAt = 0,
+  stickDir = "",
+  padShown = null;
+// Key caps on the title follow the device in use.
+function showKeys(on) {
+  padShown = on;
+  document.documentElement.classList.toggle("pad", on);
+  for (const k of document.querySelectorAll("#modes kbd"))
+    k.textContent = (on ? k.dataset.pad : touch ? "" : k.dataset.key) || "";
+  $("hints").textContent = on
+    ? "A Play · LB/RB School · D-pad Arena · Left stick Browse · Y Guide · Menu Settings"
+    : touch
+      ? ""
+      : "Enter Play · ← → School · ↑ ↓ Arena · O Settings";
+}
+showKeys(false);
+// Left stick as a stepped direction, with a repeat while it is held.
+function stickStep() {
+  const x = pad.axes[0] || 0,
+    y = pad.axes[1] || 0,
+    dir =
+      Math.max(Math.abs(x), Math.abs(y)) < 0.55
+        ? ""
+        : Math.abs(x) > Math.abs(y)
+          ? x > 0 ? "right" : "left"
+          : y > 0 ? "down" : "up",
+    now = performance.now();
+  if (dir === stickDir && now - stickAt < 260) return "";
+  stickDir = dir;
+  stickAt = now;
+  return dir;
+}
+// Gamepad movement through menus. Returns true when it used up the frame.
+function steerPad(hit) {
+  if (mode === "live" || mode === "draft" || mode === "room") return false;
+  const root = dialog() ?? (mode === "path" ? $("path") : $("menuScroll")),
+    dpad = mode !== "home",
+    dir =
+      stickStep() ||
+      (dpad ? (hit(12) ? "up" : hit(13) ? "down" : hit(14) ? "left" : hit(15) ? "right" : "") : "");
+  const pull = pad.axes[3] || 0;
+  if (Math.abs(pull) > 0.25) (root.querySelector("#copy") ?? root).scrollTop += pull * 14;
+  if (tabs && (hit(4) || hit(5))) return tabs.step(hit(4) ? -1 : 1), true;
+  if (dir) {
+    const at = steer(
+      root,
+      (dir === "right") - (dir === "left"),
+      (dir === "down") - (dir === "up"),
+    );
+    if (mode === "home") walked = at;
+    return true;
+  }
+  // A presses the focused control inside a dialog.
+  if (hit(0) && dialog() && !settling() && dialog().contains(document.activeElement)) {
+    document.activeElement.matches("button") ? document.activeElement.click() : $("again").click();
+    return true;
+  }
+  return false;
 }
 onkeydown = (e) => {
   if (book.open || mode === "arcanum") return;
   if (e.target.id === "joincode" && e.code !== "Escape" && e.code !== "Enter")
     return;
-  if (e.code === "Space" || e.code === "Enter") e.preventDefault();
+  if (e.code === "Tab") {
+    if (mode !== "live") {
+      const box = dialog();
+      if (box) trapTab(e, box);
+    }
+    return;
+  }
+  // Space plays in a match and presses the focused control in a menu.
+  const early = settling();
+  if (e.code === "Enter" || (e.code === "Space" && (mode === "live" || e.repeat || early)))
+    e.preventDefault();
   if (e.repeat) return;
+  if (early && (e.code === "Enter" || e.code === "Space")) return skipReveal?.();
   keys[e.code] = true;
   if (mode === "live") {
     if (e.code === "KeyQ") pending.swap = e.shiftKey ? -1 : 1;
@@ -851,18 +1167,25 @@ onkeydown = (e) => {
     const slot = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code);
     if (slot >= 0) pending.move = slot;
   }
-  if (mode === "draft" && ["ArrowUp", "ArrowDown"].includes(e.code)) {
-    selection += e.code === "ArrowUp" ? -1 : 1;
-    drawRelics();
+  if (mode === "draft") {
+    if (["ArrowUp", "ArrowLeft"].includes(e.code)) pickRelic(selection - 1, true);
+    if (["ArrowDown", "ArrowRight"].includes(e.code)) pickRelic(selection + 1, true);
+    const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)?.[1];
+    if (n && n <= hunt.choices.length) pickRelic(n - 1, true);
   }
-  if (e.code === "Escape")
-    mode === "brief"
-      ? openPath()
-      : !["live", "paused", "leave"].includes(mode)
-        ? home()
-        : pause();
+  if (["paused", "leave", "brief", "path"].includes(mode) && e.code.startsWith("Arrow")) {
+    e.preventDefault();
+    steer(
+      dialog() ?? $("path"),
+      (e.code === "ArrowRight") - (e.code === "ArrowLeft"),
+      (e.code === "ArrowDown") - (e.code === "ArrowUp"),
+    );
+  }
+  if (e.code === "Escape") goBack();
   if (e.code === "Enter")
-    document.activeElement?.matches("button:focus-visible") &&
+    document.activeElement?.matches(
+      dialog() ? "button:not(.gift[aria-pressed=true])" : "button:focus-visible",
+    ) &&
     mode !== "live" &&
     !document.activeElement.closest("[hidden]")
       ? document.activeElement.click()
@@ -873,6 +1196,7 @@ onkeydown = (e) => {
     if (e.code === "KeyH") $("hunt").click();
     if (e.code === "KeyT") $("daily").click();
     if (e.code === "KeyK") $("skirmish").click();
+    if (e.code === "KeyO") $("settingsBtn").click();
     if (e.code === "ArrowRight") select(school + 1);
     if (e.code === "ArrowLeft") select(school - 1);
   }
@@ -880,7 +1204,10 @@ onkeydown = (e) => {
     $("online").click();
   if (e.code === "KeyM") $("audio").click();
 };
-onkeyup = (e) => (keys[e.code] = false);
+// Braces matter: a handler that returns false would cancel Space on a button.
+onkeyup = (e) => {
+  keys[e.code] = false;
+};
 onblur = () => {
   keys = {};
   firing = false;
@@ -1022,15 +1349,8 @@ function frame(now) {
   let dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
-  if (!pad) {
-    if (previous.length) {
-      $("daily").textContent = "Daily trial";
-      $("online").textContent = "Private room";
-    }
-    previous = [];
-    if (mode === "home" && $("guide").textContent !== "How to play")
-      $("guide").textContent = "How to play";
-  }
+  if (padShown !== !!pad) showKeys(!!pad);
+  if (!pad) previous = [];
   if (pad) {
     let hit = (n) => pad.buttons[n]?.pressed && !previous[n];
     if (mode === "arcanum") {
@@ -1045,6 +1365,11 @@ function frame(now) {
       requestAnimationFrame(frame);
       return;
     }
+    if (steerPad(hit)) {
+      previous = pad.buttons.map((a) => a.pressed);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (mode === "home") {
       if (hit(14) || hit(4)) select(school - 1);
       if (hit(15) || hit(5)) select(school + 1);
@@ -1052,13 +1377,14 @@ function frame(now) {
       if (hit(13)) choose(arena + 1);
       if (hit(6) && !$("online").hidden) $("online").click();
       else if (hit(7)) $("hunt").click();
-      else if (hit(3)) help();
+      else if (hit(3)) $("guide").click();
       else if (hit(2)) $("daily").click();
       else if (hit(8)) quality(!compact);
+      else if (hit(9)) $("settingsBtn").click();
     }
-    if (mode === "draft" && (hit(12) || hit(13))) {
-      selection += hit(12) ? -1 : 1;
-      drawRelics();
+    if (mode === "draft") {
+      if (hit(12) || hit(14)) pickRelic(selection - 1, true);
+      if (hit(13) || hit(15)) pickRelic(selection + 1, true);
     }
     if (mode === "room") {
       const input = $("joincode");
@@ -1081,23 +1407,11 @@ function frame(now) {
         if (hit(button)) pending.move = slot;
     }
     if (hit(0)) confirmAction();
-    if (hit(9)) pause();
-    if (mode === "path") {
-      const nodes = [...$("acts").querySelectorAll(".node:not(:disabled)")],
-        k = nodes.indexOf(document.activeElement);
-      if (hit(12) || hit(14)) nodes[Math.max(0, k - 1)]?.focus();
-      if (hit(13) || hit(15)) nodes[Math.min(nodes.length - 1, k + 1)]?.focus();
-    }
-    if (hit(1) && mode === "brief") openPath();
-    else if (hit(1) && mode !== "live") home();
+    if (hit(9) && ["live", "paused", "leave"].includes(mode)) pause();
+    if (hit(1) && mode !== "live") goBack();
     previous = pad.buttons.map((a) => a.pressed);
-    if (mode === "home") {
-      $("daily").textContent = "X · Trial";
-      $("online").textContent = "LT · Room";
-    }
-    if (mode === "home" && !$("guide").textContent.startsWith("LB/"))
-      $("guide").textContent = "LB/RB School · A Play · Y Guide";
   }
+  if (mode === "live") peaks(match);
   if (mode === "live") {
     let W = Math.round(
         Math.min(
@@ -1325,14 +1639,14 @@ makeWorld($("world"))
     view = v;
     matrixLayer.open();
     if (book.open) book.draw();
+    showLoad(1, "Ready");
     if (mode === "room") $("again").disabled = false;
     refreshMenu();
     requestAnimationFrame(frame);
   })
   .catch((e) => {
     console.error(e);
-    $("start").textContent = "WebGL 2 required";
-    $("desc").textContent = e.message;
+    loadFailed(e);
   });
 if (__TEST__)
   window.qa = {

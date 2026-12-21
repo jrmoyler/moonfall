@@ -41,6 +41,7 @@ export function grimoire(portrait) {
     });
   }
   body.onchange = draw;
+  list.ondblclick = () => by("equip").click();
   model.onpointerdown = (e) => {
     model.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, angle };
@@ -92,13 +93,14 @@ export function grimoire(portrait) {
       : -1;
     show();
   }
+  const label = () =>
+    chosen
+      ? "Equipped: " + (duplicates.has(title(chosen)) ? optionName(chosen) : chosen.label)
+      : "Pick 1 of " + entries.length + " inscriptions";
   function equip(entry) {
     rig = Number(body.value);
     chosen = entry;
-    button.textContent = entry
-      ? "Grimoire · " +
-        (duplicates.has(title(entry)) ? optionName(entry) : entry.label)
-      : "Grimoire · " + entries.length;
+    button.querySelector("span").textContent = label();
     dialog.close();
   }
   button.onclick = () => {
@@ -117,6 +119,9 @@ export function grimoire(portrait) {
   by("cancelRune").onclick = () => dialog.close();
   return {
     draw,
+    get label() {
+      return label();
+    },
     get rig() {
       return rig;
     },
