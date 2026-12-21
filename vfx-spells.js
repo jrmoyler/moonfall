@@ -34,6 +34,7 @@ export const palette = {
   power: "#ffc95e",
   ward: "#9db8ff",
   swift: "#e4fff6",
+  gale: "#a9efd6",
   frenzied: "#ff5a3c",
 };
 // Pool sizes for High; Deck runs at about a third. These are hard caps.
@@ -71,6 +72,7 @@ const SCHOOL = palette.schools.map(ink),
   SILVER = ink(palette.silver),
   WARD = ink(palette.ward),
   SWIFT = ink(palette.swift),
+  GALE = ink(palette.gale),
   MAGENTA = ink("#ff5aa8"),
   STEAM = new T.Color("#9fb4c4"),
   SOOT = new T.Color("#241a1c"),
@@ -89,7 +91,7 @@ const loots = {
   heal: { slot: 0, color: ink(palette.heal), sides: 4 },
   power: { slot: 1, color: ink(palette.power), sides: 8 },
   ward: { slot: 2, color: WARD, sides: 6 },
-  swift: { slot: 3, color: SWIFT, sides: 3 },
+  swift: { slot: 3, color: SWIFT, body: ink("#8fd8c8"), sides: 3 },
 };
 const WALL_INK = ["#7fe9ff", "#a8f0ff", "#ffb066"].map(ink);
 const back = (x) => {
@@ -174,9 +176,9 @@ export function makeSpells(scene, host) {
       const x = p.getX(i),
         y = p.getY(i),
         z = p.getZ(i),
-        corner = x * y * z ? 0.8 : 1,
+        corner = x * y * z ? 0.66 : 1,
         h = abs(sin(x * 7.1 + y * 13.7 + z * 5.3) * 43.7) % 1;
-      const k = corner * (0.78 + 0.34 * h);
+      const k = corner * (0.7 + 0.46 * h);
       p.setXYZ(i, x * k, y * k, z * k);
     }
   }
@@ -681,9 +683,10 @@ export function makeSpells(scene, host) {
   function pickup(l) {
     const kind = loots[l.kind] || loots.power;
     act("pickup", 0.55, l.x, 0.8, l.z, kind.slot, 1, kind.color, kind.sides);
-    for (let i = many(16); i--; ) {
+    spray(8, l.x, 0.9, l.z, 2, 5, 0.5, 3.5, 0.32, 0.36, 0.05, -2, 3, 2, PALE, kind.color);
+    for (let i = many(22); i--; ) {
       const a = i * GOLDEN,
-        r = 0.7;
+        r = 0.35 + 0.65 * rnd();
       spark(l.x + sin(a) * r, 0.15 + rnd() * 0.4, l.z + cos(a) * r, -sin(a) * 1.2, 2.4 + 2 * rnd(), -cos(a) * 1.2, 0.6, 0.26, 0.05, 0.6, 1.2, 3, PALE, kind.color, i * 0.008);
     }
   }
@@ -700,6 +703,15 @@ export function makeSpells(scene, host) {
     spray(8, a.x, 1.4, a.z, 5, 10, -1, 3, 0.24, 0.4, 0.06, 0, 4, 2, PALE, WARD);
   };
   const path = new Float32Array(32);
+  function nearest(x, z) {
+    let hit = null,
+      best = 1.2;
+    for (const a of match.mages) {
+      const d = a.hp > 0 && !a.absent ? hypot(a.x - x, a.z - z) : 9;
+      if (d < best) (best = d), (hit = a);
+    }
+    return hit;
+  }
   function listen() {
     let run = 0,
       last = null;
@@ -730,7 +742,11 @@ export function makeSpells(scene, host) {
       else if (kind === "death") death(e);
       else if (kind === "chain") act("chain", 0.42, e.x, 1.15, e.z, 2, 1, SCHOOL[2], e.x2, e.z2);
       else if (kind === "break") wallBreak(e);
-      else if (kind === "warning") continue;
+      else if (kind === "warning") {
+        // The Warden's volley draws its own lanes from mage.windup (drawFolk).
+        const a = nearest(e.x, e.z);
+        if (!a?.windup) act("warning", e.size > 3 ? 0.5 : 0.95, e.x, 0, e.z, e.type | 0, e.size || 2, a && a === me ? OWN : THREAT, a ? a.i : -1);
+      }
       else if (kind === "star-land") starland(e.x, e.z);
       else if (kind === "moonstep") {
         act("moonstep", 0.95, e.x, 0, e.z, 0, 2, SILVER);
@@ -748,7 +764,16 @@ export function makeSpells(scene, host) {
         if (f) f.broke = clock;
       } else if (kind === "loot") {
         // 1: a school switch, 1.5: a shard (played from the shard itself), 2+: a seal.
-        if (e.size >= 2) {
+        if (e.size > 1.7 && e.size < 1.9) {
+          // A warded elite's shell knits itself back together.
+          const f = folk.find((o) => o && hypot(o.x - e.x, o.z - e.z) < 1);
+          if (f) f.flash = 1;
+          act("switch", 0.5, e.x, 0, e.z, 0, 1.9, WARD);
+          for (let i = many(14); i--; ) {
+            const b = rnd() * tau;
+            spark(e.x + sin(b) * 1.9, 0.2 + rnd() * 2, e.z + cos(b) * 1.9, sin(b) * -3.4, 0.7, cos(b) * -3.4, 0.45, 0.3, 0.08, 0, 0.6, 6, SILVER, WARD);
+          }
+        } else if (e.size >= 2) {
           act("seal", 1.05, e.x, 0, e.z, e.type | 0, 2, GOLD);
           spray(26, e.x, 0.3, e.z, 0.6, 2.2, 2, 6, 1, 0.28, 0.05, 0, 1, 3, PALE, GOLD);
         } else if (e.size < 1.4) {
@@ -774,6 +799,21 @@ export function makeSpells(scene, host) {
         B(air, 6, x, y, z, 1.5 * (0.6 + p), 0.95 * (0.6 + p), rot, c, f * f, 0, 0, t === 1 ? 6 : 4);
         if (t === 1) B(air, 5, x + o.a * 0.3, y, z + o.b * 0.3, 0.9, 1.3, rot - PI / 2, c, 0.9 * f, 0.2 + 0.7 * p, 0, 0, 0, s);
         G(ground, 0, x, z, 1.5, 0, c, 0.4 * f * f);
+        break;
+      }
+      case "warning": {
+        // Rides on the caster, whose Nova lands wherever it then stands, and
+        // folds if the caster falls. Radius is the true blast.
+        const a = o.a >= 0 ? match.mages.find((m) => m.i === o.a) : null;
+        if (a && !(a.hp > 0)) return (o.on = false), undefined;
+        if (a) (o.x = a.x), (o.z = a.z);
+        const R = o.size;
+        G(front, 25, o.x, o.z, R / 0.955, 0, c, min(1, 0.5 + p * 5), 0, p, t, 0, s, 0.085);
+        B(air, 6, o.x, 1.3, o.z, R * 0.5 * p * p, R * 0.5 * p * p, clock * 2, SCHOOL[t], 0.8 * p, 0, 0, 6);
+        if (rnd() < 0.5 * quality) {
+          const b = rnd() * tau;
+          spark(o.x + sin(b) * R * 0.8, 0.2 + rnd(), o.z + cos(b) * R * 0.8, -sin(b) * R * 2.2, 0.8, -cos(b) * R * 2.2, 0.3, 0.32, 0.06, 0, 0.4, 2, SPARK[t], c);
+        }
         break;
       }
       case "impact": {
@@ -823,7 +863,7 @@ export function makeSpells(scene, host) {
       case "reaction": {
         const R = o.size;
         G(ground, 15 + t, x, z, R, 0, c, 1, p, 0, 0, 0, s);
-        B(air, 6, x, 1.3, z, 4, 4, s, t === 3 ? MAGENTA : t === 2 ? SCHOOL[2] : EMBER_HOT, 1.2 * pop, 0, 0, [0, 4, 6, 10][t]);
+        B(air, 6, x, 1.3, z, 3.4, 3.4, s, t === 3 ? MAGENTA : t === 2 ? SCHOOL[2] : EMBER_HOT, 0.85 * pop, 0, 0, [0, 4, 6, 10][t]);
         if (t === 1)
           for (let i = 0; i < 4; i++) {
             const a = s + i * 1.57 + age * 3,
@@ -837,10 +877,10 @@ export function makeSpells(scene, host) {
             zap(x + sin(a) * 1.45, 1.5, z + cos(a) * 1.45, x + sin(b) * 1.45, 0.6, z + cos(b) * 1.45, beat(11, i), 0.6, 0.045, SCHOOL[2], min(1, f * 1.6), 0);
           }
         else {
-          B(air, 13, x, 0, z, 4.4 * out3(p * 3), 4.4 * out3(p * 3), 0, MAGENTA, 0.8, p, 0, 0, 0, s);
+          B(air, 13, x, 0, z, 4.4 * out3(p * 3), 4.4 * out3(p * 3), 0, MAGENTA, 0.45, p, 0, 0, 0, s);
           B(air, 10, x, 1, z, 5, 5, 0, EMBER_HOT, 0.55, p);
         }
-        host.light?.(t === 3 ? MAGENTA : SCHOOL[t === 1 ? 1 : 2], x, 2, z, 40 * exp(-age * 6));
+        host.light?.(t === 3 ? MAGENTA : SCHOOL[t === 1 ? 1 : 2], x, 2, z, 26 * exp(-age * 6));
         break;
       }
       case "soul": {
@@ -910,12 +950,12 @@ export function makeSpells(scene, host) {
         break;
       case "star": {
         const h = 9 * out3(p * 4);
-        B(air, 7, x, h / 2, z, 3 * (1 - 0.4 * p), h * 0.7446, 0, c, f * f, p, 0, 0, 0, s);
-        B(air, 6, x, 1.2, z, 5.4, 5.4, 0, GOLD, 0.8 * exp(-age * 8), 0, 0, 8);
+        B(air, 7, x, h / 2, z, 2.6 * (1 - 0.4 * p), h * 0.7446, 0, c, 0.6 * f * f, p, 0, 0, 0, s);
+        B(air, 6, x, 1.2, z, 4.6, 4.6, 0, GOLD, 0.6 * exp(-age * 12), 0, 0, 8);
         G(ground, 4, x, z, 0.5 + 4.1 * out3(p * 2.2), s, SILVER, 0.7, p, 1, 0, 0, s);
-        G(ground, 6, x, z, 4.1, 0, c, 0.8 * f * f, 0, 1);
-        G(ground, 0, x, z, 5, 0, c, 0.35 * f * f);
-        host.light?.(c, x, 2.2, z, 26 * exp(-age * 5));
+        G(ground, 6, x, z, 4.1, 0, c, 0.6 * f * f, 0, 1);
+        G(ground, 0, x, z, 5, 0, c, 0.2 * f * f);
+        host.light?.(c, x, 2.2, z, 18 * exp(-age * 6));
         break;
       }
       case "seal": {
@@ -926,9 +966,10 @@ export function makeSpells(scene, host) {
         break;
       }
       case "pickup":
-        G(ground, 21, x, z, 0.8 + 1.1 * out3(p * 2), 0, c, 1.1 * f, 0, 0, o.a, 0, s);
-        B(air, 6, x, y + p, z, 1.9, 1.9, 0, c, f * f * 1.1, 0, 0, o.a === 3 ? 6 : o.a);
-        B(air, 10, x, y, z, 2.6, 2.6, 0, c, 0.7, p);
+        // The shard gives itself up: a flash, a thread of light, a warm floor.
+        B(air, 6, x, y + 0.5 * p, z, 2.2 * (0.5 + out3(p * 3)), 2.2 * (0.5 + out3(p * 3)), 0, c, 1.1 * exp(-age * 9), 0, 0, o.a === 3 ? 6 : o.a);
+        B(air, 7, x, 1.5 + p, z, 0.9 * f, 3.4, 0, c, 0.75 * f * f, 0, 0, 0, 0, s);
+        G(ground, 0, x, z, 1.1 + 0.9 * out3(p * 2), 0, c, 0.75 * f * f);
         break;
       case "switch":
         G(ground, 4, x, z, 0.4 + 1.1 * out3(p * 2), s, c, 0.9, p, t, 0, 0, s);
@@ -940,7 +981,7 @@ export function makeSpells(scene, host) {
         break;
       case "shell":
         B(air, 14, x, y, z, 2 * o.size * (0.86 + 0.3 * out3(p)), 2 * o.size * (0.86 + 0.3 * out3(p)), 0, c, 1.2 * f, 0, 1 - 0.8 * p, f, 0, s);
-        B(air, 6, x, y, z, 3, 3, 0, SILVER, exp(-age * 12), 0, 0, 6);
+        B(air, 6, x, y, z, 2.4, 2.4, 0, SILVER, 0.6 * exp(-age * 14), 0, 0, 6);
         break;
       case "cut":
         B(air, 9, x, y, z, 2.1, 1.5, o.a, c, 1, p);
@@ -1097,7 +1138,7 @@ export function makeSpells(scene, host) {
       if (!star.at) star.at = clock || 1e-6;
       const a = clock - star.at;
       if (a < 9) {
-        const f = min(1, a * 2) * min(1, (9 - a) / 3);
+        const f = min(1, a * 2) * min(1, (9 - a) / 3) * min(1, max(0, 8 + (s.left || 0)));
         B(air, 7, s.x, 2.4, s.z, 1.5, 6.5, 0, GOLD, 0.34 * f, 0, 0, 0, 0, 3);
         G(ground, 6, s.x, s.z, 1.6, 0, GOLD, 0.6 * f, 0, 0.7);
       }
@@ -1123,6 +1164,32 @@ export function makeSpells(scene, host) {
         spark(x + rs() * 0.4, y + rnd(), z, -1 + rs(), 2 + rnd(), rs(), 0.9, 0.3, 0.04, 0, 1, 3, PALE, GOLD);
       }
     }
+  }
+  // Turning Gale: gusts comb the floor the way bolts are being pushed.
+  const gusts = Array.from({ length: 14 }, () => ({ x: 0, z: 0, born: -9, life: 0, seed: 0, size: 1 }));
+  function drawWind(dt) {
+    const w = match.wind;
+    if (!w || !(w.x || w.z)) return;
+    const n = calm ? 4 : deck.value ? 7 : 14,
+      rot = atan2(-w.x, -w.z);
+    for (let i = 0; i < n; i++) {
+      const g = gusts[i];
+      if (clock - g.born > g.life || !near(g.x, g.z, 6)) {
+        const first = !g.life;
+        g.x = me.x + rs() * halfX - w.x * 1.2;
+        g.z = me.z + rs() * halfZ - w.z * 1.2;
+        g.life = 1.5 + rnd() * 1.1;
+        g.born = clock + (first ? rnd() * -1.5 : rnd() * 0.5);
+        g.seed = rnd() * 10;
+        g.size = 0.8 + rnd() * 0.5;
+      }
+      const p = (clock - g.born) / g.life;
+      if (p < 0) continue;
+      g.x += w.x * 1.7 * dt;
+      g.z += w.z * 1.7 * dt;
+      ground.add(g.x, 0.06, g.z, rot, 1.5 * g.size, 7 * g.size, 24, g.seed, GALE, 0.5, p, 0, 0, 0);
+    }
+    if (!calm && rnd() < dt * 22 * quality) spark(me.x + rs() * halfX, 0.3 + rnd() * 2, me.z + rs() * halfZ, w.x * 1.8, 0.1, w.z * 1.8, 1.4, 0.05, 0.2, 0, 0, 3, SILVER, GALE);
   }
   function drawFields(dt) {
     for (const r of fields) r.live = false;
@@ -1221,9 +1288,9 @@ export function makeSpells(scene, host) {
         c2 = cos(-0.365),
         s2 = sin(-0.365),
         glint = max(0, sin(clock * 1.9 + ph)) ** 40;
-      shards[k.slot].add(l.x, y, l.z, 0.52 * pop, c1 * s2, s1 * c2, -s1 * s2, c1 * c2, k.color, 1, 0.52 * pop, 0.35, 3, glint * 0.5);
-      G(ground, 21, l.x, l.z, 1.05 * pop, 0, k.color, 0.85, 0, 0, k.sides, 0, ph);
-      B(air, 0, l.x, y, l.z, 2, 2, 0, k.color, 0.3);
+      shards[k.slot].add(l.x, y, l.z, 0.52 * pop, c1 * s2, s1 * c2, -s1 * s2, c1 * c2, k.body || k.color, 1, 0.52 * pop, k.body ? 0.08 : 0.3, 3, glint * 0.35);
+      G(ground, 21, l.x, l.z, 1.05 * pop, 0, k.body || k.color, 0.95, 0, 0, k.sides, 0, ph);
+      B(air, 0, l.x, y, l.z, 2, 2, 0, k.body || k.color, k.body ? 0.16 : 0.26);
       if (glint > 0.05) B(air, 6, l.x + 0.25, y + 0.4, l.z + 0.1, 1.5 * glint, 1.5 * glint, 0, k.color, glint, 0, 0, 4);
     });
   }
@@ -1423,8 +1490,16 @@ export function makeSpells(scene, host) {
       if (g > 0)
         for (let i = 0; i < frame.length; i++) {
           const b = frame[i],
-            w = 0.72 + 0.5 * ((i * 0.618) % 1);
-          rocks.add(e.x + b[0], b[1], e.z + b[2], g / w, b[3], b[4], b[5], b[6], i % 4 ? STONE : BRASS, 1, g * w, 0, i % 4 ? 1 : 3, 0);
+            // Drum halves, slabs and slivers: no two pieces share a shape.
+            w = 0.58 + 0.95 * ((i * 0.618) % 1),
+            brass = i % 5 === 2,
+            size = g * (0.62 + 0.62 * ((i * 0.382 + 0.3) % 1)) * (brass ? 0.6 : 1);
+          rocks.add(e.x + b[0], b[1] * (0.8 + 0.2 * w), e.z + b[2], size / w, b[3], b[4], b[5], b[6], brass ? BRASS : STONE, 1, size * w, 0, brass ? 3 : 1, 0);
+          if (quality < 1) continue;
+          // Each block sheds a splinter that tumbles beside it.
+          const a = i * GOLDEN,
+            o = 0.25 + 0.5 * e.age;
+          rocks.add(e.x + b[0] + sin(a) * o, max(0.06, b[1] * 0.7), e.z + b[2] + cos(a) * o, size * 0.3, b[6], b[3], b[5], b[4], STONE, 1, size * 0.5, 0, 1, 0);
         }
     }
   }
@@ -1499,6 +1574,7 @@ export function makeSpells(scene, host) {
       drawFolk(dt);
       for (const o of acts.list) if (o.on) o.kind === "strike" ? playStrike(o) : basePlay(o);
       drawStar(dt);
+      drawWind(dt);
       drawShots(dt);
       if (priming) {
         // One invisible instance per batch puts every program in the warm-up frame.

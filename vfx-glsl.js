@@ -90,13 +90,17 @@ export const groundFragment =
   finish +
   `
 const vec3 threat=vec3(1.,.07,.055);
+// Red alone sits near 2:1 on the pale floors. A warm-white hairline and a dark
+// keyline outside it carry warnings past the 3:1 of Xbox guideline 102.
+const vec3 EDGE=vec3(.5,.56,.42);
+float key(float r){return smoothstep(.955,.968,r)*dn(.985,1.,r);}
 void main(){
  int kind=int(meta.x+.5);
  float seed=meta.y,p=prm.x,q=prm.y,k=prm.z,w=prm.w;
  vec3 ink=tone.rgb;
  float A=tone.a,r=length(st),a=atan(st.y,st.x+.00001);
  vec4 o=vec4(0.);
- if(r>1.&&kind!=14&&kind!=22)discard;
+ if(r>1.&&kind!=14&&kind!=22&&kind!=24)discard;
  if(kind==0){ // pool of light
   float g=exp(-r*r*4.)*dn(.8,1.,r);
   o=vec4(ink*g,g*k)*A;
@@ -167,10 +171,10 @@ void main(){
   float s8=fold(a,8.)*r,arrow=r-.7-s8*.9; // barbed marks pointing at the centre
   float tri=(dn(.018,.03,abs(arrow-.02))+dn(.012,.022,abs(arrow-.1)))*dn(.1,.13,s8);
   float alarm=q>.6?.82+.18*sin(time*14.):1.;
-  float shade=(.42+.16*n)*dn(.93,.96,r);
+  float shade=max((.46+.16*n)*dn(.93,.96,r),.62*key(r));
   o=vec4(vec3(.05,.002,.002)*shade,shade)*A;
   vec3 hot=mix(ink,vec3(1.,.62,.3),.2+.5*q);
-  o.rgb+=(ink*band*1.4+hot*lead*1.1+ink*full*(.12+.26*hatch)+hot*crack*(.35+.8*q)+vec3(1.,.5,.34)*tri*(.45+.45*alarm))*A;
+  o.rgb+=(ink*band*1.4+EDGE*wire(r-.955,.009)+hot*lead*1.1+ink*full*(.12+.26*hatch)+hot*crack*(.35+.8*q)+vec3(1.,.5,.34)*tri*(.45+.45*alarm))*A;
   o.rgb+=hot*bell(r,.1+.14*q)*q*q*alarm*A;
   o.a=min(1.,o.a+(band*.5+tri*.4)*A);
  }else if(kind==6){ // starfall: silver dotted ring, gold eight-point star, soft and calm
@@ -181,8 +185,8 @@ void main(){
   float glint=.85+.15*sin(time*3.+r*9.);
   vec3 silver=vec3(.62,.78,.92);
   o.rgb=(silver*(wire(r-.86,.008)+dots*1.1)+ink*wire(star,.014)*1.15+silver*wire(star2,.008)*.6)*A;
-  o.rgb+=ink*fill*dn(0.,.02,star)*.42*glint*A+ink*bell(r-q*.86,.02)*.8*A;
-  o.rgb+=ink*exp(-r*r*7.)*(.14+.32*q)*A;
+  o.rgb+=ink*fill*dn(0.,.02,star)*.3*glint*A+ink*bell(r-q*.86,.02)*.8*A;
+  o.rgb+=ink*exp(-r*r*7.)*(.1+.14*q)*A;
  }else if(kind==8){ // seal. q claim progress, w 1 = somebody stands on it
   float t=mod(1.5707963-a,6.2831853)/6.2831853;
   float ringw=smoothstep(.79,.81,r)*dn(.93,.95,r);
@@ -323,8 +327,10 @@ void main(){
   o.rgb=(ink*moon*mare*.62+mix(ink,LIT,.6)*limb*.8+ink*(haze+dust*.5))*f*A;o.a=moon*.3*f*A;
  }else if(kind==21){ // loot pad: k sides echo the shard's own shape
   float b=fold(a+time*.6,k),d=r*cos(b)-.62*cos(3.14159/k);
-  float pulse=fract(time*.55+seed);
-  o.rgb=ink*(wire(d,.028)*.8+bell(r,.42)*.45+bell(r-pulse,.04)*(1.-pulse)*.6)*A;
+  // Only the corners are cut into the floor, so it reads as a setting, not a polygon.
+  float corner=smoothstep(.3,.75,b*k/3.14159),breath=.8+.2*sin(time*2.1+seed);
+  float dust=smoothstep(.55,.95,vn(st*7.+vec2(seed,-time*.5)))*bell(r-.5,.28);
+  o=vec4(ink*((wire(d,.017)+bell(d,.05)*.45)*corner+bell(r,.4)*.5*breath+dust*.35),bell(r,.5)*.22)*A;
  }else if(kind==22){ // swift wake: chevrons sliding off the heels
   float u=st.y*.5+.5,x=abs(st.x);
   float c=dn(.05,.17,abs(fract(u*2.5+x*.5+time*2.)-.5));
@@ -332,6 +338,24 @@ void main(){
  }else if(kind==23){ // crimson rim for a rival's inscribed field
   float b=bell(r-.975,.014)*step(.3,fract(a*4.4563-time*.6));
   o=vec4(threat*b*1.6,b*.5)*A;
+ }else if(kind==24){ // gale: a gust combing low over the floor, head forward. p life
+  float u=st.y*.5+.5,n=vn(vec2(seed*9.,u*3.-time*.9));
+  float bend=(n-.5)*.9*(1.1-u),env=smoothstep(0.,.65,u)*dn(.86,1.,u)*smoothstep(0.,.2,p)*dn(.7,1.,p);
+  float v=bell(st.x-bend,.05+.07*(1.-u))+.55*bell(st.x-bend*.5-.42*(1.-u)-.08,.045)*smoothstep(.25,.6,u)
+   +.4*bell(st.x-bend*1.3+.5*(1.-u)+.06,.04)*smoothstep(.4,.75,u);
+  o.rgb=ink*v*env*(.55+.45*vn(vec2(u*9.-time*3.,seed)))*A;
+ }else if(kind==25){ // rival nova foretold. q winds 0-1, k school: power drawn in, a front creeping out
+  vec2 u=vec2(cos(a),sin(a));
+  float wob=k<.5?.11*(abs(fract(a*3.9789+.5*vn(u*3.+seed))-.5)-.25):k<1.5?.11*(fbm(u*3.4+seed-time)-.5):.08*(vn(u*15.+floor(time*14.))-.5);
+  float R=.955*(.16+.84*q*(1.6-.6*q)),full=dn(R-.05,R+.01,r+wob*.6);
+  float rim=wire(r-.955,.012)+bell(r-.945,.025)*.4;
+  float pull=pow(vn(vec2(vn(u*4.+seed)*3.+seed,0.)+u*9.),2.5)*(.4+.6*bell(fract(r*1.6+time*2.2+3.*h1(floor(a*6.)))-.5,.22));
+  float lead=bell(r-R+wob,.028+.02*(1.-q))*dn(.955,.99,r);
+  float n=fbm(st*3.4+seed),shade=max((.38+.18*n)*dn(.93,.96,r),.62*key(r));
+  o=vec4(vec3(.05,.002,.004)*shade,shade)*A;
+  vec3 hot=mix(ink,vec3(1.,.6,.34),.15+.45*q);
+  o.rgb+=(ink*rim*1.3+EDGE*wire(r-.955,.007)+hot*lead*(.7+.7*q)+ink*full*(.03+.17*n)*(.5+.5*q)+ink*pull*smoothstep(.12,.4,r)*.75*(1.-.45*q)+hot*bell(r,.1+.1*q)*q*.7)*A;
+  o.a=min(1.,o.a+rim*.5*A);
  }
  emit(o);
 }`;
@@ -407,7 +431,7 @@ void main(){
   }
   float line=wire(main,.045)*dn(.9,1.,abs(st.x)),fork=wire(m,.028);
   float orb=dn(.2,.3,rn),shell=bell(rn-.27,.045)*(.55+.45*sin(atan(n.y,n.x)*3.+tick*2.));
-  if(q>.5){float rr=length(n)-.52-.05*(vn(vec2(atan(n.y,n.x)*2.,tick))-.5);o=vec4(threat*bell(rr,.045)*1.35,dn(.0,.22,rr)*.82);}
+  if(q>.5){vec2 c=n;c.x*=c.x<0.?.52:1.15;c.y*=1.+.35*max(0.,-c.x);float g=atan(c.y,c.x),rr=length(c)-.47-.2*(abs(fract(g*1.75+h1(tick))*2.-1.)-.5)*(.35+vn(vec2(g*3.,tick)));o=vec4(threat*bell(rr,.04)*1.45,dn(.0,.2,rr)*.82);}
   o.rgb+=ink*exp(-rn*rn*7.)*(q>.5?.2:.32);
   o.rgb=mix(o.rgb,ink*vec3(.3,.22,.5),orb*.8);o.a=max(o.a,orb*.8);
   o.rgb+=ink*shell*.9+ink*bell(main,.16)*.3*dn(.8,1.,abs(st.x))+mix(ink,LIT,.75)*line+mix(ink,LIT,.3)*fork*.8;
