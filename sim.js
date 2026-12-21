@@ -602,6 +602,8 @@ export class Match {
         value: Math.round(n),
         victim: m.i,
         type: m.type,
+        from: k?.i,
+        element,
       });
     if (n >= 5) m.hit = 0.2;
     if (m.hp === 0) {
