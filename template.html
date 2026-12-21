@@ -148,8 +148,8 @@ hgroup{text-align:center;flex:none}hgroup small{display:block}
 .tabs{display:flex;gap:.3em;justify-content:center;position:sticky;top:-.2em;z-index:1;background:#081425;padding:.3em 0 .7em;flex-wrap:wrap}
 .tabs button{font:normal 1em C;border:1px solid var(--edge);color:var(--soft);padding:.4em .9em}.tabs button[aria-selected=true]{color:#1c1715;background:var(--metal);border-color:transparent}
 .page{text-align:left}.page .lead{text-align:center}.page>h4{margin:1em 0 .3em;text-align:center}.page>p{text-align:center;max-width:44em;margin:.5em auto}
-.split{display:grid;grid-template-columns:5fr 6fr;gap:1.2em;align-items:center}.split .lore{grid-template-columns:1fr;gap:.5em}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:.9em}.pairs section{border:1px solid var(--rule);background:var(--card);padding:.8em 1em;text-align:center}.pairs p{margin-top:.5em}
-.triangle{position:relative;max-width:28em;margin:auto}.triangle canvas.em{position:absolute;width:19%;height:auto;aspect-ratio:1}.triangle .n0{left:40.5%;top:3%}.triangle .n1{left:7.8%;top:62%}.triangle .n2{left:73.2%;top:62%}.page svg .face{transform-box:fill-box}
+.split{display:grid;grid-template-columns:5fr 6fr;gap:1.2em;align-items:center}.split .lore{grid-template-columns:1fr;gap:.4em}.split .lore li{padding:.5em .8em}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:.9em}.pairs section{border:1px solid var(--rule);background:var(--card);padding:.8em 1em;text-align:center}.pairs p{margin-top:.5em}
+.triangle{position:relative;width:100%;max-width:28em;margin:auto}.triangle canvas.em{position:absolute;width:19%;height:auto;aspect-ratio:1}.triangle .n0{left:40.5%;top:3%}.triangle .n1{left:7.8%;top:62%}.triangle .n2{left:73.2%;top:62%}.page svg .face{transform-box:fill-box}
 .page figure{text-align:center}.page svg{width:min(100%,28em);height:auto}.page svg text{font:18px S;fill:#eaf2f7}.page svg .names text{font-family:C;fill:#fff6da}.page svg .pair text{fill:#ffe1a0}
 .omens{margin-bottom:.7em}.trio{grid-template-columns:repeat(3,1fr);margin-top:.6em}
 .lore{display:grid;grid-template-columns:1fr 1fr;gap:.7em}.lore li{display:flex;gap:.8em;align-items:flex-start;border:1px solid var(--rule);background:var(--card);padding:.7em .8em}.lore canvas.em{width:2.8em;height:2.8em}.lore b{color:var(--gold);font-weight:normal}
@@ -395,12 +395,13 @@ i.lock,.arcSlot i.lock{display:inline-block;width:.8em;height:.95em;border:0;bor
  #overlay{padding:6px 12px}#overlay article{padding:.6em 1em}#overlay h2{font-size:1.45em}#copy{margin:.35em -.6em}hgroup small{display:none}
  #actions{flex-wrap:nowrap}#actions .primary{flex:1 1 auto}
  #overlay[data-mode] article{width:min(56em,100%)}
- .placing strong{font-size:2.4em}.starRow{font-size:2.2em}
+ #overlay:is([data-mode=end],[data-mode=stageEnd],[data-mode=trained],[data-mode=finished]) :is(.stat){display:flex;justify-content:space-between;align-items:center;padding:.15em .8em}.stat dd{font-size:1.25em}.stats{margin:.4em 0}.tip{margin-top:.5em;padding:.3em .9em}.earned{margin-top:.5em;padding-top:.4em}.verdict{margin:.1em 0}#copy>.goal,#copy .held{margin-top:.3em}
+ .placing strong{font-size:1.9em}.starRow{font-size:2.2em}
  .gift{padding:.7em .5em}.gift canvas.em{width:3.2em;height:3.2em}.gifts{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr))}
  .settings,.devices{grid-template-columns:1fr 1fr}
  #path{padding:8px 14px}#pathHead small{display:none}#pathHead h2{font-size:1.35em}.actTop{height:6.5em}
  #brief{width:min(46em,100%)}#briefTop{min-height:5em;padding-top:1em}#briefTop h2{font-size:1.5em}
- #book{padding:.8em}#book #entries{height:26vh}
+ #book{padding:.7em .9em}#book small,#bookHelp{display:none}#book h2{font-size:1.4em;margin:0}#book label{margin-top:.2em}#book #entries{height:22vh}#book #effect{min-height:0;margin:.3em 0}#portrait{max-height:62vh}#arcLevel{white-space:nowrap}
  #coach{top:90px;width:17em;padding:.5em .8em}
  #touch #tf,#touch #tn{bottom:8%}#touch #tb,#touch #tr{bottom:29%}#touch #ts{bottom:39%}
 }
