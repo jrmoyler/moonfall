@@ -87,7 +87,7 @@ export function plates(M, L, P, target, view) {
     let half = 0;
     pip(a.type, x - w / 2 - 8, y + h / 2, focus ? 5.5 : 4.4);
     if (named) {
-      const text = fit((a.elite && !a.warden ? a.elite[0].toUpperCase() + a.elite.slice(1) + " " : "") + callName(M, a), 140, size);
+      const text = fit(callName(M, a), 140, size);
       half = measure(text, size) / 2;
       txt(text, x, y - 7, size, special || T.ivory, { align: "center", on: "world", group: "name" });
       if (a.warden || a.elite) icon(a.warden ? "warden" : a.elite, x - measure(text, size) / 2 - 11, y - 12, 14, special);
