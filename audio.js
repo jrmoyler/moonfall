@@ -2,16 +2,27 @@
 // hit and ambience is synthesised so the single-file build stays small.
 // One master bus with a gentle compressor and a generated stone-hall reverb
 // keeps dozens of overlapping voices glued together instead of clipping.
+// Music and ambience run through their own bed so they can be set, and ducked,
+// apart from the fight.
+import { settings, onSettings } from "./settings.js";
+import { firstSeen, seen } from "./feed.js";
+
 export function createAudio() {
   let ctx = null,
     master,
     dry,
     send,
     noiseBuf,
+    bed,
+    bus,
+    voices = 0,
+    level = settings.volume,
     enabled = true,
     amb = null,
     pad = null,
     lastTick = 0;
+  const scenes = new WeakMap();
+  const loud = () => (enabled ? 0.9 * level : 0);
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function wake() {
@@ -19,7 +30,7 @@ export function createAudio() {
       if (!ctx) {
         ctx = new AudioContext();
         master = ctx.createGain();
-        master.gain.value = enabled ? 0.9 : 0;
+        master.gain.value = loud();
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -16;
         comp.knee.value = 12;
@@ -42,6 +53,11 @@ export function createAudio() {
         send = ctx.createGain();
         send.gain.value = 0.34;
         send.connect(verb).connect(master);
+        bus = { dry, send };
+        bed = { dry: ctx.createGain(), send: ctx.createGain() };
+        bed.dry.connect(dry);
+        bed.send.connect(send);
+        bed.dry.gain.value = bed.send.gain.value = settings.ambience;
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
         const n = noiseBuf.getChannelData(0);
         for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
@@ -52,11 +68,53 @@ export function createAudio() {
   }
   const live = () => enabled && ctx && ctx.state === "running";
   function out(node, wet = 0.25) {
-    node.connect(dry);
+    node.connect(bus.dry);
     if (wet) {
       const g = ctx.createGain();
       g.gain.value = wet;
-      node.connect(g).connect(send);
+      node.connect(g).connect(bus.send);
+    }
+  }
+  // Every voice played inside fn leaves through the given bus.
+  function via(to, fn) {
+    if (!live()) return;
+    const old = bus;
+    bus = to;
+    try {
+      fn();
+    } finally {
+      bus = old;
+    }
+  }
+  // A spot in the arena: panned by its side of the frame, fading with range.
+  function at(pan, gain, fn) {
+    if (!live()) return;
+    const g = ctx.createGain(),
+      wet = ctx.createGain();
+    g.gain.value = wet.gain.value = gain;
+    if (ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+      g.connect(p).connect(dry);
+    } else g.connect(dry);
+    wet.connect(send);
+    via({ dry: g, send: wet, far: true }, fn);
+  }
+  // The busier the mix, the quieter each new voice; distant ones drop out
+  // first, so the player's own sounds always get through.
+  function voice(node, v) {
+    if (voices > (bus.far ? 26 : 72)) return 0;
+    voices++;
+    node.onended = () => voices--;
+    return v / Math.sqrt(Math.max(1, voices / 12));
+  }
+  // Music steps back for a moment under the big beats.
+  function duck(to, hold) {
+    if (!live()) return;
+    for (const g of [bed.dry.gain, bed.send.gain]) {
+      g.cancelScheduledValues(ctx.currentTime);
+      g.setTargetAtTime(settings.ambience * to, ctx.currentTime, 0.04);
+      g.setTargetAtTime(settings.ambience, ctx.currentTime + hold, 0.5);
     }
   }
   // A pitched voice with an exponential sweep and percussive envelope.
@@ -65,6 +123,7 @@ export function createAudio() {
     const t = ctx.currentTime + at,
       o = ctx.createOscillator(),
       g = ctx.createGain();
+    if (!(v = voice(o, v))) return;
     o.type = wave;
     o.frequency.setValueAtTime(f, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, end), t + d);
@@ -83,6 +142,7 @@ export function createAudio() {
       s = ctx.createBufferSource(),
       flt = ctx.createBiquadFilter(),
       g = ctx.createGain();
+    if (!(v = voice(s, v))) return;
     s.buffer = noiseBuf;
     s.playbackRate.value = rand(0.9, 1.1);
     flt.type = type;
@@ -112,7 +172,17 @@ export function createAudio() {
     },
     set enabled(on) {
       enabled = on;
-      if (master) master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.05);
+      if (master) master.gain.setTargetAtTime(loud(), ctx.currentTime, 0.05);
+    },
+    // Master and music levels, 0..1. Without arguments: the saved settings.
+    setVolume(volume = settings.volume, ambience = settings.ambience) {
+      level = volume;
+      if (!master) return;
+      master.gain.setTargetAtTime(loud(), ctx.currentTime, 0.05);
+      for (const g of [bed.dry.gain, bed.send.gain]) {
+        g.cancelScheduledValues(ctx.currentTime);
+        g.setTargetAtTime(ambience, ctx.currentTime, 0.05);
+      }
     },
     // Each school has its own voice so a player can hear what they threw.
     cast(type) {
@@ -144,15 +214,154 @@ export function createAudio() {
       hiss(0.16, big ? 0.08 : 0.05, 900, 140, 0.8, "lowpass", 0.1);
     },
     kill() {
+      duck(0.35, 0.5);
       tone(62, 30, 0.6, 0.2, "sine", 0.2);
       hiss(0.4, 0.06, 1800, 200, 0.7, "lowpass", 0.3);
       bell(659.25, 1.4, 0.05, 0.6, 0.03);
       bell(987.77, 1.2, 0.035, 0.6, 0.11);
     },
-    combo() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-        tone(f, f * 1.01, 0.32, 0.04, "triangle", 0.4, i * 0.045),
+    // Each pair of schools reacts with its own texture, then a shared rise that
+    // climbs with the chain.
+    combo(name, chain = 1) {
+      if (name === "Thermal shock") {
+        hiss(0.5, 0.08, 7000, 1200, 0.8, "highpass", 0.25);
+        tone(1900, 240, 0.2, 0.05, "triangle", 0.2);
+        tone(120, 48, 0.34, 0.12, "sine", 0.1, 0.03);
+      } else if (name === "Conductive ice") {
+        for (let i = 0; i < 6; i++) tone(rand(2100, 4200), 1500, 0.07, 0.026, "square", 0.45, i * 0.034);
+        hiss(0.28, 0.05, 5200, 8200, 3, "bandpass", 0.4);
+      } else if (name === "Plasma flare") {
+        tone(90, 560, 0.34, 0.06, "sawtooth", 0.2);
+        hiss(0.45, 0.09, 320, 2600, 1.2, "bandpass", 0.3);
+        tone(70, 36, 0.4, 0.12, "sine", 0.1, 0.12);
+      }
+      const up = 2 ** ([0, 2, 4, 7, 9][Math.min(4, Math.max(0, chain - 1))] / 12);
+      [523.25, 783.99, 1046.5].forEach((f, i) =>
+        tone(f * up, f * up * 1.01, 0.3, 0.034, "triangle", 0.4, 0.05 + i * 0.05),
       );
+    },
+    // Blinking through danger: time catches its breath, then lets go.
+    moonstep() {
+      duck(0.3, 0.6);
+      tone(1318.5, 2637, 0.36, 0.045, "sine", 0.7);
+      tone(1975.5, 3951, 0.42, 0.024, "sine", 0.8, 0.05);
+      hiss(0.42, 0.05, 700, 7600, 2.4, "bandpass", 0.5);
+      tone(196, 98, 0.4, 0.07, "sine", 0.3, 0.06);
+    },
+    // Eliminations in a row climb a scale and gain a drum.
+    streak(count = 2) {
+      const steps = [0, 4, 7, 12, 16, 19],
+        reach = Math.min(5, count);
+      for (let i = 0; i < reach + 1; i++) {
+        const f = 392 * 2 ** (steps[i] / 12);
+        tone(f, f, 0.5, 0.04, "triangle", 0.5, 0.12 + i * 0.07);
+      }
+      for (let i = 0; i < Math.min(3, count - 1); i++) tone(82, 40, 0.3, 0.14, "sine", 0.15, 0.12 + i * 0.13);
+      if (count >= 4) bell(196, 2.6, 0.07, 0.8, 0.3);
+    },
+    starFall() {
+      tone(2350, 440, 2.2, 0.03, "sine", 0.8);
+      hiss(2.4, 0.03, 6200, 900, 2, "bandpass", 0.7);
+      bell(880, 1.6, 0.03, 0.8);
+    },
+    starLand() {
+      tone(72, 28, 0.9, 0.24, "sine", 0.3);
+      hiss(0.7, 0.12, 2600, 160, 0.7, "lowpass", 0.4);
+      bell(740, 2.2, 0.05, 0.9, 0.04);
+    },
+    wardHit() {
+      tone(1240, 1160, 0.12, 0.028, "sine", 0.3);
+      hiss(0.05, 0.02, 4200, 3000, 3, "bandpass", 0.2);
+    },
+    wardBreak() {
+      for (let i = 0; i < 5; i++) tone(rand(1700, 3600), rand(900, 1500), 0.16, 0.03, "triangle", 0.4, i * 0.022);
+      hiss(0.24, 0.07, 5200, 1100, 1, "bandpass", 0.3);
+      tone(310, 120, 0.24, 0.06, "sine", 0.2);
+    },
+    // Each night's omen is announced by a pair of bells.
+    omen() {
+      duck(0.4, 1.4);
+      bell(174.61, 3.6, 0.09, 0.9);
+      bell(261.63, 3, 0.05, 0.9, 0.3);
+    },
+    // Quiet ticks when an ability comes back: Blink, Nova, then the four moves.
+    abilityReady(slot) {
+      const f = [1174.7, 880, 987.77, 1108.7, 1318.5, 1480][slot] ?? 1046.5;
+      tone(f, f, 0.07, 0.016, "sine", 0.2);
+      tone(f * 1.5, f * 1.5, 0.12, 0.013, "sine", 0.3, 0.05);
+    },
+    // The slow music under a match, one call every half second.
+    score(j, duel) {
+      via(bed ?? bus, () => {
+        const f = [146.83, 220, 293.66, 349.23, 329.63, 220, 174.61, 196][((j % 8) + 8) % 8];
+        tone(f, f * 0.99, 1.25, 0.019, "sine", 0.4);
+        if (j % 4 === 0 || (duel && j % 2 === 0)) tone(j % 16 < 8 ? 73.42 : 58.27, 54, 2.8, 0.07, "sine", 0.3);
+        if (duel) tone(62, 44, 0.12, 0.05, "sine", 0.05);
+      });
+    },
+    // What the rest of the arena is doing, heard from the player's side.
+    // Reads the match only, so it works in rooms too. Call once per frame.
+    scene(M) {
+      const m = M?.me;
+      if (!m) return;
+      let s = scenes.get(M);
+      const first = !s;
+      if (first)
+        scenes.set(
+          M,
+          (s = { ...seen(), shots: new Set(), ready: [], cast: -9, thud: -9, ward: -9, star: false, dealt: m.damage || 0 }),
+        );
+      const mute = !live(),
+        now = mute ? 0 : ctx.currentTime,
+        near = (o, reach, gain, fn) => {
+          const d = Math.hypot(o.x - m.x, o.z - m.z);
+          if (d < reach) at((o.x - m.x) / 13, gain * (1 - d / reach) ** 1.4, fn);
+        };
+      // Bolts: the nearest new one speaks, at most eight a second.
+      const shots = new Set();
+      let bolt = null,
+        span = 17;
+      for (const q of M.shots) {
+        shots.add(q.id);
+        if (s.shots.has(q.id) || (typeof q.owner === "number" ? q.owner : q.owner?.i) === m.i) continue;
+        const d = Math.hypot(q.x - m.x, q.z - m.z);
+        if (d < span) {
+          span = d;
+          bolt = q;
+        }
+      }
+      s.shots = shots;
+      if (bolt && !first && !mute && now - s.cast > 0.12) {
+        s.cast = now;
+        near(bolt, 17, 0.42, () => api.cast(bolt.type));
+      }
+      const dealt = (m.damage || 0) > s.dealt + 0.5;
+      s.dealt = m.damage || 0;
+      for (const e of M.fx) {
+        if (!["number", "star-land", "ward-hit", "ward-break"].includes(e.kind) || !firstSeen(s, M, e) || first || mute) continue;
+        const mine = Math.hypot(e.x - m.x, e.z - m.z) < 0.4;
+        if (e.kind === "star-land") near(e, 40, 1, api.starLand);
+        else if (e.kind === "ward-break") mine ? api.wardBreak() : near(e, 16, 0.5, api.wardBreak);
+        else if (e.kind === "ward-hit") {
+          if (now - s.ward > 0.09) {
+            s.ward = now;
+            mine ? api.wardHit() : near(e, 14, 0.4, api.wardHit);
+          }
+        } else if (e.victim !== m.i && !dealt && now - s.thud > 0.14) {
+          s.thud = now;
+          near(e, 15, 0.4, () => {
+            tone(190, 70, 0.12, 0.05, "triangle", 0.1);
+            hiss(0.07, 0.04, 1500, 500, 1, "bandpass", 0.1);
+          });
+        }
+      }
+      if (M.star && !s.star && !first) near(M.star, 60, 1, api.starFall);
+      s.star = !!M.star;
+      // Cooldowns that ended this frame.
+      [m.blink, m.nova, ...(m.moves?.length ? (m.moveCd ?? []) : [])].forEach((left, i) => {
+        if (s.ready[i] === false && !(left > 0) && m.hp > 0) api.abilityReady(i);
+        s.ready[i] = !(left > 0);
+      });
     },
     nova() {
       hiss(0.6, 0.09, 200, 4200, 1.1, "bandpass", 0.35);
@@ -170,6 +379,7 @@ export function createAudio() {
       );
     },
     crown(type) {
+      duck(0.2, 0.9);
       tone(70, 32, 1.1, 0.22, "sine", 0.3);
       hiss(1.0, 0.09, [6000, 900, 3000][type] ?? 2000, 200, 0.7, "lowpass", 0.5);
       bell([523.25, 392, 466.16][type] ?? 440, 2.4, 0.06, 0.8, 0.02);
@@ -180,6 +390,7 @@ export function createAudio() {
       tone(f * 1.5, f * 3, 0.26, 0.025, "sine", 0.5, 0.06);
     },
     eclipse() {
+      duck(0.3, 2.2);
       bell(98, 5.5, 0.16, 0.9);
       hiss(3.5, 0.05, 160, 60, 0.6, "lowpass", 0.8);
       tone(49, 45, 4, 0.12, "sine", 0.6);
@@ -238,7 +449,7 @@ export function createAudio() {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime([0.05, 0.03, 0.08][arena], t + 3);
       s.connect(flt).connect(g);
-      out(g, 0.4);
+      via(bed, () => out(g, 0.4));
       s.start();
       lfo.start();
       const notes = [
@@ -247,12 +458,14 @@ export function createAudio() {
         [110, 146.83, 164.81],
       ][arena];
       const timer = setInterval(() => {
-        if (!live() || Math.random() < 0.35) return;
-        if (arena === 2) {
-          for (let i = 0; i < 4; i++)
-            hiss(0.03, 0.02, 2500, 1200, 2, "bandpass", 0.2, rand(0, 0.8));
-          if (Math.random() < 0.3) tone(48, 34, 2.5, 0.05, "sine", 0.6);
-        } else bell(notes[(Math.random() * notes.length) | 0], 2.6, arena ? 0.012 : 0.016, 0.95);
+        if (Math.random() < 0.35) return;
+        via(bed, () => {
+          if (arena === 2) {
+            for (let i = 0; i < 4; i++)
+              hiss(0.03, 0.02, 2500, 1200, 2, "bandpass", 0.2, rand(0, 0.8));
+            if (Math.random() < 0.3) tone(48, 34, 2.5, 0.05, "sine", 0.6);
+          } else bell(notes[(Math.random() * notes.length) | 0], 2.6, arena ? 0.012 : 0.016, 0.95);
+        });
       }, 2600);
       amb = { arena, g, nodes: [s, lfo], timer };
     },
@@ -305,10 +518,11 @@ export function createAudio() {
           nodes.push(o);
         }
       flt.connect(g);
-      out(g, 0.8);
+      via(bed, () => out(g, 0.8));
       lfo.start();
       pad = { g, nodes };
     },
   };
+  onSettings(() => api.setVolume());
   return api;
 }
