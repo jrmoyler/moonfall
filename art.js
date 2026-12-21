@@ -9,7 +9,7 @@ export const emblems = [
   // schools and shards
   "frost", "ember", "storm", "heal", "power", "ward", "swift",
   // relics (hunt.js keys)
-  "split", "siphon", "haste", "star",
+  "split", "siphon", "haste", "star", "aegis", "stride", "toll",
   // omens (omens.js ids)
   "bloodmoon", "silence", "comet", "mirror", "gale", "abundance",
   // elites

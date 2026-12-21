@@ -301,6 +301,48 @@ export const drawings = {
     if (k.L > 1) k.tone("E-14 -13 4 2.6E15 2 3.4 2.4E2 15 3 2E-16 10 2 1.6E14 -18 2.4 1.7", k.light[3], 0.75);
   },
   // A bell struck through.
+  // Pearl aegis: a scallop-shell shield cradling its pearl.
+  aegis(k) {
+    k.halo(0.36);
+    k.piece("M-20 28L20 28L27 40Q14 49 0 50Q-14 49 -27 40Z");
+    k.piece("M0 44C-12 40 -25 30 -36 14C-43 8 -48 -2 -45 -10Q-45 -21 -36 -24Q-34 -35 -23 -36Q-18 -46 -8 -43Q0 -50 8 -43Q18 -46 23 -36Q34 -35 36 -24Q45 -21 45 -10C48 -2 43 8 36 14C25 30 12 40 0 44Z", k.light);
+    if (k.L) {
+      k.tone("M8 -43Q18 -46 23 -36L4 40L0 44ZM36 -24Q45 -21 45 -10L8 38L5 40Z", k.light[3], 0.5);
+      k.tone("M-8 -43Q-18 -46 -23 -36L-4 40L0 44ZM-36 -24Q-45 -21 -45 -10L-8 38L-5 40Z", k.light[0], 0.4);
+    }
+    k.cut(both("M-3 40L-8 -42M-6 38L-23 -35M-9 35L-36 -23M-13 32L-44 -8"), 1.8, k.light);
+    // At icon size only three deep flutes survive, so the fan still reads.
+    if (!k.L) k.tone(both("M-4 20L-14 -46L-20 -44ZM-7 22L-38 -28L-43 -20Z"), INK, 0.85);
+    k.piece("O0 14 17", k.brass, 0.6);
+    k.piece("O0 14 13", ["#ffffff", "#f4f6ff", "#cfd8ee", "#93a0c4", "#4a5578"], 0.8);
+    if (k.L) k.tone("E-5 8 4.500 3.200", "#ffffff", 0.95);
+    if (k.L > 1) k.cut("M-14 41Q0 46 14 41", 1.4);
+  },
+  // Silver stride: a winged boot stepping off a sliver of moon.
+  stride(k) {
+    k.halo(0.34);
+    k.piece("M-6 0C-20 6 -36 2 -46 -8C-39 -8 -34 -9 -30 -11C-41 -15 -48 -24 -50 -34C-42 -31 -35 -30 -29 -31C-36 -37 -39 -43 -39 -50C-24 -37 -6 -36 6 -17Z", k.light);
+    k.cut("M-38 -7C-28 -3 -18 -4 -10 -8M-42 -27C-32 -18 -20 -15 -8 -15M-32 -42C-24 -32 -12 -27 -2 -22", 1.6, k.light);
+    k.piece("M-4 -40L22 -44C17 -26 17 -10 22 0C28 9 39 10 46 5Q53 3 49 11C45 24 34 29 20 28L2 24L-10 26C-15 14 -2 2 -1 -14C-1 -24 -2 -32 -4 -40Z", k.silver);
+    if (k.L) k.tone("M12 -42L22 -44C17 -26 17 -10 22 0C28 9 39 10 46 5Q53 3 49 11C45 24 34 29 20 28L12 26C22 16 8 6 12 -42Z", k.silver[3], 0.42);
+    k.piece("M-8 -47C4 -44 14 -47 26 -52L23 -38C12 -34 4 -34 -4 -35Z", k.brass, 0.7);
+    k.piece("M-12 24C-4 21 4 23 10 26C24 30 40 27 48 14C48 27 36 36 20 35L6 32L2 45L-9 45Q-14 34 -12 24Z", k.brass, 0.7);
+    k.cut("M0 2Q10 6 21 -1M-6 11Q12 14 27 6", 1.5, k.silver);
+    if (k.L) k.piece("O3 -13 5", k.light, 0.5);
+  },
+  // Reaper's toll: the scythe, and the bell it rings with every harvest.
+  toll(k) {
+    k.halo(0.34);
+    k.tube("M-28 47C-20 24 -8 8 4 -8C16 -24 19 -32 24 -44", k.L ? 6 : 7);
+    k.piece("M30 -47C6 -52 -26 -42 -46 -10C-26 -26 -2 -30 23 -27Z", k.light);
+    if (k.L) k.tone("M-46 -10C-28 -31 -2 -38 26 -37L23 -27C-2 -30 -26 -26 -46 -10Z", k.light[0], 0.6);
+    k.piece("M17 -50L34 -47L28 -24L13 -28Z", k.brass, 0.7);
+    if (k.L) k.tube("M-13 24L-1 29", 4.500);
+    k.piece("O25 33 5", k.silver, 0.5);
+    k.piece("M25 -8C35 -6 36 4 37 14Q39 23 45 29L5 29Q11 23 13 14C14 4 15 -6 25 -8Z", k.brass);
+    k.cut("M11 21Q25 24 39 21", 1.5);
+    if (k.L > 1) k.cut("M25 -24L25 -8", 1.8);
+  },
   silence(k) {
     k.halo(0.3);
     k.piece("O0 35 9");
@@ -496,6 +538,9 @@ export const fit = {
   siphon: [0.928, 4.5, -0.6],
   haste: [0.926, 0, 0],
   star: [0.942, 1.7, -1.3],
+  aegis: [0.901, 0, -1.1],
+  stride: [0.93, 0, 2.6],
+  toll: [0.932, -1.5, 1.6],
   bloodmoon: [0.922, 0, 2.3],
   silence: [0.934, -0.3, 2.2],
   comet: [0.98, -2.7, 2.8],

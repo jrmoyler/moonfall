@@ -72,6 +72,8 @@ function check(name, draw, least = 3) {
   return runs[0];
 }
 
+for (const id of ["split", "siphon", "haste", "star", "aegis", "stride", "toll"]) assert.ok(emblems.includes(id), "relic " + id + " has no emblem");
+
 function everything() {
   const marks = new Set();
   for (const id of emblems) {
@@ -129,7 +131,7 @@ assert.equal(scenes.size, 18);
 const first = check("fresh", (c) => vista(c, 0, 200, 112));
 for (let i = 0; i < 8; i++) vista(mock(), 1, 64 + i, 64);
 assert.equal(check("again", (c) => vista(c, 0, 200, 112)), first, "a repainted vista matches");
-const plates = emblems.slice(11, 17).map((id) => check("omen " + id, (c) => omenPlate(c, id, 480, 200), 1));
+const plates = ["bloodmoon", "silence", "comet", "mirror", "gale", "abundance"].map((id) => check("omen " + id, (c) => omenPlate(c, id, 480, 200), 1));
 assert.equal(new Set(plates).size, 6);
 check("unknown omen", (c) => omenPlate(c, "nope", 200, 80), 1);
 

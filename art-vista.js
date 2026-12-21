@@ -427,7 +427,7 @@ function mooncourt(w, h) {
   c.fillStyle = g;
   c.beginPath();
   c.moveTo(0, fy + S * 0.012);
-  for (let x = 0; x <= w; x += S * 0.03) c.lineTo(x, fy + (noise(x / S * 2, 0.2) - 0.5) * S * 0.012);
+  for (let x = 0; x <= w + S * 0.03; x += S * 0.03) c.lineTo(x, fy + (noise(x / S * 2, 0.2) - 0.5) * S * 0.012);
   c.lineTo(w, h);
   c.lineTo(0, h);
   c.fill();
