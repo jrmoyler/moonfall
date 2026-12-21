@@ -1,112 +1,108 @@
-"""blender -b -t 4 --python forge-armor.py. Author in spine-local metres."""
-import bpy, bmesh
-from math import cos, sin, pi, tau
+"""nice blender -b -t 2 --python forge-armor.py, then node dress.mjs raiment
+School mantles in spine2-local metres (x side, y up, z forward).
+A draped yoke and layered pauldrons leave each sorcerer's own coat visible."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from forge_kit import *
 
+out = Path.cwd() / "frames/forge"
+out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+B = lambda x, y, z: (x, -z, y)  # game axes to Blender
 
-def surface(name, rgb, metal, roughness, light=0):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    bs = mat.node_tree.nodes.get("Principled BSDF").inputs
-    bs["Base Color"].default_value = (*rgb,1)
-    bs["Metallic"].default_value = metal
-    bs["Roughness"].default_value = roughness
-    if light:
-        bs["Emission Color"].default_value = (*rgb,1)
-        bs["Emission Strength"].default_value = light
-    return mat
-
-def stack(rows, slot, sides=24, facet=False):
-    start=len(vertices)
-    for j,row in enumerate(rows):
-        for i in range(sides):
-            x,y,z=row(i*tau/sides)
-            vertices.append((x,-z,y))
-            if j:
-                a=start+j*sides+i
-                b=start+j*sides+(i+1)%sides
-                faces.append((a-sides,b-sides,b,a))
-                slots.append((slot,not facet))
-
-def oval(x,y,z,w,h,dip=0):
-    return lambda a:(x+w*sin(a),y-dip*max(0,cos(a))**5,z+h*cos(a))
-
-def ball(x,y,z,w,h,d,slot):
-    stack([oval(x,y-h,z,.0001,.0001),oval(x,y-h*.25,z,w,d),
-        oval(x,y+h*.3,z,w*.85,d*.85),oval(x,y+h,z,.0001,.0001)],slot,8,True)
-
-def plumage(side,x,y,z,h,rake,bend,w,slot):
-    def section(t,r):
-        return lambda a:(side*(x+rake*t+w*r*cos(a)),y+h*t,z+bend*t*t+w*r*.6*sin(a))
-    stack([section(0,.42),section(.29,1),section(.68,.71),section(1,.001)],slot,5,True)
+CLOTH = [srgb("4f7c9e"), srgb("9c3a2c"), srgb("6a4a92")]
+ENAMEL = [srgb("6f97b4"), srgb("a8493a"), srgb("7d5ea6")]
+METAL = [srgb("e2ebf4"), srgb("f6cf98"), srgb("f0d49c")]
+STONE = ["frost", "ember", "storm"]
 
 for school in range(3):
-    vertices,faces,slots=[],[],[]
-    steel=[(.025,.10,.18),(.18,.024,.018),(.07,.028,.17)][school]
-    trim=[(.65,.83,.9),(.93,.45,.12),(.85,.59,.24)][school]
-    gem=[(.04,.68,1.),(1.,.18,.018),(.57,.18,1.)][school]
-    mats=[surface("Tempered enamel",steel,.52,.32),surface("Inlaid metal",trim,.74,.26),
-          surface("Obsidian",(.014,.021,.045),.38,.54),surface("Fireglass",gem,.19,.21,.7)]
-    # Dark foundation and overlapping chevron lames form the cuirass.
-    stack([oval(0,-.177,0,.169,.158),oval(0,.072,0,.21,.178),oval(0,.124,0,.12,.119)],2)
-    for j in range(4):
-        y=-.155+.061*j
-        w=.173+.012*j
-        z=.171+.009*j
-        stack([oval(0,y,0,w,z,.029),oval(0,y+.01,0,w+.002,z+.003,.029),
-               oval(0,y+.085,0,w-.012,z-.013,.016)],0)
-        stack([oval(0,y-.003,0,w-.009,z-.008,.029),oval(0,y,0,w+.003,z+.004,.029),
-               oval(0,y+.008,0,w+.005,z+.006,.029),oval(0,y+.01,0,w+.001,z,.029)],1)
-    # Raised throat with polished rim and beveled sunstone.
-    stack([oval(0,.065,0,.222,.2,.078),oval(0,.093,0,.2,.17,.055),
-           oval(0,.134,0,.126,.131,.042),oval(0,.165,0,.14,.133,.04)],2)
-    stack([oval(0,.159,0,.141,.134,.04),oval(0,.169,0,.145,.136,.04),
-           oval(0,.168,0,.119,.117,.04)],1)
-    for face in [1,-1]:
-        ball(0,.028,.205*face,.063,.084,.031,1)
-        ball(0,.028,.222*face,.041,.061,.026,3)
-    for side in [-1,1]:
-        # Floating pauldron lames with scalloped geometry and metal bands.
-        for j in range(3):
-            x=side*(.251-j*.018)
-            h=-.035+.066*j
-            w=.137+j*.006
-            d=.146+j*.006
-            def edge(offset, radius):
-                return lambda a:(x+w*radius*sin(a),h+offset+.02*side*sin(a)-.013*cos((3+school)*a),d*radius*cos(a))
-            stack([edge(-.006,.94),edge(0,1.02),edge(.013,1.02),edge(.016,1)],1,32)
-            stack([edge(.013,1),edge(.045,.95),edge(.073,.76),edge(.094,.46),edge(.103,.001)],0,32)
-            for k in [-1,1]:
-                ball(x+side*.045,h+.034,k*d*.926,.017,.019,.014,1)
-        # Side boss and inset.
-        ball(side*.371,.073,0,.03,.072,.054,1)
-        ball(side*.39,.073,0,.022,.048,.032,3)
-        # Frost has straight facets, fire curved feathers, storm swept fins.
-        count=[3,5,2][school]
-        for j in range(count):
-            u=j/(count-1)
-            x=.234+.073*u
-            z=.08-.16*u
-            height=[.121+.065*u,.09+.13*u,.098+.099*u][school]
-            rake=[.087+.052*u,.137-.035*u,.17+.036*u][school]
-            sweep=[-.066,-.126,-.238][school]
-            plumage(side,x,.131,z,height,rake,sweep,.041,1)
-            plumage(side,x+.008,.136,z+.006,height*.91,rake*.97,sweep*.92,.033,3 if school==0 else 0)
-        for j in range(4):
-            ball(side*(.059+j*.033),.014+j*.014,.198-j*.018,.011,.011,.012,1)
-    mesh=bpy.data.meshes.new("Order"+str(school))
-    mesh.from_pydata(vertices,[],faces)
-    for mat in mats: mesh.materials.append(mat)
-    for p,(slot,smooth) in zip(mesh.polygons,slots):
-        p.material_index=slot
-        p.use_smooth=smooth
-    bm=bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
-    bm.to_mesh(mesh)
-    bm.free()
-    obj=bpy.data.objects.new(mesh.name,mesh)
-    bpy.context.collection.objects.link(obj)
+    kit = Piece()
+    cloth, plate, metal, gem = CLOTH[school], ENAMEL[school], METAL[school], STONE[school]
 
-bpy.ops.export_scene.gltf(filepath=str(Path.cwd()/"assets/raiment.glb"),export_format="GLB",export_yup=True)
+    # Yoke: gathered cloth from the neck to the shoulder points, with a
+    # pointed front and back. Folds deepen toward the free edge.
+    def yoke(t, lift=0):
+        row = []
+        for i in range(40):
+            a = tau * i / 40
+            s, c = sin(a), cos(a)
+            wide = .112 + (.268 - .112) * t**.8
+            deep = .105 + (.182 - .105) * t**.7
+            fold = 1 + t * (.022 * cos(11 * a + 1) + .018 * cos(7 * a))
+            point = max(0, abs(c) - .55) / .45
+            y = .158 - .092 * t - .012 * t * abs(s) - (.115 if c > 0 else .15) * t * t * point**1.4
+            row.append(B((wide + lift) * fold * s, y + lift * .5, (deep + lift) * fold * c + .008))
+        return row
+    kit.grid([yoke(t) for t in (0, .2, .42, .65, .85, 1)], "brocade", cloth, shade=lambda v, u: 1.05 - .28 * v)
+    kit.grid([yoke(.9, .004), yoke(.95, .013), yoke(1.02, .013), yoke(1.05, .002), yoke(1.0, -.006)], "rope", metal, fit=True)
+    # Standing collar, open at the throat.
+    def collar(t):
+        flare = .108 + .03 * t
+        return [B(flare * sin(a), .15 + (.075 + .018 * school) * t - .035 * t * abs(cos(a / 2)) ** 6, (flare - .004) * cos(a) + .006)
+                for a in [.62 + (tau - 1.24) * i / 26 for i in range(27)]]
+    kit.grid([collar(0), collar(.5), collar(1)], "leather", plate, closed=False, fit=True)
+    kit.grid([collar(.93), [Vector(p) * 1.012 for p in collar(1.03)], collar(1.08)], "rope", metal, closed=False, fit=True)
+
+    for side in (-1, 1):
+        heavy = 1.1 if side < 0 else .94  # the off-hand shoulder carries more plate
+        # Shells wrap the resting upper arm: out, down and slightly forward.
+        origin = Vector((.163 * side, .092, 0))
+        axis = Vector((side * .50, -.80, .24)).normalized()
+        crown = Vector((side, .62, 0))
+        crown = (crown - axis * crown.dot(axis)).normalized()
+        fore = axis.cross(crown) * side
+
+        def lame(j, u, v, off=0.):
+            """u around the arm, v down it."""
+            a = u * (1.5 - .12 * j)
+            point = [.026 * (1 - abs(u)) ** 1.5, .016 * abs(cos(2.5 * pi * u)) ** 1.5, .026 * u * u][school] * v
+            along = -.062 + .046 * j + .060 * v + point
+            r = [.050 + .046 * sin(pi / 2 * v), .083 + .015 * v, .085 + .017 * v][j]
+            r = (r + .010 * (1 - abs(u)) ** 3 + off) * heavy
+            return B(*(origin + axis * along * heavy + (crown * cos(a) + fore * sin(a)) * r))
+        for j in range(2, -1, -1):
+            us = [-1 + i / 6 for i in range(13)]
+            top = [[lame(j, u, v, .010) for u in us] for v in (0, .3, .62, .9)]
+            rim = [[lame(j, u, v, o) for u in us] for v, o in ((.86, .010), (.90, .018), (1.0, .018), (1.05, .008), (1.0, -.002), (.8, -.002))]
+            kit.grid(top, "plate" if j == 1 else "enamel", metal if j == 1 else plate, closed=False, fit=True, shade=lambda v, u: .82 + .25 * v)
+            kit.grid(rim, "rope", metal, closed=False, fit=True)
+            for u in (-.82, .82):
+                p = Vector(lame(j, u, .45, .012))
+                kit.gem(p, Vector(p) - Vector(B(*origin)), .008, .008, .007, gem if j == 0 else "hammer", metal, 5)
+        kit.gem(lame(0, 0, .5, .006), B(*crown), .026, .034, .024, gem, metal, [6, 5, 4][school])
+        # Order crest: ice spurs, pinions or a crescent fin, taller off-hand.
+        root = origin + crown * .058 - axis * .045
+        for i in range([3, 4, 1][school]):
+            if school == 0:
+                z = .075 - .068 * i
+                h = (.085 + .05 * i) * heavy
+                p = root + Vector((side * .022, -.008, z))
+                tip = Vector((side * .062, h, -.03 - .02 * i))
+                kit.sweep([B(*(p + tip * q)) for q in (0, .22, .7, 1)], [.016, .021, .014, .001], gem, (1, 1, 1), 5, .8, flat=True)
+                kit.sweep([B(*(p + tip * q)) for q in (-.12, .12, .3)], [.024, .026, .02], "hammer", metal, 5, .8, flat=True)
+            elif school == 1:
+                p = root + Vector((side * .01, -.008, .05 - .04 * i))
+                curl = lambda q: p + Vector((side * (.095 + .010 * i) * q, (.040 + .026 * i) * q + .03 * q * q, -(.07 + .03 * i) * q * q)) * heavy
+                kit.sweep([B(*curl(q / 6)) for q in range(7)], [.013, .025, .03, .027, .02, .011, .001], "hammer",
+                          metal if i % 2 else srgb("f2b98a"), 6, .3, up=(1, 0, 0))
+            else:
+                arc = lambda q: root + Vector((side * (.035 + .135 * sin(2.1 * q)), -.012 + .17 * (1 - cos(2.1 * q)), -.03 - .05 * q)) * heavy + root * (1 - heavy)
+                kit.sweep([B(*arc(q / 9)) for q in range(10)], [.034 * (1 - (q / 9)**1.8) + .001 for q in range(10)], "plate", metal, 7, .55, up=(0, 1, 0))
+                kit.sweep([B(*(arc(q / 9) + Vector((0, 0, .016)))) for q in range(1, 8)], [.008 * (1 - q / 9) + .001 for q in range(1, 8)], gem, (1, 1, 1), 4)
+        # Two swagged cords tie the shoulder to the clasp.
+        for low in (0, 1):
+            p, q = Vector((side * .172, .085 - .035 * low, .100 + .01 * low)), Vector((side * .036, -.03 - .02 * low, .196))
+            pts = []
+            for i in range(9):
+                t = i / 8
+                c = p.lerp(q, t)
+                c.y -= (.035 + .03 * low) * sin(pi * t)
+                c.z += .034 * sin(pi * t)
+                pts.append(B(*c))
+            kit.sweep(pts, [.006] * 9, "rope", metal, 5)
+    # Clasp over the breastbone and a small seal between the shoulder blades.
+    kit.gem(B(0, -.035, .205), B(0, .1, 1), .034, .047, .028, gem, metal, [6, 5, 4][school])
+    kit.gem(B(0, .02, -.182), B(0, .2, -1), .026, .034, .02, gem, metal, 4)
+    kit.object("Order" + str(school))
+export(out / "raiment.glb")

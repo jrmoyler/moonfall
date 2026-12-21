@@ -20,7 +20,7 @@ for (let i = 1; i <= 15; i++) {
   scene.traverse((o) => {
     if (
       !o.isSkinnedMesh ||
-      !["Vesper brocade", "Chased alloy", "Enamel"].includes(o.material.name)
+      o.material.name !== "Moonloom"
     )
       return;
     const { skinWeight, skinIndex } = o.geometry.attributes;
@@ -33,10 +33,14 @@ for (let i = 1; i <= 15; i++) {
         id,
       );
     }
-    faces += o.geometry.index.count / 3;
+    if (!o.geometry.userData.lod) faces += o.geometry.index.count / 3;
     layers.push(o);
   });
-  assert.equal(layers.length, 3, id);
+  assert.deepEqual(
+    layers.map((o) => o.geometry.userData.lod),
+    [0, 1, 2],
+    id,
+  );
   assert.equal(animations.length, 9, id);
   for (const joint of ["head", "handR", "neck", "spine2"])
     assert.ok(scene.getObjectByName(joint), id);
