@@ -412,6 +412,21 @@ i.lock,.arcSlot i.lock{display:inline-block;width:.8em;height:.95em;border:0;bor
  .scroll input[type=range]{height:44px}
 }
 @media(prefers-reduced-motion:reduce){#veil{display:none}*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Touch buttons rest translucent so rivals and numbers stay readable beneath them. */
+#touch button{background:radial-gradient(circle at 50% 15%,#35546a66,#05132a8c 72%);border-color:#ffe6a7a6;box-shadow:none;color:#fff;text-shadow:0 0 3px #01040a,0 0 5px #01040a,0 1px 2px #01040a;transition:background .15s}
+#touch button:active{background:#24635f;border-color:#fff2c4}
+@media(orientation:portrait) and (max-width:700px){
+ #stick{left:3%}
+ #touch button#tf{width:60px;height:60px;right:10px;bottom:146px}
+ #touch button:is(#tn,#tb,#tr){width:52px;height:52px}#touch button#ts{width:48px;height:48px;left:auto;right:140px;bottom:176px}
+ #touch button#tn{right:80px;bottom:142px}#touch button#tb{right:14px;bottom:216px}#touch button#tr{right:78px;bottom:206px}
+ #touch button:is(#m0,#m1,#m2,#m3){width:44px;height:44px;bottom:280px}
+ #touch button#m0{right:166px}#touch button#m1{right:114px}#touch button#m2{right:62px}#touch button#m3{right:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #touch:not([hidden])~#coach{left:calc(4% + 68px);top:80px}
+ #touch button#m2{right:19.8%;bottom:44.5%}#touch button#m3{right:12.7%;bottom:53%}
+}
 </style></head><body>
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu"><div id="art" aria-hidden="true"></div>
