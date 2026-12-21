@@ -1,7 +1,7 @@
 import { atelier } from "./atelier.js";
 import { dressWarden } from "./wardens.js";
 import { equipArmor } from "./armor.js";
-import { embroideredMantle } from "./regalia.js";
+import { embroideredMantle, detail, wardrobe } from "./regalia.js";
 import { observatoryLight } from "./lighting.js";
 import { magic, mantle, wardGlass } from "./arcana.js";
 import { variation, pose, spring, union } from "./adapt.js";
@@ -369,7 +369,7 @@ const gold = "#da9950",
   dark = "#192039",
   trim = "#ffe199";
 // Local metre units. The hood follows the head joint and the mantle trails turns.
-function vestments(body, rig, scale, m, local, hat) {
+function vestments(body, rig, scale, m, local, hat, tier) {
   const head = rig.getObjectByName("head"),
     hood = group(body),
     cloak = group(body);
@@ -378,28 +378,85 @@ function vestments(body, rig, scale, m, local, hat) {
   const embroidery = embroideredMantle(),
     cloth = embroidery.material;
   const neck = rig.getObjectByName("neck");
+  const spine = rig.getObjectByName("spine2"),
+    hips = rig.getObjectByName("hips");
   const proportion = local ? 1 : 2.74 / 3.15;
-  hood.scale.multiplyScalar(0.85 * proportion);
+  // Baskets and tool belts push the hanging part of the cloth outward.
+  const push = T.MathUtils.clamp(
+    ((rig.userData.back ?? 0) * scale) / proportion - 0.32,
+    0,
+    0.4,
+  );
+  hood.scale.multiplyScalar(0.8 * proportion);
   cloak.scale.multiplyScalar(proportion);
-  hood.add(hat.clone());
+  const hatMesh = detail(hat.clone(), tier);
+  hatMesh.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  hood.add(hatMesh);
   hood.position.y = 2.22 / scale;
-  const fabric = new T.PlaneGeometry(1, 1, 14, 12);
-  const pos = fabric.attributes.position;
+  const cols = [16, 10, 8][tier],
+    rows = [14, 10, 8][tier],
+    fabric = new T.PlaneGeometry(1, 1, cols, rows);
+  const pos = fabric.attributes.position.array,
+    nor = fabric.attributes.normal.array;
   const cape = mesh(cloak, fabric, cloth);
   cape.frustumCulled = false;
   cape.castShadow = true;
+  // One damped spring per row. Lower rows answer later, so a stop or a turn
+  // travels down the cloth instead of swinging it like a board.
+  const sway = new Float32Array(rows + 1),
+    swayV = new Float32Array(rows + 1),
+    lift = new Float32Array(rows + 1),
+    liftV = new Float32Array(rows + 1);
   let drag = 0,
     speed = 0,
-    prev = m.yaw;
+    prev = m.yaw,
+    length = 0,
+    twist = 0,
+    nod = 0,
+    tip = 0;
+  const waist = new V();
   function update(a, t, dt) {
     if (head) {
       head.getWorldPosition(hood.position);
       body.worldToLocal(hood.position);
-      hood.position.y += (0.145 * proportion) / scale;
+      // The hat rides the crown: it nods and tips with the skull's own axis.
+      const h = head.matrixWorld.elements,
+        b = body.matrixWorld.elements,
+        up = h[4] * b[4] + h[5] * b[5] + h[6] * b[6],
+        fore = h[4] * b[8] + h[5] * b[9] + h[6] * b[10],
+        side = h[4] * b[0] + h[5] * b[1] + h[6] * b[2];
+      nod = Math.atan2(fore, up);
+      tip = Math.atan2(side, up);
+      hood.position.z += (0.1 * sin(nod) * proportion) / scale;
+      hood.position.x += (0.1 * sin(tip) * proportion) / scale;
+      hood.position.y += ((m.baseType === 1 ? 0.085 : 0.118) * proportion) / scale;
     }
     if (neck) {
       neck.getWorldPosition(cloak.position);
       body.worldToLocal(cloak.position);
+    }
+    if (spine) {
+      // Hang from the shoulders, so a wound-up cast carries the cloth round.
+      const s = spine.matrixWorld.elements,
+        b = body.matrixWorld.elements,
+        want = Math.atan2(
+          s[8] * b[10] - s[10] * b[8],
+          s[8] * b[8] + s[10] * b[10],
+        );
+      twist += (want - twist) * (1 - Math.exp(-dt * 16));
+      cloak.rotation.y = T.MathUtils.clamp(twist, -1.2, 1.2);
+    }
+    // A bow leaves the hips behind the neck. The cloth lies along that slope.
+    let bow = 0,
+      fall = 1;
+    if (hips) {
+      hips.getWorldPosition(waist);
+      cloak.updateWorldMatrix(true, false);
+      cloak.worldToLocal(waist);
+      bow = Math.min(0, waist.z + 0.1) * 1.12;
+      fall = Math.max(0.3, -waist.y);
     }
     embroidery.animate(a.type, a.cast * 4.7);
     speed += ((a.moving ? 1 : 0) - speed) * (1 - Math.exp(-dt * 8));
@@ -410,39 +467,86 @@ function vestments(body, rig, scale, m, local, hat) {
       -0.62,
       0.62,
     );
-    hood.rotation.z = -0.055 - drag * 0.23;
-    hood.rotation.x = -0.09 + 0.095 * speed - 0.065 * a.cast * 4;
-    const length = Math.max(
-      0.2,
-      (cloak.position.y * scale) / proportion - 0.36,
+    hood.rotation.z = -0.045 - drag * 0.2 - tip * 0.8;
+    hood.rotation.x = nod * 0.8 - 0.1 - 0.06 * speed - 0.065 * a.cast * 4;
+    // Cloth length is set by the standing neck height, not by each step.
+    const reach = Math.max(
+      0.4,
+      (cloak.position.y * scale) / proportion - 0.3,
     );
-    for (let j = 0; j <= 12; j++) {
-      const v = j / 12,
-        trail = v * v,
-        wave = sin((5 + 0.3 * m.i) * t - 6 * v + m.i);
-      for (let i = 0; i <= 14; i++) {
-        const x = i / 7 - 1,
-          fold = cos(x * 13 + v * 1.5);
-        const hem =
-          a.baseType === 0
-            ? 0.28 * Math.abs(x)
-            : a.baseType === 1
-              ? 0.29 * (1 - Math.abs(x))
-              : 0.17 * x * x;
-        pos.setXYZ(
-          j * 15 + i,
-          x * (0.39 + 0.28 * v) + trail * (drag + wave * 0.095),
-          -length * v + trail * (0.07 * wave + hem + 0.29 * speed),
-          -0.33 +
-            x * x * 0.16 -
-            v * (0.56 + 0.77 * speed) +
-            fold * (0.048 + 0.045 * v) +
-            v * wave * 0.1,
-        );
+    length = length ? length + (reach - length) * Math.min(1, dt * 2) : reach;
+    const step = Math.min(dt, 0.033),
+      seg = length / rows,
+      house = a.baseType;
+    let y = 0,
+      z = -0.17;
+    for (let j = 0; j <= rows; j++) {
+      const v = j / rows,
+        stiff = 150 - 95 * v,
+        damp = 15 - 5 * v;
+      swayV[j] += ((drag * v * v - sway[j]) * stiff - swayV[j] * damp) * step;
+      sway[j] += swayV[j] * step;
+      liftV[j] += ((speed - lift[j]) * stiff - liftV[j] * damp) * step;
+      lift[j] += liftV[j] * step;
+      const wave = sin((3.1 + 2.6 * lift[j] + 0.17 * m.i) * t - 5 * v + m.i),
+        // Falls off the shoulder blades, clears the robe, then hangs.
+        lean =
+          0.62 * (1 - v) ** 3 +
+          0.23 +
+          0.62 * lift[j] * sin(2.5 * v + 0.25) +
+          (0.07 + 0.16 * lift[j]) * wave * (0.25 + v);
+      if (j) {
+        y -= seg * cos(lean);
+        z -= seg * sin(lean);
+      }
+      const out =
+        push * T.MathUtils.smoothstep(v, 0, 0.32) -
+        bow * T.MathUtils.smoothstep(-y, 0, fall * 0.85);
+      const half = 0.27 + 0.33 * v ** 0.8,
+        depth = 0.02 + 0.045 * v;
+      for (let i = 0; i <= cols; i++) {
+        const x = (2 * i) / cols - 1,
+          edge = Math.abs(x),
+          fold = cos(x * 11.5 + 0.9 * v) + 0.45 * cos(x * 19 - 2 * v + m.i),
+          hem =
+            house === 0
+              ? 0.2 * edge
+              : house === 1
+                ? 0.22 * (1 - edge)
+                : 0.13 * x * x,
+          k = (j * (cols + 1) + i) * 3;
+        pos[k] = x * half + sway[j] * 0.9 + v * v * wave * 0.05;
+        pos[k + 1] = y + hem * v * v * v - 0.03 * edge * (1 - v);
+        // The sides wrap forward around the arms.
+        pos[k + 2] = z - out + x * x * (0.19 - 0.05 * v) + fold * depth;
       }
     }
-    pos.needsUpdate = true;
-    fabric.computeVertexNormals();
+    // Central differences over the grid. No temporaries, unlike
+    // computeVertexNormals.
+    const w = cols + 1;
+    for (let j = 0; j <= rows; j++)
+      for (let i = 0; i <= cols; i++) {
+        const o = j * w + i,
+          l = (i ? o - 1 : o) * 3,
+          r = (i < cols ? o + 1 : o) * 3,
+          u = (j ? o - w : o) * 3,
+          d = (j < rows ? o + w : o) * 3,
+          ax = pos[r] - pos[l],
+          ay = pos[r + 1] - pos[l + 1],
+          az = pos[r + 2] - pos[l + 2],
+          bx = pos[u] - pos[d],
+          by = pos[u + 1] - pos[d + 1],
+          bz = pos[u + 2] - pos[d + 2],
+          nx = ay * bz - az * by,
+          ny = az * bx - ax * bz,
+          nz = ax * by - ay * bx,
+          n = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+        nor[o * 3] = nx * n;
+        nor[o * 3 + 1] = ny * n;
+        nor[o * 3 + 2] = nz * n;
+      }
+    fabric.attributes.position.needsUpdate = true;
+    fabric.attributes.normal.needsUpdate = true;
   }
   return {
     update,
@@ -451,10 +555,30 @@ function vestments(body, rig, scale, m, local, hat) {
     },
   };
 }
-function wizard(root, m, source, local, hat, raiment) {
+// Level of detail is fixed for the match: full for the player and the book,
+// half for everyone else, one step lower on Deck. No switching, so no popping
+// and no per-frame cost. source.deck is set beside the rig loader.
+function wizard(
+  root,
+  m,
+  source,
+  local,
+  hat,
+  raiment,
+  tier = (local || m.warden ? 0 : 1) + (source.deck?.() ? 1 : 0),
+) {
   const base = group(root),
     body = group(base),
-    rig = clone(source.scene);
+    rig = clone(((source.tiers ??= [])[tier] ??= detail(clone(source.scene), tier)));
+  // Every skinned part follows one skeleton, hence one bone texture upload.
+  let bones;
+  rig.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    if (bones) {
+      o.skeleton.dispose();
+      o.bind(bones, o.bindMatrix);
+    } else bones = o.skeleton;
+  });
   body.add(rig);
   const mixer = new T.AnimationMixer(rig);
   const clips = Object.fromEntries(
@@ -491,7 +615,7 @@ function wizard(root, m, source, local, hat, raiment) {
   play("idle_combat");
   mixer.update(0);
   rig.updateMatrixWorld(true);
-  if (m.warden) dressWarden(rig, m.warden);
+  if (m.warden) dressWarden(rig, m.warden, source.loom);
   const charge = { value: 0 },
     skins = new Map();
   rig.traverse((o) => {
@@ -511,8 +635,8 @@ function wizard(root, m, source, local, hat, raiment) {
     : (local ? 3.15 : 2.74) / (box.max.y - box.min.y);
   body.scale.setScalar(scale);
   rig.position.y -= box.min.y;
-  if (!m.warden) equipArmor(rig, raiment, m.baseType);
-  const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat);
+  if (!m.warden) equipArmor(rig, raiment, m.baseType, tier);
+  const outfit = m.warden ? null : vestments(body, rig, scale, m, local, hat, tier);
   const shadow = mesh(
     base,
     geo("shadow", () => new T.PlaneGeometry(2.15, 1.75)),
@@ -740,6 +864,7 @@ export async function makeWorld(canvas) {
       ),
     ),
   );
+  wardrobe(rigs, () => !renderer.shadowMap.enabled);
   async function model(name, size) {
     let { scene } = await loader.parseAsync(
       Uint8Array.from(atob(files[name]), (c) => c.charCodeAt(0)).buffer,
