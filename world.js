@@ -17,7 +17,6 @@ import { magic, mantle, wardGlass } from "./arcana.js";
 import { pose, spring } from "./adapt.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import baked from "./baked.json" with { type: "json" };
 import { colors, rad } from "./sim.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
