@@ -107,9 +107,21 @@ function banner(c, b, L, top) {
   const fitted = Math.min(size, (size * room) / (c.measureText(b.title).width + b.title.length * 5));
   spaced(c, b.title, x, y, fitted, "#fff1cf", "C", K.still ? 4 : 2 + 3 * ease(b.age / 1.2), a);
   rule(c, x, y + 9, 40 + 120 * ease(b.age / 0.8), b.tint || "#ffe1a0", a);
-  c.font = "14px S";
-  const line = Math.min(14, (14 * room) / (c.measureText(b.sub).width + 1));
-  spaced(c, b.sub, x, y + 28, Math.max(L.min, line), "#fff4da", "S", 0.4, a);
+  // Long lines break into balanced rows instead of shrinking out of reach.
+  const small = L.small ? L.min : 14,
+    widest = Math.min(room, L.portrait ? 330 : L.small ? 380 : 460);
+  c.font = small + "px S";
+  const words = b.sub.split(" "),
+    count = Math.ceil((c.measureText(b.sub).width + b.sub.length * 0.4) / widest),
+    rows = [""];
+  for (const word of words) {
+    const next = (rows.at(-1) + " " + word).trim();
+    const full = c.measureText(next).width + next.length * 0.4;
+    if (rows.at(-1) && (full > widest || (rows.length < count && rows.join(" ").length > (b.sub.length * rows.length) / count))) rows.push(word);
+    else rows[rows.length - 1] = next;
+  }
+  L.bannerEnd = y + 34 + rows.length * (small + 5);
+  rows.forEach((row, i) => spaced(c, row, x, y + 28 + i * (small + 5), small, "#fff4da", "S", 0.4, a));
 }
 function outro(c, F, L) {
   const { w, h } = L,

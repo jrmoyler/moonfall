@@ -132,7 +132,7 @@ export function watch(M, coached) {
     if (s.told.has(key)) continue;
     s.told.add(key);
     if (s.told.size > 80) s.told.delete(s.told.values().next().value);
-    if (M.time - e.t > 2.5 || reactionOf(e.text) || e.text === M.omen?.name || /^(Vanquished|Echo awakened)/.test(e.text) || / Crown$/.test(e.text)) continue;
+    if (M.time - e.t > 2.5 || reactionOf(e.text) || e.text === M.omen?.name || /^(Vanquished|Echo awakened|Streak ×)/.test(e.text) || / Crown$/.test(e.text)) continue;
     if (e.text === m.casting?.name || m.moves?.some?.((v) => v?.name === e.text)) continue;
     s.toasts.push({ text: e.text, age: 0, wait: 0, long: 1.7 });
   }

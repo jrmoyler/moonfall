@@ -269,6 +269,11 @@ export function createAudio() {
       hiss(0.7, 0.12, 2600, 160, 0.7, "lowpass", 0.4);
       bell(740, 2.2, 0.05, 0.9, 0.04);
     },
+    // A rival is about to burst: half a second to step out of the ring.
+    novaWarning() {
+      tone(330, 990, 0.46, 0.055, "triangle", 0.2);
+      hiss(0.46, 0.035, 500, 3600, 2, "bandpass", 0.2);
+    },
     wardHit() {
       tone(1240, 1160, 0.12, 0.028, "sine", 0.3);
       hiss(0.05, 0.02, 4200, 3000, 3, "bandpass", 0.2);
@@ -338,10 +343,11 @@ export function createAudio() {
       const dealt = (m.damage || 0) > s.dealt + 0.5;
       s.dealt = m.damage || 0;
       for (const e of M.fx) {
-        if (!["number", "star-land", "ward-hit", "ward-break"].includes(e.kind) || !firstSeen(s, M, e) || first || mute) continue;
+        if (!["number", "star-land", "ward-hit", "ward-break", "warning"].includes(e.kind) || !firstSeen(s, M, e) || first || mute) continue;
         const mine = Math.hypot(e.x - m.x, e.z - m.z) < 0.4;
         if (e.kind === "star-land") near(e, 40, 1, api.starLand);
         else if (e.kind === "ward-break") mine ? api.wardBreak() : near(e, 16, 0.5, api.wardBreak);
+        else if (e.kind === "warning") near(e, 13, 0.8, api.novaWarning);
         else if (e.kind === "ward-hit") {
           if (now - s.ward > 0.09) {
             s.ward = now;

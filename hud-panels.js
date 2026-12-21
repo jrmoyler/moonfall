@@ -99,10 +99,21 @@ export function boons(M, L, y) {
     T = K.T;
   let X = x;
   if (M.omen) {
-    const w = floor(measure(M.omen.name, 13)) + 42;
+    const name = floor(measure(M.omen.name, 13)) + 42,
+      w = name + (M.wind ? 18 : 0);
     plate("omen", x, y, w, 26, M.omen.tint || "#ffe1a0");
     icon(M.omen.id, x + 17, y + 13, 18, M.omen.tint || T.gold);
     txt(M.omen.name, x + 31, y + 17.5, 13, T.ivory);
+    if (M.wind) {
+      // The gale's heading, so a shot can be led into it.
+      const c = K.c;
+      c.save();
+      c.translate(x + name + 3, y + 13);
+      c.rotate(Math.atan2(M.wind.z, M.wind.x));
+      line(-7, 0, 2, 0, T.ivory, 2);
+      poly([8, 0, 0, -5, 0, 5], T.ivory);
+      c.restore();
+    }
     X += w + 6;
   }
   for (const id of ["split", "siphon", "haste", "star"])
@@ -361,7 +372,7 @@ export function killFeed(M, L, s) {
       tail = f.streak > 1 ? "×" + f.streak : "",
       extra = tail ? measure(tail, size) + 6 : 0,
       room = (w - 44 - extra) / 2;
-    let left = killer && killer !== victim ? callName(M, killer) : f.cause === "meteor" ? "Meteor" : f.cause === "eclipse" ? "Eclipse" : "Fell",
+    let left = killer && killer !== victim ? callName(M, killer) : f.cause === "meteor" ? "Meteor" : f.cause === "star" ? "Starfall" : f.cause === "eclipse" ? "Eclipse" : "Fell",
       right = callName(M, victim);
     // A short name lends its room to a long one.
     const lw = measure(left, size),
@@ -382,10 +393,11 @@ export function killFeed(M, L, s) {
     let q = X + 10;
     txt(left, q, base, size, mine ? T.gold : killer ? T.silver : T.bad);
     q += measure(left, size) + 12;
-    if (f.type >= 0 && killer) pip(f.type, q, mid, 5.5);
-    else icon(f.cause === "meteor" ? "comet" : f.cause === "eclipse" ? "eclipse" : "skull", q, mid, 13, T.bad);
+    if (f.cause === "nova" && killer) icon("nova", q, mid, 14, ink(f.type >= 0 ? f.type : killer.type));
+    else if (f.type >= 0 && killer) pip(f.type, q, mid, 5.5);
+    else icon(f.cause === "meteor" ? "comet" : f.cause === "star" ? "star" : f.cause === "eclipse" ? "eclipse" : "skull", q, mid, 13, T.bad);
     q += 12;
-    txt(right, q, base, size, lost ? T.bad : T.ivory);
+    txt(right, q, base, size, lost ? T.bad : (f.elite && eliteInk(victim)) || T.ivory);
     if (tail) txt(tail, q + measure(right, size) + 6, base, size, T.gold);
     k++;
   }
@@ -735,7 +747,7 @@ export function cluster(M, L, s, pad) {
     selector(M, x - 296, y - 6, 19, 11, [x - 342, y - 6], keys[4]);
     vitality(M, x - 262, y - 4, 212, 13, s, L);
     crownMoon(M, x, y - 6, 29, s, keys[3]);
-    row(x + 70, y - 6, 50, 43, 20, 17, 52);
+    row(x + 66, y - 6, 49, 41, 20, 17, 49);
     if (m.charge >= 100) region("ready", x - 56, y - 76, 112, 20);
     if (m.charge >= 100) txt("Crown ready", x, y - 60, 15, T.gold, { font: "C", align: "center", on: "world", group: "ready" });
   } else {
@@ -816,7 +828,7 @@ export function announce(M, L, s, top, banner) {
   if (v && !L.coach) {
     const { x, w } = L.call,
       // On a tall phone callouts sit above the fight unless a banner is there.
-      y = L.portrait && !banner ? max(L.call.y - 60, (L.chips || 0) + 8) : L.call.y,
+      y = L.portrait && !banner ? max(L.call.y - 60, (L.chips || 0) + 8) : L.portrait ? max(L.call.y, L.bannerEnd || 0) : L.call.y,
       tint = v.tint === "school" ? ink(M.me.type) : T[v.tint],
       a = min(1, v.age / 0.12) * (1 - ease((v.age - 1.7) / 0.3)),
       size = L.small ? 20 : 26,

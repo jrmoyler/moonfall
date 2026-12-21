@@ -1212,7 +1212,7 @@ function frame(now) {
       }
       // A breath of hit-stop sells the elimination without hiding the fight.
       const streak = match.time < (m.streakUntil ?? 0) ? m.streak || 0 : 0;
-      hold(victim?.warden ? 0.18 : streak >= 3 ? 0.11 : 0.085);
+      hold(victim?.warden ? 0.18 : streak >= 3 || victim?.elite ? 0.11 : 0.085);
       if (sound && streak > 1) sfx.streak(streak);
       match.lastKill = m.kills;
     }
