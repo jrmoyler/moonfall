@@ -122,6 +122,10 @@ export const stone = (pal, key = pal.join()) =>
     p.c.putImageData(img, 0, 0);
     return p.k;
   });
+// Builds the shared textures ahead of time, so the first vista is not the slow one.
+export const warm = () => {
+  if (canvas(1, 1)) stoneField();
+};
 // Lay that stone over whatever the context is clipped or composited to.
 export function lay(c, pal, x0, y0, x1, y1, size, dir = -1, alpha = 1, tall = 1) {
   const k = stone(pal);
@@ -259,15 +263,19 @@ export function plate(w, h) {
 }
 
 // Edges facing the light: the silhouette minus itself pushed away from the light.
+let edge = null;
 export function rim(p, w, h, dx, dy, paint, alpha = 1) {
-  const m = plate(w, h),
+  // One scratch canvas serves every rim.
+  if (!edge || edge.k.width !== w || edge.k.height !== h) edge = plate(w, h);
+  const m = edge,
     c = m.c;
+  c.globalCompositeOperation = "copy";
   c.drawImage(p.k, 0, 0);
+  c.globalCompositeOperation = "destination-out";
+  c.drawImage(p.k, dx, dy);
   c.globalCompositeOperation = "source-in";
   c.fillStyle = paint;
   c.fillRect(0, 0, w, h);
-  c.globalCompositeOperation = "destination-out";
-  c.drawImage(p.k, dx, dy);
   p.c.globalAlpha = alpha;
   p.c.drawImage(m.k, 0, 0);
   p.c.globalAlpha = 1;
@@ -305,8 +313,9 @@ export function sky(c, w, h, S, lx, ly, r, shade, strokes = 900) {
       d[i + 3] = 255;
     }
   p.c.putImageData(img, 0, 0);
-  c.imageSmoothingQuality = "high";
+  c.imageSmoothingQuality = "medium";
   c.drawImage(p.k, 0, 0, w, h);
+  c.imageSmoothingQuality = "low";
   // Strokes pick their colour straight from the buffer, like loading a brush.
   for (let i = 0; i < strokes; i++) {
     const x = r() * w,

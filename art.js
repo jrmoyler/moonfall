@@ -4,6 +4,7 @@ import { drawings, kit, unknown, fit } from "./art-emblems.js";
 import { canvas, cached } from "./art-kit.js";
 export { medallion, frame, divider, crest } from "./art-ornament.js";
 export { vista, omenPlate } from "./art-vista.js";
+export { warm } from "./art-paint.js";
 
 export const emblems = [
   // schools and shards

@@ -1225,7 +1225,7 @@ function paintOmen(id, o, w, h) {
     citadel(d, r, S * 0.95, w * 0.7, base, pal, glass, { towers: [[-0.16, 0, 0.04, 0.12, 0.14, 2], [0.16, 0, 0.04, 0.12, 0.14, 2], [-0.08, 0, 0.045, 0.19, 0.18, 3], [0.08, 0, 0.045, 0.19, 0.18, 3], [0, 0, 0.06, 0.26, 0.24, 4]], arcades: [[-0.22, 0.22, 0, 0.06, 9]] });
   } else if (id === "silence") {
     // A bell hung silent in an empty arch.
-    const x = lx, q = h * 0.36, y = base + 2;
+    const x = lx, q = h * 0.36, y = base + h * 0.07;
     d.fillStyle = pal.body;
     d.beginPath();
     d.moveTo(x - q * 0.78, y);
@@ -1273,44 +1273,58 @@ function paintOmen(id, o, w, h) {
     }
     d.stroke();
   } else if (id === "gale") {
-    // Pines laid over by the wind, needles streaming.
-    for (let i = 0; i < 13; i++) {
-      const x = w * (0.04 + 0.95 * ((i + r() * 0.8) / 13)), hh = h * (0.26 + r() * r() * 0.42), y = base + h * 0.07, bend = -hh * (0.3 + r() * 0.2),
-        ts = [pal.dark, pal.dark, pal.shade, pal.body, pal.lit];
-      d.strokeStyle = pal.dark;
-      d.lineCap = "round";
-      d.lineWidth = hh * 0.03;
-      d.beginPath();
-      d.moveTo(x, y);
-      d.quadraticCurveTo(x, y - hh * 0.6, x + bend, y - hh);
-      d.stroke();
-      for (let j = 0; j < 130; j++) {
-        const t = 0.2 + 0.8 * r(), qx = x + bend * t * t, qy = y - hh * t * (1.2 - 0.2 * t), l = hh * 0.34 * (1.12 - t) * (0.4 + r()), up = (r() - 0.5) * hh * 0.1 * (1.2 - t);
-        d.strokeStyle = ts[Math.min(4, (r() * 3 + t * 1.6 - (up > 0 ? 0.8 : 0)) | 0)];
-        d.lineWidth = hh * (0.008 + r() * 0.014);
-        d.beginPath();
-        d.moveTo(qx + l * 0.12, qy);
-        d.quadraticCurveTo(qx - l * 0.4, qy + up + l * 0.12, qx - l, qy + up * 1.6 - l * 0.12);
-        d.stroke();
-      }
-    }
-  } else if (id === "abundance") {
-    // Shards ripening like wheat on the near bank.
-    for (let i = 0; i < 26; i++) {
-      const x = w * (0.02 + 0.98 * r()), l = S * (0.1 + r() * 0.2) * (1 - Math.abs(x - lx) / w * 0.6), q = l * 0.15, y = base + h * (0.05 + r() * 0.08), tilt = (x - lx) / w * 0.7 + (r() - 0.5) * 0.4;
+    // Pines flagged by the wind: long torn boughs to leeward, stubs to windward.
+    const trees = Array.from({ length: 11 }, (_, i) => [w * (0.03 + 0.95 * ((i + r() * 0.9) / 11)), h * (0.2 + r() * 0.16)]);
+    trees.push([w * 0.7, h * 0.66], [w * 0.77, h * 0.5], [w * 0.85, h * 0.56], [w * 0.22, h * 0.42]);
+    trees.sort((m, o) => m[1] - o[1]);
+    for (const [x, hh] of trees) {
+      const near = clamp(hh / h * 2.2 - 0.35);
       d.save();
-      d.translate(x, y);
-      d.rotate(tilt);
-      for (const [s, col] of [[-1, x < lx ? "#8a5a26" : "#fff0b4"], [1, x < lx ? "#fff0b4" : "#8a5a26"]]) {
-        d.fillStyle = vertical(d, -l, 0, [col, mix(col, "#5a3414", 0.75)]);
-        d.beginPath();
-        d.moveTo(0, 0);
-        d.lineTo(s * q * 0.7, 0);
-        d.lineTo(s * q, -l * 0.7);
-        d.lineTo(0, -l);
-        d.fill();
-      }
+      d.translate(x, base + h * 0.09);
+      d.transform(1, 0, 0.3 + r() * 0.16, 1, 0, 0);
+      yew(d, r, S, 0, 0, hh * 0.46, hh, near, -1);
       d.restore();
+    }
+    // Storm light takes the colour out of them.
+    d.globalCompositeOperation = "source-atop";
+    d.fillStyle = vertical(d, h * 0.1, base + h * 0.1, [css(near, 0.35), css(near, 0.62)]);
+    d.fillRect(0, 0, w, h);
+    d.globalCompositeOperation = "source-over";
+  } else if (id === "abundance") {
+    // Clusters of ripe crystal along the near bank, turned to the light.
+    for (let i = 0; i < 8; i++) {
+      const cx = w * (0.05 + (0.93 * (i + r() * 0.6)) / 8),
+        big = S * (0.08 + 0.17 * r()) * (1.15 - Math.abs(cx - lx) / w * 0.7),
+        n = 4 + ((r() * 3) | 0),
+        s = cx < lx ? 1 : -1;
+      bloom(d, cx, base + h * 0.05, big * 0.8, "#ffb84a", 0.22);
+      for (let j = 0; j < n; j++) {
+        const f = (j - (n - 1) / 2) / n,
+          l = big * (1.05 - Math.abs(f) * 1.1) * (0.75 + r() * 0.4),
+          q = l * (0.1 + r() * 0.06),
+          tip = (r() - 0.5) * q * 0.9,
+          ridge = s * q * (0.15 + r() * 0.3),
+          sh = l * (0.72 + r() * 0.1),
+          face = (pts, top, low) => {
+            d.fillStyle = vertical(d, -l, l * 0.1, [top, low, "#3a2110"]);
+            d.beginPath();
+            for (const [px, py] of pts) d.lineTo(px, py);
+            d.fill();
+          };
+        d.save();
+        d.translate(cx + f * big * 0.75, base + h * 0.08);
+        d.rotate(f * 0.95 + (r() - 0.5) * 0.16);
+        face([[-q, 0], [-q, -sh], [tip, -l], [q, -sh * 0.94], [q, 0]], "#c98a3c", "#7d4b1f");
+        face([[s * q, 0], [s * q, -sh * (s > 0 ? 0.94 : 1)], [tip, -l], [ridge, -sh * 0.9], [ridge, 0]], "#fff2c0", "#d79a48");
+        d.strokeStyle = css("#fffbe6", 0.75);
+        d.lineWidth = Math.max(0.5, l * 0.012);
+        d.beginPath();
+        d.moveTo(tip, -l);
+        d.lineTo(ridge, -sh * 0.9);
+        d.lineTo(ridge, -l * 0.25);
+        d.stroke();
+        d.restore();
+      }
     }
   }
   if (id === "mirror") {

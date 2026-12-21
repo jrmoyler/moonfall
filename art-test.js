@@ -99,6 +99,7 @@ function everything() {
   assert.equal(check("8th", (c) => crest(c, 8, 60)), check("4th", (c) => crest(c, 4, 60)));
 }
 
+art.warm();
 // With no canvas to paint on, everything still draws or falls back.
 everything();
 assert.equal(emblemSprite("frost", 36, "#65eaff"), null);
@@ -121,6 +122,7 @@ globalThis.OffscreenCanvas = class {
 everything();
 assert.equal(emblemSprite("frost", 36, "#65eaff"), emblemSprite("frost", 36, "#65eaff"));
 assert.equal(emblemSprite("frost", 36, "#65eaff").width, 36);
+art.warm();
 const scenes = new Set();
 for (const arena of [0, 1, 2]) {
   for (const [w, h] of [[160, 90], [640, 360], [300, 640], [1200, 400], [240, 240], [2560, 1440]]) scenes.add(check("vista " + arena + " " + w + "x" + h, (c) => vista(c, arena, w, h)));
