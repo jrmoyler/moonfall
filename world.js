@@ -22,7 +22,6 @@ import { colors, rad } from "./sim.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { jonswapParams } from "./water.js";
-import { frameAt } from "./sakuga.js";
 import { files } from "./resources.js";
 import { makeVFX } from "./vfx.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -670,8 +669,6 @@ export async function makeWorld(canvas) {
     vel = new V(),
     focus = new V(),
     current;
-  let rock = geo("rock", () => new T.BoxGeometry(0.59, 0.59, 0.59)),
-    orb = geo("orb", () => new T.OctahedronGeometry(0.34));
   function render(match, W, H, dt, compact = false, cine = {}) {
     let m = match.me,
       t = match.time;
@@ -918,11 +915,6 @@ export async function makeWorld(canvas) {
     ghost.visible = !!match.echo && !match.echo.veiled;
     if (match.echo)
       ghost.position.set(match.echo.x, 0.04 + 0.04 * sin(9 * t), match.echo.z);
-    for (let a of match.mages)
-      if (a !== m && !a.absent && a.echo && a.echo.until > t && !a.echo.veiled) {
-        let orbGhost = get(orb, "#c4a2ff", a.echo.x, 1, a.echo.z);
-        orbGhost.scale.set(1, 2.6, 1);
-      }
     effects.clock.value = t;
     function sealFX(x, z, type, radius, color, element, mark) {
       const rune = get(effects.plane, colors[type], x, 0.08, z);
@@ -935,8 +927,16 @@ export async function makeWorld(canvas) {
       );
       rune.scale.setScalar(2 * radius);
     }
+    // The fallen lift off the floor and thin out inside their light column.
+    for (const a of match.mages) {
+      const base = actors[a.i].base,
+        q = vfx.dissolve(a);
+      base.scale.setScalar(1 - 0.85 * q * q);
+      if (q) base.position.y += 2.4 * q * q + 4 * Math.max(0, q * 0.42 - 0.26);
+    }
+    // Inscribed magic keeps its engraved seal; vfx-spells.js draws the rest.
     for (const e of match.fx)
-      if ((e.kind === "nova" || e.kind === "reaction") && !e.veiled)
+      if ((e.kind === "nova" || e.kind === "reaction") && e.element && !e.veiled)
         sealFX(
           e.x,
           e.z,
@@ -946,63 +946,12 @@ export async function makeWorld(canvas) {
           e.element,
           e.engraving,
         );
-    // A short contact burst at the simulation hit point. Avoid creating
-    // a lingering circle, which would imply a damaging zone.
-    for (const e of match.fx) {
-      if (e.kind !== "impact" || !e.element || e.age >= 0.34) continue;
-      const phase = e.age / 0.34;
-      for (let i = 0; i < 6; i++) {
-        const a = (tau * i) / 6 + (e.engraving || 0) * 0.31;
-        const r = (0.13 + 1.18 * Math.sqrt(phase)) * (i % 2 ? 0.72 : 1);
-        const tip = get(
-          orb,
-          e.tint,
-          e.x + sin(a) * r,
-          1.1 + cos(a) * r - 0.44 * phase * phase,
-          e.z,
-        );
-        tip.rotation.z = -a;
-        tip.scale.set(0.14, 1.24, 0.14).multiplyScalar(1 - phase);
-      }
-    }
-    for (let f of match.fields) {
-      if (f.veiled) continue;
-      sealFX(f.x, f.z, f.type, f.radius, f.tint, f.element, f.engraving);
-      for (let j = 0; j < (compact ? 8 : 16); j++) {
-        let angle =
-            (j * tau) / (compact ? 8 : 16) +
-            f.age * (f.type === 2 ? 1.8 : 0.28),
-          r = f.radius;
-        let x = f.x + r * sin(angle),
-          z = f.z + r * cos(angle);
-        const h =
-          (0.6 + 0.35 * sin(j * 23 + f.age * 6)) *
-          Math.min(1, f.age * 6, f.left * 5);
-        let o = get(
-          orb,
-          f.tint || colors[f.type],
-          x,
-          0.12 + h * (f.type === 1 ? 1.9 : 0.67),
-          z,
-        );
-        o.scale.set(0.36, h * (f.type === 1 ? 1.1 : 2.6), 0.35);
-        o.rotation.z = sin(angle) * 0.38;
-      }
-    }
-    for (let h of match.hazards) {
-      let o = get(orb, "#ff6538", h.x, h.left * 7, h.z);
-      o.scale.set(1, 2.2, 1);
-      o.rotation.z = t * 5;
-    }
-    for (let a of match.shots) {
-      if (a.veiled) continue;
-      const o = get(
-        effects.plane,
-        colors[a.type],
-        a.x - a.ax * 0.93,
-        1.12,
-        a.z - a.az * 0.93,
-      );
+    for (const f of match.fields)
+      if (f.element && !f.veiled)
+        sealFX(f.x, f.z, f.type, f.radius, f.tint, f.element, f.engraving);
+    for (const a of match.shots) {
+      if (a.veiled || !a.element) continue;
+      const o = get(effects.plane, colors[a.type], 0, 1.12, 0);
       o.material = effects.material(
         a.type,
         a.tint || colors[a.type],
@@ -1011,36 +960,18 @@ export async function makeWorld(canvas) {
         a.engraving,
       );
       // Let the inscription wrap its primary with both tips at the hit point.
-      const length = a.element ? 4.35 : 3.2;
+      const length = 4.35;
       o.position.x = a.x - a.ax * 0.29 * length;
       o.position.z = a.z - a.az * 0.29 * length;
-      o.scale.set(a.element ? 2.55 : a.type === 1 ? 1.75 : 1.44, 1, length);
+      o.scale.set(2.55, 1, length);
       o.rotation.y = Math.atan2(a.ax, a.az);
     }
-    for (let a of match.loot)
-      if (!a.used) {
-        let o = get(
-          orb,
-          a.kind === "heal" ? "#47ffab" : "#ffd471",
-          a.x,
-          0.77 + 0.15 * sin(t * 4 + a.x),
-          a.z,
-        );
-        o.rotation.y = t * 2;
-        o.scale.y = 1.55;
-      }
-    for (let e of match.fx)
-      if (e.kind === "break") {
-        let j = frameAt(e.age, 30, 54, false);
-        if (j < 54)
-          for (let [x, y, z, ...q] of baked.frames[j]) {
-            let o = get(rock, "#45506b", e.x + x, y, e.z + z);
-            o.quaternion.fromArray(q);
-            o.scale.setScalar(Math.min(1, (1.8 - e.age) * 2));
-          }
-      }
     for (let i = n; i < pool.length; i++) pool[i].visible = false;
-    vfx.update(match, dt, H / view);
+    vfx.update(match, dt, H / view, {
+      halfX: w / 2,
+      halfZ: view * 0.76,
+      calm: reduceMotion.matches,
+    });
     motes.update(
       t,
       match.arena,
