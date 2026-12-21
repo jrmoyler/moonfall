@@ -1,7 +1,7 @@
 // The illustrated field guide. One tab per question a new player asks.
 import { colors } from "./sim.js";
 import { omens } from "./omens.js";
-import { controlsHTML, em } from "./menu-ui.js";
+import { controlsHTML, em, omenArt } from "./menu-ui.js";
 
 const [ICE, FIRE, BOLT] = colors;
 const GOLD = "#ffe1a0",
@@ -89,7 +89,10 @@ const pages = [
   ["Omens", () =>
     '<p class="lead">Some matches begin under an omen, a rule that changes the whole fight for everyone. Its name appears as the match starts, and you can read it again when you pause.</p>' +
     '<ul class="lore omens">' +
-    omens.map(({ id, tint, name, text }) => card(id, tint, name, text)).join("") +
+    omens.map(
+      ({ id, tint, name, text }) =>
+        `<li><span class="sign">${omenArt(id)}${em(id, tint)}</span><div><h4>${name}</h4><p>${text}</p></div></li>`,
+    ).join("") +
     "</ul>" +
     '<h4>Elite rivals</h4><p>Up to three rivals carry a title. Each title has an answer, and each one drops extra shards.</p>' +
     '<ul class="lore trio">' +

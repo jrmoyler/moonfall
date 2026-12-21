@@ -2,7 +2,7 @@
 // Builders return markup; reveal() runs the short count-up and XP animation.
 import { colors, crowns, spells, arenas } from "./sim.js";
 import { level as levelOf } from "./profile.js";
-import { em, esc, scene } from "./menu-ui.js";
+import { em, esc, omenArt, scene } from "./menu-ui.js";
 
 const GOLD = "#ffe1a0",
   ICE = "#65eaff",
@@ -58,8 +58,14 @@ export const starsHTML = (n, hint = "") =>
   [0, 1, 2].map((i) => `<i class="${i < n ? "lit" : ""}" style="--i:${i}">★</i>`).join("") +
   "</div>" +
   (hint ? `<p class="hint">${hint}</p>` : "");
-export const placeHTML = (place, field) =>
-  `<div class="placing"><strong>${ordinal(place)}</strong><span>of ${field} mages</span></div>`;
+const hero = (place, body) =>
+  `<div class="hero"><canvas class="crestArt" data-crest="${place}" aria-hidden="true"></canvas><div>${body}</div></div>`;
+export const placeHTML = (place, field, verdict) =>
+  hero(
+    place,
+    `<div class="placing"><strong>${ordinal(place)}</strong><span>of ${field} mages</span></div><p class="verdict">${verdict}</p>`,
+  );
+export const fallenHTML = (verdict) => hero(16, `<p class="verdict">${verdict}</p>`);
 
 // r is the reward from profile.js; `xp` is the total after it was granted.
 export function rewardsHTML(r, xp) {
@@ -165,7 +171,7 @@ export function pauseHTML(match, ctx) {
     fact("Eclipse", circle) +
     "</dl>" +
     (match.omen
-      ? `<p class="omen">${em(match.omen.id, match.omen.tint || GOLD)}<span><b>${esc(match.omen.name)}</b>${esc(match.omen.text)}</span></p>`
+      ? `<p class="omen">${omenArt(match.omen.id)}<span><b>${esc(match.omen.name)}</b>${esc(match.omen.text)}</span></p>`
       : "") +
     `<div class="kit"><h3>Loadout</h3><ul class="chips"><li>${em(schoolId[type], colors[type])}${schoolName[type]}: ${spells[type].label}</li><li>${em("crown", colors[type])}${crowns[type].label}</li>${moves.join("")}` +
     (me.rune ? `<li>${em("star", me.rune.tint || GREEN)}${esc(me.rune.name ?? me.rune.label ?? "Inscription")}</li>` : "") +

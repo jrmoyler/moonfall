@@ -1,6 +1,6 @@
 // Shared menu plumbing: artwork slots, focus handling and directional
 // navigation. Keyboard, pad and touch all drive the same focusable elements.
-import { emblem, vista } from "./art.js";
+import { crest, emblem, omenPlate, vista, warm } from "./art.js";
 
 export const esc = (s) =>
   String(s).replace(
@@ -14,28 +14,59 @@ export const em = (id, tint = "#ffe1a0", cls = "") =>
 export const scene = (arena, cls = "") =>
   `<canvas class="vista ${cls}" data-vista="${arena}" aria-hidden="true"></canvas>`;
 
-export function paintVista(canvas, arena, w = 640, h = 240) {
-  canvas.width = w;
-  canvas.height = h;
-  const c = canvas.getContext("2d");
-  c.save();
-  vista(c, arena, w, h);
-  c.restore();
+export const omenArt = (id) => `<canvas class="plate" data-omen="${id}" aria-hidden="true"></canvas>`;
+
+// Every screen shares one painting per arena, cropped by CSS. A new size would
+// repaint the whole scene, which is slow enough to break a transition.
+const SCENE = [960, 384],
+  scenes = [];
+function sceneOf(arena) {
+  if (!scenes[arena]) {
+    const k = document.createElement("canvas");
+    [k.width, k.height] = SCENE;
+    vista(k.getContext("2d"), arena, ...SCENE);
+    scenes[arena] = k;
+  }
+  return scenes[arena];
+}
+let waiting = new Map(); // canvases that asked before their scene was painted
+export function paintVista(canvas, arena) {
+  if (waiting && !scenes[arena]) return void waiting.set(canvas, arena);
+  waiting?.delete(canvas);
+  if (canvas.width !== SCENE[0]) [canvas.width, canvas.height] = SCENE;
+  canvas.getContext("2d").drawImage(sceneOf(arena), 0, 0);
+}
+// Paints the scenes one per task while the arena loads.
+export function prepareArt() {
+  const jobs = [
+    warm,
+    ...[0, 1, 2].map((arena) => () => {
+      sceneOf(arena);
+      for (const [canvas, wanted] of waiting) if (wanted === arena) paintVista(canvas, arena);
+    }),
+    () => (waiting = null),
+  ];
+  (function next() {
+    const job = jobs.shift();
+    if (job) setTimeout(() => (job(), next()), 30);
+  })();
 }
 export function hydrate(root) {
-  for (const canvas of root.querySelectorAll("canvas[data-em]")) {
-    const s = Math.max(48, Math.min(256, Math.round((canvas.clientWidth || 48) * 2)));
+  for (const canvas of root.querySelectorAll("canvas[data-em],canvas[data-crest]")) {
+    const { em, tint, crest: place } = canvas.dataset,
+      s = Math.max(48, Math.min(320, Math.round((canvas.clientWidth || 48) * 2)));
     canvas.width = canvas.height = s;
     const c = canvas.getContext("2d");
     c.translate(s / 2, s / 2);
-    emblem(c, canvas.dataset.em, s * 0.88, canvas.dataset.tint);
+    em ? emblem(c, em, s * 0.88, tint) : crest(c, +place, s * 0.96);
   }
-  for (const canvas of root.querySelectorAll("canvas[data-vista]")) {
-    const w = canvas.clientWidth || 480,
-      h = canvas.clientHeight || 120,
-      k = Math.min(2, 1280 / w);
-    paintVista(canvas, +canvas.dataset.vista, Math.round(w * k), Math.round(h * k));
+  for (const canvas of root.querySelectorAll("canvas[data-omen]")) {
+    canvas.width = 240;
+    canvas.height = 200;
+    omenPlate(canvas.getContext("2d"), canvas.dataset.omen, 240, 200);
   }
+  for (const canvas of root.querySelectorAll("canvas[data-vista]"))
+    paintVista(canvas, +canvas.dataset.vista);
 }
 
 const CAN =

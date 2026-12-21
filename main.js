@@ -41,7 +41,8 @@ import { createAudio } from "./audio.js";
 import { titleSky } from "./titlefx.js";
 import { DefaultLoadingManager } from "three";
 import { settings, onSettings } from "./settings.js";
-import { hydrate, paintVista, trapTab, steer, wireTabs, focusables, scene, esc } from "./menu-ui.js";
+import { faviconHref } from "./art.js";
+import { hydrate, paintVista, prepareArt, trapTab, steer, wireTabs, focusables, scene, esc } from "./menu-ui.js";
 import { settingsHTML, bindSettings } from "./menu-settings.js";
 import { guideHTML } from "./menu-guide.js";
 import {
@@ -50,6 +51,7 @@ import {
   highlightsHTML,
   starsHTML,
   placeHTML,
+  fallenHTML,
   rewardsHTML,
   tipHTML,
   heldHTML,
@@ -168,6 +170,10 @@ function webgl2() {
   }
 }
 hydrate($("home"));
+prepareArt();
+document.head.append(
+  Object.assign(document.createElement("link"), { rel: "icon", href: faviconHref() }),
+);
 let arena = 0,
   compact = false,
   online = false,
@@ -186,7 +192,7 @@ function choose(n) {
     ? arenas[arena].detail
     : "Clear Act " + arena + " of The Path to unlock this arena.";
   $("arenaCard").classList.toggle("locked", !open);
-  paintVista($("arenaView"), arena, 640, 130);
+  paintVista($("arenaView"), arena);
   refreshMenu();
 }
 // One mode tile: what it is, or what opens it.
@@ -612,7 +618,7 @@ function finishStage() {
     results(
       win
         ? starsHTML(stars, stars < 3 ? stage.starHint : "Every star earned")
-        : '<p class="verdict">' + defeat() + "</p>",
+        : fallenHTML(defeat()),
       '<p class="goal"><small>Objective</small>' +
         esc(stage.objective.label) +
         (!win && match.objectiveProgress ? " <b>" + esc(match.objectiveProgress) + "</b>" : "") +
@@ -692,14 +698,11 @@ function end() {
       " · " + arenas[match.arena].name,
     win ? (hunt ? "Eclipse conquered" : "Last Magus") : "Fallen",
     results(
-      placeHTML(match.place, field),
-      '<p class="verdict">' +
-        (win
-          ? hunt
-            ? "All three Wardens have fallen."
-            : "You outlasted every rival."
-          : defeat()) +
-        "</p>",
+      placeHTML(
+        match.place,
+        field,
+        win ? (hunt ? "All three Wardens have fallen." : "You outlasted every rival.") : defeat(),
+      ),
       statsHTML(match),
       highlightsHTML(match),
       extra,
@@ -828,7 +831,7 @@ function briefing(i) {
   $("briefFacts").innerHTML = facts.map(([k, v]) => "<li><b>" + k + "</b>" + v + "</li>").join("");
   $("briefWrap").hidden = false;
   $("pathHead").inert = $("acts").inert = true;
-  paintVista($("briefView"), s.arena, 960, 260);
+  paintVista($("briefView"), s.arena);
   $("brief").scrollTop = 0;
   $("briefGo").focus();
 }
