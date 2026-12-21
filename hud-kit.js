@@ -2,7 +2,7 @@
 // Everything is drawn in layout units; one unit is a CSS pixel on a phone and
 // grows with the window on a desktop (hud-layout.js).
 import { settings } from "./settings.js";
-import { emblem } from "./art.js";
+import { emblemSprite } from "./art.js";
 export const { PI, sin, cos, min, max, abs, floor, ceil, hypot, atan2 } = Math;
 export const tau = 2 * PI;
 export const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
@@ -78,12 +78,10 @@ export function sprite(key, w, h, draw) {
 export function stamp(key, x, y, w, h, draw) {
   K.c.drawImage(sprite(key, w, h, draw), x, y, w, h);
 }
+// Artwork at device resolution, from the shared emblem cache.
 export function icon(id, x, y, size, tint = K.T.gold) {
-  const b = size * 1.3;
-  stamp("e" + id + size + tint, x - b / 2, y - b / 2, b, b, (c) => {
-    c.translate(b / 2, b / 2);
-    emblem(c, id, size, tint);
-  });
+  const s = emblemSprite(id, size * K.U, tint);
+  if (s) K.c.drawImage(s, x - size / 2, y - size / 2, size, size);
 }
 
 // ---------- text ----------

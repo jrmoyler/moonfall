@@ -116,7 +116,7 @@ export function boons(M, L, y) {
     }
     X += w + 6;
   }
-  for (const id of ["split", "siphon", "haste", "star"])
+  for (const id of ["split", "siphon", "haste", "star", "aegis", "stride", "toll"])
     if (m[id]) {
       // On a narrow phone the relics wrap under the omen, clear of the feed.
       if (L.portrait && X + 26 > x + L.left.w) {
