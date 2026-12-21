@@ -259,6 +259,16 @@ export function makeSpells(scene, host) {
     b.add(x, y, z, rot, 2 * r, 2 * r, kind, sd, c, al, p, q, k, w);
   const B = (b, kind, x, y, z, sx, sy, rot, c, al, p = 0, q = 0, k = 0, w = 0, sd = 0) =>
     b.add(x, y, z, rot, sx, sy, kind, sd, c, al, p, q, k, w);
+  // Big bursts on the same spot share one budget of light, so the mages inside
+  // stay readable however many land together.
+  const BIG = { nova: 1, reaction: 1, meteor: 1 };
+  function share(o) {
+    let n = 1;
+    for (const b of acts.list) if (b !== o && b.on && BIG[b.kind] && hypot(b.x - o.x, b.z - o.z) < 5) n++;
+    return 1 / n;
+  }
+  // Snow throws far more light back than dark stone does.
+  const BOUNCE = [0.8, 0.45, 1];
   // Solid with its +y axis along (dx, dy, dz).
   function S(b, x, y, z, dx, dy, dz, len, wid, c, glow, mat = 0, flash = 0) {
     const d = hypot(dx, dy, dz) || 1;
@@ -812,7 +822,7 @@ export function makeSpells(scene, host) {
         if (a && !(a.hp > 0)) return (o.on = false), undefined;
         if (a) (o.x = a.x), (o.z = a.z);
         const R = o.size;
-        G(front, 25, o.x, o.z, R / 0.955, 0, c, min(1, 0.5 + p * 5), 0, p, t, 0, s, 0.085);
+        G(front, 25, o.x, o.z, R / 0.93, 0, c, min(1, 0.5 + p * 5), 0, p, t, 0, s, 0.085);
         B(air, 6, o.x, 1.3, o.z, R * 0.5 * p * p, R * 0.5 * p * p, clock * 2, SCHOOL[t], 0.8 * p, 0, 0, 6);
         if (rnd() < 0.5 * quality) {
           const b = rnd() * tau;
@@ -842,17 +852,18 @@ export function makeSpells(scene, host) {
       }
       case "nova": {
         const R = o.size,
-          g = out3(p * 2.2) * R;
+          g = out3(p * 2.2) * R,
+          thin = share(o);
         G(ground, 4, x, z, g / 0.9 + 0.05, s, c, 1.15, p, t, 0, 0, s);
         if (o.a) {
-          if (p < 0.75) B(air, 13, x, 0, z, 2 * R * 0.86 * out3(p * 3), 2 * R * 0.86 * out3(p * 3), 0, c, 0.6, p / 0.75, 0, 0, 0, s);
-          B(air, 6, x, 1.2, z, 3.8, 3.8, s, c, 0.8 * pop, 0, 0, [6, 5, 8][t]);
-          G(ground, 0, x, z, R * 1.15, 0, c, 0.55 * f * f);
+          if (p < 0.75) B(air, 13, x, 0, z, 2 * R * 0.86 * out3(p * 3), 2 * R * 0.86 * out3(p * 3), 0, c, 0.6 * thin, p / 0.75, 0, 0, 0, s);
+          B(air, 6, x, 1.2, z, 3.8, 3.8, s, c, 0.8 * pop * thin, 0, 0, [6, 5, 8][t]);
+          G(ground, 0, x, z, R * 1.15, 0, c, 0.4 * f * f * thin);
           const n = quality < 1 ? 7 : 13;
           if (t === 1)
             for (let i = 0; i < n; i++) {
               const a = (i / n) * tau + s;
-              B(air, 5, x + sin(a) * g * 0.9, 0.85, z + cos(a) * g * 0.9, 1.5, 2.1 * (0.6 + 0.5 * sin(i * 7.3 + s) ** 2), -sin(a) * 0.3, c, min(1, p * 5), 0.08 + 0.92 * p, 0, 0, 0, s + i);
+              B(air, 5, x + sin(a) * g * 0.9, 0.85, z + cos(a) * g * 0.9, 1.5, 2.1 * (0.6 + 0.5 * sin(i * 7.3 + s) ** 2), -sin(a) * 0.3, c, min(1, p * 5) * (0.4 + 0.6 * thin), 0.08 + 0.92 * p, 0, 0, 0, s + i);
             }
           else if (t === 2) {
             for (let i = 0; i < (quality < 1 ? 5 : 9); i++) {
@@ -861,18 +872,19 @@ export function makeSpells(scene, host) {
             }
           }
         }
-        host.light?.(c, x, 2, z, 46 * exp(-age * 7) * (o.a ? 1 : 0.4));
+        host.light?.(c, x, 2, z, 46 * exp(-age * 7) * (o.a ? 1 : 0.4) * thin * BOUNCE[match.arena]);
         break;
       }
       case "reaction": {
-        const R = o.size;
+        const R = o.size,
+          thin = share(o);
         G(ground, 15 + t, x, z, R, 0, c, 1, p, 0, 0, 0, s);
-        B(air, 6, x, 1.3, z, 3.4, 3.4, s, t === 3 ? MAGENTA : t === 2 ? SCHOOL[2] : EMBER_HOT, 0.85 * pop, 0, 0, [0, 4, 6, 10][t]);
+        B(air, 6, x, 1.3, z, 3.4, 3.4, s, t === 3 ? MAGENTA : t === 2 ? SCHOOL[2] : EMBER_HOT, 0.85 * pop * thin, 0, 0, [0, 4, 6, 10][t]);
         if (t === 1)
           for (let i = 0; i < 4; i++) {
             const a = s + i * 1.57 + age * 3,
               d = 0.6 + 1.1 * out3(p * 1.6);
-            B(air, 5, x + sin(a) * d, 0.8, z + cos(a) * d, 1.9, 2.1, 0, SCHOOL[1], 1, 0.15 + 0.85 * p, 0, 0, 0, s + i);
+            B(air, 5, x + sin(a) * d, 0.8, z + cos(a) * d, 1.9, 2.1, 0, SCHOOL[1], 0.4 + 0.6 * thin, 0.15 + 0.85 * p, 0, 0, 0, s + i);
           }
         else if (t === 2)
           for (let i = 0; i < 6; i++) {
@@ -881,10 +893,10 @@ export function makeSpells(scene, host) {
             zap(x + sin(a) * 1.45, 1.5, z + cos(a) * 1.45, x + sin(b) * 1.45, 0.6, z + cos(b) * 1.45, beat(11, i), 0.6, 0.045, SCHOOL[2], min(1, f * 1.6), 0);
           }
         else {
-          B(air, 13, x, 0, z, 4.4 * out3(p * 3), 4.4 * out3(p * 3), 0, MAGENTA, 0.45, p, 0, 0, 0, s);
-          B(air, 10, x, 1, z, 5, 5, 0, EMBER_HOT, 0.55, p);
+          B(air, 13, x, 0, z, 4.4 * out3(p * 3), 4.4 * out3(p * 3), 0, MAGENTA, 0.45 * thin, p, 0, 0, 0, s);
+          B(air, 10, x, 1, z, 5, 5, 0, EMBER_HOT, 0.55 * thin, p);
         }
-        host.light?.(t === 3 ? MAGENTA : SCHOOL[t === 1 ? 1 : 2], x, 2, z, 26 * exp(-age * 6));
+        host.light?.(t === 3 ? MAGENTA : SCHOOL[t === 1 ? 1 : 2], x, 2, z, 26 * exp(-age * 6) * thin * BOUNCE[match.arena]);
         break;
       }
       case "soul": {
@@ -941,17 +953,19 @@ export function makeSpells(scene, host) {
         G(ground, 3, o.a, o.b, 1.2, s, c, al, 0.02 + 0.5 * p, 0, 0, 0, s);
         break;
       }
-      case "meteor":
+      case "meteor": {
+        const thin = share(o);
         G(ground, 4, x, z, 0.6 + 3.3 * out3(p * 2.4), s, c, 1.2, min(1, p * 1.3), 1, 0, 0, s);
-        G(ground, 0, x, z, 4.6, 0, c, 0.9 * f * f);
-        B(air, 6, x, 1, z, 5.6, 5.6, s, SCHOOL[1], 0.95 * exp(-age * 11), 0, 0, 10);
+        G(ground, 0, x, z, 4.6, 0, c, 0.6 * f * f * thin);
+        B(air, 6, x, 1, z, 5.6, 5.6, s, SCHOOL[1], 0.95 * exp(-age * 11) * thin, 0, 0, 10);
         for (let i = 0; i < (quality < 1 ? 4 : 9); i++) {
           const a = i * GOLDEN + s,
             d = 0.35 + 1.5 * sqrt(i / 9) * out3(p * 2);
-          B(air, 5, x + sin(a) * d, 1 + 0.5 * p, z + cos(a) * d, 1.7, 2.7 - 0.14 * i, -sin(a) * 0.3, c, 1, min(0.98, 0.06 + p * 1.15), 0, 0, 0, s + i);
+          B(air, 5, x + sin(a) * d, 1 + 0.5 * p, z + cos(a) * d, 1.7, 2.7 - 0.14 * i, -sin(a) * 0.3, c, 0.4 + 0.6 * thin, min(0.98, 0.06 + p * 1.15), 0, 0, 0, s + i);
         }
-        host.light?.(c, x, 2.2, z, 62 * exp(-age * 5));
+        host.light?.(c, x, 2.2, z, 62 * exp(-age * 5) * thin * BOUNCE[match.arena]);
         break;
+      }
       case "star": {
         const h = 9 * out3(p * 4);
         B(air, 7, x, h / 2, z, 2.6 * (1 - 0.4 * p), h * 0.7446, 0, c, 0.6 * f * f, p, 0, 0, 0, s);
@@ -1110,7 +1124,7 @@ export function makeSpells(scene, host) {
       if (h.fell || !near(h.x, h.z, 7)) continue;
       const q = 1 - h.left / h.full;
       // Telegraph radius is the true 3 m blast.
-      G(front, 5, h.x, h.z, 3 / 0.955, 0, HAZARD, min(1, q * 12 + 0.35), 0, q, 0, 0, h.seed, 0.09);
+      G(front, 5, h.x, h.z, 3 / 0.93, 0, HAZARD, min(1, q * 12 + 0.35), 0, q, 0, 0, h.seed, 0.09);
       if (h.left < 1.05) {
         // Falls along a fixed slant from the upper right, accelerating.
         const u = h.left / 1.05,
@@ -1325,8 +1339,9 @@ export function makeSpells(scene, host) {
       wallHp[i] = w.hp;
       if (!near(w.x, w.z)) return;
       const q = 1 - max(0, min(1, w.hp / wallMax)),
-        // Pillars duck when they would hide the player (arena-props.js).
-        h = me && abs(w.x - me.x) < 1.55 && w.z - me.z > 0.2 && w.z - me.z < 4 ? 0.32 : 1;
+        // Pillars sink as they break, and duck when they would hide the player
+        // (arena-props.js).
+        h = (0.68 + 0.32 * (1 - q)) * (me && abs(w.x - me.x) < 1.55 && w.z - me.z > 0.2 && w.z - me.z < 4 ? 0.32 : 1);
       if (was !== undefined && w.hp < was - 0.5 && was > 0) {
         spray(10, w.x, 1.2 * h, w.z, 2, 5.5, 0.5, 5, 0.7, 0.15, 0.12, -14, 0.8, 5, GRIT[match.arena], MASON[match.arena]);
         smoke(3, w.x, 0.9 * h, w.z, 0.7, 1.1, 0.8, GRIT[match.arena]);
