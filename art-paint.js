@@ -38,8 +38,8 @@ export function noiseTile() {
   return (tile = out);
 }
 // Bilinear sample; the pattern repeats every 1 unit.
-export function noise(x, y) {
-  const t = tile || noiseTile();
+export const noise = (x, y) => sample(tile || noiseTile(), x, y);
+function sample(t, x, y) {
   x = (x - Math.floor(x)) * N;
   y = (y - Math.floor(y)) * N;
   const i = x | 0,
@@ -99,17 +99,19 @@ function stoneField() {
   for (let i = 0; i < N * N; i++) lit[i] = clamp(lit[i] + (tile[(i * 3) & 65535] - 0.5) * 0.26 + (tile[i] - tile[(i + 514) & 65535]) * 1.1);
   return (blocks = { lit, seam });
 }
+const lut = (pal) =>
+  Array.from({ length: 64 }, (_, i) => {
+    const v = (i / 63) * (pal.length - 1),
+      k = Math.min(pal.length - 2, v | 0);
+    return blend(pal[k], pal[k + 1], v - k);
+  });
 const stones = new Map();
 export const stone = (pal, key = pal.join()) =>
   cached(stones, key, 16, () => {
     const { lit } = stoneField(),
       p = plate(N, N),
       img = p.c.createImageData(N, N),
-      ts = Array.from({ length: 64 }, (_, i) => {
-        const v = (i / 63) * (pal.length - 1),
-          k = Math.min(pal.length - 2, v | 0);
-        return blend(pal[k], pal[k + 1], v - k);
-      });
+      ts = lut(pal);
     for (let i = 0, o = 0; i < N * N; i++, o += 4) {
       const t = ts[(lit[i] * 63) | 0];
       img.data[o] = t[0];
@@ -132,22 +134,74 @@ export function lay(c, pal, x0, y0, x1, y1, size, dir = -1, alpha = 1, tall = 1)
   for (let y = y0; y < y1; y += size * tall) for (let x = x0; x < x1; x += size) c.drawImage(k, x, y, size + 0.5, size * tall + 0.5);
   c.restore();
 }
-// Lava: glowing seams between plates of cooling crust.
-let crust;
-export function lava() {
-  if (crust) return crust;
+// Lava seen in perspective below y0: plates of crust parted by molten seams.
+// mid(t) and half(t) give the river's centre and half width down the picture.
+export function lava(c, w, h, y0, S, mid, half) {
   const { seam, lit } = stoneField(),
-    p = plate(N, N),
-    img = p.c.createImageData(N, N);
-  for (let i = 0, o = 0; i < N * N; i++, o += 4) {
-    const s = smooth(0.03, 0.34, seam[i] + (tile[(i * 2) & 65535] - 0.5) * 0.24);
-    img.data[o] = 26 + lit[i] * 74;
-    img.data[o + 1] = 9 + lit[i] * 24;
-    img.data[o + 2] = 12 + lit[i] * 14;
-    img.data[o + 3] = 238 * s;
+    H = h - y0,
+    q = Math.min(1, Math.sqrt(70000 / (w * H))),
+    bw = Math.max(1, Math.ceil(w * q)),
+    bh = Math.max(1, Math.ceil(H * q)),
+    p = plate(bw, bh),
+    img = p.c.createImageData(bw, bh),
+    d = img.data,
+    hot = lut(["#1a090c", "#4a1511", "#b8341a", "#ff7a26", "#ffc258", "#fff3c4"]);
+  for (let y = 0; y < bh; y++) {
+    const t = (y + 0.5) / bh,
+      z = 0.24 + 0.7 * t,
+      m = mid(t),
+      e = half(t),
+      v = ((1.5 * H) / S) * Math.log(z) * 1.9;
+    for (let x = 0; x < bw; x++) {
+      const px = ((x + 0.5) / bw) * w,
+        a = (px - m) / S / z,
+        edge = Math.abs(px - m) / e + (noise(a * 0.9 + 0.2, v * 0.6) - 0.5) * 0.75;
+      if (edge > 1.25) continue;
+      const g = sample(seam, a * 1.35 + (noise(v * 0.35, 0.3) - 0.5) * 0.4, v),
+        skin = smooth(0.02, 0.36, g + (noise(a * 3, v * 3) - 0.5) * 0.2 + (edge - 0.45) * 0.24),
+        k = clamp((1 - skin) * (1.12 - edge * 0.42) + 0.16 * sample(lit, a * 2, v * 2) * skin),
+        o = (y * bw + x) * 4,
+        col = hot[(k * 63) | 0];
+      d[o] = col[0];
+      d[o + 1] = col[1];
+      d[o + 2] = col[2];
+      d[o + 3] = 255 * smooth(1.2, 1.02, edge) * smooth(0, 0.03, t);
+    }
   }
   p.c.putImageData(img, 0, 0);
-  return (crust = p.k);
+  c.drawImage(p.k, 0, y0, w, H);
+}
+// Anything that pours: a torn sheet of water or fire, pinched and split by the
+// rock behind it. pal runs from its thin edge to its hottest strand.
+export function cascade(c, x, y, l, q, pal, seed, fade = 1) {
+  const W = q * 7,
+    k = Math.min(1, Math.sqrt(26000 / (W * l))),
+    bw = Math.max(5, Math.ceil(W * k)),
+    bh = Math.max(8, Math.ceil(l * k)),
+    p = plate(bw, bh),
+    img = p.c.createImageData(bw, bh),
+    d = img.data,
+    ts = lut(pal);
+  for (let j = 0, o = 0; j < bh; j++) {
+    const v = (j + 0.5) / bh,
+      ledge = noise(seed, v * 0.55),
+      m = (noise(seed + 0.31, v * 0.42) - 0.5) * 2.6 * smooth(0, 0.2, v),
+      wide = 0.55 + v * 0.75 + (ledge - 0.5) * 1.5;
+    for (let i = 0; i < bw; i++, o += 4) {
+      const u = ((i + 0.5) / bw - 0.5) * 7,
+        s = noise(u * 0.16 + seed, v * 0.16 + seed),
+        t = noise(u * 0.42 + seed, v * 0.3),
+        e = 1 - Math.abs(u - m) / wide,
+        heat = e * 0.9 + (s - 0.5) * 1.5 + (t - 0.5) * 0.9 - 0.12,
+        col = ts[(clamp(heat * 1.05) * 63) | 0];
+      d[o] = col[0];
+      d[o + 1] = col[1];
+      d[o + 2] = col[2];
+      d[o + 3] = 255 * smooth(0, 0.22, heat) * smooth(-0.6, 0.25, e) * smooth(0, 0.05, v - (s - 0.4) * 0.1) * smooth(1.02, fade, v + (t - 0.5) * 0.3);
+    }
+  }
+  p.c.putImageData(img, 0, 0);
+  c.drawImage(p.k, x - W / 2, y, W, l);
 }
 // Dressed masonry: courses and staggered joints.
 export function courses(c, x0, y0, x1, y1, d, dark, light) {
@@ -357,7 +411,9 @@ export const bank = (col, seed = 0) =>
 export function mist(c, w, y, h, col, alpha, shift = 0, seed = 0, wide = h * 5) {
   const k = bank(col, seed);
   c.globalAlpha = alpha;
-  for (let x = -(((shift % wide) + wide) % wide); x < w; x += wide) c.drawImage(k, x, y, wide + 1, h);
+  // Whole-pixel tiles, or the joins show as hairlines.
+  wide = Math.max(2, Math.round(wide));
+  for (let x = Math.round(-(((shift % wide) + wide) % wide)); x < w; x += wide) c.drawImage(k, x, y, wide, h);
   c.globalAlpha = 1;
 }
 
@@ -404,7 +460,7 @@ export function finish(c, w, h, S, dark, fx, fy, strength = 0.7) {
       const v = r() + r() - 1 + (noise(((i & 255) / N) * 3, (i >> 8) / N) - 0.5) * 0.7,
         o = i * 4;
       img.data[o] = img.data[o + 1] = img.data[o + 2] = v > 0 ? 255 : 0;
-      img.data[o + 3] = Math.min(30, Math.abs(v) * (v > 0 ? 17 : 34));
+      img.data[o + 3] = Math.min(30, Math.abs(v) * (v > 0 ? 15 : 20));
     }
     p.c.putImageData(img, 0, 0);
     tooth = p.k;

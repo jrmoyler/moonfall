@@ -1,6 +1,6 @@
 // Metalwork around the artwork: medallions, card frames, dividers and crests.
 import { trace, xf, both, flip, band, starPath, moonPath, css, mix, ramp, clamp } from "./art-kit.js";
-import { drawings, kit, unknown, fit, metals, gem, leaf, shield, crownPath, bandPath, INK } from "./art-emblems.js";
+import { drawings, kit, unknown, fit, metals, gem, leaf, feather, shield, crownPath, bandPath, INK } from "./art-emblems.js";
 
 const paintEmblem = (c, id, size, tint) => {
   const known = Object.hasOwn(drawings, id),
@@ -244,10 +244,10 @@ export function crest(c, placement, size) {
     // Glory: long and short rays in cast light.
     k.piece(Array.from({ length: 24 }, (_, i) => xf(`M22 -${i % 2 ? 1.8 : 3}L${i % 2 ? 44 : 53} 0L22 ${i % 2 ? 1.8 : 3}Z`, i * 15 - 90, 1, 0, -4)).join(""), k.light, 0.5);
     k.piece(both(sprig), m, 0.6);
-    k.piece("O0 -2 27", m);
-    k.tone("O0 -2 22.5", "#0c1728");
-    k.piece(moonPath(20, 8, 17.5, -35, -1, -2), k.light, 0.7);
-    k.piece(xf(numerals[1], 0, 0.92, 4, 0), m, 0.6);
+    k.piece(moonPath(33, 9, 29, -90, 0, -3), m);
+    k.piece("O0 -3 22", m);
+    k.tone("O0 -3 18", "#0e1a2c");
+    k.piece(xf(numerals[1], 0, 0.95, 0, -3), k.light, 0.5);
     k.piece(xf(crownPath, 0, 0.42, 0, -39) + xf(bandPath, 0, 0.42, 0, -39), m, 0.7);
     k.tone(gem(0, -35, 3.2, 5) + "O0 -56 2.4O-19 -48 2O19 -48 2", red[1]);
     k.piece(both(tail), red.slice(1).concat(red[4]));
@@ -266,7 +266,9 @@ export function crest(c, placement, size) {
     k.piece(starPath(5, 6, 2.6, 0, 41.5), m, 0.4);
   } else if (top) {
     k.halo(0.28, 0, 0, 54);
-    k.piece(both("M22 -36C40 -44 50 -36 53 -22C46 -27 42 -26 40 -22C46 -20 48 -14 47 -7C42 -13 38 -12 36 -8C40 -5 41 1 39 7C33 0 26 0 22 4Z"), metals.silver, 0.7);
+    const wing = xf(feather, 8, 0.6, 33, -9);
+    k.piece(both(wing), metals.silver, 0.7);
+    k.cut(both(xf("M27 -23C12 -20 -4 -14 -16 0M18 -4C5 -2 -8 4 -18 14", 8, 0.6, 33, -9)), 1.1, metals.silver);
     k.piece(xf(shield, 0, 0.86, 0, 2), m);
     k.piece(xf(shield, 0, 0.68, 0, 2), ["#5b86a0", "#2f536c", "#1a3348", "#0e2032", "#081220"]);
     k.piece(starPath(8, 21, 7, 0, -1), k.light, 0.7);

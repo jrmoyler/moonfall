@@ -4,7 +4,7 @@
 import { canvas, cached, clamp, smooth, seeded, css, mix, blend, rgb, ramp } from "./art-kit.js";
 import {
   noise, tones, knife, plate, rim, glowAt, bloom, sky, cloud, moonDisc, mist, ridgeLine, under, vertical,
-  finish, lay, lava, courses, lancet, spire, tower, buttress, arcade, lights,
+  finish, lay, lava, cascade, courses, lancet, spire, tower, buttress, arcade, lights,
 } from "./art-paint.js";
 
 const TAU = Math.PI * 2;
@@ -37,10 +37,57 @@ function range(c, w, h, S, r, o) {
   c.clip();
   const y0 = o.y - o.amp * 1.1;
   lay(c, [o.dark, o.top, o.lit], 0, y0, w, o.y + o.amp * 0.8, S * (o.grain || 0.42), (o.lx ?? 0) > w / 2 ? 1 : -1, o.relief ?? 0.8, 1.35);
+  if (o.snow) spurs(c, r, S, line, step, o);
   c.fillStyle = vertical(c, y0, o.y + o.amp * 0.75, [css(o.low, 0), css(o.low, 0.3), css(o.low, 1)]);
   c.fillRect(0, 0, w, h);
   c.restore();
   return at;
+}
+// A polygon whose edges have been weathered.
+function rough(c, r, pts, amp) {
+  c.beginPath();
+  pts.forEach(([x, y], i) => {
+    const [a, b] = pts[(i + 1) % pts.length],
+      n = 5;
+    for (let k = 0; k < n; k++) c.lineTo(x + ((a - x) * k) / n + (k ? (r() - 0.5) * amp : 0), y + ((b - y) * k) / n + (k ? (r() - 0.5) * amp : 0));
+  });
+  c.fill();
+}
+// Snow peaks: every summit drops a jagged spine; the far side falls into shade
+// and gullies branch down the lit side.
+function spurs(c, r, S, line, step, o) {
+  const n = Math.max(2, Math.round((S * 0.035) / step)),
+    peaks = [];
+  for (let i = 0; i < line.length; i++) {
+    let top = true;
+    for (let j = Math.max(0, i - n); j <= Math.min(line.length - 1, i + n); j++) if (line[j] < line[i] || (line[j] === line[i] && j < i)) top = false;
+    if (top) peaks.push([i * step, line[i]]);
+  }
+  peaks.sort((a, b) => b[1] - a[1]);
+  const foot = o.y + o.amp * 0.5;
+  for (const [x, y] of peaks) {
+    const H = foot - y,
+      side = x < o.lx ? -1 : 1,
+      spine = [[x, y]];
+    for (let i = 1; i <= 9; i++) spine.push([x + side * -H * 0.05 * i * 0.5 + (r() - 0.5) * H * 0.13 + (i % 2 ? 1 : -1) * H * 0.035, y + (H * i) / 9]);
+    c.fillStyle = css(o.shade, 0.8);
+    const lee = [...spine, [x + side * H * 1.15, foot]];
+    for (let i = 5; i > 0; i--) lee.push([x + side * H * (0.21 * i + (r() - 0.5) * 0.07), y + H * (0.17 * i + (r() - 0.5) * 0.06)]);
+    rough(c, r, lee, H * 0.045);
+    for (let i = 1; i < 8; i++) {
+      // Gullies on the light side, snow tongues on the dark.
+      const [sx, sy] = spine[i],
+        l = H * (0.1 + r() * 0.22);
+      for (const [d, col, a] of [[-side, o.shade, 0.55], [side, o.lit, 0.4]]) {
+        c.fillStyle = css(col, a);
+        rough(c, r, [[sx, sy], [sx + d * l * 0.5, sy + l * (0.45 + r() * 0.2)], [sx + d * l * (0.75 + r() * 0.3), sy + l * 1.2], [sx + d * l * 0.35, sy + l * 0.75]], l * 0.13);
+        // Rock breaking through where the snow will not hold.
+        c.fillStyle = css(o.rock, 0.5);
+        const kx = sx + d * l * r(), ky = sy + l * r();
+        rough(c, r, [[kx, ky], [kx + l * 0.07, ky + l * 0.12], [kx + d * l * 0.13, ky + l * 0.36]], l * 0.08);
+      }
+    }
+  }
 }
 // Broken rock, built from knife facets over a jagged outline.
 function rocks(c, r, S, pts, y1, pal, n, lightDir = -1, foot = null) {
@@ -149,7 +196,9 @@ function column(c, r, S, x, y, w, h, pal, side, broken = 0) {
       c.fillStyle = ts[0];
       c.fillRect(x - ww / 2, yy - Math.max(0.6, hh * 0.14), ww, Math.max(0.6, hh * 0.14));
     };
-  const prof = Array.from({ length: n + 1 }, (_, i) => y - body + (broken ? Math.abs(((i * 0.37 + noise(x * 0.37, 0.2) * 3) % 1) - 0.5) * 2 * h * broken + (i / n) * h * broken * 0.6 * side : 0));
+  // A snapped shaft shears on a slant, with one bite out of the high side.
+  const snap = [0.95, 1, 0.62, 0.5, 0.56, 0.3, 0.1, 0.22, 0.04, 0],
+    prof = Array.from({ length: n + 1 }, (_, i) => y - body + (broken ? snap[side > 0 ? i : n - i] * h * broken : 0));
   for (let i = 0; i < n; i++) {
     const a0 = -Math.cos((i / n) * Math.PI),
       a1 = -Math.cos(((i + 1) / n) * Math.PI),
@@ -177,6 +226,19 @@ function column(c, r, S, x, y, w, h, pal, side, broken = 0) {
   knife(c, r, Math.min(90, 14 + w * 1.2), [x - w / 2, y - body, x + w / 2, y], w * 0.7, w * 0.09, 1.5, tones(pal, 12, 0.45),
     (px, py) => 0.12 + smooth(0, 1, ((px - x) / w) * 2 * side) * 0.6 + (noise(px / S * 2, py / S * 1.2) - 0.5) * 0.7);
   c.restore();
+  if (broken) {
+    // The raw break, catching light on its far lip.
+    c.fillStyle = ts[8];
+    c.beginPath();
+    for (let i = 0; i <= n; i++) c.lineTo(x - Math.cos((i / n) * Math.PI) * w * 0.45, prof[i] + 0.5);
+    for (let i = n; i >= 0; i--) c.lineTo(x - Math.cos((i / n) * Math.PI) * w * 0.44, prof[i] - Math.sin((i / n) * Math.PI) * w * (0.16 + 0.12 * noise(i * 0.31, 0.7)));
+    c.fill();
+    c.fillStyle = css(ts[3], 0.7);
+    c.beginPath();
+    for (let i = 2; i < n; i++) c.lineTo(x - Math.cos((i / n) * Math.PI) * w * 0.4, prof[i] - w * 0.02);
+    for (let i = n - 1; i > 1; i--) c.lineTo(x - Math.cos((i / n) * Math.PI) * w * 0.4, prof[i] - Math.sin((i / n) * Math.PI) * w * 0.12);
+    c.fill();
+  }
   slab(y + w * 0.02, w * 1.34, w * 0.2, 0);
   slab(y - w * 0.18, w * 1.16, w * 0.16, 1);
   if (broken) return;
@@ -305,6 +367,7 @@ function mooncourt(w, h) {
   }
   // Cloud shelves crossing the moon's foot.
   mist(c, w, my + mr * 0.25, S * 0.36, "#4d8d9c", 0.55, S * 0.4, 1);
+  mist(c, w, my + mr * 0.1, S * 0.2, "#dbe8dc", 0.5, S * 0.9, 23, S * 1.5);
   mist(c, w, my + mr * 0.7, S * 0.3, "#143546", 0.8, S * 1.2, 2);
   range(c, w, h, S, r, { y: hy + S * 0.02, amp: S * 0.2, seed: 0.21, freq: 0.42, top: "#1f4a5c", low: "#3a7284", dark: "#173a4a", lit: "#4f8b99", strokes: 260, lx: fx });
   mist(c, w, hy - S * 0.09, S * 0.24, "#5b97a4", 0.5, 0, 3);
@@ -344,17 +407,11 @@ function mooncourt(w, h) {
     rocks(c, r, S * 0.5, [[x - q, y], [x - q * 0.4, y - q * 0.45], [x + q * 0.5, y - q * 0.4], [x + q, y]], y + q * 1.8, crag, 6, -1, (t, z) => y + q * (0.2 + 1.5 * Math.sin(Math.PI * t) ** 2 * (0.6 + z() * 0.5)));
   }
   // Falls spilling off the terrace.
-  for (const [u, l, q] of [[-0.29, 0.3, 0.012], [0.315, 0.27, 0.009], [-0.255, 0.22, 0.005]])
-    for (let i = 0; i < 9; i++) {
-      const x = fx + (u + (r() - 0.5) * q) * S, n = q * S * (0.08 + r() * 0.16), k = l * (0.55 + r() * 0.45), y = hy + S * 0.032;
-      c.fillStyle = vertical(c, y, y + k * S, [css("#e4f3ee", 0.75), css("#a9d3d6", 0.4), css("#a9d3d6", 0)]);
-      c.beginPath();
-      c.moveTo(x - n * 0.5, y);
-      c.lineTo(x + n * 0.5, y);
-      c.lineTo(x + n * 2.2, y + k * S);
-      c.lineTo(x - n * 1.8, y + k * S);
-      c.fill();
-    }
+  for (const [u, l, q] of [[-0.29, 0.3, 0.014], [0.315, 0.27, 0.012], [-0.245, 0.2, 0.007]]) {
+    c.globalAlpha = 0.8;
+    cascade(c, fx + u * S, hy + S * 0.028, l * S, q * S, ["#5f94a2", "#93c0c6", "#d3e9e4", "#f4faf0"], r(), 0.1);
+    c.globalAlpha = 1;
+  }
   rim(mid, w, h, 0, Math.max(0.8, S * 0.0034), glowAt(c, fx, my, S * 0.8, "#fff3cf", 1, 0.55));
   c.globalCompositeOperation = "source-atop";
   c.fillStyle = vertical(c, hy + S * 0.05, hy + S * 0.4, [css("#2f6476", 0), css("#4d8896", 0.85)]);
@@ -404,8 +461,8 @@ function mooncourt(w, h) {
   const rx = Math.min(w - S * 0.06, fx + S * 0.62);
   column(c, r, S, rx, fy + S * 0.06, S * 0.085, S * 0.34, stone, -1, 0.2);
   if (w - rx > S * 0.25) column(c, r, S, rx + S * 0.26, fy + S * 0.09, S * 0.1, S * 0.62, stone, -1);
-  rocks(c, r, S, jag(r, rx - S * 0.26, h + S * 0.01, w + S * 0.05, fy + S * 0.03, 7, S * 0.07), h + 4, ["#050b14", "#13283a", "#335767", "#93b7b8"], 260, -1);
-  rocks(c, r, S, jag(r, -S * 0.05, fy + S * 0.07, Math.max(S * 0.1, left[1][0] + S * 0.05), h + S * 0.01, 5, S * 0.05), h + 4, ["#050b14", "#10222f", "#274957", "#7aa3a8"], 160, 1);
+  rocks(c, r, S, [[rx - S * 0.34, h + S * 0.03], ...jag(r, rx - S * 0.24, h, w + S * 0.05, fy + S * 0.03, 7, S * 0.06)], h + 4, ["#050b14", "#13283a", "#335767", "#93b7b8"], 260, -1);
+  rocks(c, r, S, [...jag(r, -S * 0.05, fy + S * 0.07, Math.max(S * 0.1, left[1][0] + S * 0.02), h, 5, S * 0.04), [Math.max(S * 0.1, left[1][0] + S * 0.02) + S * 0.1, h + S * 0.03]], h + 4, ["#050b14", "#10222f", "#274957", "#7aa3a8"], 160, 1);
   rim(front, w, h, 0, Math.max(0.8, S * 0.003), glowAt(c, fx, my, S * 1.25, "#eaf4e2", 0.95, 0.6), 0.85);
   finish(c, w, h, S, "#040912", fx, my + S * 0.2, 0.72);
   return {
@@ -456,11 +513,13 @@ function dome(c, S, x, y, R, pal, glass) {
   const t = c.createLinearGradient(0, -R * 0.13, 0, R * 0.13);
   ramp(t, [[0, "#ffe3a4"], [0.4, "#c18a45"], [1, "#4a2c18"]]);
   c.fillStyle = t;
-  c.fillRect(-R * 0.1, -R * 0.09, R * 1.15, R * 0.18);
-  c.fillRect(R * 0.75, -R * 0.125, R * 0.42, R * 0.25);
+  c.beginPath();
+  for (const s of [-1, 1]) for (const [a, b] of s < 0 ? [[-0.1, 0.05], [0.36, 0.07], [0.36, 0.095], [0.82, 0.115], [0.82, 0.14], [1.2, 0.17]] : [[1.2, 0.17], [0.82, 0.14], [0.82, 0.115], [0.36, 0.095], [0.36, 0.07], [-0.1, 0.05]]) c.lineTo(a * R, s * b * R);
+  c.fill();
+  c.fillStyle = "#ffe9b0";
+  for (const [a, b] of [[0.36, 0.105], [0.8, 0.15], [1.15, 0.185]]) c.fillRect(a * R, -b * R, R * 0.035, b * 2 * R);
   c.fillStyle = "#3a2315";
-  c.fillRect(R * 0.38, -R * 0.1, R * 0.05, R * 0.2);
-  c.fillRect(R * 0.74, -R * 0.13, R * 0.04, R * 0.26);
+  for (const [a, b] of [[0.4, 0.105], [0.84, 0.15], [1.19, 0.185]]) c.fillRect(a * R, -b * R, R * 0.03, b * 2 * R);
   c.restore();
 }
 // Gold astrolabe set into the floor, seen in perspective.
@@ -523,8 +582,8 @@ function rime(w, h) {
     c.fillRect(r() * w, r() * hy * 0.75, s, s);
   }
   // Snow peaks take the aurora on one flank.
-  range(c, w, h, S, r, { y: hy + S * 0.02, amp: S * 0.3, seed: 0.44, freq: 0.5, top: "#5f93ac", low: "#7fb7c6", dark: "#33627f", lit: "#d6f1f3", grain: 0.8, relief: 1, lx: fx });
-  mist(c, w, hy - S * 0.13, S * 0.24, "#9fd0da", 0.6, 0, 6);
+  range(c, w, h, S, r, { y: hy + S * 0.03, amp: S * 0.36, seed: 0.44, freq: 0.36, top: "#a9d3dc", low: "#7fb7c6", dark: "#7fb2c2", lit: "#eefcfb", shade: "#3d7390", rock: "#2b566f", snow: true, grain: 0.5, relief: 0.7, lx: fx });
+  mist(c, w, hy - S * 0.1, S * 0.2, "#9fd0da", 0.6, 0, 6);
   // Palace, sunk in the haze behind the garden.
   const far = { lit: "#a9d5de", body: "#5c91a8", shade: "#41738d", dark: "#315f79" },
     glow = [];
@@ -604,8 +663,21 @@ function rime(w, h) {
       c.stroke();
     }
   for (const x of [...arches, arches[0] - span]) {
-    // Capital ledge on every pier.
-    const px = x + half + pier / 2;
+    // Every pier is a cluster of round shafts, lit from the fountain.
+    const px = x + half + pier / 2,
+      to = px < fx ? 1 : -1;
+    c.fillStyle = "#081422";
+    c.fillRect(px - pier / 2 - 1, spring, pier + 2, h);
+    for (const [u, q] of [[-0.41, 0.17], [0.41, 0.17], [-0.23, 0.22], [0.23, 0.22], [0, 0.34]]) {
+      const a = px + (u - q / 2) * pier,
+        k = clamp(0.6 + u * to),
+        shaft = c.createLinearGradient(to > 0 ? a : a + q * pier, 0, to > 0 ? a + q * pier : a, 0);
+      ramp(shaft, [[0, "#07121f"], [0.35, css(blend("#0f2436", "#1f4660", k))], [0.74, css(blend("#1d4058", "#7fb6c8", k))], [0.88, css(blend("#2b5870", "#a9d9e2", k))], [1, "#16344b"]]);
+      c.fillStyle = shaft;
+      c.fillRect(a, spring, q * pier, h);
+    }
+    c.fillStyle = vertical(c, spring, spring + S * 0.12, [css("#050d18", 0.8), css("#050d18", 0)]);
+    c.fillRect(px - pier / 2 - 1, spring, pier + 2, S * 0.12);
     c.fillStyle = "#0c1a29";
     c.fillRect(px - pier * 0.56, spring + S * 0.012, pier * 1.12, S * 0.02);
     c.fillStyle = "#5b8ea4";
@@ -674,10 +746,14 @@ function pointed(c, x, spring, half, crown, y) {
 function yew(c, r, S, x, y, w, h, near, side) {
   const base = blend("#2b5f74", "#071a29", near),
     ts = tones([blend(base, "#000814", 0.3), base, blend(base, "#4c8ca0", 0.55), blend("#9fcfd8", "#dff8f8", near)], 12, 0.92);
-  c.fillStyle = css("#0a2236", 0.4);
-  c.beginPath();
-  c.ellipse(x + side * w * 0.3, y, w * 0.9, w * 0.14, 0, 0, TAU);
-  c.fill();
+  for (let i = 0; i < 9; i++) {
+    // Shadow raked away from the crystal across the snow.
+    const t = i / 8;
+    c.fillStyle = css("#0a2236", 0.13);
+    c.beginPath();
+    c.ellipse(x + side * w * (0.1 + t * 0.75), y + w * (0.03 + t * 0.1) * (0.5 + r()), w * (0.62 - t * 0.3), w * (0.1 - t * 0.05), side * 0.13, 0, TAU);
+    c.fill();
+  }
   const tiers = 9,
     n = Math.round(12 + near * 16 + w / 7);
   for (let i = 0; i <= tiers; i++) {
@@ -694,7 +770,7 @@ function yew(c, r, S, x, y, w, h, near, side) {
           ex = sx + u * e * 0.75,
           ey = py + l * (0.55 + Math.abs(u) * 0.5) - pass * d * 0.12,
           v = pass ? 0.62 - u * side * 0.3 + (r() - 0.5) * 0.5 : 0.26 - u * side * 0.2 + (r() - 0.5) * 0.3,
-          q = w * (pass ? 0.05 : 0.035) * (0.6 + r());
+          q = w * (pass ? 0.05 : 0.035) * (0.6 + r()) * (0.25 + 0.75 * t);
         if (pass && r() < 0.35) continue;
         c.fillStyle = ts[Math.round(clamp(v) * 11)];
         c.beginPath();
@@ -744,15 +820,22 @@ function fountain(c, r, S, x, y, R) {
   c.beginPath();
   c.ellipse(x, y + R * 0.055, R * 1.1, R * 0.145, 0, 0, TAU);
   c.fill();
-  c.fillStyle = "#3a7189";
-  c.fillRect(x - R * 0.13, y - R * 0.75, R * 0.26, R * 0.8);
-  c.fillStyle = "#a7e2ea";
-  c.fillRect(x - R * 0.06, y - R * 0.75, R * 0.06, R * 0.8);
+  const shaft = c.createLinearGradient(x - R * 0.24, 0, x + R * 0.24, 0);
+  ramp(shaft, [[0, "#1c425c"], [0.38, "#8fd0dc"], [0.5, "#d9f8f8"], [0.62, "#5f9fb5"], [1, "#143650"]]);
+  c.fillStyle = shaft;
+  c.beginPath();
+  c.moveTo(x - R * 0.26, y + R * 0.06);
+  c.bezierCurveTo(x - R * 0.22, y - R * 0.12, x - R * 0.07, y - R * 0.1, x - R * 0.12, y - R * 0.3);
+  c.lineTo(x - R * 0.1, y - R * 0.9);
+  c.lineTo(x + R * 0.1, y - R * 0.9);
+  c.lineTo(x + R * 0.12, y - R * 0.3);
+  c.bezierCurveTo(x + R * 0.07, y - R * 0.1, x + R * 0.22, y - R * 0.12, x + R * 0.26, y + R * 0.06);
+  c.fill();
   bowl(y - R * 0.52, R * 0.82, R * 0.17);
   bowl(y - R * 0.98, R * 0.48, R * 0.12);
   // The burning crystal: the brightest thing in the garden.
   bloom(c, x, y - R * 1.4, R * 1.25, "#5fdcf5", 0.5);
-  for (const [a, l, q, dx] of [[-0.85, 0.4, 0.07, -0.05], [0.8, 0.36, 0.07, 0.05], [-0.5, 0.62, 0.085, -0.04], [0.48, 0.55, 0.08, 0.05], [-0.2, 0.84, 0.095, -0.03], [0.22, 0.74, 0.09, 0.04], [0.02, 1.08, 0.115, 0]]) {
+  for (const [a, l, q, dx] of [[-0.62, 0.34, 0.06, -0.13], [0.7, 0.28, 0.055, 0.14], [0.3, 0.52, 0.07, 0.12], [-0.33, 0.6, 0.075, -0.1], [0.1, 0.86, 0.085, 0.07], [-0.12, 0.74, 0.08, -0.05], [-0.02, 1.2, 0.1, 0]]) {
     c.save();
     c.translate(x + dx * R, y - R * 0.96);
     c.rotate(a);
@@ -774,7 +857,7 @@ function fountain(c, r, S, x, y, R) {
     c.stroke();
     c.restore();
   }
-  bloom(c, x, y - R * 1.6, R * 0.6, "#dffcff", 0.4);
+  bloom(c, x, y - R * 1.5, R * 0.55, "#bff4ff", 0.28);
 }
 // Frozen briar with a few blood-red roses: the one warm note in the garden.
 function cane(c, r, S, x, y, dir) {
@@ -858,11 +941,11 @@ function caldera(w, h) {
   c.beginPath();
   c.arc(fx - sr * 0.008, sy - sr * 0.012, sr * 1.008, 0, TAU);
   c.fill();
+  bloom(c, fx - sr * 0.64, sy - sr * 0.78, sr * 0.75, "#fff1cf", 1);
   c.fillStyle = "#1d0c12";
   c.beginPath();
   c.arc(fx + sr * 0.015, sy + sr * 0.03, sr * 0.985, 0, TAU);
   c.fill();
-  bloom(c, fx - sr * 0.62, sy - sr * 0.76, sr * 0.7, "#fff1cf", 0.9);
   mist(c, w, sy - sr * 0.1, S * 0.3, "#7a2a22", 0.55, S * 0.5, 11);
   range(c, w, h, S, r, { y: hy + S * 0.03, amp: S * 0.26, seed: 0.83, freq: 0.55, top: "#5a2524", low: "#b04a28", dark: "#3f181d", lit: "#d2672f", lx: fx });
   mist(c, w, hy - S * 0.12, S * 0.24, "#e07a3a", 0.42, 0, 12);
@@ -913,8 +996,8 @@ function caldera(w, h) {
   c = front.c;
   const fy = h - S * 0.17,
     pr = ["#050307", "#140a10", "#34161a", "#e0692f"];
-  rocks(c, r, S, jag(r, -S * 0.05, fy - S * 0.24, fx - S * 0.2, h + S * 0.03, 7, S * 0.08), h + 5, pr, 330, 1);
-  rocks(c, r, S, jag(r, fx + S * 0.22, h + S * 0.03, w + S * 0.05, fy - S * 0.16, 7, S * 0.08), h + 5, pr, 330, -1);
+  rocks(c, r, S, [...jag(r, -S * 0.05, fy - S * 0.24, fx - S * 0.3, h - S * 0.02, 7, S * 0.06), [fx - S * 0.16, h + S * 0.03]], h + 5, pr, 330, 1);
+  rocks(c, r, S, [[fx + S * 0.16, h + S * 0.03], ...jag(r, fx + S * 0.3, h - S * 0.02, w + S * 0.05, fy - S * 0.16, 7, S * 0.06)], h + 5, pr, 330, -1);
   // A dead brazier-pylon with the court's crimson still flying.
   const bx = Math.max(S * 0.12, fx - S * 0.68);
   column(c, r, S, bx, fy + S * 0.02, S * 0.07, S * 0.52, ["#060308", "#170b11", "#34171b", "#8a3a28", "#ff9d55"], 1);
@@ -927,7 +1010,7 @@ function caldera(w, h) {
   flame(c, r, bx, fy - S * 0.525, S * 0.12);
   const rx = Math.min(w - S * 0.09, fx + S * 0.66);
   column(c, r, S, rx, fy + S * 0.05, S * 0.08, S * 0.36, ["#060308", "#170b11", "#34171b", "#8a3a28", "#ff9d55"], -1, 0.2);
-  rim(front, w, h, 0, Math.max(0.8, S * 0.0036), glowAt(c, fx, hy + S * 0.15, S * 1.05, "#ff9a4a", 1, 0.55), 0.9);
+  rim(front, w, h, 0, Math.max(0.8, S * 0.0036), glowAt(c, fx, hy + S * 0.15, S * 1.05, "#ff9a4a", 1, 0.45), 0.55);
   finish(c, w, h, S, "#080408", fx, hy - S * 0.12, 0.72);
   return {
     S, fx, hy, plates: [back.k, mid.k, front.k],
@@ -937,24 +1020,7 @@ function caldera(w, h) {
 }
 function fall(c, r, x, y, l, q) {
   bloom(c, x, y + l * 0.7, l * 0.6, "#ff6a26", 0.36);
-  c.save();
-  // Strands of fire that part and rejoin, whitest where they leave the lip.
-  for (let i = 0; i < 30; i++) {
-    const f = i / 30,
-      e = (r() + r() - 1) * q * (1 - f * 0.55),
-      k = 0.82 + r() * 0.18,
-      n = q * (0.05 + r() * 0.13),
-      a = Math.abs(e) / q,
-      b = (r() - 0.5) * q * 0.7;
-    c.fillStyle = css(a > 0.5 ? "#a53016" : a > 0.26 ? "#f2641f" : f > 0.7 ? "#fff0b8" : "#ffad45", 0.82);
-    c.beginPath();
-    c.moveTo(x + e * 0.6 - n, y);
-    c.bezierCurveTo(x + e * 0.7 - n + b, y + l * 0.35, x + e - n * 1.2 - b, y + l * 0.6, x + e * 1.35 - n, y + l * k);
-    c.lineTo(x + e * 1.35 + n, y + l * k);
-    c.bezierCurveTo(x + e + n * 1.2 - b, y + l * 0.6, x + e * 0.7 + n + b, y + l * 0.35, x + e * 0.6 + n, y);
-    c.fill();
-  }
-  c.restore();
+  cascade(c, x, y, l, q * 1.25, ["#5a130e", "#a82c14", "#ec5a1e", "#ff9d3c", "#ffd27a", "#fff0bd"], r());
   bloom(c, x, y + l, q * 4, "#ffb050", 0.75);
   bloom(c, x, y + l * 0.97, q * 1.8, "#fff0c0", 0.6);
 }
@@ -971,32 +1037,17 @@ function river(c, r, S, w, h, fx, hy) {
         }
       c.closePath();
     };
-  c.save();
-  for (const [k, col, a] of [[1.5, "#c2401c", 0.16], [1.3, "#e0561f", 0.22], [1.12, "#3a0f10", 0.95], [1, "#e2501a", 1]]) {
+  // Heat on the banks, then the river itself.
+  for (const [k, a] of [[1.9, 0.1], [1.5, 0.14], [1.2, 0.2]]) {
     body(k, 7);
-    c.fillStyle = css(col, a);
+    c.fillStyle = css("#e0561f", a);
     c.fill();
   }
-  c.clip();
-  for (const [k, a] of [[0.85, 0.5], [0.6, 0.6], [0.36, 0.75]]) {
-    body(k, 7 + k);
-    c.fillStyle = css(k > 0.7 ? "#ff7a28" : k > 0.5 ? "#ffa23c" : "#ffd987", a);
-    c.fill();
-  }
-  // Crust rides the current in plates that widen as they near us.
-  const tile = lava(),
-    d = Math.max(1.5, S * 0.008);
-  for (let y = y0, v = 0; y < h; y += d) {
-    const t = (y - y0) / (h - y0),
-      z = S * (0.2 + t * 0.62),
-      q = (d / (z * 0.55)) * 256;
-    v = v + q > 256 ? 0 : v;
-    for (const s of [-1, 0]) c.drawImage(tile, 0, v, 256, q, mid(t) + s * z - z * 0.2, y, z, d + 0.5);
-    v += q;
-  }
+  lava(c, w, h, y0, S, mid, half);
+  c.save();
   c.globalCompositeOperation = "lighter";
-  body(0.4, 7.4);
-  c.fillStyle = css("#ff9a3a", 0.3);
+  body(0.55, 7.4);
+  c.fillStyle = css("#ff7a2a", 0.16);
   c.fill();
   c.restore();
 }
@@ -1251,7 +1302,7 @@ function paintOmen(id, o, w, h) {
       d.translate(x, y);
       d.rotate(tilt);
       for (const [s, col] of [[-1, x < lx ? "#8a5a26" : "#fff0b4"], [1, x < lx ? "#fff0b4" : "#8a5a26"]]) {
-        d.fillStyle = col;
+        d.fillStyle = vertical(d, -l, 0, [col, mix(col, "#5a3414", 0.75)]);
         d.beginPath();
         d.moveTo(0, 0);
         d.lineTo(s * q * 0.7, 0);

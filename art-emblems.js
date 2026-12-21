@@ -143,6 +143,7 @@ export function kit(c, size, tint) {
 export const gem = (x, y, rx, ry) => `M${x} ${y - ry}L${x + rx} ${y}L${x} ${y + ry}L${x - rx} ${y}Z`;
 export const leaf = "M-10 0Q0 -9 13 0Q0 9 -10 0Z";
 export const shield = "M0 -47C12 -39 26 -36 41 -37C43 0 31 32 0 48C-31 32 -43 0 -41 -37C-26 -36 -12 -39 0 -47Z";
+export const feather = "M-36 27C-37 -8 -8 -38 47 -45C42 -33 34 -27 27 -23C33 -23 38 -24 43 -25C36 -12 26 -6 18 -4C24 -3 28 -4 33 -5C25 9 13 14 4 16C8 18 12 18 16 17C3 30 -20 34 -36 27Z";
 export const crownPath = "M-40 25L-47 -19L-23 1L0 -38L23 1L47 -19L40 25Z";
 export const bandPath = "M-41 24Q0 32 41 24L39 40Q0 48 -39 40Z";
 const arm = poly([[8, 5.2], [20, 5.2], [29, 15.5], [37, 14], [31, 5.2], [38, 5], [48, 0], [38, -5], [31, -5.2], [37, -14], [29, -15.5], [20, -5.2], [8, -5.2]]),
@@ -156,7 +157,6 @@ const arm = poly([[8, 5.2], [20, 5.2], [29, 15.5], [37, 14], [31, 5.2], [38, 5],
       return xf(leaf, a + 62, 1.12, 36 * Math.cos(q), 36 * Math.sin(q) + 1);
     })
     .join(""),
-  feather = "M-36 27C-37 -8 -8 -38 47 -45C42 -33 34 -27 27 -23C33 -23 38 -24 43 -25C36 -12 26 -6 18 -4C24 -3 28 -4 33 -5C25 9 13 14 4 16C8 18 12 18 16 17C3 30 -20 34 -36 27Z",
   echo = (x, s) => xf("M26 0L-14 -34L-4 0L-14 34Z", 0, s, x, 0),
   spar = "M0 -50L13 -31L10 26L-10 26L-13 -31Z",
   face = "M0 -50L13 -31L10 26L2 26L3 -29Z";
@@ -331,7 +331,7 @@ export const drawings = {
     if (k.L > 1) k.tone("O0 -43 2.4O-28 -11 1.8O28 -11 1.8O0 22 2.2", k.brass[4], 0.9);
   },
   gale(k) {
-    const w = k.L ? 5.4 : 6;
+    const w = k.L ? 5.6 : 7.2;
     k.halo(0.34);
     k.piece(gust(-46, 12, -28, 14, -1, w), k.light);
     k.piece(gust(-34, -4, 32, 11.5, 1, w), k.light);
@@ -423,8 +423,8 @@ export const drawings = {
   eclipse(k) {
     k.halo(0.55);
     k.piece([-45, 0, -90, 90, 180, 135].map((a, i) => xf(i ? "M24 -5L48 0L24 5Z" : "M24 -8L50 0L24 8Z", a)).join(""), k.brass, 0.7);
-    k.piece("O0 0 36", k.light);
-    k.tone("O-4 4 30", INK);
+    k.piece(k.L ? "O0 0 36" : "O0 0 39", k.light);
+    k.tone(k.L ? "O-4 4 30" : "O-6 6 27", INK);
     if (k.L) {
       k.tone(moonPath(30, 4, 29.4, -45, -4, 4), k.light[3], 0.9);
       k.glint(24, -24, 15);
@@ -484,4 +484,33 @@ export function unknown(k) {
 }
 // Optical fit, [scale, dx, dy] per emblem, measured from pixels so every
 // silhouette is centred and fills the same live area.
-export const fit = {};
+export const fit = {
+  frost: [0.945, 0, 0],
+  ember: [0.928, 0, -3.3],
+  storm: [0.945, 0, 0],
+  heal: [0.935, 0, -1.9],
+  power: [0.959, 0, 1.4],
+  ward: [0.924, 0, 0.9],
+  swift: [0.969, 0, 6.9],
+  split: [0.941, 0, 0],
+  siphon: [0.928, 4.5, -0.6],
+  haste: [0.926, 0, 0],
+  star: [0.942, 1.7, -1.3],
+  bloodmoon: [0.922, 0, 2.3],
+  silence: [0.934, -0.3, 2.2],
+  comet: [0.98, -2.7, 2.8],
+  mirror: [0.929, 0, 2.8],
+  gale: [1.023, 1.5, -1.5],
+  abundance: [0.953, 0, 0],
+  gilded: [0.996, 0, -2.2],
+  frenzied: [0.924, -0.4, -0.3],
+  warded: [0.969, 0, 0],
+  kill: [1.148, 0, -4.3],
+  crown: [0.904, 0, -1],
+  skull: [0.899, 0, 0.4],
+  eclipse: [0.941, 0, 0],
+  blink: [1.037, -3.9, 0],
+  nova: [0.935, 0, 0],
+  shard: [0.918, 0, -1.7],
+  warden: [0.925, 0, 2.4],
+};

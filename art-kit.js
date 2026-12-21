@@ -147,6 +147,7 @@ export function cached(map, key, limit, make) {
   let v = map.get(key);
   if (v === undefined) {
     v = make();
+    if (!v) return null;
     if (map.size >= limit) map.delete(map.keys().next().value);
   } else map.delete(key);
   map.set(key, v);
