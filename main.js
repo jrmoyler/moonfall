@@ -1201,7 +1201,10 @@ onkeydown = (e) => {
     $("online").click();
   if (e.code === "KeyM") $("audio").click();
 };
-onkeyup = (e) => (keys[e.code] = false);
+// Braces matter: a handler that returns false would cancel Space on a button.
+onkeyup = (e) => {
+  keys[e.code] = false;
+};
 onblur = () => {
   keys = {};
   firing = false;

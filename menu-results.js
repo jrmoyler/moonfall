@@ -94,6 +94,14 @@ export function tipFor(match) {
     return "Watch the eclipse timer and move toward the centre before the circle reaches you.";
   if (/meteor/i.test(cause) || last?.cause === "meteor")
     return "Red circles mark where a meteor lands. You have just under two seconds to leave one.";
+  if (last?.cause === "star" || /falling star/i.test(cause))
+    return "A beam marks a falling star four seconds before it lands. Wait outside the circle, then take the shards.";
+  if (last?.cause === "nova")
+    return "A rival’s Nova hits everyone close to it. Fight from beyond its ring.";
+  if (last?.cause === "chain")
+    return "Storm jumps between magi who stand close together. Keep your distance from other rivals.";
+  if (last?.cause === "reaction")
+    return "Plasma flare hits everyone near its target. Keep clear of a rival who is under attack.";
   if (last?.cause === "field")
     return "Leave a rival’s Crown field at once. Blink crosses its edge fastest.";
   if (boss)

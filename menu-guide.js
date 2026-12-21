@@ -1,5 +1,6 @@
 // The illustrated field guide. One tab per question a new player asks.
 import { colors } from "./sim.js";
+import { omens } from "./omens.js";
 import { controlsHTML, em } from "./menu-ui.js";
 
 const [ICE, FIRE, BOLT] = colors;
@@ -51,16 +52,6 @@ const stepArt =
   mage(80, 130, GOLD, 'opacity=".45"') + mage(350, 130, GOLD) + bolt(216, 118, 90, ROSE) +
   '<g class="names" text-anchor="middle"><text x="80" y="160">Before</text><text x="350" y="160">After</text></g><g class="pair"><text x="236" y="44">Hostile bolt</text></g></svg></figure>';
 
-// Mirrors omens.js, so the guide also reads in a build without it.
-const omens = [
-  { id: "bloodmoon", tint: ROSE, name: "Crimson Tide", text: "Wounding a mage heals you a little. Green shards heal half." },
-  { id: "silence", tint: BOLT, name: "The Hush", text: "Learned moves return half as fast. Crowns charge twice as fast." },
-  { id: "comet", tint: GOLD, name: "Comet Night", text: "Comets strike where magi linger, and stars fall more often." },
-  { id: "mirror", tint: ICE, name: "Mirror Sky", text: "Bolts rebound once from pillars and the arena’s edge." },
-  { id: "gale", tint: GREEN, name: "Turning Gale", text: "A turning wind bends every bolt and speeds those who walk with it." },
-  { id: "abundance", tint: GOLD, name: "Harvest Moon", text: "Shards grow all match long, and every fallen mage leaves two." },
-];
-
 const pages = [
   ["Basics", () =>
     '<p class="lead">Outlast every rival. The eclipse closes around the arena, and staying outside it hurts.</p>' +
@@ -91,7 +82,7 @@ const pages = [
       card("crown", GOLD, "Gold seals", "Stand on one alone for 1.25 seconds. It fills your Crown and heals you a little."),
       card("heal", GREEN, "Green shard", "Restores health."),
       card("power", GOLD, "Gold shard", "Raises spell power, up to rank 5."),
-      card("ward", ICE, "Ward shard", "Absorbs the next damage you take."),
+      card("ward", ICE, "Ward shard", "Absorbs up to 40 damage. The eclipse passes through it."),
       card("swift", BOLT, "Swift shard", "Makes you faster for a short time."),
       card("comet", GOLD, "Starfall", "A star lands after a 4-second warning and drops shards. Rivals will come too."),
     )],
@@ -100,7 +91,12 @@ const pages = [
     '<ul class="lore omens">' +
     omens.map(({ id, tint, name, text }) => card(id, tint, name, text)).join("") +
     "</ul>" +
-    list(card("gilded", GOLD, "Elite rivals", "Rivals with a special outline are stronger. Pick the moment to fight them."))],
+    '<h4>Elite rivals</h4><p>Up to three rivals carry a title. Each title has an answer, and each one drops extra shards.</p>' +
+    '<ul class="lore trio">' +
+    card("warded", ICE, "Warded", "A ward absorbs your hits. Any elemental combo shatters it.") +
+    card("frenzied", ROSE, "Frenzied", "Casts and moves faster. Any slow calms it, so open with Frost.") +
+    card("gilded", GOLD, "Gilded", "Tougher and slower to cast. It drops the most shards.") +
+    "</ul>"],
   ["Controls", (device) => controlsHTML(device)],
 ];
 
