@@ -305,15 +305,31 @@ function start(daily = false, run = null) {
   trial = daily ? "daily" : "";
   day = new Date().toISOString().slice(0, 10);
   let random = daily ? randomDay(day) : Math.random;
+  // Neighbouring dates share nearly the same first draw; skip past it so the
+  // arena and omen really change from day to day.
+  if (daily) for (let i = 0; i < 3; i++) random();
   hunt = run;
   match = hunt
     ? hunt.enter(Math.random, kit())
     : daily
-      ? new Match(school, random, Math.floor(random() * 3))
+      ? new Match(school, random, Math.floor(random() * 3), null, {
+          omen: true,
+          starfall: true,
+          elites: 2,
+          tactics: true,
+          rivalHp: 1.12,
+          mastery: true,
+        })
       : new Match(school, random, arena, null, {
           ...kit(),
           rivalMoves: 1,
           rivalMoveTier: 2 + arena,
+          omen: true,
+          starfall: true,
+          elites: 2,
+          tactics: true,
+          rivalHp: 1.12,
+          mastery: true,
         });
   if (!daily && book.rig >= 0) match.me.rig = book.rig;
   if (!daily && book.rune) match.me.rune = book.rune;
