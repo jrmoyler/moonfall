@@ -2,6 +2,7 @@
 // Read fields directly (settings.shake); write through set() so they persist.
 export const SETTINGS_KEY = "moonfall.settings";
 export const defaults = {
+  expert: false, // full challenge in the next Skirmish or Eclipse Hunt
   shake: 1, // camera shake and lens kicks, 0..1
   numbers: true, // floating damage numbers
   hudScale: 1, // 0.85..1.25

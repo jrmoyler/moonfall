@@ -154,6 +154,14 @@ Skirmishes, hunts and trials can carry one omen. It binds every mage alike.
 | Frenzied | Faster casts and steps | 15% less vitality, and any slow calms it |
 | Warded | A 40-point ward that returns after 7 seconds unharmed | Any elemental combo shatters it |
 
+### Expert rivals
+
+Turn on **Settings → Expert rivals** before starting a Skirmish or Eclipse Hunt. The setting stays on this device. You can finish a Hunt on its original rules even if you change the setting while paused. Expert Hunts have a separate high score. Training, the campaign, Daily trials and private rooms keep their own rules.
+
+In standard solo fights, rivals pay closer attention to mages who land combos, dodge with Moonsteps and rack up kills. In Expert they start fast and bring talent bonuses to match yours. Watch for the expanding warning ring before a Worldshape cast. Get behind cover or leave the circle to interrupt the attack.
+
+Expert rules apply to every mage. Healing restores half as much health and shields from defensive moves and runes last half as long. Guard still stops bolts, but fields and defensive pulses deal half damage through it. Save Blink to escape a dangerous field.
+
 ## Arenas and modes
 
 - **Mooncourt** has concentric stone cover and four contested seals.
@@ -186,6 +194,12 @@ Skirmishes, hunts and trials can carry one omen. It binds every mage alike.
 
 On touch, drag on the left and hold Cast to auto-target. Landscape is recommended. In the lobby, X adds a digit, up/down changes it and Y removes it. A confirms. In a live room the match continues while the leave prompt is open. A disconnected mage passes to AI control. Before a match, hosting transfers to the next connected player.
 
+The phone HUD uses at least 16 CSS pixels for text. On narrow screens, move buttons and messages shift to leave the vitality bar and touch controls clear.
+
+![Eclipse Hunt on a phone in landscape](docs/upgrade/phone-844.webp)
+
+[Portrait view](docs/upgrade/phone-360.webp) · [Character texture comparisons](docs/character-standards.md#texture-review)
+
 ## Engineering
 
 ```sh
@@ -196,6 +210,8 @@ npm run browser
 ```
 
 The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. Both pages use local model scripts. The build also writes a portable Moonfall-Eclipse.html with all scripts inline. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
+
+Run `node phone-test.js` to check phone layouts. Run `node tactician.mjs --build veteran --difficulty expert --games 12` for 12 simulated Skirmishes in each arena. Repeat with `--difficulty baseline` and `--difficulty standard` to compare the same seeds. Use `--help` for the other builds and individual Hunt rounds. The simulation reacts to attacks at 60 Hz. Treat the results as a stress test. Human win rates need playtesting.
 
 The server owns the 60 Hz simulation, combat outcomes and placement. Clients send controls. The server broadcasts state at 20 Hz and the renderer interpolates player and spell positions. Rooms are held in memory on one server. There is no account system, global matchmaking, persistence across restarts or reconnect guarantee. Private codes are intended for friend groups. Public deployment still needs infrastructure, traffic testing and operational monitoring.
 

@@ -23,7 +23,7 @@ export function layout(W, H, pad, M) {
   const k = W / innerWidth,
     iw = innerWidth,
     ih = H / k,
-    phone = iw < 900 && min(iw, ih) < 560;
+    phone = min(iw, ih) < 560 && (iw <= 1024 || tactile);
   const base = max(1, min(iw / 1262, ih / 710));
   // The HUD scale setting never pushes the layout past what the window holds.
   const least = !phone ? [1000, 568] : iw < ih ? [360, 700] : [780, 370];
@@ -42,13 +42,13 @@ export function layout(W, H, pad, M) {
   const coach = coached ? rect(coachEl) : null;
   const small = phone || tactile,
     edge = small ? 10 : 16;
-  const L = { key, U, S, k, w, h, portrait, tactile, phone, small, dom, coach, kit, edge, min: phone ? 12 : 13 };
+  const L = { key, U, S, k, w, h, portrait, tactile, phone, small, dom, coach, kit, edge, min: phone ? 16 : 13 };
   // Minimap, top right.
   L.map = { r: small ? 42 : 62 };
   L.map.x = w - edge - L.map.r - 4;
   L.map.y = edge + L.map.r + 4;
   // Survivors, top left. A coach card below it may ask it to shrink.
-  L.left = { x: edge, y: edge, w: portrait ? min(200, w - 190) : 214, h: 62 };
+  L.left = { x: edge, y: edge, w: phone ? min(214, portrait ? w - 172 : w * 0.3) : portrait ? min(200, w - 190) : 214, h: 62 };
   const pause = dom.find((r) => r.id === "tp");
   if (pause && L.left.x + L.left.w > pause.x - 6 && pause.y < 76) L.left.w = pause.x - 6 - edge;
   if (coach && coach.x < L.left.w && coach.y < L.left.y + L.left.h + 6)
@@ -57,11 +57,20 @@ export function layout(W, H, pad, M) {
   L.stack = portrait
     ? { x: edge, y: edge + 68, w: L.left.w }
     : { x: w / 2 - 132, y: small ? 8 : 14, w: 264 };
+  if (phone && !portrait) {
+    const a = L.left.x + L.left.w + 8, b = (pause?.x ?? L.map.x - L.map.r - 4) - 8;
+    L.stack.w = min(264, b - a);
+    L.stack.x = max(a, min(b - L.stack.w, (w - L.stack.w) / 2));
+    if (coach) {
+      L.left.x = coach.x + coach.w + 8;
+      L.left.w = min(L.left.w, b - L.left.x);
+    }
+  }
   L.feed = {
     x: w - edge,
     y: L.map.y + L.map.r + (small ? 10 : 18),
-    w: portrait ? min(158, w - L.left.w - edge * 2 - 10) : small ? 186 : 252,
-    row: small ? 20 : 24,
+    w: portrait ? min(phone ? 174 : 158, w - L.left.w - edge * 2 - 10) : small ? 186 : 252,
+    row: phone ? 25 : small ? 20 : 24,
   };
   // Rows stop above any thumb button they would touch.
   const fx = { x: L.feed.x - L.feed.w, y: L.feed.y, w: L.feed.w, h: 5 * L.feed.row };
@@ -75,12 +84,14 @@ export function layout(W, H, pad, M) {
   const B = (L.base = {});
   if (tactile) {
     // Between the stick and the lowest right-hand buttons, or under them all.
-    const low = max(0, ...dom.map((r) => r.y + r.h)),
-      under = h - low > 92;
-    let a = 8,
+    // A floating stick follows the finger. Keep the tray fixed as it moves.
+    const controls = dom.filter((r) => r.id !== "stick" || !phone);
+    const low = max(0, ...controls.map((r) => r.y + r.h)),
+      under = h - low > (phone ? 78 : 92);
+    let a = phone && !portrait ? 28 + min(112, max(76, ih * 0.22)) / S : 8,
       b = w - 8;
     if (!under)
-      for (const r of dom) {
+      for (const r of controls) {
         if (r.y + r.h < h - 92) continue;
         if (r.x + r.w < w / 2) a = max(a, r.x + r.w + 12);
         else b = min(b, r.x - 12);

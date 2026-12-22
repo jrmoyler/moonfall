@@ -94,7 +94,8 @@ export function measure(s, size, font = "S") {
     K.c.font = "100px " + font;
     widths.set(key, (w = K.c.measureText(s).width / 100));
   }
-  return w * size;
+  // Match txt() so fit(), icon anchors and alignment use the rendered size.
+  return w * max(size, K.min);
 }
 // Longest prefix that fits, with an ellipsis.
 export function fit(s, width, size, font = "S") {

@@ -43,9 +43,10 @@ export const rareRelics = [
 ];
 
 export class Hunt {
-  constructor(arena, school, random = Math.random) {
+  constructor(arena, school, random = Math.random, expert = false) {
     this.arena = arena;
     this.school = school;
+    this.expert = expert;
     this.gifts = [];
     this.score = 0;
     // One deal per hunt, so the draft never reshuffles while it is on screen.
@@ -70,8 +71,10 @@ export class Hunt {
       random,
       (this.arena + this.round - 1) % 3,
       null,
-      extra && {
-        rivalMoves: this.round,
+      (extra || this.expert) && {
+        challenge: true,
+        expert: this.expert,
+        rivalMoves: this.round + Number(this.expert),
         rivalMoveTier: 2 + this.round,
         omen: this.omens[this.round - 1],
         starfall: true,

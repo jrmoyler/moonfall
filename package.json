@@ -4,9 +4,9 @@
   "description": "Moonfall • The Last Magus",
   "main": "main.js",
   "scripts": {
-    "test": "node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node engine-test.js && node campaign-test.js && node tutorial-test.js && node skilltree-test.js && node moves-test.js && node gameplay-test.js && node art-test.js && node character-standards-test.js",
+    "test": "node rig-test.js && node armor-test.js && node tailor-test.mjs && node warden-test.js && node test.js && node arena-test.js && node hunt-test.js && node inscription-test.js && node network-test.js && node engine-test.js && node campaign-test.js && node tutorial-test.js && node skilltree-test.js && node moves-test.js && node gameplay-test.js && node art-test.js && node character-standards-test.js && node balance-test.js",
     "build": "node build.js",
-    "browser": "node build.js test && node art-check.js && node browser-test.js && node flow-test.js && node build.js && node smoke.js && node lobby-test.js",
+    "browser": "node phone-test.js && node build.js test && node art-check.js && node browser-test.js && node flow-test.js && node build.js && node smoke.js && node lobby-test.js",
     "capture": "node build.js test && node film.js && node build.js",
     "start": "node server.js"
   },

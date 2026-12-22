@@ -399,7 +399,7 @@ export function pattern(game, m, spec, ax, az, d, active) {
       break;
     }
     case "drain":
-      m.hp = Math.min(m.max, m.hp + (active ? 3 + t : 3));
+      m.hp = Math.min(m.max, m.hp + (active ? 3 + t : 3) * (game.expert ? 0.5 : 1));
       shot(0, 13);
       if (active && scaling.lances(t) > 1) shot(0, 13, type, 16);
       break;
@@ -416,13 +416,13 @@ export function pattern(game, m, spec, ax, az, d, active) {
     case "counter":
     case "self":
     case "stance":
-      m.guard = Math.max(m.guard, active ? scaling.shield(t) : 0.65);
+      m.guard = Math.max(m.guard, (active ? scaling.shield(t) : 0.65) * (game.expert ? 0.5 : 1));
       if (shape === "counter")
         game.shots = game.shots.filter(
           (s) =>
             s.owner === m || Math.hypot(s.x - m.x, s.z - m.z) > radius * grow,
         );
-      else m.hp = Math.min(m.max, m.hp + (active ? scaling.heal(t) : 6));
+      else m.hp = Math.min(m.max, m.hp + (active ? scaling.heal(t) : 6) * (game.expert ? 0.5 : 1));
       // An active stance also pulses: nearby foes take a hit and the imprint.
       if (active)
         for (const a of game.mages)
@@ -508,7 +508,7 @@ export function imprint(game, source, target, element) {
     dz = target.z - source.z,
     d = Math.hypot(dx, dz) || 1;
   const displace = (amount) => game.move(target, dx / d, dz / d, amount);
-  const heal = (n) => (source.hp = Math.min(source.max, source.hp + n));
+  const heal = (n) => (source.hp = Math.min(source.max, source.hp + n * (game.expert ? 0.5 : 1)));
   const charge = (n) =>
     (source.charge = Math.min(100, source.charge + n * (source.chargeMul ?? 1)));
   switch (element) {

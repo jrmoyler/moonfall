@@ -117,7 +117,7 @@ export class Coach {
         text: say(
           "Press 1 and 2 to cast your equipped moves. Earn Moonshards to unlock more of the 722 moves in the Arcanum.",
           "Press D-pad up and right to cast your equipped moves. Earn Moonshards to unlock more of the 722 moves in the Arcanum.",
-          "Tap the numbered move buttons to cast your equipped moves. Earn Moonshards to unlock more in the Arcanum.",
+          "Tap a number to cast a move. Unlock more with Moonshards in the Arcanum.",
         ),
         enter: (m, s) => (s.moveCasts = 0),
         // Without a loadout (tests, old saves) the step passes immediately.

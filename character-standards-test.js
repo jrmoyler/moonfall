@@ -7,9 +7,7 @@ import { strips } from "./wardens.js";
 const kit = {};
 for (const name of all) kit[name] = await audit(name);
 const hats = [kit.cowl0, kit.cowl1, kit.cowl2],
-  worst = (o) => Math.max(...Object.values(o)),
-  // Known gap recorded in the standards document. Never raise this.
-  stretched = { mage02: 12 };
+  worst = (o) => Math.max(...Object.values(o));
 let bytes = 0;
 for (const name of all) {
   const a = kit[name],
@@ -28,8 +26,8 @@ for (const name of all) {
   check(a.dark <= 0.01, "dark reflectance", a.dark);
   check(a.bright <= 0.001, "bright reflectance", a.bright);
   check(a.dullMetal <= 0.05, "dull metal", a.dullMetal);
-  check(a.density >= (wardens.includes(name) ? 88 : 256), "texel density", a.density);
-  check(a.stretch <= (stretched[name] ?? 4), "UV stretch", a.stretch);
+  check(a.density >= 256, "texel density", a.density);
+  check(a.stretch <= 4, "UV stretch", a.stretch);
   check(a.flat <= 0.01 && a.missing.size === 0, "texture coverage", [a.flat, ...a.missing]);
   check(a.fused / a.edges <= 0.015, "fused edges", a.fused / a.edges);
 }
@@ -51,4 +49,4 @@ for (let i = 0; i < shapes.length; i++)
 assert.ok(bytes <= 23514634, "payload " + bytes);
 const sheet = JSON.parse(fs.readFileSync("sheet.json", "utf8")).strips;
 for (const [name, rows] of Object.entries(strips)) assert.deepEqual(rows, sheet[name], name + " strip");
-console.log(all.length + " character models meet the character standards, " + bytes + " bytes; mage02 UV stretch " + kit.mage02.stretch.toFixed(1) + " is a recorded gap");
+console.log(all.length + " character models meet the character standards, " + bytes + " bytes; mage02 UV stretch " + kit.mage02.stretch.toFixed(1) + ", Warden densities " + wardens.map((n) => Math.round(kit[n].density)).join("/") + " px/m");

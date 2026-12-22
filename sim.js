@@ -47,6 +47,8 @@ export const arenas = [
  *  starfall contested mid-arena objective, plus ward and swift shards
  *  elites   how many rivals carry an affix (0..3)
  *  tactics  true or 0..1: rivals dodge, lead, retreat, share targets
+ *  challenge skirmish or Hunt only: rivals react to successful opponents
+ *  expert   start at full aggression and apply the shared Expert combat rules
  *  mastery  rewards for streaks, combo chains and Moonsteps, and input buffering
  */
 const LIFE = {
@@ -111,6 +113,9 @@ export class Match {
     this.nextGrowth = 5;
     this.mastery = !!opts.mastery;
     this.tactics = opts.tactics === true ? 0.5 : clamp(+opts.tactics || 0);
+    this.challenge = !!opts.challenge && !!this.tactics && !players && !this.passive;
+    this.expert = this.challenge && !!opts.expert;
+    this.recovery = this.expert ? 0.5 : 1;
     this.starfall = !!opts.starfall;
     this.star = null;
     this.stars = 0;
@@ -218,19 +223,52 @@ export class Match {
         Object.assign(m, { absent: true, hp: 0, max: 104, place: 0 });
       else if (opts.rivalHp) m.max = m.hp = Math.round(m.max * opts.rivalHp);
     }
+    // Expert opponents bring the same talent investment and as many active
+    // slots as the player, with an independently rolled loadout.
+    const rank = this.expert ? Math.max(0, ...this.me.moves.map((v) => v?.tier ?? 0)) : 0;
+    if (this.expert)
+      for (const m of this.mages) {
+        if (m.human || m.absent) continue;
+        m.max = m.hp = m.max + (opts.talents?.hp ?? 0);
+        m.moveHaste = this.me.moveHaste;
+        m.speedMul = this.me.speedMul;
+        m.chargeMul = this.me.chargeMul;
+        m.blinkCut = this.me.blinkCut;
+        m.novaCut = this.me.novaCut;
+      }
     // Rival skills: only when asked for. Passive matches never cast them.
-    const rivalMoves = clamp(Math.floor(opts.rivalMoves ?? 0), 0, 4);
+    const equipped = this.expert ? this.me.moves.filter(Boolean).length : 0;
+    const rivalMoves = clamp(Math.max(Math.floor(opts.rivalMoves ?? 0), equipped), 0, 4);
     if (rivalMoves && !this.passive) {
-      const pool = allMoves.filter((v) => v.tier <= (opts.rivalMoveTier ?? 3));
+      const maxTier = Math.max(opts.rivalMoveTier ?? 3, rank);
+      const pool = allMoves.filter((v) => v.tier <= maxTier && v.tier >= rank - 2);
       for (const m of this.mages) {
         if (m.human || m.absent) continue;
         const own = [];
-        while (own.length < rivalMoves) {
-          const v = pool[Math.floor(random() * pool.length)];
-          if (!own.includes(v)) own.push(v);
+        if (this.expert) {
+          const signature = m.i % 2 ? "convergence" : "worldshape";
+          const roles = [signature, "stance"];
+          if (rank >= 4 && rivalMoves > 2)
+            roles.push(signature === "worldshape" ? "convergence" : "worldshape");
+          for (const shape of roles) {
+            const options = allMoves.filter((v) => v.type === m.type && v.shape === shape);
+            own.push(options[Math.floor(random() * options.length)]);
+          }
+        }
+        // Keep historical seeded draws, but a constant RNG cannot hang a
+        // multi-slot Hunt. Fall back to an unused move after repeated draws.
+        for (let misses = 0; own.length < rivalMoves; ) {
+          let v = pool[Math.floor(random() * pool.length)];
+          if (own.includes(v)) {
+            if (!this.expert && ++misses < 8) continue;
+            v = pool.find((candidate) => !own.includes(candidate));
+          }
+          if (!v) break;
+          own.push(v);
         }
         m.moves = [0, 1, 2, 3].map((k) => own[k] || null);
-        m.movePower = 0.75 * (opts.rivalDamage ?? 1);
+        const power = this.expert ? this.me.movePower ?? 1 : 1;
+        m.movePower = (rank >= 4 ? 1 : 0.75) * (opts.rivalDamage ?? 1) * power;
         m.moveAt = 2 + random() * 4;
       }
     }
@@ -238,6 +276,7 @@ export class Match {
       for (const m of this.mages) {
         if (m.human || m.absent) continue;
         m.skill = clamp(this.tactics - 0.35 + random() * 0.7, 0.05, 0.95);
+        if (this.expert) m.skill = Math.max(m.skill, 0.75);
         m.style = styleNames[Math.floor(random() * styleNames.length)];
         m.foe = -1;
         m.thinkAt = random() * 0.6;
@@ -251,6 +290,18 @@ export class Match {
       const [m] = pool.splice(Math.floor(random() * pool.length), 1);
       this.anoint(m, affixes[Math.floor(random() * affixes.length)]);
     }
+
+    if (this.expert)
+      for (const m of this.mages) {
+        if (m.human || m.absent) continue;
+        if (m.elite || m.i % 2) m.split = true;
+        if (m.elite) {
+          m.level = 3;
+          m.charge = 75;
+          m.ward = WARD;
+          m.style = "duelist";
+        }
+      }
     this.alive = this.mages.filter((m) => !m.absent).length;
     this.events = this.me.events;
     if (arena === 1)
@@ -366,7 +417,7 @@ export class Match {
         s.owner = -1;
         s.cooldown = 15;
         a.charge = 100;
-        a.hp = Math.min(a.max, a.hp + 16);
+        a.hp = Math.min(a.max, a.hp + this.recovery * 16);
         this.effect(s.x, s.z, a.type, "loot", 2);
         this.event("Seal claimed • Crown ready", a);
       }
@@ -488,7 +539,7 @@ export class Match {
       if (streak > 1) {
         this.effect(k.x, k.z, k.type, "streak", 1.6 + 0.3 * streak).value = streak;
         if (this.mastery && k.human && k.hp) {
-          k.hp = Math.min(k.max, k.hp + Math.min(12, 4 * (streak - 1)));
+          k.hp = Math.min(k.max, k.hp + this.recovery * Math.min(12, 4 * (streak - 1)));
           k.charge = Math.min(100, k.charge + 8);
           this.event("Streak ×" + streak, k);
         }
@@ -521,8 +572,13 @@ export class Match {
     meteor = false,
     cause = meteor ? "meteor" : field ? "field" : k ? "bolt" : "eclipse",
   ) {
-    if (this.ended || m.absent || m.hp <= 0 || (m.guard > 0 && (k || meteor)))
-      return;
+    if (this.ended || m.absent || m.hp <= 0) return;
+    // Expert fields and defensive pulses deal half damage through guard.
+    // Guard still blocks the accompanying elemental status effects.
+    if (m.guard > 0 && (k || meteor)) {
+      if (!this.expert || !field) return;
+      n *= 0.5;
+    }
     const charging = this.omen?.id === "silence" ? 2 : 1;
     if (element >= 0 && k && !field) {
       if (m.marked > 0 && m.mark !== element) {
@@ -556,7 +612,7 @@ export class Match {
         // Any reaction shatters a ward: the answer to a warded rival.
         if (m.ward > 0) this.shatter(m, element);
         if (k.aegis && k.hp) k.ward = Math.min(WARD, k.ward + 8);
-        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 12);
+        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + this.recovery * 12);
         if (k.star) k.charge = Math.min(100, k.charge + 35);
         this.event(link ? label + " ×" + k.chain : label, k);
         this.effect(m.x, m.z, element, "reaction", 3);
@@ -590,7 +646,7 @@ export class Match {
       if (n <= 0) return;
     }
     if (k && k !== m && k.hp && this.omen?.id === "bloodmoon")
-      k.hp = Math.min(k.max, k.hp + 0.2 * Math.min(n, m.hp));
+      k.hp = Math.min(k.max, k.hp + this.recovery * 0.2 * Math.min(n, m.hp));
     m.hp = Math.max(0, m.hp - n);
     if (n > 4)
       this.fx.push({
@@ -610,7 +666,7 @@ export class Match {
       this.alive--;
       if (k && k !== m) {
         k.kills++;
-        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + 20);
+        if (k.siphon && k.hp) k.hp = Math.min(k.max, k.hp + this.recovery * 20);
         k.charge = Math.min(100, k.charge + 22 * (k.chargeMul ?? 1) * charging);
         if (k.toll && k.hp) {
           k.nova = 0;
@@ -645,6 +701,7 @@ export class Match {
       }
       return;
     }
+    if (m.guard > 0 && this.expert && field) return;
     if (element === 0) m.slow = 1.25;
     if (element === 1) {
       m.burn = 1.3;
@@ -714,16 +771,29 @@ export class Match {
         n++;
     return n;
   }
+  // Respond to the record on the field, equally for humans and rivals.
+  // No player input, equipment, saved progress or previous matches are read.
+  pressure(a) {
+    if (!this.challenge) return 0;
+    if (this.expert) return 1;
+    const escalation = 0.12 * ((this.round ?? 1) - 1);
+    const mastery = 0.21 * a.moonsteps + 0.055 * a.combo + 0.05 * Math.max(0, a.kills - 2);
+    return Math.min(0.73 + escalation, escalation + mastery);
+  }
   // Pick a foe by distance and weakness. Only a few rivals hold a ticket on a
-  // human at once (one at the opening bell, three from 16 s on); the rest look
-  // for each other, so pressure builds and stays readable.
+  // human at once (one at the opening bell, three from 16 s on).
+  // Expert starts with all three available.
   choose(m) {
-    const tickets = 1 + Math.min(2, Math.floor(this.time / 8));
+    const tickets = this.expert ? 3 : 1 + Math.min(2, Math.floor(this.time / 8));
     let best = null,
       score = 1e9;
     for (const a of this.mages) {
       if (a === m || !a.hp) continue;
       let s = dist(m, a) + (a.hp / a.max) * 3;
+      if (this.expert) {
+        s -= Math.min(12, a.kills * 2 + a.damage / 70);
+        if (this.covered(m, a)) s += 3;
+      } else if (this.challenge) s -= Math.min(4, a.kills) * 1.6 * this.pressure(a);
       if (a.i === m.foe) s -= 2.5;
       if (a.human && !m.warden && this.hunters(a, m) >= tickets) s += 14;
       if (s < score) {
@@ -738,7 +808,8 @@ export class Match {
   plan(m, a, d, dt) {
     const t = this.time,
       style = styles[m.style],
-      sk = m.skill,
+      pressure = this.pressure(a),
+      sk = m.skill + (1 - m.skill) * pressure,
       safe = this.radius - 1.6;
     let [u, v] = unit(a.x - m.x, a.z - m.z);
     const hurtBadly = m.hp < m.max * style.nerve,
@@ -751,14 +822,14 @@ export class Match {
         : Math.sin(t * style.sway + m.i * 3) * style.strafe;
     let x = u * chase - v * side,
       z = v * chase + u * side;
-    if (d > 15) {
+    if (d > 15 && (!this.expert || this.alive > 5)) {
       const point = map.routes[m.i][m.route] || [0, 0];
       if (Math.hypot(point[0] - m.x, point[1] - m.z) < 1.4) m.route++;
       [x, z] = rad(m) < 10 ? [u, v] : unit(point[0] - m.x, point[1] - m.z);
     }
     // Errands: mend, contest a star, hold a seal, pick up what lies near.
     let goal = null,
-      reach = hurtBadly ? 14 : 4.5;
+      reach = hurtBadly ? 14 : 4.5 + 2 * pressure;
     for (const l of this.loot) {
       if (l.used || rad(l) > safe - 0.5) continue;
       const useful =
@@ -795,8 +866,7 @@ export class Match {
         const [p, q] = unit(w.x - m.x, w.z - m.z);
         if (p * x + q * z > 0.35) [x, z] = m.i % 2 ? [-q, p] : [q, -p];
       }
-    // Sidestep. Whether a rival reads a given bolt is fixed by its skill, and
-    // it reacts late (inside 5.5 m), so faster or closer casts still land.
+    // Read some bolts inside 5.5–7.5 m. Faster or closer casts can still land.
     let duck = false;
     if (t < (m.dodgeUntil ?? 0)) [x, z] = m.dodge;
     else
@@ -805,17 +875,17 @@ export class Match {
         const px = m.x - s.x,
           pz = m.z - s.z,
           along = px * s.ax + pz * s.az;
-        if (along < 1.2 || along > 5.5) continue;
+        if (along < 1.2 || along > 5.5 + 2 * pressure) continue;
         const off = px * s.az - pz * s.ax;
         if (Math.abs(off) > 1.1) continue;
-        if (((s.id * 73 + m.i * 31) % 97) / 97 > 0.08 + 0.45 * sk) continue;
+        if (((s.id * 73 + m.i * 31) % 97) / 97 > 0.08 + 0.45 * sk + 0.22 * pressure) continue;
         const way = off < 0 ? -1 : 1;
         let p = [s.az * way, -s.ax * way];
         if (Math.hypot(m.x + p[0] * 2, m.z + p[1] * 2) > safe) p = [-p[0], -p[1]];
         m.dodge = p;
         m.dodgeUntil = t + 0.34;
         [x, z] = p;
-        duck = sk > 0.6 && m.hp < m.max * 0.6;
+        duck = sk > 0.6 && m.hp < m.max * (0.6 + 0.4 * pressure);
         break;
       }
     // Leave warning circles and hostile fields.
@@ -827,26 +897,32 @@ export class Match {
       [x, z] = unit(m.x - hazard.x, m.z - hazard.z);
       if (Math.hypot(x, z) < 0.5) [x, z] = unit(-m.x || 1, -m.z);
     }
+    // Blink away from persistent hazards, never knowingly into the eclipse.
+    if (pressure > 0.45 && hazard) duck = true;
+    if (this.expert && !m.guard && a.novaAt && a.novaAt - t < 0.17 && d < 6) duck = true;
+    if (pressure && Math.hypot(m.x + 5.16 * x, m.z + 5.16 * z) > safe)
+      duck = false;
     // The light comes first.
     if (rad(m) > this.radius - 1.2) [x, z] = unit(-m.x, -m.z);
     // Aim: lead by skill, settle over the first second on a new foe.
-    const flight = (d / 13) * (0.15 + 0.8 * sk),
+    const speed = 13 + 6 * pressure,
+      flight = (d / speed) * (0.15 + 0.8 * sk),
       wind = this.wind;
     let tx = a.x + (a.vx || 0) * flight,
       tz = a.z + (a.vz || 0) * flight;
     if (wind) {
-      tx -= (wind.x * d) / 13;
-      tz -= (wind.z * d) / 13;
+      tx -= (wind.x * d) / speed;
+      tz -= (wind.z * d) / speed;
     }
     [u, v] = unit(tx - m.x, tz - m.z);
     m.focus = Math.min(1, m.focus + dt);
-    const err = (this.rng() - 0.5) * (0.46 - 0.24 * sk) * (1.8 - 0.8 * m.focus);
+    const err = (this.rng() - 0.5) * (0.46 - 0.24 * sk) * (1.8 - 0.8 * m.focus) * (1 - 0.55 * pressure);
     return {
       x,
       z,
       ax: u - v * err,
       az: v + u * err,
-      fire: !covered && d < Math.min(14, spells[m.type].range),
+      fire: !covered && d < Math.min(14 + 5 * pressure, spells[m.type].range),
       blink: (d < 2.6 && hurtBadly) || duck,
       nova: d < style.nova,
     };
@@ -926,7 +1002,8 @@ export class Match {
         m.thinkAt = t + 0.6 + this.rng() * 0.5;
       }
       const a = planned ? this.mages[m.foe] : this.nearest(m),
-        d = a ? dist(m, a) : 100;
+        d = a ? dist(m, a) : 100,
+        pressure = planned && a ? this.pressure(a) : 0;
       let {
         x = 0,
         z = 0,
@@ -950,7 +1027,7 @@ export class Match {
       }
       if (!m.human) {
         swap =
-          !!a &&
+          !!a && !m.domain &&
           a.marked > 0 &&
           a.mark === m.type &&
           (planned ? m.skill > 0.45 : m.i % 3 === 0) &&
@@ -959,7 +1036,7 @@ export class Match {
       }
       if (swap && !m.swapping) {
         m.type = (m.type + (swap === -1 ? 2 : 1)) % 3;
-        m.swapping = m.human ? 0.22 : 2;
+        m.swapping = m.human ? 0.22 : 2 - 1.75 * pressure;
         this.effect(m.x, m.z, m.type, "loot", 1);
       }
       const spell = spells[m.type];
@@ -1050,25 +1127,55 @@ export class Match {
           const k = command.move;
           if (Number.isInteger(k) && k >= 0 && k < 4) slot = k;
           else if (held && held.move > t) slot = held.slot;
+        } else if (
+          this.expert && m.moves[1]?.shape === "stance" && !m.guard && !m.moveCd[1] &&
+          (this.fields.some((f) => f.owner !== m.i && dist(m, f) <= f.radius) ||
+            this.shots.some((s) => s.owner !== m && dist(s, m) < 2.1 &&
+              (m.x - s.x) * s.ax + (m.z - s.z) * s.az > 0))
+        ) {
+          // Reserve the second slot for a timed defensive response.
+          slot = 1;
+          blink = false;
+        } else if (m.domain) {
+          if (t >= m.domain.at) {
+            const { target, index } = m.domain;
+            m.domain = null;
+            // The target can guard, get clear or break line of sight.
+            if (a.i === target && d <= 10 && !this.covered(m, a)) slot = index;
+            m.moveAt = t + 1.5;
+          }
         } else if (m.moveAt !== undefined && a && t >= m.moveAt) {
-          slot = m.moves.findIndex(
-            (v, k) =>
-              v &&
-              !m.moveCd[k] &&
-              (["zone", "worldshape", "rain", "fault"].includes(v.shape)
-                ? d <= Math.min(v.range, 10) + v.radius
-                : ["self", "stance", "counter"].includes(v.shape)
-                  ? d < 5
-                  : d < Math.min(14, v.range)),
-          );
-          if (slot >= 0) m.moveAt = t + 1.5 + this.rng() * 3;
+          slot = m.moves.findIndex((v, k) => {
+            if (!v || m.moveCd[k]) return false;
+            if (this.expert) {
+              if (v.shape === "stance") return !m.guard && m.hp < 0.45 * m.max;
+              if (a.guard) return false;
+              if (v.shape === "worldshape")
+                return !m.windup && d <= 10 && !this.covered(m, a);
+            }
+            if (["zone", "worldshape", "rain", "fault"].includes(v.shape))
+              return d <= Math.min(v.range, 10) + v.radius;
+            if (["self", "stance", "counter"].includes(v.shape)) return d < 5;
+            return d < Math.min(14, v.range);
+          });
+          if (this.expert && m.moves[slot]?.shape === "worldshape") {
+            this.effect(m.x, m.z, m.moves[slot].type, "warning", 10);
+            m.domain = { at: t + 0.5, target: a.i, index: slot };
+            slot = -1;
+          } else if (slot >= 0) {
+            const delay = 1.5 + this.rng() * 3;
+            m.moveAt = t + delay * (1 - 0.55 * pressure);
+          }
         }
         const mv = slot >= 0 ? m.moves[slot] : null;
         if (mv && !m.moveCd[slot]) {
-          castMove(this, m, mv, ax, az, d);
+          if (this.expert && !m.human && mv.shape === "worldshape") {
+            const [x, z] = unit(a.x - m.x, a.z - m.z);
+            castMove(this, m, mv, x, z, d);
+          } else castMove(this, m, mv, ax, az, d);
           m.moveCd[slot] =
             mv.cooldown *
-            (m.human ? (m.moveHaste ?? 1) : 1.6) *
+            (m.human || this.expert ? (m.moveHaste ?? 1) : 1.6 - 0.6 * pressure) *
             (this.omen?.id === "silence" ? 2 : 1);
           if (held) held.move = 0;
         }
@@ -1084,7 +1191,7 @@ export class Match {
         x,
         z,
         dt *
-          (m.human ? 5.9 : 3.55) *
+          (m.human ? 5.9 : 3.55 + 2.15 * pressure) *
           (m.speedMul ?? 1) *
           (this.pools.some((p) => dist(p, m) < 3.5) ? 1.38 : 1) *
           (m.slow ? 0.56 : 1) *
@@ -1102,7 +1209,7 @@ export class Match {
         // Moonstep: the blink that leaves as a bolt arrives.
         const grazed =
           this.mastery &&
-          m.human &&
+          (m.human || this.expert) &&
           this.shots.some(
             (s) =>
               s.owner !== m &&
@@ -1110,12 +1217,12 @@ export class Match {
               (m.x - s.x) * s.ax + (m.z - s.z) * s.az > 0 &&
               Math.abs((m.x - s.x) * s.az - (m.z - s.z) * s.ax) < 1.1,
           );
-        if (m.human) {
+        if (m.human || this.expert) {
           m.echo = { x: m.x, z: m.z, until: t + 2.1 };
           this.event("Echo awakened • 2s", m);
           if (!m.i) this.echo = m.echo;
         }
-        m.blink = m.haste ? 2 : m.human ? 3.3 : 8;
+        m.blink = m.haste ? 2 : m.human ? 3.3 : 8 - 4.5 * pressure;
         if (m.blinkCut) m.blink = Math.max(1, m.blink - m.blinkCut);
         m.guard = 0.39;
         if (grazed) {
@@ -1133,7 +1240,7 @@ export class Match {
       }
       if (nova && !m.nova) {
         if (held) held.nova = 0;
-        m.nova = m.human ? 7 : 11;
+        m.nova = m.human ? 7 : 11 - 4 * pressure;
         if (m.novaCut) m.nova = Math.max(1, m.nova - m.novaCut);
         m.guard = 1.25;
         this.effect(m.x, m.z, m.type, "nova", 5);
@@ -1147,7 +1254,7 @@ export class Match {
               this.surface.sample(b.x, b.z).charge > 0.05;
             this.hurt(
               b,
-              !m.human ? 16 * (this.opts.rivalDamage ?? 1) : execute ? 52 : 34,
+              !m.human && !this.expert ? 16 * (this.opts.rivalDamage ?? 1) : execute ? 52 : 34,
               m,
               m.type,
               false,
@@ -1161,7 +1268,7 @@ export class Match {
           if (s.owner === m || distance > 5) return true;
           // Only a close, incoming shot can be returned. Outer shots dissipate.
           if (
-            !m.human ||
+            (!m.human && !this.expert) ||
             distance > 2.8 ||
             (s.x - m.x) * s.ax + (s.z - m.z) * s.az >= 0
           )
@@ -1182,7 +1289,7 @@ export class Match {
         m.echo = null;
         if (!m.i) this.echo = null;
       }
-      if (m.warden && t >= m.volleyAt && d < 15) {
+      if (m.warden && !m.domain && t >= m.volleyAt && d < 15) {
         if (!m.windup) {
           m.windup = t + 0.95;
           this.effect(m.x, m.z, m.type, "warning", 2);
@@ -1211,7 +1318,7 @@ export class Match {
         m.cd =
           (planned ? styles[m.style].tempo : 1) *
           spell.cooldown *
-          (!m.human ? (1.95 + this.rng()) / (this.opts.rivalTempo ?? 1) : 1) *
+          (!m.human ? (1.95 + this.rng()) * (1 - 0.55 * pressure) / (this.opts.rivalTempo ?? 1) : 1) *
           (frenzy ? 0.65 : m.elite === "gilded" ? 1.2 : 1);
         m.cast = 0.21;
         this.shots.push({
@@ -1223,9 +1330,9 @@ export class Match {
           type: m.type,
           owner: m,
           left: spell.range,
-          speed: !m.human ? 13 : 20,
+          speed: !m.human ? 13 + 6 * pressure : 20,
           damage:
-            (!m.human ? 14 * (this.opts.rivalDamage ?? 1) : 18) *
+            (!m.human && !this.expert ? 14 * (this.opts.rivalDamage ?? 1) : 18) *
             (1 + 0.14 * (m.level - 1)),
         });
         if (m.split) {
@@ -1240,7 +1347,7 @@ export class Match {
             });
         }
         if (m.rune) inscribe(this, m, ax, az, d);
-        if (m.human && m.echo && a) {
+        if ((m.human || this.expert) && m.echo && a) {
           const e = m.echo,
             [u, v] = unit(a.x - e.x, a.z - e.z);
           this.shots.push({
@@ -1265,7 +1372,7 @@ export class Match {
         if (!l.used && dist(l, m) < 1.35) {
           if (l.kind === "heal") {
             if (m.hp >= m.max) continue;
-            m.hp = Math.min(m.max, m.hp + (this.omen?.id === "bloodmoon" ? 17 : 34));
+            m.hp = Math.min(m.max, m.hp + this.recovery * (this.omen?.id === "bloodmoon" ? 17 : 34));
           } else if (l.kind === "ward") {
             if (m.ward >= WARD) continue;
             m.ward = Math.min(WARD, m.ward + 25);

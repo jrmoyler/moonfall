@@ -129,14 +129,24 @@ export const heldHTML = (gifts) =>
     : '<p class="hint">None yet. This is your first.</p>') +
   "</div>";
 
+// Keep the opening banner and the pause screen in sync.
+export function omenText(match) {
+  return match.expert && match.omen.id === "bloodmoon"
+    ? "Recover 10% of damage dealt. Green shards heal half as much."
+    : match.omen.text;
+}
+
 export function draftHTML(hunt, selection) {
   const next = (hunt.arena + hunt.round) % 3;
+  const detail = (r) => hunt.expert && r.key === "siphon"
+    ? "Recover 6 vitality per elemental combo and 10 per kill."
+    : r.text;
   return (
     '<p class="lead">It stays with you for the rest of the hunt.</p><div class="gifts" role="group" aria-label="Relics">' +
     hunt.choices
       .map(
         (r, i) =>
-          `<button class="gift" aria-pressed="${i === selection}"><kbd>${i + 1}</kbd>${em(r.key, GOLD)}<strong>${esc(r.name)}</strong><span>${esc(r.text)}</span></button>`,
+          `<button class="gift" aria-pressed="${i === selection}"><kbd>${i + 1}</kbd>${em(r.key, GOLD)}<strong>${esc(r.name)}</strong><span>${esc(detail(r))}</span></button>`,
       )
       .join("") +
     `</div><div class="draftFoot">${heldHTML(hunt.gifts)}<div class="nextUp">${scene(next)}<p><small>Round ${hunt.round + 1} of 3</small>${arenas[next].name}</p></div></div>`
@@ -170,8 +180,11 @@ export function pauseHTML(match, ctx) {
     fact("Health", Math.ceil(me.hp) + "<small> / " + me.max + "</small>") +
     fact("Eclipse", circle) +
     "</dl>" +
+    (match.expert
+      ? '<p class="tip"><b>Expert rivals</b>Healing and rune or move shield durations are halved. Guards block half of field and defensive pulse damage.</p>'
+      : "") +
     (match.omen
-      ? `<p class="omen">${omenArt(match.omen.id)}<span><b>${esc(match.omen.name)}</b>${esc(match.omen.text)}</span></p>`
+      ? `<p class="omen">${omenArt(match.omen.id)}<span><b>${esc(match.omen.name)}</b>${esc(omenText(match))}</span></p>`
       : "") +
     `<div class="kit"><h3>Loadout</h3><ul class="chips"><li>${em(schoolId[type], colors[type])}${schoolName[type]}: ${spells[type].label}</li><li>${em("crown", colors[type])}${crowns[type].label}</li>${moves.join("")}` +
     (me.rune ? `<li>${em("star", me.rune.tint || GREEN)}${esc(me.rune.name ?? me.rune.label ?? "Inscription")}</li>` : "") +

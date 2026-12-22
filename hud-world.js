@@ -53,7 +53,7 @@ export function plates(M, L, P, target, view) {
       named = focus || special || M.network || typeof M.tick !== "function",
       w = a.warden ? 88 : focus ? 66 : special ? 56 : 44,
       h = focus || a.warden ? 6 : 4,
-      size = focus || a.warden ? 14 : K.min;
+      size = focus || a.warden ? max(K.min, 14) : K.min;
     // Plates that would cover each other step up out of the way.
     const box = { x: x - w / 2 - 8, y: y - (named ? 18 : 4), w: w + 20, h: named ? 26 : 12 };
     for (let i = 0; i < 4; i++) {
@@ -61,6 +61,13 @@ export function plates(M, L, P, target, view) {
       if (!other) break;
       y -= box.y + box.h - other.y + 2;
       box.y = other.y - box.h - 2;
+    }
+    if (L.phone && named) {
+      const half = max(w / 2 + 16, measure(fit(callName(M, a), 140, size), size) / 2 + (special ? 20 : 4));
+      box.x = x - half;
+      box.w = half * 2;
+      box.y -= 4;
+      box.h += focus ? 24 : 4;
     }
     taken.push(box);
     if (a.windup) {
@@ -111,6 +118,7 @@ export function plates(M, L, P, target, view) {
         if (on && k++ < 1) txt(text, x, y + h + 15, K.min, tint, { align: "center", on: "world", group: "status" });
     }
   }
+  return taken;
 }
 export function self(M, L, P) {
   const m = M.me,
@@ -178,9 +186,9 @@ export function numbers(M, L, P, s) {
   for (const n of s.numbers) {
     // Newest at the bottom; older ones for the same mage ride up above it.
     const big = n.value >= 26,
-      size = n.own || n.by ? (big ? 25 : 19) : 13,
+      size = n.own || n.by ? (big ? 25 : 19) : K.min,
       base = heights.get(n.victim) || 0,
-      tall = size * 0.92 + (n.label ? 15 : 0);
+      tall = size * 0.92 + (n.label ? K.min + 2 : 0);
     heights.set(n.victim, base + tall);
     n.lift += (base - n.lift) * min(1, s.dt * 16);
     const [px, py] = P(n, n.own ? 3.5 : 2.6),
@@ -316,7 +324,11 @@ export function edges(M, L, P, outside) {
       wide = measure(text, 14) / 2,
       tx = clamp(x + cos(a) * (r + 38 + wide), wide + 8, L.w - wide - 8),
       ty = y + sin(a) * (r + 46) + 5;
-    txt(text, tx, ty, 14, T.gold, { align: "center", on: "world", group: "home" });
+    // The ring plate already gives the exact distance. Repeat it near the
+    // arrow only when it won't obscure the feed, coach or thumb controls.
+    const label = { x: tx - wide, y: ty - K.min, w: wide * 2, h: K.min + 4 };
+    if (!L.phone || !(solid.some((r) => hit(r, label, 3)) || L.dom.some((r) => hit(r, label, 3))))
+      txt(text, tx, ty, 14, T.gold, { align: "center", on: "world", group: "home" });
   }
 }
 // The frame of the screen: cool dusk normally, red when hurt or outside.

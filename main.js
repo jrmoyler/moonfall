@@ -4,6 +4,7 @@ const book = grimoire((canvas, rig, angle) =>
   view?.portrait(canvas, rig, school, angle),
 );
 import { Hunt } from "./hunt.js";
+import { createSkirmish } from "./solo.js";
 import { acts, stages, createStage, track, rate } from "./campaign.js";
 import {
   loadProfile,
@@ -55,6 +56,7 @@ import {
   rewardsHTML,
   tipHTML,
   heldHTML,
+  omenText,
   draftHTML,
   pauseHTML,
   reveal,
@@ -230,8 +232,8 @@ function refreshMenu() {
         ? "Every stage is cleared. Return for the missing stars."
         : "Objective: " + stages[n].objective.label;
   tile("pathBtn", profile.tutorial, "12 stages in 3 acts", "Finish the training to unlock");
-  tile("skirmish", arenaOpen(arena), "You against 15 AI mages", "Arena locked: clear Act " + arena, ready);
-  tile("hunt", u.hunt, "3 rounds, 3 Wardens, one life", "Clear stage 1-4 to unlock", ready);
+  tile("skirmish", arenaOpen(arena), settings.expert ? "15 expert rivals" : "You against 15 AI mages", "Arena locked: clear Act " + arena, ready);
+  tile("hunt", u.hunt, settings.expert ? "Expert · 3 Wardens, one life" : "3 rounds, 3 Wardens, one life", "Clear stage 1-4 to unlock", ready);
   tile("daily", u.daily, "Same match for everyone today", "Finish the training to unlock", ready);
   tile("arcanumBtn", profile.tutorial, "Spend ◈ on moves and talents", "Finish the training to unlock");
   tile("library", u.grimoire, book.label, "Clear stage 1-2 to unlock");
@@ -407,6 +409,7 @@ function closePanel() {
   mode = "home";
   $("overlay").hidden = true;
   $("menu").inert = false;
+  if (was === "settings") refreshMenu();
   (opener?.isConnected ? opener : $(was === "settings" ? "settingsBtn" : "guide")).focus();
   opener = null;
 }
@@ -487,20 +490,10 @@ function start(daily = false, run = null) {
           rivalHp: 1.12,
           mastery: true,
         })
-      : new Match(school, random, arena, null, {
-          ...kit(),
-          rivalMoves: 1,
-          rivalMoveTier: 2 + arena,
-          omen: true,
-          starfall: true,
-          elites: 2,
-          tactics: true,
-          rivalHp: 1.12,
-          mastery: true,
-        });
+      : createSkirmish(school, random, arena, kit(), settings.expert);
   if (!daily && book.rig >= 0) match.me.rig = book.rig;
   if (!daily && book.rune) match.me.rune = book.rune;
-  match.event((daily ? "Daily • " : "") + arenas[match.arena].name);
+  match.event((daily ? "Daily • " : match.expert ? "Expert • " : "") + arenas[match.arena].name);
 
   resume();
   tone(147, 294, 0.9);
@@ -557,7 +550,7 @@ function showPause() {
 function restart() {
   if (coach) return startTutorial();
   if (campaign) return startStage(campaign.index);
-  if (hunt) return start(false, new Hunt(hunt.arena, hunt.school));
+  if (hunt) return start(false, new Hunt(hunt.arena, hunt.school, Math.random, settings.expert));
   start(!!trial);
 }
 // Results share one body: verdict, figures, highlights, rewards, then a tip.
@@ -672,10 +665,11 @@ function end() {
   }
   if (hunt) {
     hunt.score += score;
+    const recordKey = hunt.expert ? "moonfall.hunt.expert" : "moonfall.hunt";
     let best = hunt.score;
     try {
-      best = Math.max(best, Number(localStorage.getItem("moonfall.hunt")) || 0);
-      localStorage.setItem("moonfall.hunt", best);
+      best = Math.max(best, Number(localStorage.getItem(recordKey)) || 0);
+      localStorage.setItem(recordKey, best);
     } catch {}
     extra =
       scoreHTML("Hunt score", hunt.score, best) + (hunt.gifts.length ? heldHTML(hunt.gifts) : "");
@@ -698,6 +692,7 @@ function end() {
   const field = match.mages.filter((m) => !m.absent).length || 16;
   overlay(
     "end",
+    (match.expert ? "Expert · " : "") +
     (hunt ? "Eclipse Hunt · Round " + hunt.round : trial ? "Daily trial" : wasOnline ? "Private room" : "Skirmish") +
       " · " + arenas[match.arena].name,
     win ? (hunt ? "Eclipse conquered" : "Last Magus") : "Fallen",
@@ -710,6 +705,8 @@ function end() {
       statsHTML(match),
       highlightsHTML(match),
       extra,
+      win && match.challenge && !match.expert &&
+        '<p class="tip"><b>Ready for a tougher fight?</b>Turn on Expert rivals in Settings for your next Skirmish or Eclipse Hunt.</p>',
       !win && tipHTML(match),
       skirmish && rewardsHTML(skirmish, profile.xp),
     ),
@@ -738,7 +735,7 @@ function pickRelic(i, focus = false) {
   cards[selection].focus({ preventScroll: true });
   cards[selection].scrollIntoView({ block: "nearest" });
 }
-$("hunt").onclick = () => start(false, new Hunt(arena, school));
+$("hunt").onclick = () => start(false, new Hunt(arena, school, Math.random, settings.expert));
 $("skirmish").onclick = () => arenaOpen(arena) && start();
 $("start").onclick = () => {
   if (!profile.tutorial) return startTutorial();
@@ -1030,7 +1027,7 @@ $("again").onclick = () => {
   if (mode === "trained") return startStage(0);
   if (mode === "stageEnd") return startStage(campaign.after);
   if (mode === "end")
-    return hunt ? start(false, new Hunt(arena, school)) : start(!!trial);
+    return hunt ? start(false, new Hunt(arena, school, Math.random, settings.expert)) : start(!!trial);
   if (panels.includes(mode)) return closePanel();
   if (mode === "finished") home();
 };
@@ -1550,7 +1547,7 @@ function frame(now) {
     if (match.omen && !F.omen && !coach) {
       F.omen = true;
       if (match.time < 3) {
-        F.banner = { title: match.omen.name, sub: match.omen.text, age: 0, tint: match.omen.tint };
+        F.banner = { title: match.omen.name, sub: omenText(match), age: 0, tint: match.omen.tint };
         if (sound) sfx.omen();
       }
     }

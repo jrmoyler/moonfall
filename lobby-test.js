@@ -16,6 +16,8 @@ try {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   });
+  // Both software-rendered clients compile the arena before joining.
+  context.setDefaultTimeout(120000);
   await context.addInitScript(veteran);
   async function open(path = "") {
     let p = await context.newPage();

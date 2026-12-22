@@ -1,6 +1,7 @@
 // The panels around the edge of the screen: survivors, ring, objective, map,
 // kill feed, and the vitality, Crown and ability cluster at the bottom.
 import { colors, spells, rad } from "./sim.js";
+import { hit } from "./hud-layout.js";
 import { glyph } from "./arcanum-preview.js";
 import { ability } from "./feed.js";
 import {
@@ -73,7 +74,7 @@ export function survivors(M, L) {
   txt("left", x + 16 + measure(n, 26, "C"), y + 26, 14, T.silver);
   const kills = m.kills + (m.kills === 1 ? " kill" : " kills");
   txt(kills, x + w - 12, y + 26, 15, T.gold, { align: "right" });
-  icon("kill", x + w - 24 - measure(kills, 15), y + 21, 16);
+  if (w >= 184) icon("kill", x + w - 24 - measure(kills, 15), y + 21, 16);
   // One tick per mage: lit while alive, tall and tinted for elites and Wardens.
   const field = M.mages.filter((a) => !a.absent),
     gap = (w - 24) / field.length,
@@ -85,12 +86,14 @@ export function survivors(M, L) {
   });
   if (h < 60) return;
   txt("Rank", x + 12, y + 55, 13, T.silver);
-  for (let i = 0; i < 5; i++) {
+  if (L.phone && M.round) {
+    txt(String(m.level), x + 56, y + 55, 16, T.gold);
+  } else for (let i = 0; i < 5; i++) {
     const on = i < m.level,
-      X = x + 54 + i * 14;
+      X = x + (L.phone ? 60 : 54) + i * 14;
     poly([X, y + 45, X + 5, y + 50.5, X, y + 56, X - 5, y + 50.5], on ? T.gold : "#1b2638", on ? "#5e4415" : "#71829b", 0.8);
   }
-  if (M.round) txt("Hunt " + M.round + " / 3", x + w - 12, y + 55, 13, T.gold, { align: "right" });
+  if (M.round) txt("Hunt " + M.round + (L.phone ? "/3" : " / 3"), x + w - 12, y + 55, 13, T.gold, { align: "right" });
 }
 // The omen in force and the relics carried through a hunt.
 export function boons(M, L, y) {
@@ -99,11 +102,12 @@ export function boons(M, L, y) {
     T = K.T;
   let X = x;
   if (M.omen) {
-    const name = floor(measure(M.omen.name, 13)) + 42,
+    const tight = L.phone && L.left.w < 162,
+      name = floor(measure(M.omen.name, 13)) + (tight ? 33 : 42),
       w = name + (M.wind ? 18 : 0);
     plate("omen", x, y, w, 26, M.omen.tint || "#ffe1a0");
-    icon(M.omen.id, x + 17, y + 13, 18, M.omen.tint || T.gold);
-    txt(M.omen.name, x + 31, y + 17.5, 13, T.ivory);
+    icon(M.omen.id, x + (tight ? 12 : 17), y + 13, 18, M.omen.tint || T.gold);
+    txt(M.omen.name, x + (tight ? 24 : 31), y + 17.5, 13, T.ivory);
     if (M.wind) {
       // The gale's heading, so a shot can be led into it.
       const c = K.c;
@@ -119,7 +123,7 @@ export function boons(M, L, y) {
   for (const id of ["split", "siphon", "haste", "star", "aegis", "stride", "toll"])
     if (m[id]) {
       // On a narrow phone the relics wrap under the omen, clear of the feed.
-      if (L.portrait && X + 26 > x + L.left.w) {
+      if ((L.portrait || L.phone) && X + 26 > x + L.left.w) {
         X = x;
         y += 32;
       }
@@ -159,10 +163,9 @@ export function stack(M, L) {
     c.restore();
     ring(ix, iy, 10.5, outside ? T.bad : T.gold, 1);
     const near = closing && !outside && edge < 4;
-    txt(
-      outside ? "Return to the ring" : !closing ? "Eclipse in" : M.radius < 0.5 ? "Total eclipse" : near ? "Ring edge close" : "Ring closing",
-      x + 38, y + 17, 14, outside ? T.bad : near ? T.warn : T.ivory,
-    );
+    const label = outside ? "Return to the ring" : !closing ? "Eclipse in" : M.radius < 0.5 ? "Total eclipse" : near ? "Ring edge close" : "Ring closing";
+    const brief = outside ? "Return" : !closing ? "Eclipse" : M.radius < 0.5 ? "Total" : near ? "Edge!" : "Closing";
+    txt(measure(label, 14) > w - 94 ? brief : label, x + 38, y + 17, 14, outside ? T.bad : near ? T.warn : T.ivory);
     txt(
       outside ? ceil(-edge) + " m" : closing ? ceil(M.radius) + " m" : clock(ceil(wait)),
       x + w - 12, y + 17, 15, outside ? T.bad : T.gold, { align: "right" },
@@ -180,7 +183,7 @@ export function stack(M, L) {
     y += 44;
   } else if (M.banner && !M.objective) {
     plate("ring", x, y, w, 28);
-    txt(M.banner[0] + M.banner.slice(1).toLowerCase(), mid, y + 19, 14, T.gold, { align: "center" });
+    txt(fit(M.banner[0] + M.banner.slice(1).toLowerCase(), w - 12, 14), mid, y + 19, 14, T.gold, { align: "center" });
     y += 34;
   }
   const boss = M.mages.find((a) => a.warden && a.hp > 0 && !a.absent),
@@ -191,14 +194,16 @@ export function stack(M, L) {
       size = L.small ? 13 : 14,
       h = plain ? 27 : 42;
     plate("objective", x, y, w, h);
-    txt(fit(M.objective, w - 24, size), x + 12, y + 18, size, T.ivory);
+    const short = { combo: "Combo chain", last: "Be last alive", seal: "Claim seals", survive: "Survive", defeat: "Beat rivals" };
+    const title = measure(M.objective, size) > w - 24 ? short[goal?.type] ?? M.objective : M.objective;
+    txt(fit(title, w - 24, size), x + 12, y + 18, size, T.ivory);
     if (!plain) {
       const text = M.objectiveProgress || "",
         [, a, b] = text.match(/^(\d+)s? \/ (\d+)/) || [],
         value = goal?.type === "last" ? M.alive - 1 + (M.alive === 2 ? " rival" : " rivals") : text;
       txt(value, x + w - 12, y + 35, 13, T.gold, { align: "right" });
       const room = w - 34 - measure(value, 13);
-      if (b && +b <= 8)
+      if (b && +b <= 8 && +b * 17 <= room)
         for (let i = 0; i < +b; i++) {
           const X = x + 18 + i * 17;
           poly([X, y + 24, X + 6, y + 30.5, X, y + 37, X - 6, y + 30.5], i < +a ? T.gold : "#1b2638", i < +a ? "#5e4415" : "#71829b", 0.8);
@@ -210,10 +215,15 @@ export function stack(M, L) {
   if (boss) {
     const winding = !!boss.windup;
     plate("warden", x, y, w, 38, winding ? "#ffc766" : "#ff8f84");
-    icon("warden", x + 17, y + 14, 18, winding ? T.warn : T.bad);
     const right = winding ? "Volley!" : ceil((100 * boss.hp) / boss.max) + "%";
+    const compact = L.phone && w < 192;
+    const available = w - (compact ? 28 : 52) - measure(right, 14);
+    const font = compact ? "S" : "C";
+    const short = ["", "Ash", "Weaver", "Regent"][boss.warden];
+    const name = short && L.phone && measure(boss.name, 15, font) > available ? short : boss.name;
+    if (!compact) icon("warden", x + 17, y + 14, 18, winding ? T.warn : T.bad);
     txt(right, x + w - 12, y + 18, 14, winding ? T.warn : T.ivory, { align: "right" });
-    txt(fit(boss.name, w - 52 - measure(right, 14), 15, "C"), x + 31, y + 18, 15, T.ivory, { font: "C" });
+    txt(fit(name, available, 15, font), x + (compact ? 10 : 31), y + 18, 15, T.ivory, { font });
     bar(x + 13, y + 26, w - 26, 6, boss.hp / boss.max, "#ff6b61");
     for (let i = 1; i < 4; i++) line(x + 13 + ((w - 26) * i) / 4, y + 26, x + 13 + ((w - 26) * i) / 4, y + 32, "#01040a", 1.5);
     y += 44;
@@ -354,14 +364,19 @@ const short = (a) => (a.warden || a.human ? a.name : a.name.replace(/ Sorcerer$/
 export function callName(M, a) {
   return a === M.me ? "You" : short(a);
 }
-export function killFeed(M, L, s) {
+export function killFeed(M, L, s, rivals = []) {
   const { x, y, w, row, n } = L.feed,
     T = K.T,
     c = K.c,
-    size = L.small ? 12 : 13;
+    size = K.min;
   let k = 0;
   for (const f of s.list) {
     if (k >= n) break;
+    // A rival's name and health take priority over the feed on phones.
+    if (L.phone) {
+      while (k < n && rivals.some((r) => hit(r, { x: x - w, y: y + k * row, w, h: row }, 6))) k++;
+      if (k >= n) break;
+    }
     const age = M.time - f.t;
     if (age > 8 || age < 0) continue;
     const victim = M.mages[f.victim],
@@ -755,8 +770,11 @@ export function cluster(M, L, s, pad) {
       x1 = B.x + B.w / 2,
       touch = B.mode === "touch";
     tray(L, x0, y - 34, B.w, touch ? 66 : 72, { x: x1 - 36, y: y - 3, r: 24 });
-    selector(M, x0 + 28, y - 3, 16, 9, [x0 + 63, y - 3]);
-    vitality(M, x0 + 84, y - 3, B.w - 84 - 74, 11, s, L);
+    const tight = L.phone && touch && B.w < 306;
+    if (tight) school(m.type, x0 + 26, y - 3, 16);
+    else selector(M, x0 + 28, y - 3, 16, 9, [x0 + 63, y - 3]);
+    const inset = tight ? 50 : 84;
+    vitality(M, x0 + inset, y - 3, B.w - inset - 74, 11, s, L);
     crownMoon(M, x1 - 36, y - 3, 24, s, touch ? "" : keys[3]);
     if (!touch) {
       if (!kit) row(B.x - 56, y + 60, 56, 0, 19, 0, 0);
@@ -809,6 +827,21 @@ function thumbs(M, L, cd, rune) {
 export function announce(M, L, s, top, banner) {
   const T = K.T,
     c = K.c;
+  // Use one line above the vitality tray on phones. Stacking announcements
+  // here would cover the thumb controls or the mage on a short screen.
+  if (L.phone) {
+    const move = s.move?.age < 1.5 && s.move.name;
+    const call = !L.coach && s.call;
+    if (!move && !call && !banner && !s.toast) s.toast = s.toasts.shift() ?? null;
+    const message = move || (call && call.title + " · " + call.sub) || (!banner && s.toast?.text);
+    if (!message) return;
+    const text = fit(message, L.base.w - 26, K.min);
+    const w = ceil(measure(text, K.min)) + 24;
+    const y = L.base.top - 28;
+    plate("notice", L.base.x - w / 2, y, w, 22);
+    txt(text, L.base.x, y + 16, K.min, T.gold, { align: "center" });
+    return;
+  }
   if (!banner && !s.toast) s.toast = s.toasts.shift() ?? null;
   if (s.toast && !banner) {
     const q = s.toast,

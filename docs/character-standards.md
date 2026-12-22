@@ -16,7 +16,7 @@ Numeric limits for every shipped character GLB. `character-audit.mjs` measures t
 | 10 | Non-metal reflectance over 243 sRGB | 0.1% of area or less | Primary limit: [Unity Material Validator](https://docs.unity3d.com/2020.1/Documentation/Manual/MaterialValidator.html). The 0.1% is a project choice |
 | 11 | Metal reflectance under 180 sRGB | 5% of metal area or less | Primary limit: Adobe PBR guide, metals 180 to 255. The 5% leaves room for baked grime and is a project choice |
 | 12 | Median texel density, mages and outfits | 256 px/m or more | Primary: [Maxon](https://help.maxon.net/c4d/en-us/Content/html/Texel_Density.html), 2.56 px/cm for top-down games |
-| 13 | Median texel density, Wardens | 88 px/m or more | Project choice: the camera draws 88 px per world unit at 1080p, so this is one texel per pixel |
+| 13 | Median texel density, Wardens | 256 px/m or more | Same target as mages, including the close camera in Warden previews |
 | 14 | UV stretch, 95th percentile | 4 or less | Project choice. No published limit found |
 | 15 | Area without UVs or texture; missing base, normal or ORM map | 1% or less; none | Project choice, from the complete PBR set in the Khronos guide |
 | 16 | Value above the waist over value near the feet | 1.15 or more | Rule: [Valve character art guide](https://support.steampowered.com/kb/8700-SJKN-4322), dark feet to light head. The number is a project choice |
@@ -24,10 +24,26 @@ Numeric limits for every shipped character GLB. `character-audit.mjs` measures t
 | 18 | Edges shared by three or more faces | 1.5% or less | Project choice |
 | 19 | Total character payload | 23,514,634 bytes or less | Project budget: 15% over the original 20,447,508 |
 
+## Texture review
+
+Run `node character-audit.mjs` on the shipped files. For the previous measurements, run `node character-audit.mjs aa201f6` with that commit available locally. Both runs use the same surface-area weighting on LOD0.
+
+| Model | Before | Now | Repair |
+|---|---:|---:|---|
+| Rime Sorcerer (mage02), 95th percentile stretch | 11.1× | 3.28× | Fit the beard strips and narrow prop ribbons to the mesh, repack the bracers and preserve the cuff seams. |
+| Ashkeeper (drake), median density | 148 px/m | 368 px/m | Separate the wing membranes from the hide and bake veins, ribs and fine fibres into a mirrored panel. |
+| Eclipse Regent (wraith), median density | 165 px/m | 289 px/m | Bake finer bone grain and relief at 1792 × 1792. |
+
+The drake uses two body draws per detail level, up from one. The three changes together add 657,888 bytes to the character files. The full set totals 16,298,864 bytes. To rebuild these three from the source sculpts at `35bfe32`, run `node tailor.mjs 1` and `node brood.mjs drake-oath-01 wraith-oath-09`, then `npm run build`.
+
+Each comparison shows the original on the left and the repaired model on the right. The mage view isolates the base model with simplified clothing so the beard and bracers are visible.
+
+![Rime Sorcerer base model](upgrade/mage02-comparison.webp)
+![Ashkeeper wing membranes](upgrade/drake-comparison.webp)
+![Eclipse Regent surface detail](upgrade/wraith-comparison.webp)
+
 ## Known gaps
 
-- `mage02` has a 95th percentile UV stretch near 11 against a limit of 4. Its source sculpt uses narrow hair and cloth cards. The test caps it at 12 so it cannot get worse.
-- Wardens reach 148, 270 and 165 px/m. Drake and wraith miss the 256 px/m Maxon figure and meet only the project floor in row 13.
 - The mage head and arm atlases come from 512 px sources with 97 to 182 px/m of native detail. The larger median comes from the tiling trim sheet.
 - Joint loop counts are not measured. The commonly quoted three loops per joint has only [forum support](https://polycount.com/discussion/comment/827815).
 - The Valve pages could not be opened in full during this work, so rows 16 and 17 rest on a summary of them.

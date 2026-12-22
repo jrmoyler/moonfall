@@ -11,7 +11,9 @@ const toggle = (key, label, hint) =>
   `<button class="switch" role="switch" id="set-${key}" data-set="${key}" aria-labelledby="name-${key}" aria-describedby="hint-${key}"><i></i><b></b></button></div>`;
 
 export const settingsHTML = (device) =>
-  '<div class="settings"><section><h3>Picture</h3>' +
+  '<div class="settings"><section class="wide">' +
+  toggle("expert", "Expert rivals", "Next Skirmish or Hunt, faster rivals match your talents. All healing and spell shield durations are halved. Guards block half of field and defensive pulse damage.") +
+  '</section><section><h3>Picture</h3>' +
   toggle("deck", "Deck quality", "Fewer effects, for handhelds and older computers.") +
   slider("shake", "Camera shake", "0% keeps the camera still.", 0, 100, 10) +
   "</section><section><h3>Interface</h3>" +

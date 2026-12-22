@@ -65,6 +65,57 @@ const pack = (data, size, channels, quality) =>
     .webp({ quality, alphaQuality: 90, effort: 6 })
     .toBuffer();
 
+// The Rime Sorcerer's alpha-cut beard cards and prop ribbons reused entire
+// texture strips, regardless of their width. Keep each island centred in
+// its own swatch, shrinking only the oversampled axis to match the other.
+// A positive scale preserves the tangent frame and grain direction.
+function fitStrips({ id: material, position, faces, uv }) {
+  const parent = Int32Array.from({ length: uv.length / 2 }, (_, i) => i);
+  function root(i) {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  }
+  for (let i = 0; i < faces.length; i += 3) {
+    parent[root(faces[i])] = root(faces[i + 1]);
+    parent[root(faces[i + 1])] = root(faces[i + 2]);
+  }
+  const islands = new Map();
+  for (let i = 0; i < faces.length; i += 3) {
+    const a = faces[i], b = faces[i + 1], c = faces[i + 2], id = root(a);
+    if (!islands.has(id)) islands.set(id, { vertices: new Set(), ratios: [], area: 0 });
+    const island = islands.get(id);
+    island.vertices.add(a).add(b).add(c);
+    const p = new V().fromArray(position, a * 3);
+    const e = new V().fromArray(position, b * 3).sub(p);
+    const f = new V().fromArray(position, c * 3).sub(p);
+    const area = new V().crossVectors(e, f).length();
+    // Surface gradient length times twice the area, common to both axes.
+    const rate = (k) => e.clone().multiplyScalar(uv[c * 2 + k] - uv[a * 2 + k])
+      .addScaledVector(f, uv[a * 2 + k] - uv[b * 2 + k]).length();
+    const u = rate(0), v = rate(1);
+    if (u && v && area) {
+      island.ratios.push([u / v, area]);
+      island.area += area;
+    }
+  }
+  for (const { vertices, ratios, area } of islands.values()) {
+    if (!area) continue;
+    // Weighted median limits the influence of slivers after simplification.
+    let left = area / 2;
+    const [ratio] = ratios.sort(([a], [b]) => a - b).find(([, w]) => (left -= w) <= 0);
+    // Bracer panels have painted borders. Crop only the narrow, tiling trims.
+    if (material === "props" && ratio >= 1 / 2.5 && ratio <= 2.5) continue;
+    const axis = ratio > 1 ? 0 : 1;
+    const scale = min(ratio, 1 / ratio);
+    const values = Array.from(vertices, i => uv[i * 2 + axis]);
+    const centre = (min(...values) + max(...values)) / 2;
+    for (const i of vertices) {
+      const k = i * 2 + axis;
+      uv[k] = centre + (uv[k] - centre) * scale;
+    }
+  }
+}
+
 const list = process.argv[2]?.split(",").map(Number) ?? [...looks.keys()];
 let grand = 0;
 for (const which of list) {
@@ -245,7 +296,8 @@ for (const which of list) {
     }
     const places = {
       art: [0, 0, 512, 512, 0.7],
-      props: [512, 0, 512, 512, 0.5],
+      // A 2:1 slot fits the bracers without cropping their painted borders.
+      props: [512, 0, 512, 256, 0.5],
       human_skin: [0, 512, 512, 512, 0.55],
       beard: [512, 512, 256, 512, 0.75],
       "oath-02-sorcerer": [768, 512, 256, 256, 0.6],
@@ -289,8 +341,10 @@ for (const which of list) {
         }
     }
     // Hair cards carry most of this file. The camera sees them at 60 pixels.
-    const budget = { beard: 3600, human_skin: 3000, human_eyes: 500, beard_core: 300, props: 1300, art: 4200 };
+    // At 4,200 coat faces the simplifier collapses across the cuff UV seams.
+    const budget = { beard: 3600, human_skin: 3000, human_eyes: 500, beard_core: 300, props: 1300, art: 4900 };
     for (const g of body) if (budget[g.id]) g.faces = reduce(g.faces, g, budget[g.id]);
+    for (const g of body) if (g.id === "beard" || g.id === "props") fitStrips(g);
     normal = await pack(normal, size, 4, 82);
   }
   calibrate(base, orm);

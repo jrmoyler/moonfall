@@ -42,11 +42,19 @@ export function wardrobe(rigs, deck) {
       `,
     );
   };
-  for (const source of rigs) {
+  for (const [i, source] of rigs.entries()) {
     source.deck = deck;
     source.loom = loom;
     source.scene.traverse((o) => {
-      if (o.isMesh && o.material.name === "Moonloom") o.material = loom;
+      if (!o.isMesh) return;
+      if (o.material.name === "Moonloom") o.material = loom;
+      // Hair ribbons and Warden wings or robes recede steeply at the game
+      // camera angle. Keep their mipmaps and filter along the slanted axis.
+      else if (i === 1 || (i >= 15 && i < 18)) {
+        const m = o.material;
+        for (const map of [m.map, m.normalMap, m.roughnessMap, m.emissiveMap])
+          if (map) map.anisotropy = 4;
+      }
     });
   }
   return loom;
