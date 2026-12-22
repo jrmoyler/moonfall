@@ -1,3 +1,4 @@
+import { veteran } from "./veteran.js";
 import chrome from "@sparticuz/chromium";
 import {chromium} from "playwright";
 import fs from "node:fs";
@@ -7,6 +8,7 @@ import {roster} from "./sim.js";
 const b=await chromium.launch({executablePath:await chrome.executablePath(),args:[...chrome.args,"--enable-unsafe-swiftshader"]});
 try{
 const p=await b.newPage({viewport:{width:1280,height:800}});
+await p.addInitScript(veteran);
 let errors=[];
 p.on("pageerror",e=>errors.push(e.message));
 p.on("console",e=>{if(e.type()==="error")errors.push(e.text())});
@@ -49,6 +51,6 @@ for(let k=0;k<3;k++){
  await p.click("#cancelRune");
 }
 assert.deepEqual(errors,[]);
-await sharp({create:{width:2000,height:1650,channels:3,background:"#081321"}}).composite(layers).webp({quality:91}).toFile("docs/roster.webp");
+await sharp({create:{width:2000,height:1650,channels:3,background:"#081321"}}).composite(layers).webp({quality:91}).toFile("frames/roster.webp");
 console.log("All 15 character previews, manual rotation and 3 viewport widths passed");
 }finally{await b.close()}

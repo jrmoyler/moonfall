@@ -1,11 +1,12 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 const read = (x) => fs.readFileSync(x, "utf8"),
   base = (x) => fs.readFileSync("assets/" + x).toString("base64");
 const files = Object.fromEntries(
   fs
     .readdirSync("assets")
-    .filter((s) => /glb|wav|jpg/.test(s))
+    .filter((s) => /glb|wav|jpg/.test(s) && !/^(staff|seal|tree|moss)\.glb$/.test(s)) // no longer drawn
     .map((s) => [s.split(".")[0], base(s)]),
 );
 const noise = Array.from(
@@ -66,13 +67,11 @@ if (process.argv.includes("test")) {
     number = 0;
   function flush() {
     const path = "models-" + ++number + ".js";
-    fs.writeFileSync(
-      path,
-      "Object.assign(globalThis.moonModels??={}, " +
-        JSON.stringify(pack) +
-        ");\n",
-    );
-    tags += '<script src="' + path + '"></script>';
+    const source = "Object.assign(globalThis.moonModels??={}, " + JSON.stringify(pack) + ");\n";
+    fs.writeFileSync(path, source);
+    // Vercel caches each pack. Do not mix old models with a new pack layout.
+    const version = createHash("sha256").update(source).digest("hex").slice(0, 16);
+    tags += '<script src="' + path + '?v=' + version + '"></script>';
     pack = {};
     bytes = 0;
   }

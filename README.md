@@ -2,7 +2,7 @@
 
 A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
-![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
+![A Frost mage opens a Glacial Crown in Mooncourt](docs/mooncourt.jpg)
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
@@ -46,6 +46,9 @@ After each of the first two wins, select a relic and confirm the next round. Bot
 | Blood moon | Restore 12 health on a combo and 20 on a kill |
 | Afterimage | Two-second Blink cooldown and double echo damage |
 | Star eater | Start with a full Crown and earn 35 charge per combo |
+| Pearl aegis | Enter each arena behind a full ward. Combos mend 8 of it |
+| Silver stride | A Moonstep quickens you for 3 seconds |
+| Reaper's toll | Each kill readies Nova and halves your move cooldowns |
 
 ## Deploy to Vercel
 
@@ -77,7 +80,7 @@ Every match, stage and the training pay **Moonshards ◈**. Spend them in the **
 
 ## Play
 
-**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the three models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
 
 **Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
 
@@ -90,7 +93,7 @@ Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave 
 
 A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
 
-![Storm mage in Mooncourt](docs/storm.jpg)
+![Meteor warnings in Caldera](docs/caldera.jpg)
 
 ## Presentation
 
@@ -121,6 +124,43 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Frost | Frost Lance slows movement | Glacial Crown slows and intercepts incoming bolts |
 | Ember | Solar Lash burns | Pyre Crown deals intense repeated damage |
 | Storm | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups |
+
+### Shards, streaks and Moonsteps
+
+Pale ward shards add a barrier of up to 40 that soaks damage. Swift shards quicken your steps. Kills within 12 seconds of each other build a streak. Combos in quick succession build a chain, and each link hits harder and charges the Crown faster. Blink just as a hostile bolt arrives for a Moonstep, which readies Blink again.
+
+### Falling stars
+
+Partway through a match a star falls on open ground, announced four seconds ahead. It hurts anyone under it and leaves a hoard of shards. Online rooms keep the original rules, without the new shards, stars, omens, elites, streaks, chains or Moonsteps.
+
+### Omens
+
+Skirmishes, hunts and trials can carry one omen. It binds every mage alike.
+
+| Omen | Rule |
+|---|---|
+| Crimson Tide | Wounds you deal restore a fifth of the harm. Green shards heal half |
+| The Hush | Learned moves return half as fast. Crowns charge twice as fast |
+| Comet Night | Comets strike where magi linger, and stars fall more often |
+| Mirror Sky | Bolts rebound once from pillars and the arena's edge |
+| Turning Gale | A turning wind bends bolts and hurries those who walk with it |
+| Harvest Moon | Shards grow all match long, and every fallen mage leaves two |
+
+### Elite rivals
+
+| Elite | Strength | Counter |
+|---|---|---|
+| Gilded | 35% more vitality and a richer hoard | Casts slowly |
+| Frenzied | Faster casts and steps | 15% less vitality, and any slow calms it |
+| Warded | A 40-point ward that returns after 7 seconds unharmed | Any elemental combo shatters it |
+
+### Expert rivals
+
+Turn on **Settings → Expert rivals** before starting a Skirmish or Eclipse Hunt. The setting stays on this device. You can finish a Hunt on its original rules even if you change the setting while paused. Expert Hunts have a separate high score. Training, the campaign, Daily trials and private rooms keep their own rules.
+
+In standard solo fights, rivals pay closer attention to mages who land combos, dodge with Moonsteps and rack up kills. In Expert they start fast and bring talent bonuses to match yours. Watch for the expanding warning ring before a Worldshape cast. Get behind cover or leave the circle to interrupt the attack.
+
+Expert rules apply to every mage. Healing restores half as much health and shields from defensive moves and runes last half as long. Guard still stops bolts, but fields and defensive pulses deal half damage through it. Save Blink to escape a dangerous field.
 
 ## Arenas and modes
 
@@ -154,6 +194,12 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 
 On touch, drag on the left and hold Cast to auto-target. Landscape is recommended. In the lobby, X adds a digit, up/down changes it and Y removes it. A confirms. In a live room the match continues while the leave prompt is open. A disconnected mage passes to AI control. Before a match, hosting transfers to the next connected player.
 
+The phone HUD uses at least 16 CSS pixels for text. On narrow screens, move buttons and messages shift to leave the vitality bar and touch controls clear.
+
+![Eclipse Hunt on a phone in landscape](docs/upgrade/phone-844.webp)
+
+[Portrait view](docs/upgrade/phone-360.webp) · [Character texture comparisons](docs/character-standards.md#texture-review)
+
 ## Engineering
 
 ```sh
@@ -165,6 +211,8 @@ npm run browser
 
 The build combines template.html, JavaScript and embedded assets into identical index.html and Moonfall.html files. Both pages use local model scripts. The build also writes a portable Moonfall-Eclipse.html with all scripts inline. Run `node capacity-test.js` for the full-room scripted round. Browser tests use Linux Chromium with software WebGL. The test build exposes scripted controls only during local testing. Run npm run build again after an interrupted test.
 
+Run `node phone-test.js` to check phone layouts. Run `node tactician.mjs --build veteran --difficulty expert --games 12` for 12 simulated Skirmishes in each arena. Repeat with `--difficulty baseline` and `--difficulty standard` to compare the same seeds. Use `--help` for the other builds and individual Hunt rounds. The simulation reacts to attacks at 60 Hz. Treat the results as a stress test. Human win rates need playtesting.
+
 The server owns the 60 Hz simulation, combat outcomes and placement. Clients send controls. The server broadcasts state at 20 Hz and the renderer interpolates player and spell positions. Rooms are held in memory on one server. There is no account system, global matchmaking, persistence across restarts or reconnect guarantee. Private codes are intended for friend groups. Public deployment still needs infrastructure, traffic testing and operational monitoring.
 
 See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [credits](NOTICE). The game does not require neural models. The production experiments include inputs for ten external model projects. None has been run through model inference. Two Three.js asset catalogs remain reference-only. Steamworks integration and Steam Deck certification have not been completed.
@@ -173,7 +221,7 @@ See [verification](VERIFICATION.txt), [the resource ledger](RESOURCES.md) and [c
 
 Run `node pack-mages.mjs /path/to/Aetherion/game/public/assets/characters` to rebuild the 15 sorcerers and three Wardens using Aetherion revision `43fcba61c7129601c3ac16d287016af95cbee4be`. The GLBs use Meshopt and WebP. Each sorcerer has nine clips and each Warden has seven. The game embeds the models and decoder for offline use.
 
-After packing fresh models, run `node tailor.mjs assets assets` once. The committed models already include this step. Run `blender -b -t 4 --python forge.py` and `blender -b -t 4 --python forge-armor.py` to regenerate school headgear and armor. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
+After packing fresh models, run Blender 5.3.1 in this order: `blender -b -t 4 --python forge.py`, `blender -b -t 4 --python forge-armor.py` and `blender -b -t 4 --python forge-sheet.py`. Then run `node dress.mjs`, `node tailor.mjs` and `node brood.mjs`. The committed models already include these steps. [Character standards](docs/character-standards.md) lists the limits that character-standards-test.js checks. Run `node import-matrix.mjs /path/to/Ability-Matrix` against `cc2b508a51de1cf6ebcbc84c21962bcf24fb9f5d` to regenerate grimoire.json. Run `npm run build` after regenerating inputs.
 
 The precomputed catalog, physics, navigation, noise and meshes are committed. Running node bake.js regenerates Jolt debris and Recast routes. The FastNoise2 C++ utility emits raw floats. fern.js expects a sibling repos/rootcause checkout in the parent directory. seal.py uses Sand3D with Python 3.11. stone.mjs is a recipe for the extracted Polyspoon toolkit with Three.js installed.
 

@@ -32,7 +32,9 @@ for (let i = 1; i <= 18; i++) {
 for (let i = 0; i < 3; i++) {
   const hat = parse("cowl" + i);
   assert.match(hat.asset.generator, /Blender/);
-  assert.equal(hat.materials.length, 3);
+  // One shared trim-sheet material, with a mesh per level of detail.
+  assert.deepEqual(hat.materials.map((m) => m.name), ["Moonloom"]);
+  assert.deepEqual(hat.meshes[0].primitives.map((p) => p.extras.lod), [0, 1, 2]);
 }
 console.log(
   "15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified",

@@ -67,8 +67,9 @@ export const stages = [
     objective: { type: "survive", target: 60, label: "Survive 60 seconds" },
     starMetric: "hp", stars: [0.4, 0.75], xp: 220 }),
   s({ id: "2-2", act: 1, arena: 1, title: "Hoarfrost Hunt",
-    story: "Seven rivals prowl the hedges of rime. Hunt them before the eclipse closes the garden gates.",
+    story: "Seven rivals prowl the hedges of rime. One wears an elite's mark: fell it for a richer hoard before the eclipse closes the garden gates.",
     rivals: 7, rivalHp: 0.9, rivalDamage: 0.85, rivalTempo: 0.9, eclipseDelay: 25,
+    tactics: 0.3, elites: 1,
     objective: { type: "defeat", target: 4, label: "Defeat 4 rivals" },
     starMetric: "time", stars: [110, 70], xp: 240 }),
   s({ id: "2-3", act: 1, arena: 1, title: "Resonance",
@@ -79,27 +80,32 @@ export const stages = [
   s({ id: "2-4", act: 1, arena: 1, title: "The Nightweaver",
     story: "The Nightweaver strings her web between the stars and the ice. Draw her volleys wide, then punish her while she recovers.",
     rivals: 8, rivalHp: 0.95, rivalDamage: 0.9, rivalTempo: 0.95, eclipseDelay: 20, warden: 2,
+    tactics: 0.3,
     objective: { type: "warden", target: 1, label: "Defeat the Nightweaver" },
     starMetric: "time", stars: [130, 80], xp: 340, unlock: "arena2" }),
 
   s({ id: "3-1", act: 2, arena: 2, title: "Meteor Rain",
     story: "In the Caldera the red circles mark where the sky will fall. Hold three seals while the meteors hunt you.",
     rivals: 10, rivalDamage: 0.95, rivalTempo: 0.95, eclipseDelay: 20,
+    tactics: 0.3,
     objective: { type: "seal", target: 3, label: "Claim 3 gold seals" },
     starMetric: "time", stars: [120, 75], xp: 320 }),
   s({ id: "3-2", act: 2, arena: 2, title: "The Long Dusk",
-    story: "The eclipse closes without mercy. Stay inside the shrinking light for ninety seconds while twelve magi fight for it.",
+    story: "The eclipse closes without mercy. Stay inside the shrinking light for ninety seconds while twelve magi fight for it and for the wards inside each falling star.",
     rivals: 12, eclipseDelay: 15,
+    tactics: 0.35, starfall: true,
     objective: { type: "survive", target: 90, label: "Survive 90 seconds" },
     starMetric: "hp", stars: [0.35, 0.7], xp: 340 }),
   s({ id: "3-3", act: 2, arena: 2, title: "Crown of Cinders",
-    story: "Fourteen rivals and one crown. Be the last magus standing; spend your Crown when they cluster.",
+    story: "Fourteen rivals and one crown. Tonight moves return slowly and Crowns charge fast. Be the last magus standing; spend your Crown when they cluster.",
     rivals: 14,
+    tactics: 0.5, starfall: true, elites: 2, omen: "silence",
     objective: { type: "last", target: 1, label: "Be the last mage standing" },
     starMetric: "time", stars: [140, 95], xp: 380 }),
   s({ id: "3-4", act: 2, arena: 2, title: "The Eclipse Regent",
     story: "The full royale gathers beneath the Eclipse Regent's black sun. Fell the Regent and the Path of the Magus is yours.",
     rivals: 15, rivalHp: 1.05, rivalDamage: 1.05, rivalTempo: 1.05, warden: 3,
+    tactics: 0.5, starfall: true, elites: 1,
     objective: { type: "warden", target: 1, label: "Defeat the Eclipse Regent" },
     starMetric: "time", stars: [150, 100], xp: 500, unlock: "finale" }),
 ];
@@ -117,9 +123,11 @@ const rivalMoveFor = (st) =>
   st.act === 0 ? (st.warden ? 1 : 0) : st.act === 1 ? 1 : 2;
 export function createStage(stage, school, random = Math.random, extra = {}) {
   const { rivals, rivalHp, rivalDamage, rivalTempo, eclipse, eclipseDelay } = stage;
+  const { omen, starfall, elites, tactics } = stage;
   const match = new Match(school, random, stage.arena, null, {
     rivals, rivalHp, rivalDamage, rivalTempo, eclipse, eclipseDelay,
     rivalMoves: rivalMoveFor(stage), rivalMoveTier: stage.act + 2,
+    omen, starfall, elites, tactics, mastery: true,
     ...extra,
   });
   if (stage.warden) {

@@ -34,6 +34,7 @@ function snapshot(m) {
     fields,
     hazards,
     pools,
+    feed,
   } = m;
   const mages = m.mages.map(({ source, route, events, ...a }) => a);
   const shots = m.shots.map(({ id, x, z, ax, az, type, owner }) => ({
@@ -59,6 +60,7 @@ function snapshot(m) {
       fields,
       hazards,
       pools,
+      feed,
       mages,
       shots,
     },

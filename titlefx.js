@@ -1,6 +1,9 @@
 // The living title screen: motes drift up through the moonlight in the
 // selected school's colour, and now and then a star falls toward the castle.
-// One small 2D canvas, paused whenever the menu is hidden.
+// The painting leans a few pixels with the pointer, the moon and the staff
+// breathe light, and mist crosses the valley. One 2D canvas, paused whenever
+// the menu is hidden, still under reduced motion.
+const ART = { w: 1672, h: 941, moon: [0.571, 0.2], staff: [0.715, 0.24] };
 export function titleSky(menu, paused = () => false) {
   const canvas = document.createElement("canvas");
   canvas.id = "sky";
@@ -13,6 +16,9 @@ export function titleSky(menu, paused = () => false) {
     tint = [170, 240, 255],
     target = tint.slice(),
     stars = [],
+    box = { x: 0, y: 0, w: 1, h: 1 },
+    lean = [0, 0],
+    aim = [0, 0],
     falling = null,
     nextFall = 2.5,
     last = performance.now();
@@ -27,7 +33,40 @@ export function titleSky(menu, paused = () => false) {
       a: 0.25 + Math.random() * 0.6,
     };
   }
+  const art = menu.querySelector("#art");
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse")
+      aim = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5];
+  });
+  // Where the painting lands on screen, so light sits on its moon and staff.
+  function place() {
+    if (!art) return;
+    const s = getComputedStyle(art),
+      aw = art.clientWidth || innerWidth,
+      ah = art.clientHeight || innerHeight,
+      cover = s.backgroundSize === "cover",
+      k = cover
+        ? Math.max(aw / ART.w, ah / ART.h)
+        : (ah * (parseFloat(s.backgroundSize.split(" ")[1]) || 100)) / 100 / ART.h,
+      w = ART.w * k,
+      h = ART.h * k;
+    box = {
+      x: art.offsetLeft + ((aw - w) * (parseFloat(s.backgroundPositionX) || 0)) / 100,
+      y: art.offsetTop + ((ah - h) * (parseFloat(s.backgroundPositionY) || 0)) / 100,
+      w,
+      h,
+    };
+  }
+  function glow(x, y, r, rgb, a) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`);
+    g.addColorStop(0.35, `rgba(${rgb},${(a * 0.36).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   function size() {
+    place();
     const d = Math.min(2, devicePixelRatio || 1);
     W = canvas.width = Math.round(innerWidth * d);
     H = canvas.height = Math.round(innerHeight * d);
@@ -54,6 +93,33 @@ export function titleSky(menu, paused = () => false) {
     for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * Math.min(1, dt * 3);
     const [r, g, b] = tint.map(Math.round);
     c.clearRect(0, 0, W, H);
+    for (let i = 0; i < 2; i++)
+      lean[i] += ((calm ? 0 : aim[i]) - lean[i]) * Math.min(1, dt * 4);
+    if (art) art.style.transform = `translate3d(${(-lean[0] * 20).toFixed(2)}px,${(-lean[1] * 14).toFixed(2)}px,0)`;
+    // Light on the painting, moving with it.
+    {
+      const at = ([u, v]) => [(box.x + u * box.w - lean[0] * 20) * k, (box.y + v * box.h - lean[1] * 14) * k],
+        beat = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.3),
+        [mx, my] = at(ART.moon),
+        [sx, sy] = at(ART.staff),
+        u = box.w * k;
+      c.globalCompositeOperation = "lighter";
+      glow(mx, my, u * 0.17, "190,220,255", 0.1 + 0.05 * beat);
+      glow(sx, sy, u * (0.085 + 0.012 * beat), [r, g, b].join(), 0.34 + 0.2 * beat);
+      glow(sx, sy, u * 0.02, "255,255,250", 0.3 + 0.25 * beat);
+      // Two slow banks of mist under the castle.
+      for (let i = 0; i < 2; i++) {
+        const drift = calm ? 0.4 + i * 0.3 : (t * (0.008 + i * 0.005) + i * 0.5) % 1.4,
+          x = (box.x + (drift - 0.2) * box.w) * k,
+          y = (box.y + (0.56 + i * 0.12) * box.h) * k;
+        c.save();
+        c.translate(x, y);
+        c.scale(1, 0.16);
+        glow(0, 0, u * 0.3, "150,195,220", 0.1 * Math.sin(Math.PI * Math.min(1, drift / 1.4)));
+        c.restore();
+      }
+      c.globalCompositeOperation = "source-over";
+    }
     for (const s of stars) {
       const tw = calm ? 0.5 : 0.35 + 0.35 * Math.sin(t * 1.7 + s.p * 3);
       c.fillStyle = "rgba(235,244,255," + tw.toFixed(3) + ")";
@@ -66,7 +132,7 @@ export function titleSky(menu, paused = () => false) {
         m.sway += dt * 0.8;
       }
       if (m.y < -0.05) Object.assign(m, spawn(false));
-      const x = (m.x + Math.sin(m.sway) * 0.008) * W,
+      const x = (m.x + Math.sin(m.sway) * 0.008 + lean[0] * 0.012 * m.r) * W,
         y = m.y * H,
         rr = m.r * k * 2.1,
         fade = m.a * Math.min(1, (1.05 - m.y) * 4) * Math.min(1, m.y * 6);

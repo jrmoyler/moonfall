@@ -1,5 +1,65 @@
 import * as T from "three";
 
+// Keeps one level of detail. LODs are primitives over the same vertex buffer,
+// tagged by loom.mjs, so this only drops index buffers.
+export function detail(root, tier) {
+  const out = [];
+  root.traverse((o) => {
+    const lod = o.geometry?.userData.lod;
+    if (lod !== undefined && lod !== Math.min(2, tier)) out.push(o);
+  });
+  for (const o of out) o.removeFromParent();
+  return root;
+}
+// Robes, hats, mantles and Warden plate share one material and one texture
+// set, carried by raiment.glb. Fibre sheen on cloth, a cool rim on metal.
+export function wardrobe(rigs, deck) {
+  const raiment = rigs[21].scene;
+  let loom;
+  raiment.traverse((o) => {
+    if (o.isMesh) loom ??= o.material;
+  });
+  for (const map of [loom.map, loom.normalMap, loom.roughnessMap])
+    map.anisotropy = 4;
+  loom.emissiveIntensity = 0.65;
+  loom.onBeforeCompile = (s) => {
+    // Relief finer than a pixel turns into gloss loss, not white sparks.
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <lights_physical_fragment>",
+      `
+      #include <lights_physical_fragment>
+      material.roughness = min(1.,material.roughness+min(.5,length(fwidth(normal))*.6));
+      `,
+    );
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+      // Lit surfaces stay under the bloom knee, so only gems and spells glow.
+      outgoingLight = min(outgoingLight-totalEmissiveRadiance,vec3(.92))+totalEmissiveRadiance;
+      float grazing = pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+      outgoingLight += grazing*mix(diffuseColor.rgb*.85+.012,vec3(.10,.14,.19),metalnessFactor);
+      #include <opaque_fragment>
+      `,
+    );
+  };
+  for (const [i, source] of rigs.entries()) {
+    source.deck = deck;
+    source.loom = loom;
+    source.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.material.name === "Moonloom") o.material = loom;
+      // Hair ribbons and Warden wings or robes recede steeply at the game
+      // camera angle. Keep their mipmaps and filter along the slanted axis.
+      else if (i === 1 || (i >= 15 && i < 18)) {
+        const m = o.material;
+        for (const map of [m.map, m.normalMap, m.roughnessMap, m.emissiveMap])
+          if (map) map.anisotropy = 4;
+      }
+    });
+  }
+  return loom;
+}
+
 // Velvet face, metallic hem and luminous inlay all share the deformed mantle.
 export function embroideredMantle() {
   const material = new T.MeshStandardMaterial({
@@ -49,8 +109,8 @@ export function embroideredMantle() {
           satin(r-.16-.055*cos(9.*angle-8.*r),.016));
       } else {
         // Lightning cut through a crescent
-        crest = max(satin(q.x+.45*q.y-.055*sign(q.y),.027),
-          smoothstep(.14,.158,length(q-vec2(.06,.04)))*(1.-smoothstep(.18,.2,r)));
+        float bolt = satin(q.x-.062-.42*q.y+.036*sign(q.y),.026*(1.-abs(q.y)/.17))*step(abs(q.y),.16);
+        crest = max(bolt, smoothstep(.158,.17,length(q-vec2(.075,.02)))*(1.-smoothstep(.192,.205,r)));
       }
       crest *= 1.-smoothstep(.21,.225,r);
       float thread = max(max(braid,filigree),satin(r-.264,.01));
@@ -80,6 +140,13 @@ export function embroideredMantle() {
       #include <emissivemap_fragment>
       totalEmissiveRadiance += crest*(.24+pulse*2.)*(enamel+vec3(.4))+
         thread*vec3(.19,.095,.024);
+    `,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `
+      outgoingLight = min(outgoingLight-totalEmissiveRadiance,vec3(.92))+totalEmissiveRadiance;
+      #include <opaque_fragment>
     `,
         );
   };

@@ -171,4 +171,21 @@ assert.deepEqual(level(560), { level: 3, into: 10, need: 500 });
   assert.deepEqual(loadProfile(throwing), blankProfile());
   assert.equal(saveProfile(blankProfile(), throwing), false);
 }
+// A stage won by the last kill still earns its stars once it is tracked.
+{
+  const stage = stages.find((s) => s.objective.type === "last"),
+    M = createStage(stage, 0, seeded(7));
+  M.mages.forEach((m) => m !== M.me && (m.guard = 0, M.hurt(m, 9999, M.me)));
+  assert.equal(M.place, 1);
+  track(M);
+  assert.equal(rate(stage, M), 3);
+}
+// Effects run out after the match is decided.
+{
+  const M = createStage(stages[0], 0, seeded(7));
+  M.place = 1;
+  M.effect(0, 0, 0, "shake", 1);
+  for (let i = 0; i < 600; i++) M.tick(1 / 60);
+  assert.equal(M.fx.length, 0);
+}
 console.log("campaign-test: ok");

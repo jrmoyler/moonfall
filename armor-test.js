@@ -18,11 +18,14 @@ let total = 0;
 for (let n = 1; n <= 15; n++) {
   const { scene, animations } = await read("mage" + String(n).padStart(2, "0"));
   for (let k = 0; k < 3; k++) {
-    equipArmor(scene, raiment, k);
+    equipArmor(scene, raiment, k, n % 3);
     const shell = scene.getObjectByName("Order" + k);
     const spine = scene.getObjectByName("spine2");
     assert.equal(shell.parent, spine);
-    assert.equal(shell.children.length, 4);
+    // One merged draw at the requested level of detail.
+    const draws = [];
+    shell.traverse((o) => o.isMesh && draws.push(o.geometry.userData.lod));
+    assert.deepEqual(draws, [n % 3]);
     const mixer = new T.AnimationMixer(scene);
     for (const clip of animations) {
       mixer.clipAction(clip).play();

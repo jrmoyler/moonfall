@@ -1,6 +1,7 @@
 import * as T from "three";
 import { motifs } from "./arcana.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { makeSpells } from "./vfx-spells.js";
 // Spell signatures for active moves. Everything here is pooled: one Points
 // draw for all particles, one dynamic ribbon mesh for trails, arcs and falling
 // streaks, and small immediate-mode pools for sigils, columns, rings and domes.
@@ -78,6 +79,7 @@ void main(){
  else {a=exp(-pow((r-.34)/.06,2.))+exp(-length(q-vec2(-.12,-.12))*40.)*1.2;core=0.;}
  if(a<.01)discard;
  gl_FragColor=vec4(mix(tone,vec3(1.),clamp(core,0.,1.)*.8),a*look.x);
+ #include <colorspace_fragment>
 }`;
 const ribbonVertex = `
 attribute vec4 rgba;
@@ -96,6 +98,7 @@ void main(){
  float e=1.-abs(edge);
  float core=pow(e,7.);
  gl_FragColor=vec4(mix(tone.rgb,vec3(1.),core*.85),tone.a*(e*e*.85+core));
+ #include <colorspace_fragment>
 }`;
 const surfaceVertex = `
 varying vec2 st;
@@ -117,6 +120,7 @@ void main(){
  float flow=.5+.5*sin(st.x*56.5+seed*7.+y*16.-time*11.)*sin(st.x*25.1-seed*3.+y*7.-time*5.);
  float a=fade*body*(core>.5?.5:(.1+1.05*rim*rim))*(.45+.8*flow);
  gl_FragColor=vec4(mix(color,vec3(1.),core>.5?.3:.18*rim),a);
+ #include <colorspace_fragment>
 }`;
 const ringVertex = `
 varying vec2 st;
@@ -135,6 +139,7 @@ void main(){
  float fill=.12*smoothstep(.2,.92,r)*(1.-smoothstep(.92,1.,r));
  float v=(band*crack+fill)*(1.-smoothstep(.97,1.,r));
  gl_FragColor=vec4(mix(color,vec3(1.),band*.45),v*fade);
+ #include <colorspace_fragment>
 }`;
 const domeFragment = `
 varying vec2 st;
@@ -149,6 +154,7 @@ void main(){
  float sweep=exp(-abs(fract(st.y*1.5-time*.9)-.5)*14.);
  float v=pow(rim,2.4)*1.25+.06+hex*.22*(.4+rim)+sweep*.35;
  gl_FragColor=vec4(mix(color,vec3(1.),pow(rim,4.)*.6),v*fade*(1.-smoothstep(.92,1.,1.-st.y)));
+ #include <colorspace_fragment>
 }`;
 export function makeVFX(scene, effects) {
   // ---- particles -------------------------------------------------------
@@ -514,6 +520,15 @@ export function makeVFX(scene, effects) {
       this.n = 0;
     },
   };
+  function flash(color, x, y, z, intensity) {
+    if (quality < 1 || intensity < 0.5) return;
+    const l = lightSlots[lightN++];
+    if (!l) return;
+    l.color.copy(color);
+    l.intensity = intensity;
+    l.position.set(x, y, z);
+  }
+  const spells = makeSpells(scene, { line, strip, light: flash });
   // ---- casts -----------------------------------------------------------
   const seen = new WeakSet(),
     trails = new WeakMap(),
@@ -1208,10 +1223,17 @@ export function makeVFX(scene, effects) {
     }
   }
   return {
-    // Rebuild per-match resources (echo spectres from the local mage's body).
-    reset(match, body, compact) {
+    // The Deck and High budgets. Also runs when the preset changes mid-match.
+    preset(compact) {
+      spells.preset(compact);
       quality = compact ? 0.35 : 1;
       cap = compact ? 1100 : N;
+      for (const l of lightSlots) l.visible = !compact;
+    },
+    // Rebuild per-match resources (echo spectres from the local mage's body).
+    reset(match, body, compact) {
+      spells.reset(match, compact);
+      this.preset(compact);
       for (const s of spectres) {
         scene.remove(s.root);
         s.root.traverse((o) => o.skeleton?.dispose());
@@ -1274,6 +1296,7 @@ export function makeVFX(scene, effects) {
     // Force every pooled program to exist for warm()'s compile pass.
     prime() {
       primed = true;
+      spells.prime();
     },
     // Returns a decaying camera shake amplitude.
     shake(match, compact) {
@@ -1285,7 +1308,8 @@ export function makeVFX(scene, effects) {
         }
       return min(0.9, s) * (compact ? 0.5 : 1);
     },
-    update(match, dt, pixelsPerUnit) {
+    // view: { pillars, halfX, halfZ, calm } lets spells cull and settle.
+    update(match, dt, pixelsPerUnit, view) {
       clock += dt;
       pmat.uniforms.scale.value = pixelsPerUnit;
       rv = 0;
@@ -1403,6 +1427,7 @@ export function makeVFX(scene, effects) {
           trailParticle(h.P, h.color, h.hot, h.deep, x, y, z, s.ax || 0, s.az || 0);
         }
       }
+      spells.update(match, dt, view);
       if (primed) {
         // Make one of each pooled program visible for compileAsync.
         for (const p of [sigils, columns, rings, domes]) {
@@ -1434,7 +1459,10 @@ export function makeVFX(scene, effects) {
       holes.finish();
       spectrePool.finish();
     },
+    stats: spells.stats,
+    dissolve: spells.dissolve,
     dispose() {
+      spells.dispose();
       scene.remove(points, ribbons);
       pgeo.dispose();
       pmat.dispose();

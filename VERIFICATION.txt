@@ -1,9 +1,73 @@
-Moonfall • Eclipse Hunt | Combat readability review
+Moonfall | PR 9 verification
 Node v24.24.0, Linux x64, Chromium software WebGL
 
+Character review
+The 95th percentile stretch for mage02 fell from 11.1 to 3.28 against a limit of 4.
+Median texels per metre rose from 148 to 368 on the drake and from 165 to 289 on the wraith.
+See docs/character-standards.md for paired renders and rebuild instructions.
+
+Browser and release checks
+Phone HUD at 16 CSS px or larger: Hunt, omen, training and outro passed across 8 viewports × 2 scales
+Checked touch targets of at least 44 CSS px and HUD text of at least 16 CSS px.
+WebGL captures in docs/upgrade/phone-360.webp and docs/upgrade/phone-844.webp.
+All 15 character previews, manual rotation and 3 viewport widths passed
+Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
+Controller selection, play, cast, nova, pause, resume and blink passed
+Win, replay, death and return passed
+Hunt victory screens, relic selection, carryover and completion passed
+Touch cast, keyboard motion and no browser exceptions passed
+Flow: training, skip, stage win, Path, briefing, stage loss/retry, profile save, skirmish passed
+Release HTML offline launch, storm selection, play, pause, resume and quit passed
+The WebSocket tests passed. Two independent Chromium clients with Expert enabled
+locally joined a standard private room. School swap, Crown cast and separate
+win and loss screens passed. The test pauses bot attacks during input checks
+and forces the result after the cast. This is a room test, not a balance trial.
+Software rendering exceeded the previous 30-second capture window. The flow and
+offline smoke checks now allow up to 120 seconds for screenshots. The lobby
+allows up to 120 seconds for loading and UI actions.
+Verified the final npm build and Vercel copy. Both HTML entry points match.
+All 25 packed assets match their source bytes in the three versioned scripts.
+Verified the Expert relic and omen descriptions separately after updating copy.
+
+Solo balance
+Counts are simulated wins. Hunt rounds are independent trials with fixed drafts.
+The original PR did not include its reported near-perfect player. These two
+60 Hz policies exercise different tactics and cannot predict human win rates.
+
+1. Aim, combo swapping and timed evasion with a starter loadout
+Run node balance-test.js 18 ROUND MODE, with ROUND from 0 to 3 and MODE
+baseline, standard or expert. Each row samples the same 18 seeds per mode.
+
+Mode              Baseline  Standard  Expert
+Skirmish                18        13       0
+Hunt round 1            18        15       4
+Hunt round 2            17        12       2
+Hunt round 3            17        14       1
+Total out of 72         70        54       7
+
+2. Independent controller with pickup routing and reactions to warning rings
+Run node tactician.mjs --build BUILD --difficulty MODE --games 12 --start 13
+for both baseline and expert. Each build plays 12 matches per arena, using
+seed indices 13–24 held back from tuning. Baseline uses the aa201f6 solo
+configuration. The initial 1–12 sample matched the original branch directly.
+
+Skirmish build  Baseline    Expert
+starter             36        20
+veteran             36        21
+guard               36        12
+burn                36        19
+Total              144        72
+Each build has 36 matches per mode, with 144 per mode in total.
+
+Limits
+Physical phones and controllers, hardware GPU performance, human difficulty
+and listening tests remain unverified. Snow meteor warning contrast is a
+separate open issue.
+
+npm test
 15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
 405 armor attachments and animated bounds checked on all 15 rigs and 3 orders
-Tailoring verified across 675 sampled poses, 147720 replacement triangles and 135 clips.
+Tailoring verified across 675 sampled poses, 86001 replacement triangles and 135 clips.
 drake-oath-01 4 attachments 7 clips passed
 spider 10 attachments 7 clips passed
 wraith-oath-09 4 attachments 7 clips passed
@@ -21,24 +85,22 @@ round 3 rank 1 kills 11 time 32.2
 722 inscription triggers and elemental payload checks passed
 722 unambiguous options and cast patterns verified across all 69 adapted family/element groups
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-Controller selection, play, cast, nova, pause, resume and blink passed
-Win, replay, death and return passed
-Hunt victory screens, relic selection, carryover and completion passed
-Touch cast, keyboard motion and no browser exceptions passed
-Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
-All 15 character previews, manual rotation and 3 viewport widths passed
-23 fields and 23 bolts rendered in Chromium
-16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
-Two browsers joined, switched school, cast Crown and displayed separate results
-Release HTML offline launch, storm selection, play, pause, resume and quit passed
-Verified 722 solo runs with a repeatable no-rune control
-All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
-Three sampled frames per entry. AAA art approval and hardware certification remain open.
+engine ok
+campaign-test: ok
+tutorial-test: 10 steps in 27.5s of play, ok
+skilltree-test: ok — 722 moves, full tree 161640 ◈
+rivals cast 5 moves in 30s
+moves-test: 722 moves cast (293 volleys, 330 fields, 99 stances/echoes), tiers, talents and rival skills ok
+gameplay-test: shards, feed, chains, Moonstep, buffering, starfall, 6 omens, elites, rivals, relics and determinism ok
+art ok
+22 character models meet the character standards, 16298864 bytes; mage02 UV stretch 3.3, Warden densities 368/270/289 px/m
+{ round: 0, difficulty: 'standard', player: 'play', wins: 6, n: 9 }
+{ round: 0, difficulty: 'expert', player: 'play', wins: 0, n: 9 }
 
-cfd74b39e39b8511a3bb9228bdc0284b3b146deff36840c049ba1c9f5a8a5912  Moonfall-Eclipse.html
-76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  Moonfall.html
-76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  index.html
-64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
-eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
-339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js
-f6a2cb29aeea6fa6bfecdcb25ad54c50e89e9f33bcefbe366d3656bab87bf5ff  models-4.js
+SHA-256
+e451e2b52e4886981ad901f627fe5d7b62d45ddfa760dc60c8602960c1db4fa5  Moonfall-Eclipse.html
+fbcc643d884e04da6f386498fd5cb53e015f08a09e51d2fe2b38610a679c000a  Moonfall.html
+fbcc643d884e04da6f386498fd5cb53e015f08a09e51d2fe2b38610a679c000a  index.html
+eb8190c15d2b5e5601b5f3d2fc0ef65416b045300465ddd23e369a129fb4da30  models-1.js
+bbb3f3a0f85b25675a7f9718be1eb81e173f1177022ecb814350623c819cf5f6  models-2.js
+5fea0ddeecaa2776a924cd2b90bc29f528aa4e29e7e19b1e1fbb8c49b4ad6051  models-3.js

@@ -1,193 +1,125 @@
-"""Run blender -b -t 4 --python forge.py from the project root."""
-import bpy
-from math import sin,cos,tau,pi
+"""nice blender -b -t 2 --python forge.py, then node dress.mjs cowls
+Three order hats in local units. +Z is up and -Y faces the mage's gaze."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from forge_kit import *
+from math import exp, hypot, atan2
 
-def material(name, rgb, metal=0, glow=0):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    bs = mat.node_tree.nodes.get("Principled BSDF").inputs
-    bs["Base Color"].default_value = (*rgb,1)
-    bs["Metallic"].default_value = metal
-    bs["Roughness"].default_value = .31 if metal else .67
-    if glow:
-        bs["Emission Color"].default_value = (*rgb,1)
-        bs["Emission Strength"].default_value = glow
-    return mat
+METRE = .55  # hat unit to character metres
+out = Path.cwd() / "frames/forge"
+out.mkdir(parents=True, exist_ok=True)
 
-from mathutils import Vector
-from math import atan2, exp, hypot
 
-# Blender +Z is vertical, -Y faces the mage's gaze after glTF conversion.
-# Stitch entire pieces as rings. Shared vertices give the felt a soft
-# silhouette. The gems retain flat facets. All dimensions are in metres.
-def loft(rows, slot=0, n=40):
-    start = len(verts)
-    for j, row in enumerate(rows):
-        for i in range(n):
-            verts.append(row(tau*i/n))
-            if j:
-                b = start+j*n+i
-                c = start+j*n+(i+1)%n
-                faces.append((b-n,c-n,c,b))
-                slots.append(slot)
-
-def ring(r,z,x=0,y=0,pleats=0):
-    def point(a):
-        q = r*(1+pleats*cos(8*a+.6*z))
-        return x+q*sin(a), y-q*cos(a), z
-    return point
-
-def sweep(points, radii, slot=1, n=6):
-    # Parallel-transport the cross section through steep hooked tips.
-    pts = list(map(Vector,points))
+def ring(r, z, x=0, y=0, n=36, wobble=None):
     rows = []
-    side = Vector((0,-1,0))
-    for i,(p,w) in enumerate(zip(pts,radii)):
-        tangent = (pts[min(i+1,len(pts)-1)] - pts[max(i-1,0)]).normalized()
-        if abs(side.dot(tangent))>.999:
-            side = Vector((1,0,0))
-        up = tangent.cross(side).normalized()
-        side = up.cross(tangent).normalized()
-        rows.append(lambda a,p=p,s=side*w,u=up*w: p+s*cos(a)+u*sin(a))
-    loft(rows,slot,n)
+    for i in range(n):
+        a = tau * i / n
+        q = r * (1 + (wobble(a) if wobble else 0))
+        rows.append((x + q * sin(a), y - q * cos(a), z))
+    return rows
 
-def jewel(a,r,z,size,slot=2):
-    x,y=r*sin(a), -r*cos(a)
-    loft([ring(size*j,z+size*h,x,y) for j,h in
-          [(.01,-1.44),(.67,-.16),(.67,.17),(.01,1.44)]],slot,6)
 
-def brim(t, dz):
-    def point(a):
-        if k==0:
-            outer=.72+.05*cos(6*a)+.035*sin(3*a)
-            curl=.095*sin(2*a+.5)+.049*cos(6*a)
-        elif k==1:
-            outer=.55+.11*cos(3*a)
-            curl=.11-.137*cos(3*a)+.042*cos(a)
-        else:
-            outer=.72-.113*cos(2*a)
-            curl=.106*sin(a-.27)-.079*cos(2*a)
-        r=.315+(outer-.315)*t
-        return r*sin(a), -r*cos(a), .25-.087*t+curl*t*t+dz
-    return point
-
-for k,name in enumerate(['Rimeglass','Vermilion Phoenix','Gloaming Tide']):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    mats = [
-        material('Plissé velvet',[(.018,.104,.19),(.26,.018,.009),(.083,.017,.17)][k]),
-        material('Filigree',[(.57,.79,.98),(.98,.45,.065),(.98,.68,.31)][k],.64),
-        material('Cut spinel',[(.025,.78,1),(1,.155,.012),(.49,.08,1)][k],.09,.61),
-    ]
-    verts,faces,slots=[],[],[]
-    # Rounded welt with contrasting piping and a recessed second stitch.
-    loft([brim(t,z) for t,z in [(0,-.056),(.68,-.048),(.994,-.031),
-          (1,-.013),(.99,0),(.7,0),(.4,0),(0,0)]],0,72)
-    loft([brim(t,z) for t,z in [(.942,-.041),(1.012,-.031),
-          (1.02,-.006),(.989,.009),(.934,.009)]],1,72)
-    loft([brim(.83,.009),brim(.804,.009)],1,72)
-    # Crown profile arranged from the brow to the very tip.
-    forms=[
-        [(.318,.214,0,0),(.33,.28,0,0),(.306,.38,0,0),(.276,.51,-.02,.008),
-         (.197,.69,-.027,.035),(.151,.82,.012,.064),(.104,.942,.14,.094),
-         (.069,.99,.27,.13),(.042,.975,.397,.151),(.001,.90,.56,.164)],
-        [(.32,.214,0,0),(.344,.3,0,0),(.33,.425,0,.015),(.251,.56,0,.061),
-         (.234,.623,0,.07),(.181,.68,0,.085),(.118,.766,0,.124),
-         (.056,.928,0,.213),(.001,1.15,0,.39)],
-        [(.343,.205,0,0),(.35,.30,0,0),(.305,.403,0,.014),(.28,.5,0,.034),
-         (.15,.648,0,.082),(.108,.735,0,.146),(.076,.803,-.028,.234),
-         (.047,.807,-.108,.335),(.001,.739,-.255,.41)]
-    ][k]
-    loft([ring(r,z,x,y,.04 if i>=3 else 0) for i,(r,z,x,y) in enumerate(forms)],0,48)
-    for z,r,h in [(.257,.355,.027),(.364,.334,.017),(.4,.325,.008)]:
-        loft([ring(r+.011*cos(a*pi/3),z+h*sin(a*pi/3)) for a in range(7)],1,48)
-    # Eight raised scallops dotted with alternating cabochons.
-    for i in range(8):
-        a=i*tau/8
-        jewel(a,.35,.31,.078 if i%4==0 else .034,2 if i%2==0 else 1)
-        pts=[]
-        for j in range(9):
-            u=j/8
-            b=a+u*tau/8
-            pts.append((.349*sin(b),-.349*cos(b),.353-.062*sin(pi*u)))
-        sweep(pts,[.007]*9,1,4)
-    if k==0:
-        # Bind the bend with a double row of silver cord.
-        for i in range(2):
-            loft([ring(.185+.009*cos(j*pi/3)-i*.015,
-                       .741+.008*sin(j*pi/3)+i*.046,
-                       -.013+i*.016,.047+i*.013,.043) for j in range(7)],1)
-        # Six crystalline ribs, each with a pair of inset ice needles.
-        for i in range(6):
-            a=i*tau/6
-            for sign in (-1,1):
-                pts=[Vector(brim(t,.016)(a+sign*.114*sin(t*pi))) for t in (.06,.2,.42,.64,.8)]
-                sweep(pts,[.003,.009,.012,.008,.002],1,4)
-            jewel(a,.542,brim(.5,0)(a)[2],.054)
-        for sign in (-1,1):
-            for i in range(3):
-                p=Vector((sign*(.23+i*.022),.14-i*.08,.331))
-                v=Vector((sign*(.18+.058*i),.21-i*.05,.486-.117*i))
-                sweep([p,p+.32*v,p+.48*v,p+v],[.017,.072,.056,.001],1,5)
-                sweep([p+.34*v,p+.55*v,p+1.04*v],[.04,.053,.001],2,5)
-        sweep([(.49,.154,.929),(.55,.164,.896),(.555,.166,.768)],[.014,.042,.001],2,6)
-    elif k==1:
-        # Flame-shaped gold vanes sweep backwards in a staggered fan.
-        for sign in (-1,1):
-            for i in range(4):
-                t=i/3
-                p=Vector((sign*(.189+.10*t),-.246+.28*t,.29))
-                v=Vector((sign*(.24+.19*t),.39+.15*t,.69-.43*t))
-                def flame(u):
-                    return p+v*u+Vector((sign*.05*sin(6*u),-.08*sin(pi*u),-.045*sin(5*u)))
-                sweep([flame(j/8) for j in range(9)],[.028,.055,.069,.063,.055,.047,.039,.022,.001],1,7)
-                sweep([flame(j/8)+Vector((0,-.037,.023)) for j in range(2,9)],
-                      [.014,.035,.029,.027,.018,.009,.001],2,5)
-        for i in range(8):
-            a=i*tau/8
-            sweep([ring(r*1.04,z,x,y)(a+.24*j) for j,(r,z,x,y) in enumerate(forms[2:])],
-                  [.008,.017,.018,.015,.012,.01,.001],1,4)
+def brim(k, t, dz, a):
+    if k == 0:
+        outer = .70 + .045 * cos(3 * a + .4) + .028 * sin(5 * a)
+        curl = .085 * sin(2 * a + .5) + .034 * cos(5 * a + 1)
+    elif k == 1:
+        outer = .57 + .11 * cos(3 * a)
+        curl = .10 - .125 * cos(3 * a) + .042 * cos(a)
     else:
-        for i in range(8):
-            a=i*tau/8
-            sweep([ring(r*1.04,z,x,y)(a+.28*j) for j,(r,z,x,y) in enumerate(forms[2:])],
-                  [.008,.015,.014,.013,.008,.005,.001],1,4)
-        # Twin crescents recurve toward a floating keystone.
-        for sign in (-1,1):
-            pts=[]
-            for j in range(19):
-                a=j/18*2.08
-                pts.append((sign*(.286+.35*sin(a)),.106+.128*sin(a),.33+.456*(1-cos(a))))
-            sweep(pts,[.104*(1-(j/18)**1.7)+.001 for j in range(19)],1,10)
-            sweep([(x,y-.071*(1-(j/18)**1.7),z+.036) for j,(x,y,z) in enumerate(pts)],
-                  [.037*(1-j/18)+.001 for j in range(19)],2,6)
+        outer = .71 - .10 * cos(2 * a) + .02 * sin(5 * a)
+        curl = .10 * sin(a - .27) - .075 * cos(2 * a) + .02 * sin(7 * a)
+    # Soft radial flutes make the felt read as cloth, strongest mid-brim.
+    flute = .013 * sin(pi * min(1, t)) * cos((9 + 2 * k) * a + 5 * t)
+    r = .315 + (outer - .315) * t
+    return (r * sin(a), -r * cos(a), .25 - .087 * t + curl * t * t + flute + dz)
+
+
+FELT = [srgb("4f7c9e"), srgb("9c3a2c"), srgb("6a4a92")]
+LINING = [srgb("7f9fb8"), srgb("7a3a30"), srgb("5a4a78")]
+METAL = [srgb("e2ebf4"), srgb("f6cf98"), srgb("f0d49c")]
+BAND = [srgb("5a6a80"), srgb("6b4636"), srgb("5b4a6b")]
+STONE = ["frost", "ember", "storm"]
+NAMES = ["Rimeglass", "Vermilion Phoenix", "Gloaming Tide"]
+
+for k, name in enumerate(NAMES):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    hat = Piece(METRE)
+    felt, metal, gem = FELT[k], METAL[k], STONE[k]
+    n = 48
+    angles = [tau * i / n for i in range(n)]
+    edge = lambda t, dz: [brim(k, t, dz, a) for a in angles]
+    # Underside lining, then the felt top with shading toward the crown.
+    hat.grid([edge(t, z) for t, z in [(-.05, -.05), (.45, -.047), (.97, -.032)]], "twill", LINING[k],
+             shade=lambda v, u: .55 + .3 * v)
+    hat.grid([edge(t, z) for t, z in [(.97, -.032), (1, -.012), (.94, .002), (.66, 0), (.34, 0), (0, .004)]], "twill", felt,
+             shade=lambda v, u: 1.05 - .5 * v)
+    hat.grid([edge(t, z) for t, z in [(.965, -.038), (1.008, -.032), (1.02, -.014), (1.004, .006), (.962, .008)]], "rope", metal, fit=True)
+    forms = [
+        [(.318, .214, 0, 0), (.33, .28, 0, 0), (.306, .38, 0, 0), (.276, .51, -.02, .008), (.197, .69, -.027, .035),
+         (.151, .82, .012, .064), (.104, .942, .14, .094), (.069, .99, .27, .13), (.042, .975, .397, .151), (.004, .90, .54, .164)],
+        [(.32, .214, 0, 0), (.344, .3, 0, 0), (.33, .425, 0, .015), (.251, .56, 0, .061), (.234, .623, 0, .07),
+         (.181, .68, 0, .085), (.118, .766, 0, .124), (.056, .928, 0, .213), (.004, 1.13, 0, .38)],
+        [(.343, .205, 0, 0), (.35, .30, 0, 0), (.305, .403, 0, .014), (.28, .5, 0, .034), (.15, .648, 0, .082),
+         (.108, .735, 0, .146), (.076, .803, -.028, .234), (.047, .807, -.108, .335), (.004, .739, -.25, .41)]][k]
+    body = smooth_path(forms, 17)
+    turns = [5, 6, 7][k]
+
+    def slump(j):
+        # Gathered wrinkles spiral up the crown and bunch at its bends.
+        grow = min(1, max(0, (j - 3) / 4))
+        return lambda a: grow * (.034 * cos(turns * a + .62 * j) + .03 * cos(2 * a - 1.3 * j) + .02 * sin(3 * a + 2.1 * j))
+    hat.grid([ring(max(.004, r), z, x, y, 30, slump(j)) for j, (r, z, x, y) in enumerate(body)], "brocade", felt,
+             shade=lambda v, u: .62 + .55 * min(1, v * 1.7))
+    # Leather band, corded edges and a buckled centre stone.
+    hat.grid([ring(r, z, n=30) for r, z in [(.332, .245), (.352, .262), (.349, .35), (.33, .372)]], "leather", BAND[k], fit=True)
+    for z, r in [(.262, .35), (.362, .34)]:
+        hat.grid([ring(r + .013 * cos(q * pi / 2 - pi / 2 + pi / 2), z + .013 * sin(q * pi / 2), n=30) for q in (-1.4, 0, 1.4)],
+                 "rope", metal, fit=True)
+    hat.gem((0, -.372, .315), (0, -1, .12), .058, .082, .045, gem, metal, 6)
+    for i in range(1, 6):
+        a = i * tau / 6
+        hat.gem((.352 * sin(a), -.352 * cos(a), .312), (sin(a), -cos(a), .1), .02, .024, .02, gem, metal, 4)
+
+    if k == 0:
+        # Asymmetric rime: a tall cluster on one side, a low one opposite.
+        for sign, count, scale in ((1, 5, 1.05), (-1, 3, .74)):
+            for i in range(count):
+                p = Vector((sign * (.25 + i * .018), .17 - i * .085, .32))
+                v = Vector((sign * (.16 + .055 * i), .19 - i * .07, .50 - .075 * abs(i - 1))) * scale
+                hat.sweep([p, p + .16 * v, p + .72 * v, p + v], [.034, .043, .03, .002], gem, (1, 1, 1), 5, .8, flat=True)
+                hat.sweep([p - .05 * v, p + .1 * v, p + .26 * v], [.052, .057, .046], "hammer", metal, 5, .8, flat=True)
+        x, y, z = .54, .164, .90
+        hat.sweep([(x, y, z + .02), (x + .012, y, z - .02), (x + .012, y, z - .07)], [.022, .02, .012], "hammer", metal, 6)
+        hat.sweep([(x + .012, y, z - .07), (x + .012, y, z - .12), (x + .012, y, z - .22)], [.012, .036, .002], gem, (1, 1, 1), 5, flat=True)
+    elif k == 1:
+        # Phoenix crest: ridged pinions, longest at the back of each wing.
+        for sign in (-1, 1):
+            for i in range(5):
+                t = i / 4
+                p = Vector((sign * (.25 + .07 * sin(pi * t)), -.20 + .34 * t, .30))
+                v = Vector((sign * (.22 + .16 * t), .34 + .16 * t, .66 - .40 * t)) * (1.04 - .1 * (sign > 0) * (1 - t))
+                flame = lambda u: p + v * u + Vector((sign * .05 * sin(5 * u), -.07 * sin(pi * u), -.05 * sin(4.4 * u)))
+                hat.sweep([flame(j / 7) for j in range(8)], [.022, .052, .066, .064, .055, .042, .024, .002],
+                          "hammer", srgb("f2b98a") if i % 2 else metal, 6, .3, up=(0, 1, 0))
+                hat.sweep([flame(j / 7) + Vector((0, -.012, .012)) for j in range(1, 6)], [.006, .012, .013, .010, .003],
+                          gem, (1, 1, 1), 4, .7, up=(0, 1, 0))
+    else:
+        # Crescent horns with a chased inner channel, unequal like a waning moon.
+        for sign, grow in ((-1, 1.08), (1, .92)):
+            pts, w = [], []
+            for j in range(13):
+                a = j / 12 * 2.08
+                pts.append((sign * (.29 + .34 * grow * sin(a)), .10 + .12 * sin(a), .33 + .45 * grow * (1 - cos(a))))
+                w.append(.088 * (1 - (j / 12)**1.6) + .002)
+            hat.sweep(pts, w, "plate", metal, 9, .8)
+            hat.sweep([(x, y - .066 * (1 - (j / 12)**1.6), z + .03) for j, (x, y, z) in enumerate(pts[1:11])],
+                      [.02 * (1 - j / 10) + .003 for j in range(10)], gem, (1, 1, 1), 4)
             for i in range(3):
-                x,y,z=brim(.94,0)(sign*(1.44+.28*i))
-                sweep([(x,y,z),(x,y,z-.14),(x,y,z-.23)],[.009,.009,.001],1,4)
-                sweep([(x,y,z-.17),(x,y,z-.224),(x,y,z-.34)],[.002,.037,.001],2,5)
-        jewel(pi,.17,.979,.112)
-        for i in range(12):
-            a=tau*i/12
-            sweep([brim(t,.016)(a+t*.43) for t in (.05,.26,.47,.64,.81)],[.003,.011,.015,.009,.001],1,4)
-    mesh=bpy.data.meshes.new(name)
-    mesh.from_pydata(verts,[],faces)
-    for mat in mats: mesh.materials.append(mat)
-    for p,slot in zip(mesh.polygons,slots):
-        p.material_index=slot
-        p.use_smooth=slot!=2
-    # Bake contact darkening, shaded pleat recesses and the nap at
-    # the rolled brim into the color attribute, shared by all three slots.
-    colors = mesh.color_attributes.new(name="Nap",type='BYTE_COLOR',domain='POINT')
-    for i,vertex in enumerate(mesh.vertices):
-        x,y,z = vertex.co
-        radius = hypot(x,y)
-        azimuth = atan2(x,-y)
-        shade = 1.-.48*exp(-((radius-.332)/.12)**2-((z-.307)/.17)**2)
-        if z>.39:
-            shade *= .77+.22*cos(8*azimuth+.6*z)
-        if radius>.38 and z<.32:
-            shade *= .72+.18*cos(12*azimuth+6*radius)
-        colors.data[i].color = (shade,shade,shade,1.)
-    obj=bpy.data.objects.new(name,mesh)
-    bpy.context.collection.objects.link(obj)
-    bpy.ops.export_scene.gltf(filepath=str(Path.cwd()/f"assets/cowl{k}.glb"),export_format="GLB",export_yup=True,export_vertex_color="ACTIVE",export_all_vertex_colors=False)
+                x, y, z = brim(2, .95, 0, sign * (1.44 + .28 * i))
+                hat.sweep([(x, y, z), (x, y, z - .1)], [.007, .007], "hammer", metal, 4)
+                hat.sweep([(x, y, z - .1), (x, y, z - .15), (x, y, z - .15 - .1 - .03 * i)], [.004, .03, .002], gem, (1, 1, 1), 5, flat=True)
+        hat.gem((0, .10, .93), (0, -1, .2), .062, .11, .05, gem, metal, 4)
+    hat.object(name)
+    export(out / f"cowl{k}.glb")

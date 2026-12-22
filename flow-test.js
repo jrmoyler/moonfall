@@ -6,7 +6,7 @@ const browser = await chromium.launch({
   executablePath: await chrome.executablePath(),
   args: [...chrome.args, "--enable-unsafe-swiftshader"],
 });
-const shot = (page, n) => page.screenshot({ path: (process.env.SHOTS || "/tmp") + "/flow-" + n + ".jpg" });
+const shot = (page, n) => page.screenshot({ timeout: 120000, path: (process.env.SHOTS || "/tmp") + "/flow-" + n + ".jpg" });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = [];

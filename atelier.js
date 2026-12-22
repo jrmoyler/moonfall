@@ -5,19 +5,20 @@ export function atelier(renderer, environment, assemble) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(31, 0.8, 0.1, 40);
   scene.environment = environment;
-  scene.environmentIntensity = 0.9;
+  // Balanced for Neutral tone mapping: warm key, cool rim, little flat fill.
+  scene.environmentIntensity = 0.5;
   scene.background = new T.Color(0x081321);
-  const key = new T.DirectionalLight(0xffe4bf, 3.4);
+  const key = new T.DirectionalLight(0xffe4bf, 2.9);
   key.position.set(-4, 6, 6);
-  const rim = new T.DirectionalLight(0x71dfff, 4.1);
+  const rim = new T.DirectionalLight(0x71dfff, 3.4);
   rim.position.set(3, 3, -3);
   const lamp = new T.PointLight(0xffab51, 4, 5);
   lamp.position.set(-1, 1.4, -1.4);
-  scene.add(key, rim, lamp, new T.HemisphereLight(0xbedfff, 0x854727, 1.3));
+  scene.add(key, rim, lamp, new T.HemisphereLight(0xbedfff, 0x854727, 0.55));
   const step = new T.Mesh(
     new T.CylinderGeometry(1.44, 1.55, 0.19, 64),
     new T.MeshStandardMaterial({
-      color: 0x28384b,
+      color: 0x1b2530,
       metalness: 0.38,
       roughness: 0.52,
     }),

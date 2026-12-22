@@ -70,13 +70,22 @@ try {
     connected = false;
     qa.home();
   });
+  await p.click("#settingsBtn");
+  const expert = p.locator("#set-expert");
+  assert.equal(await expert.getAttribute("aria-checked"), "false");
+  await expert.click();
+  assert.equal(await expert.getAttribute("aria-checked"), "true");
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("moonfall.settings")).expert), true);
+  await p.click("#again");
   await p.click("#skirmish");
+  assert.equal(await p.evaluate(() => qa.match.expert), true);
   await p.evaluate(() => {
     qa.match.mages.slice(1).forEach((m) => qa.match.hurt(m, 300, qa.match.me));
   });
   await p.waitForFunction(() => qa.mode === "end");
   assert.equal(await p.evaluate(() => qa.match.place), 1);
   await p.click("#again");
+  assert.equal(await p.evaluate(() => qa.match.expert), true);
   await p.evaluate(() => qa.match.hurt(qa.match.me, 300, null));
   await p.waitForFunction(() => qa.mode === "end");
   assert.equal(await p.evaluate(() => qa.match.place), 16);
@@ -85,6 +94,7 @@ try {
   await p.click("#hunt");
   for (let round = 1; round <= 3; round++) {
     assert.equal(await p.evaluate(() => qa.match.round), round);
+    assert.equal(await p.evaluate(() => qa.match.expert), true);
     await p.evaluate(() =>
       qa.match.mages.slice(1).forEach((m) => {
         m.guard = 0;
@@ -101,12 +111,22 @@ try {
   }
   await p.waitForFunction(() => qa.mode === "end");
   assert.equal(await p.textContent("#title"), "Eclipse conquered");
+  assert(await p.evaluate(() => Number(localStorage.getItem("moonfall.hunt.expert")) > 0 &&
+    localStorage.getItem("moonfall.hunt") === null));
   await p.click("#back");
+  await p.click("#daily");
+  assert.equal(await p.evaluate(() => qa.match.expert || qa.match.challenge), false);
+  await p.evaluate(() => qa.home());
+  await p.click("#settingsBtn");
+  await p.click("#resetSettings");
+  assert.equal(await expert.getAttribute("aria-checked"), "false");
+  await p.click("#again");
   console.log(
     "Hunt victory screens, relic selection, carryover and completion passed",
   );
   await p.setViewportSize({ width: 844, height: 390 });
   await p.tap("#skirmish");
+  assert.equal(await p.evaluate(() => qa.match.expert), false);
   await p.dispatchEvent("#tf", "pointerdown", {
     pointerId: 2,
     pointerType: "touch",
