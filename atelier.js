@@ -4,7 +4,6 @@ import * as T from "three";
 export function atelier(renderer, environment, assemble) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(31, 0.8, 0.1, 40);
-  scene.environment = environment;
   // Balanced for Neutral tone mapping: warm key, cool rim, little flat fill.
   scene.environmentIntensity = 0.5;
   scene.background = new T.Color(0x081321);
@@ -47,6 +46,8 @@ export function atelier(renderer, environment, assemble) {
     }
     camera.position.set(8.4 * Math.sin(angle), 3.15, 8.4 * Math.cos(angle));
     camera.lookAt(0, 1.88, 0);
+    // Read it each time: a restored WebGL context rebuilds the light probe.
+    scene.environment = environment();
     renderer.setSize(canvas.width, canvas.height, false);
     renderer.render(scene, camera);
     canvas.getContext("2d").drawImage(renderer.domElement, 0, 0);
