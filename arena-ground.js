@@ -463,6 +463,12 @@ if(eclipse>0.){
     get target() {
       return target;
     },
+    // The baked maps live only on the GPU: a lost WebGL context takes them.
+    forget() {
+      target?.dispose();
+      target = null;
+      key = "";
+    },
     enter(match, compact, look) {
       bake(match, compact);
       uniforms.realm.value = match.arena;

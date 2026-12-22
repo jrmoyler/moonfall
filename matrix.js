@@ -58,15 +58,17 @@ export function createMatrixLayer({ before, src = "matrix/layer.html" } = {}) {
       }
     });
   }
-  const ready = () => !!api?.ready && !failed;
+  const ready = () => !!api?.ready && !api.lost && !failed;
   let live = false;
   let seq = 0;
   // If the layer cannot play a cast after all, show Moonfall's own effects
   // for it: everything that cast veiled carries its token.
+  // With no token, everything veiled shows again.
   const unveil = (match, token) => {
+    const hit = (o) => o?.veiled && (token === undefined || o.veiled === token);
     for (const list of [match.shots, match.fields, match.fx])
-      for (const o of list ?? []) if (o.veiled === token) o.veiled = false;
-    for (const a of match.mages) if (a.echo?.veiled === token) a.echo.veiled = false;
+      for (const o of list ?? []) if (hit(o)) o.veiled = false;
+    for (const a of match.mages) if (hit(a.echo)) a.echo.veiled = false;
   };
   let view = null;
   // Whether a rival stands inside the camera's view (with a margin for casts
@@ -84,6 +86,8 @@ export function createMatrixLayer({ before, src = "matrix/layer.html" } = {}) {
     // Show the layer while a fight is on screen, and keep it in step.
     frame(match, lens, isLive) {
       if (!frame) return;
+      // The layer went away mid-fight: show what it was drawing.
+      if (live && !ready()) unveil(match);
       live = !!isLive && ready();
       frame.style.visibility = live ? "visible" : "hidden";
       if (!live) return;
@@ -128,6 +132,11 @@ export function createMatrixLayer({ before, src = "matrix/layer.html" } = {}) {
       // Rivals: casts (not mechanics or lab entries) from rivals on screen.
       if (family !== "ability" || !onScreen(match.me, m)) return false;
       return api.castRival?.(m.i, move.id, m.x, m.z, tx, tz) ? ++seq : false;
+    },
+    // Give the graphics memory back. Moves keep Moonfall's own effects after this.
+    drop() {
+      failed = true;
+      frame?.remove();
     },
     clear() {
       if (ready()) frame.contentWindow.matrix?.clear?.();

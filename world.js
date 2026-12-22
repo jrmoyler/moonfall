@@ -509,6 +509,23 @@ export async function makeWorld(canvas) {
   scene.background = new T.Color("#0a1322");
   scene.fog = new T.FogExp2("#235170", 0.004);
   observatoryLight(scene, renderer);
+  // A heavy cast can make the browser take the WebGL context away. three uploads
+  // meshes and textures again when it returns, but not what was drawn on the
+  // GPU once: the baked floor and the light probe.
+  let lost = false,
+    onLost = null;
+  canvas.addEventListener("webglcontextlost", () => {
+    lost = true;
+    onLost?.();
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    const power = scene.environmentIntensity;
+    observatoryLight(scene, renderer);
+    scene.environmentIntensity = power;
+    floor.forget();
+    if (deck !== undefined) deck = null; // enter the floor again on the next frame
+    lost = false;
+  });
   const sky = new T.HemisphereLight(0xffffff, 0xffffff, 1);
   scene.add(sky);
   // PBR Neutral keeps base colours 1:1 and only rolls off highlights. Deck
@@ -1007,7 +1024,14 @@ export async function makeWorld(canvas) {
   }
   return {
     render,
-    portrait: atelier(renderer, scene.environment, (stage, index, type) => {
+    // True while the browser holds the WebGL context.
+    get lost() {
+      return lost;
+    },
+    set onLost(fn) {
+      onLost = fn;
+    },
+    portrait: atelier(renderer, () => scene.environment, (stage, index, type) => {
       const mage = {
         i: 0,
         x: 0,

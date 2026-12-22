@@ -19,11 +19,12 @@
  *
  * API (window.moonfall, read directly by the parent page):
  *   ready                    true once the sandbox has booted
+ *   lost                     true while this page has lost its WebGL context
  *   frame(state)             camera, caster and rivals for this frame
  *   cast(uid, family, x, z)  play the Matrix ability for a Moonfall move
  *   warm(uids)               load the engines these abilities need
  */
-import { CustomBlending, AddEquation, OneFactor, ZeroFactor, Object3D, Vector2, Vector3 } from 'three';
+import { CustomBlending, NormalBlending, AddEquation, OneFactor, ZeroFactor, Object3D, Vector2, Vector3 } from 'three';
 import { GradeShader } from './postprocessing/GradeShader.js';
 import { DistortionShader } from './postprocessing/DistortionShader.js';
 import { settings } from './config/settings.js';
@@ -67,11 +68,13 @@ GradeShader.fragmentShader = GradeShader.fragmentShader.replace(
 );
 DistortionShader.fragmentShader = DistortionShader.fragmentShader.replace(
   'gl_FragColor = vec4(hdr, 1.0);',
-  'gl_FragColor = vec4(hdr, source.a);'
+  'gl_FragColor = vec4(hdr, isnan(source.a) ? 0.0 : clamp(source.a, 0.0, 1.0));'
 );
 
 /* ---- boot the sandbox ---------------------------------------------------- */
-const api = (window.moonfall = { ready: false, error: null, frame, cast, warm, supports, supportsRival, castRival, casts: 0, rivalCasts: 0 });
+const api = (window.moonfall = { ready: false, error: null, frame, cast, warm, supports, supportsRival, castRival, casts: 0, rivalCasts: 0,
+  // True while the browser holds this page's WebGL context.
+  get lost() { return !!app?.renderer.contextLost; } });
 const waitFor = async (test, ms = 300000) => {
   const end = performance.now() + ms;
   while (!test()) {
@@ -142,8 +145,11 @@ function adapt() {
     update();
     env.scene.background = null;
     env.scene.fog = null;
+    // Every frame: three goes back to an opaque black clear when it rebuilds
+    // itself after a lost WebGL context, which would black out the arena.
+    app.renderer.gl.setClearColor(0x000000, 0);
   };
-  app.renderer.gl.setClearColor(0x000000, 0);
+  keepLightClear(post.renderPass, app.renderer.gl);
 
   // Post: keep alpha through bloom, and nothing that tints empty pixels.
   const bloom = post.bloomPass.blendMaterial;
@@ -212,6 +218,36 @@ function adapt() {
   app.rig.lookAt = () => {};
   app.rig.clearImpulse = () => {};
   for (const aim of [app.aim]) aim.object3D.visible = false;
+}
+
+/**
+ * Additive light must not write alpha. three adds a glow's alpha to the canvas
+ * as well as its colour, so the dark part of a large glow would cover Moonfall
+ * in black. While the scene is drawn, blends that keep all of the destination
+ * colour keep its alpha too. (The Matrix's WebGPU layer does the same.)
+ */
+function keepLightClear(pass, renderer) {
+  const gl = renderer.getContext();
+  const separate = gl.blendFuncSeparate.bind(gl);
+  const plain = gl.blendFunc.bind(gl);
+  let scene = false;
+  gl.blendFuncSeparate = (src, dst, srcAlpha, dstAlpha) =>
+    scene && dst === gl.ONE ? separate(src, dst, gl.ZERO, gl.ONE) : separate(src, dst, srcAlpha, dstAlpha);
+  gl.blendFunc = (src, dst) =>
+    scene && dst === gl.ONE ? separate(src, dst, gl.ZERO, gl.ONE) : plain(src, dst);
+  const render = pass.render.bind(pass);
+  pass.render = (...args) => {
+    // three skips a blend it believes is already set; a change of blend on each
+    // side of the pass makes it send the functions again.
+    renderer.state.setBlending(NormalBlending);
+    scene = true;
+    try {
+      render(...args);
+    } finally {
+      scene = false;
+      renderer.state.setBlending(NormalBlending);
+    }
+  };
 }
 
 /* ---- per frame ------------------------------------------------------- */

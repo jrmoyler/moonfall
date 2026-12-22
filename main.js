@@ -1649,6 +1649,12 @@ const matrixLayer = createMatrixLayer({ before: $("hud") });
 makeWorld($("world"))
   .then((v) => {
     view = v;
+    // The browser took the arena's WebGL context, usually to free memory for a
+    // heavy cast. Drop the second renderer and hold a solo fight until it is back.
+    view.onLost = () => {
+      matrixLayer.drop();
+      if (mode === "live" && !online) showPause();
+    };
     matrixLayer.open();
     if (book.open) book.draw();
     showLoad(1, "Ready");
