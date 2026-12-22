@@ -7,20 +7,29 @@ import { once } from "node:events";
 const { server, rooms, sockets } = host();
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
-const browser = await chromium.launch({
-  executablePath: await chrome.executablePath(),
-  args: [...chrome.args, "--enable-unsafe-swiftshader"],
-});
-try {
-  const errors = [];
+const browsers = [];
+async function openClient() {
+  const browser = await chromium.launch({
+    executablePath: await chrome.executablePath(),
+    args: [...chrome.args, "--enable-unsafe-swiftshader"],
+  });
+  browsers.push(browser);
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: 640, height: 360 },
+    reducedMotion: "reduce",
   });
   // Both software-rendered clients compile the arena before joining.
   context.setDefaultTimeout(120000);
-  await context.addInitScript(veteran);
+  await context.addInitScript(
+    veteran +
+      ';localStorage.setItem("moonfall.low","true");localStorage.setItem("moonfall.settings", JSON.stringify({expert:true}));',
+  );
+  return context.newPage();
+}
+try {
+  const errors = [];
   async function open(path = "") {
-    let p = await context.newPage();
+    const p = await openClient();
     p.on("pageerror", (e) => {
       errors.push(e.message);
       console.log(e.message);
@@ -30,10 +39,8 @@ try {
     return p;
   }
   let a = await open();
-  await a.screenshot({ path: "/tmp/menu2.jpg" });
   await a.click("#next");
   await a.click("#next");
-  await a.click("#options");
   await a.click("#online");
   await a.click("#again");
   await a.waitForFunction(() =>
@@ -41,8 +48,6 @@ try {
   );
   let code = (await a.textContent("#title")).split(" ")[1];
   let b = await open("/?room=" + code);
-  if ((await b.textContent("#options")).includes("High"))
-    await b.click("#options");
   await b.click("#online");
   assert.equal(await b.inputValue("#joincode"), code);
   await b.click("#again");
@@ -60,18 +65,22 @@ try {
     ),
   );
   const m = rooms.get(code).match;
+  assert.equal(m.expert, false);
   assert.equal(m.arena, 2);
+  // Keep bots from killing the idle clients while software WebGL compiles.
+  // Only the test fixture changes. The server must already have disabled Expert.
+  m.passive = true;
   await b.keyboard.press("KeyQ");
   await b.keyboard.down("KeyF");
-  for (let k = 0; k < 60 && m.mages[8].type === 0; k++)
+  for (let k = 0; k < 150 && m.mages[8].type === 0; k++)
     await new Promise((r) => setTimeout(r, 100));
   assert.equal(m.mages[8].type, 1);
   m.mages[8].charge = 100;
-  await b.keyboard.press("KeyR");
-  for (let k = 0; k < 60 && !m.fields.some((f) => f.owner === 8); k++)
+  await b.keyboard.down("KeyR");
+  for (let k = 0; k < 150 && !m.fields.some((f) => f.owner === 8); k++)
     await new Promise((r) => setTimeout(r, 100));
   assert(m.fields.some((f) => f.owner === 8));
-  await b.screenshot({ path: "/tmp/arena2.jpg" });
+  await b.keyboard.up("KeyR");
   for (let x of m.mages)
     if (x.i !== 8) {
       x.guard = 0;
@@ -88,7 +97,7 @@ try {
     "Two browsers joined, switched school, cast Crown and displayed separate results",
   );
 } finally {
-  await browser.close();
+  await Promise.all(browsers.map((b) => b.close()));
   for (let s of sockets.clients) s.terminate();
   server.close();
 }

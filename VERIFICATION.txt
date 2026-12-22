@@ -18,7 +18,10 @@ Hunt victory screens, relic selection, carryover and completion passed
 Touch cast, keyboard motion and no browser exceptions passed
 Flow: training, skip, stage win, Path, briefing, stage loss/retry, profile save, skirmish passed
 Release HTML offline launch, storm selection, play, pause, resume and quit passed
-Two-client browser verification remains open. The WebSocket tests passed.
+The WebSocket tests passed. Two independent Chromium clients with Expert enabled
+locally joined a standard private room. School swap, Crown cast and separate
+win and loss screens passed. The test pauses bot attacks during input checks
+and forces the result after the cast. This is a room test, not a balance trial.
 Software rendering exceeded the previous 30-second capture window. The flow and
 offline smoke checks now allow up to 120 seconds for screenshots. The lobby
 allows up to 120 seconds for loading and UI actions.
