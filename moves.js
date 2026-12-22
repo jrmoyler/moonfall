@@ -241,7 +241,9 @@ export function castMove(game, m, move, ax, az, d) {
   if (veiled) {
     for (let i = shots; i < game.shots.length; i++) game.shots[i].veiled = veiled;
     for (let i = fields; i < game.fields.length; i++) game.fields[i].veiled = veiled;
-    for (let i = fx; i < game.fx.length; i++) game.fx[i].veiled = veiled;
+    // Only the move's own circle hides. Deaths and reactions it causes still show.
+    for (let i = fx; i < game.fx.length; i++)
+      if (game.fx[i].kind === "nova") game.fx[i].veiled = veiled;
     if (["summon", "gate"].includes(move.shape) && m.echo) m.echo.veiled = veiled;
   }
   const size = move.radius

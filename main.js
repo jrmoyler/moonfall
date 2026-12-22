@@ -324,7 +324,7 @@ let opener = null, // the control that gets focus back
   refreshSettings = null;
 // Results ignore Enter, Space and A for a moment, so a key still held from
 // the fight cannot start the next one.
-const settling = () => endings.includes(mode) && performance.now() - shownAt < 450;
+const settling = () => (endings.includes(mode) || mode === "draft") && performance.now() - shownAt < 450;
 function overlay(type, sub, title, copy, action, extras = []) {
   if (online && type === "leave" && ws.readyState === 1)
     ws.send(JSON.stringify({ type: "input" }));
@@ -364,6 +364,8 @@ function overlay(type, sub, title, copy, action, extras = []) {
   void card.offsetWidth;
   card.style.animation = "";
   $("back").hidden = panels.includes(type);
+  $("back").textContent = "Title screen";
+  delete $("back").dataset.sure;
   $("map").hidden = true;
   $("coach").hidden = true;
   const body = $("copy");
@@ -592,6 +594,8 @@ function finishTutorial() {
   tone(220, 880, 1.4, 0.15);
 }
 function finishStage() {
+  // A last kill ends the match before the frame loop can score it.
+  track(match);
   const { stage, index } = campaign,
     win = match.place === 1 || match.objectiveWon,
     stars = win ? Math.max(1, rate(stage, match)) : 0,
@@ -660,7 +664,7 @@ function end() {
     try {
       best = Math.max(
         score,
-        Number(localStorage.getItem("moonfall.day." + day) || 0),
+        Number(localStorage.getItem("moonfall.day." + day)) || 0,
       );
       localStorage.setItem("moonfall.day." + day, best);
     } catch {}
@@ -670,7 +674,7 @@ function end() {
     hunt.score += score;
     let best = hunt.score;
     try {
-      best = Math.max(best, Number(localStorage.getItem("moonfall.hunt") || 0));
+      best = Math.max(best, Number(localStorage.getItem("moonfall.hunt")) || 0);
       localStorage.setItem("moonfall.hunt", best);
     } catch {}
     extra =
@@ -1013,7 +1017,7 @@ async function connect() {
 
 $("guide").onclick = () => openPanel("guide");
 $("settingsBtn").onclick = () => openPanel("settings");
-$("back").onclick = home;
+$("back").onclick = quit;
 $("again").onclick = () => {
   if (mode === "room") return connect();
   if (mode === "lobby" && lobby?.host)
@@ -1066,6 +1070,17 @@ function goBack() {
   if (mode === "brief") return openPath();
   if (panels.includes(mode)) return closePanel();
   if (["live", "paused", "leave"].includes(mode)) return pause();
+  if (!settling()) quit();
+}
+// Leaving a relic draft ends the hunt, so the first press asks.
+function quit() {
+  const back = $("back");
+  if (mode === "draft" && !back.dataset.sure) {
+    back.dataset.sure = "1";
+    back.textContent = "End this hunt?";
+    back.focus();
+    return;
+  }
   home();
 }
 function confirmAction() {

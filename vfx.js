@@ -1223,11 +1223,17 @@ export function makeVFX(scene, effects) {
     }
   }
   return {
+    // The Deck and High budgets. Also runs when the preset changes mid-match.
+    preset(compact) {
+      spells.preset(compact);
+      quality = compact ? 0.35 : 1;
+      cap = compact ? 1100 : N;
+      for (const l of lightSlots) l.visible = !compact;
+    },
     // Rebuild per-match resources (echo spectres from the local mage's body).
     reset(match, body, compact) {
       spells.reset(match, compact);
-      quality = compact ? 0.35 : 1;
-      cap = compact ? 1100 : N;
+      this.preset(compact);
       for (const s of spectres) {
         scene.remove(s.root);
         s.root.traverse((o) => o.skeleton?.dispose());

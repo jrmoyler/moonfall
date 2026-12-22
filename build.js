@@ -5,7 +5,7 @@ const read = (x) => fs.readFileSync(x, "utf8"),
 const files = Object.fromEntries(
   fs
     .readdirSync("assets")
-    .filter((s) => /glb|wav|jpg/.test(s))
+    .filter((s) => /glb|wav|jpg/.test(s) && !/^(staff|seal|tree|moss)\.glb$/.test(s)) // no longer drawn
     .map((s) => [s.split(".")[0], base(s)]),
 );
 const noise = Array.from(

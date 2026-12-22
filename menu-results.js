@@ -96,7 +96,7 @@ export function tipFor(match) {
     boss = match.mages?.find((m) => m.warden && m.name === cause);
   if (last?.cause === "burn")
     return "Ember keeps burning after the hit. Collect a green shard as soon as you catch fire.";
-  if (/eclipse/i.test(cause) || last?.cause === "eclipse")
+  if ((!boss && /eclipse/i.test(cause)) || last?.cause === "eclipse")
     return "Watch the eclipse timer and move toward the centre before the circle reaches you.";
   if (/meteor/i.test(cause) || last?.cause === "meteor")
     return "Red circles mark where a meteor lands. You have just under two seconds to leave one.";

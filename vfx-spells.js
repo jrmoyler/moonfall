@@ -1541,10 +1541,9 @@ export function makeSpells(scene, host) {
     },
     // Totals for the budget report (qa builds and tests).
     stats: () => ({ sparks: phigh, tracks: tracks.size, acts: acts.list.filter((o) => o.on).length, decals: decals.list.filter((o) => o.on).length }),
-    reset(next, compact) {
-      match = next;
+    preset(compact) {
       cap = compact ? caps.deck : caps.high;
-      quality = compact ? 0.35 : 1;
+      quality = min(compact ? 0.35 : 1, calm ? 0.5 : 1);
       deck.value = compact ? 1 : 0;
       ground.cap = cap.ground;
       front.cap = cap.front;
@@ -1556,6 +1555,10 @@ export function makeSpells(scene, host) {
       decals.limit = cap.decals;
       spikes.limit = cap.spikes;
       chunks.limit = cap.chunks;
+    },
+    reset(next, compact) {
+      match = next;
+      this.preset(compact);
       for (const r of [acts, decals, spikes, chunks]) r.clear();
       tracks.clear();
       hazards.length = fields.length = heard.length = 0;
@@ -1584,7 +1587,7 @@ export function makeSpells(scene, host) {
       halfZ = ctx.halfZ ?? halfZ;
       if (calm !== !!ctx.calm) {
         calm = !!ctx.calm;
-        if (calm) quality = min(quality, 0.5);
+        quality = min(deck.value ? 0.35 : 1, calm ? 0.5 : 1);
       }
       drawHazards(dt); // before listen(): a landed meteor claims its nova
       listen();

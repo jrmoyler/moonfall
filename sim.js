@@ -869,7 +869,11 @@ export class Match {
     }
   }
   tick(dt, input = {}) {
-    if (this.ended || this.place) return;
+    if (this.ended || this.place) {
+      // The outro keeps drawing, so effects still have to run their course.
+      this.fx = this.fx.filter((e) => (e.age += dt) < e.life);
+      return;
+    }
     this.time += dt;
     let t = this.time;
     this.radius = this.eclipse

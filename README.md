@@ -2,7 +2,7 @@
 
 A browser battle royale by Collective AI Inc. Sixteen mages enter a collapsing lunar observatory. Switch elements mid-fight, claim a seal while exposed, or blink past a rival and fire from two directions at once.
 
-![Eclipse Hunt gameplay with a Frost Lance in flight](docs/hunt.jpg)
+![A Frost mage opens a Glacial Crown in Mooncourt](docs/mooncourt.jpg)
 
 [Review all 722 inscriptions](docs/review/README.md) · [Element studies](docs/element-studies.png)
 
@@ -46,6 +46,9 @@ After each of the first two wins, select a relic and confirm the next round. Bot
 | Blood moon | Restore 12 health on a combo and 20 on a kill |
 | Afterimage | Two-second Blink cooldown and double echo damage |
 | Star eater | Start with a full Crown and earn 35 charge per combo |
+| Pearl aegis | Enter each arena behind a full ward. Combos mend 8 of it |
+| Silver stride | A Moonstep quickens you for 3 seconds |
+| Reaper's toll | Each kill readies Nova and halves your move cooldowns |
 
 ## Deploy to Vercel
 
@@ -77,7 +80,7 @@ Every match, stage and the training pay **Moonshards ◈**. Spend them in the **
 
 ## Play
 
-**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the four models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
+**Solo and daily trials** — Download the repository ZIP, extract it and open Moonfall.html in a WebGL 2 browser. Keep the three models-*.js files alongside it. For a single file, run `npm ci` and `npm run build`, then open Moonfall-Eclipse.html. No account or network is required. On Steam Deck, use a browser in Desktop Mode, a standard gamepad layout and the Deck graphics preset. The preset caps rendering at 960 pixels wide and disables dynamic shadows and the player light. Hardware testing remains outstanding.
 
 **Private rooms** — Use Node 24 or newer. Run the following commands from the project directory.
 
@@ -90,7 +93,7 @@ Open [localhost:8080](http://localhost:8080) and choose **Private room**. Leave 
 
 A Dockerfile is also included. Build with `docker build -t moonfall .` and run with `docker run --rm -p 8080:8080 moonfall`. The server reads PORT, defaults to 8080 and exposes GET /health. The container serves the committed build.
 
-![Storm mage in Mooncourt](docs/storm.jpg)
+![Meteor warnings in Caldera](docs/caldera.jpg)
 
 ## Presentation
 
@@ -121,6 +124,35 @@ Gold shards increase damage up to rank five. Green shards restore 34 health. Dea
 | Frost | Frost Lance slows movement | Glacial Crown slows and intercepts incoming bolts |
 | Ember | Solar Lash burns | Pyre Crown deals intense repeated damage |
 | Storm | Storm Lance chains between enemies | Tempest Crown pulses lightning through groups |
+
+### Shards, streaks and Moonsteps
+
+Pale ward shards add a barrier of up to 40 that soaks damage. Swift shards quicken your steps. Kills within 12 seconds of each other build a streak. Combos in quick succession build a chain, and each link hits harder and charges the Crown faster. Blink just as a hostile bolt arrives for a Moonstep, which readies Blink again.
+
+### Falling stars
+
+Partway through a match a star falls on open ground, announced four seconds ahead. It hurts anyone under it and leaves a hoard of shards. Online rooms keep the original rules, without the new shards, stars, omens, elites, streaks, chains or Moonsteps.
+
+### Omens
+
+Skirmishes, hunts and trials can carry one omen. It binds every mage alike.
+
+| Omen | Rule |
+|---|---|
+| Crimson Tide | Wounds you deal restore a fifth of the harm. Green shards heal half |
+| The Hush | Learned moves return half as fast. Crowns charge twice as fast |
+| Comet Night | Comets strike where magi linger, and stars fall more often |
+| Mirror Sky | Bolts rebound once from pillars and the arena's edge |
+| Turning Gale | A turning wind bends bolts and hurries those who walk with it |
+| Harvest Moon | Shards grow all match long, and every fallen mage leaves two |
+
+### Elite rivals
+
+| Elite | Strength | Counter |
+|---|---|---|
+| Gilded | 35% more vitality and a richer hoard | Casts slowly |
+| Frenzied | Faster casts and steps | 15% less vitality, and any slow calms it |
+| Warded | A 40-point ward that returns after 7 seconds unharmed | Any elemental combo shatters it |
 
 ## Arenas and modes
 

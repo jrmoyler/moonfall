@@ -1,9 +1,8 @@
-Moonfall • Eclipse Hunt | Combat readability review
-Node v24.24.0, Linux x64, Chromium software WebGL
+Node v22.23.5, Linux x64, Chromium software WebGL
 
 15 sorcerer rigs, three Warden rigs, 156 animation clips and three Blender hats verified
 405 armor attachments and animated bounds checked on all 15 rigs and 3 orders
-Tailoring verified across 675 sampled poses, 147720 replacement triangles and 135 clips.
+Tailoring verified across 675 sampled poses, 86001 replacement triangles and 135 clips.
 drake-oath-01 4 attachments 7 clips passed
 spider 10 attachments 7 clips passed
 wraith-oath-09 4 attachments 7 clips passed
@@ -21,24 +20,30 @@ round 3 rank 1 kills 11 time 32.2
 722 inscription triggers and elemental payload checks passed
 722 unambiguous options and cast patterns verified across all 69 adapted family/element groups
 WebSocket rooms verified: host control, shared state, input bounds, cast, school change, placements, cleanup, host migration
-Controller selection, play, cast, nova, pause, resume and blink passed
-Win, replay, death and return passed
-Hunt victory screens, relic selection, carryover and completion passed
-Touch cast, keyboard motion and no browser exceptions passed
-Rendered three Wardens and schools, equipped an inscription and fired in Hunt.
-All 15 character previews, manual rotation and 3 viewport widths passed
-23 fields and 23 bolts rendered in Chromium
-16 local WebSocket clients completed Caldera with scripted inputs. All 16 placements unique. Client 17 rejected and room released.
-Two browsers joined, switched school, cast Crown and displayed separate results
-Release HTML offline launch, storm selection, play, pause, resume and quit passed
-Verified 722 solo runs with a repeatable no-rune control
-All entries { CLEAR: 722 } Original 84 { CLEAR: 84 } Distinct triptychs 722
-Three sampled frames per entry. AAA art approval and hardware certification remain open.
+engine ok
+campaign-test: ok
+tutorial-test: 10 steps in 27.5s of play, ok
+skilltree-test: ok — 722 moves, full tree 161640 ◈
+rivals cast 5 moves in 30s
+moves-test: 722 moves cast (293 volleys, 330 fields, 99 stances/echoes), tiers, talents and rival skills ok
+gameplay-test: shards, feed, chains, Moonstep, buffering, starfall, 6 omens, elites, rivals, relics and determinism ok
+art ok
+22 character models meet the character standards, 15640976 bytes; mage02 UV stretch 11.1 is a recorded gap
 
-cfd74b39e39b8511a3bb9228bdc0284b3b146deff36840c049ba1c9f5a8a5912  Moonfall-Eclipse.html
-76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  Moonfall.html
-76f81f7440575317bab8db04b425bf2e58b3418ed56146df937a20a2863d2015  index.html
-64940cfccd1c21d8f24edc212f6ce2e693f7403175edd23e172dc890d9cd3a33  models-1.js
-eb17a61e22a24104ce1d0560a46cec82dfe0e59a2cbbc890e2e1361fda2c4035  models-2.js
-339879149b90c72d9cec0e54bf015647194643ab514d7d97e27fe6ccec9d0641  models-3.js
-f6a2cb29aeea6fa6bfecdcb25ad54c50e89e9f33bcefbe366d3656bab87bf5ff  models-4.js
+Browser, unmodified test files, final build:
+art-check.js, browser-test.js, flow-test.js and smoke.js passed
+lobby-test.js did not finish: two software-rendered pages exceed its 30 s limits here, as they did before this change
+
+Browser, scratch scripts:
+One browser and one scripted WebSocket player shared a room in Caldera: school switch, casts, Crown and result screen passed with no page errors
+Preset changes during a match and the relic draft exit prompt passed
+
+Not checked: real GPU frame rate and load time, physical phones and controllers, how the audio sounds, two real browsers in one room.
+capacity-test.js and portrait-test.js were not run for this build. AAA art approval and hardware certification remain open.
+
+078021e5b0cdb6905191628a85b6ca181db7cb0b75c1547d1553afbc5da235ea  Moonfall-Eclipse.html
+07df384923d1fcac1a289c37b557568514e82c00219e6c2710e4ed424ee6d92d  Moonfall.html
+07df384923d1fcac1a289c37b557568514e82c00219e6c2710e4ed424ee6d92d  index.html
+fde391d161f93de9fda5dbe81847947f7176be82045c0d6a286edbd5f3f67ad9  models-1.js
+bbb3f3a0f85b25675a7f9718be1eb81e173f1177022ecb814350623c819cf5f6  models-2.js
+30277447fbe495b9ecafc9ebf2d9cbcf30c8ed2b904e5967ac9270d0e4d4e8cf  models-3.js

@@ -392,7 +392,7 @@ function wizard(
     else if (spell && a.hit > 0.06) play("hit", 0.16);
     else if (spell) play(castClip, castLength);
     else if (a.windup) play("roar", 0.95);
-    else if (a.nova > (a.human ? 6.63 : 10.63)) play("cast_aoe", 0.37);
+    else if (a.nova > Math.max(1, (a.human ? 7 : 11) - (a.novaCut || 0)) - 0.37) play("cast_aoe", 0.37);
     else if (a.cast > 0) play("cast_projectile", 0.23);
     else if (a.hit > 0.06) play("hit", 0.16);
     else if (!a.moving) play("idle_combat");
@@ -667,7 +667,8 @@ export async function makeWorld(canvas) {
     pool = [],
     vel = new V(),
     focus = new V(),
-    current;
+    current,
+    deck;
   function render(match, W, H, dt, compact = false, cine = {}) {
     let m = match.me,
       t = match.time;
@@ -691,8 +692,6 @@ export async function makeWorld(canvas) {
       eclipseFlash = kick = 0;
       lastNova = m.nova;
       lastKills = m.kills;
-      renderer.shadowMap.enabled = !compact;
-      light.visible = !compact;
 
       actors.forEach((o) => o.dispose());
       actors = match.mages.map((a) =>
@@ -721,9 +720,17 @@ export async function makeWorld(canvas) {
       });
       ghost.add(double);
       vfx.reset(match, actors[m.i].body, compact);
+      deck = undefined;
       vel.set(0, 0, 0);
       focus.set(m.x * 0.94, 0, m.z * 0.94);
       framing = framingSpeed = 0;
+    }
+    // The preset can change in the middle of a match, from the pause screen.
+    if (deck !== compact) {
+      if (deck !== undefined) floor.enter(match, compact, look);
+      deck = compact;
+      renderer.shadowMap.enabled = light.visible = !compact;
+      vfx.preset(compact);
     }
     // Preserve the aiming plane. Widen for incoming fire and close combat
     // without snapping the lens when a guard expires or the player blinks.
